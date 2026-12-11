@@ -1,0 +1,97 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppCtx, type AppData, useRoute } from './AppContext';
+import { store } from './data/store';
+import type { Cat, Session, Sighting } from './data/types';
+import { detectLang, LangContext, type Lang, translate } from './i18n';
+import { NavBar } from './components/NavBar';
+import { MapScreen } from './screens/MapScreen';
+import { CatchScreen } from './screens/CatchScreen';
+import { CatScreen } from './screens/CatScreen';
+import { CollectionScreen } from './screens/CollectionScreen';
+import { HelpScreen } from './screens/HelpScreen';
+import { ProfileScreen } from './screens/ProfileScreen';
+
+export default function App() {
+  const [lang, setLangState] = useState<Lang>(detectLang);
+  const setLang = useCallback((l: Lang) => {
+    localStorage.setItem('catstanbul.lang', l);
+    document.documentElement.lang = l;
+    setLangState(l);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const [session, setSession] = useState<Session | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [cats, setCats] = useState<Cat[]>([]);
+  const [sightings, setSightings] = useState<Sighting[]>([]);
+  const [nicknames, setNicknames] = useState<Record<string, string>>({});
+
+  const refresh = useCallback(async () => {
+    const [c, s, n] = await Promise.all([store.listCats(), store.mySightings(), store.myNicknames()]);
+    setCats(c);
+    setSightings(s);
+    setNicknames(n);
+  }, []);
+
+  useEffect(() => {
+    store
+      .init()
+      .then(async (s) => {
+        setSession(s);
+        await refresh();
+      })
+      .catch((e: Error) => setError(e.message));
+    return store.onSessionChange((s) => {
+      setSession(s);
+      refresh();
+    });
+  }, [refresh]);
+
+  const route = useRoute();
+  const data = useMemo<AppData | null>(
+    () => (session ? { session, cats, sightings, nicknames, refresh } : null),
+    [session, cats, sightings, nicknames, refresh],
+  );
+
+  let screen = null;
+  if (data) {
+    switch (route[0]) {
+      case 'catch':
+        screen = <CatchScreen />;
+        break;
+      case 'cat':
+        screen = <CatScreen id={route[1]} fresh={route[2] === 'new' ? 'new' : route[2] === 'again' ? 'again' : null} />;
+        break;
+      case 'collection':
+        screen = <CollectionScreen />;
+        break;
+      case 'help':
+        screen = <HelpScreen />;
+        break;
+      case 'profile':
+        screen = <ProfileScreen />;
+        break;
+      default:
+        screen = <MapScreen />;
+    }
+  }
+
+  return (
+    <LangContext.Provider value={{ lang, setLang }}>
+      {data ? (
+        <AppCtx.Provider value={data}>
+          <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
+          {route[0] !== 'catch' && <NavBar active={route[0] || 'map'} />}
+        </AppCtx.Provider>
+      ) : (
+        <div className="splash">
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={72} height={72} />
+          <div className="brand">Catstanbul</div>
+          {error && <p className="error">{translate(lang, 'common.error', { msg: error })}</p>}
+        </div>
+      )}
+    </LangContext.Provider>
+  );
+}
