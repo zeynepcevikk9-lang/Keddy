@@ -31,10 +31,13 @@ export const BackIcon = ({ size = 22, color = 'currentColor' }: P) => (
 export function CatEyesLogo({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-      <circle cx="22" cy="22" r="21" fill="#FFB547" />
-      <path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#0D1128" />
-      <rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#FFB547" />
-      <rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#FFB547" />
+      <circle cx="22" cy="22" r="21" fill="#FFB98A" />
+      <path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#4A3B63" />
+      <rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#FFB98A" />
+      <rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#FFB98A" />
     </svg>
   );
 }
+export const PawIcon = ({ size = 24, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><ellipse cx="12" cy="16" rx="4.5" ry="3.8" /><circle cx="6" cy="10.5" r="1.8" /><circle cx="9.5" cy="6.5" r="1.8" /><circle cx="14.5" cy="6.5" r="1.8" /><circle cx="18" cy="10.5" r="1.8" /></svg>
+);

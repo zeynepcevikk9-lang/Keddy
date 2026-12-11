@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
+import { Rays } from '../components/Art';
 import { store } from '../data/store';
 import { type Comment, STATUS_TAGS, type StatusTag } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
@@ -153,6 +154,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
   return (
     <div className={`page cat-page ${fresh ? 'celebrate' : ''}`}>
+      {fresh && <Rays />}
       <div className="pagebar">
         <a className="iconbtn" href="#/collection" aria-label={t('common.back')}>
           <BackIcon />
@@ -187,7 +189,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
       {level < 3 && <p className="muted center small">{t('card.nextUnlock2')}</p>}
 
-      <div className="actions">
+      <div className="actions stack">
         <button className="btn btn-primary" onClick={share}>{t('card.share')}</button>
         <button className="btn btn-ghost" onClick={makeSticker}>{t('card.sticker')}</button>
       </div>

@@ -49,9 +49,9 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: numb
   ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
 }
 
-const NAVY = '#0D1128';
-const AMBER = '#FFB547';
-const CREAM = '#F6EEDC';
+const NAVY = '#4A3B63';
+const AMBER = '#FFB98A';
+const CREAM = '#FFF7EE';
 
 /**
  * Çıkartma: 512×512 WebP, şeffaf arka plan, beyaz kenarlıklı yuvarlak kesilmiş kedi,
@@ -85,7 +85,7 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   ctx.restore();
 
   // replik balonu
-  ctx.font = '600 22px Inter, system-ui, sans-serif';
+  ctx.font = '600 22px Nunito, system-ui, sans-serif';
   const lines = wrapLines(ctx, quote, 380).slice(0, 3);
   const bh = 24 + lines.length * 28;
   const bx = 40, by = 12, bw = 432;
@@ -106,7 +106,7 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   lines.forEach((l, i) => ctx.fillText(l, 256, by + 38 + i * 28));
 
   // küçük işaret
-  ctx.font = '700 18px "Bricolage Grotesque", Inter, sans-serif';
+  ctx.font = '700 18px Fredoka, Nunito, sans-serif';
   const tag = 'Catstanbul';
   const tw = ctx.measureText(tag).width + 24;
   ctx.fillStyle = NAVY;
@@ -160,7 +160,7 @@ export async function renderShareCard(opts: {
   drawCover(ctx, img, cardX, cardY, cardW, cardW);
   ctx.restore();
 
-  ctx.font = '600 34px Inter, system-ui, sans-serif';
+  ctx.font = '600 34px Nunito, system-ui, sans-serif';
   const bw = ctx.measureText(opts.badge).width + 48;
   ctx.fillStyle = NAVY;
   ctx.beginPath();
@@ -171,21 +171,21 @@ export async function renderShareCard(opts: {
   ctx.fillText(opts.badge, cardX + 56, cardY + 74);
 
   ctx.fillStyle = NAVY;
-  ctx.font = '700 78px "Bricolage Grotesque", Inter, sans-serif';
+  ctx.font = '700 78px Fredoka, Nunito, sans-serif';
   ctx.fillText(opts.name, cardX + 48, cardY + cardW + 100);
-  ctx.font = '400 32px Inter, system-ui, sans-serif';
+  ctx.font = '400 32px Nunito, system-ui, sans-serif';
   ctx.fillStyle = '#5A5844';
   ctx.textAlign = 'right';
   ctx.fillText(opts.area, cardX + cardW - 48, cardY + cardW + 98);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#26233A';
-  ctx.font = '400 38px Inter, system-ui, sans-serif';
+  ctx.font = '400 38px Nunito, system-ui, sans-serif';
   wrapLines(ctx, `“${opts.quote}”`, cardW - 96)
     .slice(0, 4)
     .forEach((l, i) => ctx.fillText(l, cardX + 48, cardY + cardW + 168 + i * 50));
 
   ctx.fillStyle = CREAM;
-  ctx.font = '700 36px "Bricolage Grotesque", Inter, sans-serif';
+  ctx.font = '700 36px Fredoka, Nunito, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(opts.footer, W / 2, H - 28);
   return canvasToBlob(c, 'image/png');

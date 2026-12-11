@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
-import { BackIcon, CameraIcon } from '../components/Icons';
+import { CatSilhouette, PawIcon } from '../components/Art';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { useT } from '../i18n';
@@ -27,6 +27,7 @@ export function CatchScreen() {
   const t = useT();
   const { cats, refresh, sightings } = useApp();
   const fileRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState('');
   const [pos, setPos] = useState<LatLng | null>(null);
@@ -79,6 +80,12 @@ export function CatchScreen() {
     if (pos && nearby.length === 0) setMode('new');
   }, [pos, nearby.length]);
 
+  // Fotoğraf ve konum hazır olunca isim/eşleştirme paneline kaydır.
+  useEffect(() => {
+    if (photo && pos)
+      setTimeout(() => document.querySelector('.catch-screen .panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }, [photo, pos, mode]);
+
   // semt önerisi: en yakın kedinin semti
   useEffect(() => {
     if (!area && nearby[0]?.area) setArea(nearby[0].area);
@@ -115,34 +122,41 @@ export function CatchScreen() {
   };
 
   return (
-    <div className="page catch">
-      <div className="pagebar">
-        <button className="iconbtn" onClick={() => history.back()} aria-label={t('common.back')}>
-          <BackIcon />
+    <div className="catch-screen">
+      <div className="catch-glow" aria-hidden="true" />
+      <div className="catch-top">
+        <button className="roundbtn" onClick={() => (history.length > 1 ? history.back() : navigate('/map'))} aria-label={t('catch.close')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <h1>{t('catch.title')}</h1>
+        <span className="chip chip-static">{t('catch.flashOff')}</span>
       </div>
+      <p className="catch-rule" role="note">{t('catch.rules')}</p>
 
-      <p className="warning" role="note">{t('catch.rules')}</p>
-
-      <div className="viewfinder" style={preview ? { backgroundImage: `url(${preview})` } : undefined}>
-        {!preview && <span className="corner tl" />}
-        {!preview && <span className="corner tr" />}
-        {!preview && <span className="corner bl" />}
-        {!preview && <span className="corner br" />}
+      <div className={`viewfinder ${preview ? 'has-photo' : ''}`} style={preview ? { backgroundImage: `url(${preview})` } : undefined}>
+        <span className="corner tl" />
+        <span className="corner tr" />
+        <span className="corner bl" />
+        <span className="corner br" />
+        {!preview && (
+          <div className="vf-cat">
+            <CatSilhouette size={150} />
+          </div>
+        )}
       </div>
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        hidden
-        onChange={(e) => onFile(e.target.files?.[0])}
-      />
-      <button className={`btn ${photo ? 'btn-ghost' : 'btn-primary'}`} onClick={() => fileRef.current?.click()}>
-        <CameraIcon color={photo ? '#F6EEDC' : '#0D1128'} /> {photo ? t('catch.retake') : t('catch.takePhoto')}
-      </button>
-      <p className="muted small">{t('catch.ownPhoto')}</p>
+      {!photo && <p className="catch-hint">{t('catch.hint')}</p>}
+
+      <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+      <input ref={galleryRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+      <div className="shutter-row">
+        <button className="sidebtn" onClick={() => galleryRef.current?.click()} aria-label={t('catch.gallery')} title={t('catch.gallery')}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="M4 17l5-4 4 3 3-2 4 3" /></svg>
+        </button>
+        <button className="shutter" onClick={() => fileRef.current?.click()} aria-label={photo ? t('catch.retake') : t('catch.shutter')}>
+          <span />
+        </button>
+        <span className="sidebtn ghost" aria-hidden="true" />
+      </div>
+      <p className="muted tiny center">{t('catch.ownPhoto')}</p>
 
       {photo && locState === 'loading' && <p className="muted">{t('catch.locating')}</p>}
       {photo && locState === 'error' && (
@@ -169,6 +183,13 @@ export function CatchScreen() {
 
       {photo && pos && mode === 'new' && (
         <form className="panel" onSubmit={create}>
+          <div className="name-hero">
+            <PawIcon />
+            <div>
+              <h2>{t('catch.nameTitle')}</h2>
+              <p className="muted small">{t('catch.nameBody')}</p>
+            </div>
+          </div>
           <label className="field">
             <span>{t('catch.name')}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catch.namePh')} maxLength={40} required />
