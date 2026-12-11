@@ -12,9 +12,9 @@ function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: 
   const frac = total ? mine / total : 0;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={`${mine}/${total}`}>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="#2A3160" strokeWidth="7" />
-      <circle cx="32" cy="32" r={r} fill="none" stroke="#FFB547" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} transform="rotate(-90 32 32)" />
-      <text x="32" y="37" textAnchor="middle" fontSize="14" fill="#F6EEDC" fontFamily="Inter" fontWeight="600">{mine}/{total}</text>
+      <circle cx="32" cy="32" r={r} fill="none" stroke="#3B4078" strokeWidth="7" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke="#FFC27A" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} transform="rotate(-90 32 32)" />
+      <text x="32" y="37" textAnchor="middle" fontSize="14" fill="#FFF6E8" fontFamily="Inter" fontWeight="600">{mine}/{total}</text>
     </svg>
   );
 }
@@ -26,7 +26,7 @@ function Tile({ cat, sightings, nickname }: { cat: Cat; sightings: Sighting[]; n
   return (
     <a className={`tile ${lvl >= 6 ? 'gold' : ''}`} href={`#/cat/${cat.id}`}>
       <div className="tile-photo" style={url ? { backgroundImage: `url(${url})` } : undefined}>
-        {!url && <CatSilhouette size={30} body="#FFB547" eyes="#0D1128" />}
+        {!url && <CatSilhouette size={30} body="#FFC27A" eyes="#1E2146" />}
       </div>
       <div className="tile-name">{(lvl >= 2 && nickname) || cat.name}</div>
       <div className="tile-sub">{lvl > 0 ? t(`bond.${BOND_KEYS[lvl - 1]}` as TKey) : ''}</div>
@@ -107,7 +107,7 @@ export function CollectionScreen() {
               ))}
           </div>
           <div className="reward">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFB547" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2" /><path d="M12 8v12M4 12h16M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0" /></svg>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFC27A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2" /><path d="M12 8v12M4 12h16M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0" /></svg>
             <span className="grow">{t('collection.reward')}</span>
             <span className="soon">{t('collection.soon')}</span>
           </div>

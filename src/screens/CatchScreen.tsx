@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
-import { CatSilhouette } from '../components/Art';
+import { CatSilhouette, PawIcon } from '../components/Art';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { useT } from '../i18n';
@@ -79,6 +79,12 @@ export function CatchScreen() {
   useEffect(() => {
     if (pos && nearby.length === 0) setMode('new');
   }, [pos, nearby.length]);
+
+  // Fotoğraf ve konum hazır olunca isim/eşleştirme paneline kaydır.
+  useEffect(() => {
+    if (photo && pos)
+      setTimeout(() => document.querySelector('.catch-screen .panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }, [photo, pos, mode]);
 
   // semt önerisi: en yakın kedinin semti
   useEffect(() => {
@@ -177,6 +183,13 @@ export function CatchScreen() {
 
       {photo && pos && mode === 'new' && (
         <form className="panel" onSubmit={create}>
+          <div className="name-hero">
+            <PawIcon />
+            <div>
+              <h2>{t('catch.nameTitle')}</h2>
+              <p className="muted small">{t('catch.nameBody')}</p>
+            </div>
+          </div>
           <label className="field">
             <span>{t('catch.name')}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catch.namePh')} maxLength={40} required />
