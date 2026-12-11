@@ -4,6 +4,8 @@ import { CatSilhouette } from '../components/Art';
 import { Header, useXp } from '../components/Header';
 import type { Cat, Sighting } from '../data/types';
 import { type TKey, useT } from '../i18n';
+import { Medal } from './TasksScreen';
+import { areaCollections, normalizeArea } from '../lib/tasks';
 import { BOND_KEYS, bondLevel, userLevelNumber, xpForLevel } from '../lib/levels';
 
 function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: number }) {
@@ -50,15 +52,11 @@ export function CollectionScreen() {
   }, [sightings]);
 
   const groups = useMemo(() => {
-    const m = new Map<string, { all: Cat[]; mine: Cat[] }>();
-    for (const c of cats) {
-      const key = c.area || '—';
-      const g = m.get(key) ?? { all: [], mine: [] };
-      g.all.push(c);
-      if (byCat.has(c.id)) g.mine.push(c);
-      m.set(key, g);
-    }
-    return [...m.entries()].filter(([, g]) => g.mine.length > 0).sort((a, b) => b[1].mine.length - a[1].mine.length);
+    const cols = areaCollections(cats, new Set(byCat.keys())).filter((a) => a.mine > 0);
+    return cols.map((a) => {
+      const all = cats.filter((c) => normalizeArea(c.area) === a.key);
+      return { a, mine: all.filter((c) => byCat.has(c.id)), locked: all.filter((c) => !byCat.has(c.id)) };
+    });
   }, [cats, byCat]);
 
   return (
@@ -86,31 +84,31 @@ export function CollectionScreen() {
         </section>
       )}
 
-      {groups.map(([area, g]) => (
-        <section key={area} className="area">
+      {groups.map(({ a, mine, locked }) => (
+        <section key={a.key} className="area">
           <div className="area-head">
-            <h2>{area}</h2>
-            <span className="chip chip-static chip-count-lg">{g.mine.length}/{g.all.length}</span>
+            <Medal tier={a.tier} size={32} />
+            <h2>{a.name}</h2>
+            <span className="chip chip-static chip-count-lg">{a.mine}/{a.total}</span>
           </div>
           <div className="grid">
-            {g.mine.map((c) => (
+            {mine.map((c) => (
               <Tile key={c.id} cat={c} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} />
             ))}
-            {g.all
-              .filter((c) => !byCat.has(c.id))
-              .slice(0, 9)
-              .map((c) => (
-                <div key={c.id} className="tile locked">
-                  <div className="tile-q">?</div>
-                  <div className="tile-hint">{t('collection.locked', { area })}</div>
-                </div>
-              ))}
+            {locked.slice(0, 9).map((c) => (
+              <div key={c.id} className="tile locked">
+                <div className="tile-q">?</div>
+                <div className="tile-hint">{t('collection.locked', { area: a.name })}</div>
+              </div>
+            ))}
           </div>
-          <div className="reward">
+          <a className="reward" href="#/tasks">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFB98A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2" /><path d="M12 8v12M4 12h16M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0" /></svg>
-            <span className="grow">{t('collection.reward')}</span>
-            <span className="soon">{t('collection.soon')}</span>
-          </div>
+            <span className="grow">
+              {a.next ? t('tasks.nextTier', { n: a.next.need - a.mine, tier: t(`tier.${a.next.key}` as TKey) }) : t('tasks.maxTier')}
+            </span>
+            <span className="soon">{t('nav.tasks')}</span>
+          </a>
         </section>
       ))}
     </div>

@@ -264,3 +264,34 @@ input, textarea { border-radius: 18px; }
 .name-hero p { margin: 2px 0 0; }
 .hero-text .kicker { color: var(--pink); }
 .tile { box-shadow: 0 6px 16px rgba(150,100,120,.15); }
+
+/* ---------- Görevler ve mahalle koleksiyonları ---------- */
+.navbar a { min-width: 56px; }
+.intro { margin: -6px 0 0; }
+.tasks-card { display: flex; flex-direction: column; gap: 12px; background: linear-gradient(135deg, #ffe7d4, #ffdbe6); border: 1px solid var(--line); border-radius: 28px; padding: 16px 18px; }
+.streak { display: flex; align-items: center; gap: 10px; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 16px; }
+.streak > span:nth-child(2) { flex: 1; }
+.streak-icon { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,158,181,.18); color: var(--pink); }
+.task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.task-list li { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 20px; padding: 12px 14px; transition: background .2s; }
+.task-list li.done { background: rgba(255,185,138,.18); }
+.task-list li.done .grow { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--amber); }
+.task-check { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--on-accent); }
+.task-check.done { background: linear-gradient(135deg, var(--amber), var(--pink)); border-color: transparent; }
+.task-progress { font-size: 13px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
+.all-done { margin: 0; text-align: center; color: var(--pink); font-weight: 600; }
+.area-card { display: flex; flex-direction: column; gap: 12px; background: var(--surface); box-shadow: 0 6px 16px rgba(150,100,120,.12); border: 1px solid var(--line); border-radius: 28px; padding: 14px 16px; }
+.area-card-head { display: flex; align-items: center; gap: 12px; }
+.area-card-name { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px; }
+.tier-track { position: relative; height: 10px; border-radius: 5px; background: var(--line); margin: 4px 10px 18px; }
+.tier-fill { height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--amber), var(--pink)); }
+.tier-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); font-size: 10px; font-weight: 700; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.tier-dot.on { background: var(--amber); border-color: var(--amber); color: var(--on-accent); }
+.reward { color: var(--soft); }
+.reward svg { color: var(--pink); flex: none; }
+.reward-on { background: rgba(255,185,138,.18); border-color: var(--amber); color: var(--text); }
+.reward-on svg { color: var(--accent-text); }
+.empty-areas { background: var(--surface); border-radius: 24px; padding: 14px 16px; margin: 0; }
+.chip-tasks { color: var(--accent-text); }
+.area-head .medal { flex: none; }
+.area-head h2 { flex: 1; }
