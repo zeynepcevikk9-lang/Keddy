@@ -1,3 +1,5 @@
+import { accessoryById, svgDataUrl, type Worn } from './accessories';
+
 // Fotoğraf tarayıcıda küçültülür ve yeniden kodlanır: bu EXIF (GPS dahil) bilgisini de siler.
 export async function loadImage(src: Blob | string): Promise<HTMLImageElement> {
   const url = typeof src === 'string' ? src : URL.createObjectURL(src);
@@ -47,6 +49,18 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: numb
   const sw = w / s;
   const sh = h / s;
   ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
+}
+
+/** Aksesuarları fotoğraf karesine çizer (konumlar karenin yüzdesi, merkez noktası). */
+async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: number, y: number, side: number) {
+  for (const w of worn) {
+    const def = accessoryById(w.id);
+    if (!def) continue;
+    const im = await loadImage(svgDataUrl(def.svg));
+    const aw = (w.size / 100) * side;
+    const ah = aw * def.aspect;
+    ctx.drawImage(im, x + (w.x / 100) * side - aw / 2, y + (w.y / 100) * side - ah / 2, aw, ah);
+  }
 }
 
 const NAVY = '#4A3B63';
@@ -134,6 +148,7 @@ export async function renderShareCard(opts: {
   quote: string;
   badge: string;
   footer: string;
+  accessories?: Worn[];
 }): Promise<Blob> {
   const img = await loadImage(opts.photoUrl);
   const W = 1080, H = 1350;
@@ -158,6 +173,7 @@ export async function renderShareCard(opts: {
   ctx.roundRect(cardX, cardY, cardW, cardW, [62, 62, 0, 0]);
   ctx.clip();
   drawCover(ctx, img, cardX, cardY, cardW, cardW);
+  await drawAccessories(ctx, opts.accessories ?? [], cardX, cardY, cardW);
   ctx.restore();
 
   ctx.font = '600 34px Nunito, system-ui, sans-serif';

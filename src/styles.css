@@ -295,3 +295,23 @@ input, textarea { border-radius: 18px; }
 .chip-tasks { color: var(--accent-text); }
 .area-head .medal { flex: none; }
 .area-head h2 { flex: 1; }
+
+/* ---------- Aksesuarlar ---------- */
+.catcard-photo { overflow: hidden; }
+.catcard-photo.placing { cursor: crosshair; outline: 3px dashed var(--pink); outline-offset: -6px; }
+.acc { position: absolute; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(60,30,50,.25)); transition: left .15s, top .15s, width .15s; }
+.acc-active { animation: wiggle 1.2s ease-in-out infinite; }
+@keyframes wiggle { 0%,100% { transform: translate(-50%,-50%) rotate(-3deg); } 50% { transform: translate(-50%,-50%) rotate(3deg); } }
+.acc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.acc-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 22px; background: var(--surface); border: 2px solid var(--line); cursor: pointer; color: var(--text); }
+.acc-item img { width: 46px; height: 40px; object-fit: contain; }
+.acc-item.on { border-color: var(--amber); background: rgba(255,185,138,.18); }
+.acc-item.locked { cursor: default; opacity: .55; }
+.acc-item.locked img { filter: grayscale(1); opacity: .5; }
+.acc-name { font-size: 13px; font-weight: 700; }
+.acc-sub { font-size: 11px; color: var(--muted); }
+.acc-item.on .acc-sub { color: var(--accent-text); font-weight: 700; }
+.acc-edit { display: flex; flex-direction: column; gap: 8px; background: rgba(255,150,176,.1); border-radius: 20px; padding: 10px 12px; }
+.acc-edit p { margin: 0; }
+.acc-size { display: flex; align-items: center; gap: 10px; }
+.acc-size input { flex: 1; accent-color: var(--pink); }
