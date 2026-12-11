@@ -2,6 +2,8 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { Rays } from '../components/Art';
+import { AccessoryLayer, AccessoryPanel } from '../components/Accessories';
+import { loadWorn, moveWorn, resizeWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
 import { store } from '../data/store';
 import { type Comment, STATUS_TAGS, type StatusTag } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
@@ -115,11 +117,27 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const [stickerUrl, setStickerUrl] = useState('');
   const [stickerBlob, setStickerBlob] = useState<Blob | null>(null);
   const [err, setErr] = useState('');
+  const [wornAll, setWornAll] = useState<Worn[]>(() => loadWorn(id));
+  const [activeAcc, setActiveAcc] = useState<string | null>(null);
+  useEffect(() => {
+    setWornAll(loadWorn(id));
+    setActiveAcc(null);
+  }, [id]);
+  const updateWorn = (next: Worn[]) => {
+    setWornAll(next);
+    saveWorn(id, next);
+  };
 
   useEffect(() => setNick(nicknames[id] ?? ''), [nicknames, id]);
 
   if (!cat) return <div className="page"><p className="muted">…</p></div>;
 
+  const worn = visibleWorn(wornAll, level);
+  const placeAt = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!activeAcc) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    updateWorn(moveWorn(wornAll, activeAcc, ((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100));
+  };
   const quote = quoteForCat(cat.id, level)[lang];
   const displayName = (unlocks.nickname && nicknames[id]) || cat.name;
   const bondLabel = level > 0 ? t(`bond.${BOND_KEYS[level - 1]}` as TKey) : '';
@@ -135,6 +153,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         quote,
         badge: bondLabel,
         footer: 'Catstanbul',
+        accessories: worn,
       });
       await shareOrDownload(blob, `catstanbul-${cat.name}.png`, `${displayName} · Catstanbul`);
     } catch (e) {
@@ -168,7 +187,14 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
       )}
 
       <article className={`catcard ${unlocks.goldFrame ? 'gold' : ''}`}>
-        <div className="catcard-photo" style={myPhoto ? { backgroundImage: `url(${myPhoto})` } : undefined} role="img" aria-label={cat.name}>
+        <div
+          className={`catcard-photo ${activeAcc ? 'placing' : ''}`}
+          style={myPhoto ? { backgroundImage: `url(${myPhoto})` } : undefined}
+          role="img"
+          aria-label={cat.name}
+          onClick={placeAt}
+        >
+          <AccessoryLayer worn={worn} active={activeAcc} />
           {bondLabel && <span className="pill pill-navy">{bondLabel}</span>}
           <span className="pill pill-cream">{t('card.firstBy', { who: firstWho })}</span>
           <span className={`pill pill-status ${cat.sighterCount >= 2 ? 'ok' : ''}`}>
@@ -207,6 +233,15 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
           </div>
         </section>
       )}
+
+      <AccessoryPanel
+        level={level}
+        worn={worn}
+        active={activeAcc}
+        onToggle={(accId) => updateWorn(toggleWorn(wornAll, accId))}
+        onSelect={setActiveAcc}
+        onResize={(accId, size) => updateWorn(resizeWorn(wornAll, accId, size))}
+      />
 
       <section className="panel">
         <label className="field">
