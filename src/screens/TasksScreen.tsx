@@ -18,11 +18,11 @@ function Check({ done }: { done: boolean }) {
 }
 
 export function Medal({ tier, size = 40 }: { tier: string | null; size?: number }) {
-  const fill = tier === 'gold' ? '#FFD36E' : tier === 'silver' ? '#D9DCF2' : tier === 'bronze' ? '#E7A77A' : 'none';
+  const fill = tier === 'gold' ? '#FFD36E' : tier === 'silver' ? '#DCDDEB' : tier === 'bronze' ? '#E7A77A' : 'none';
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={`medal ${tier ?? 'none'}`}>
-      <circle cx="20" cy="20" r="17" fill={fill} fillOpacity={tier ? 1 : 0} stroke={tier ? fill : '#5B609A'} strokeWidth="2" strokeDasharray={tier ? undefined : '4 4'} />
-      <g fill={tier ? '#1E2146' : '#5B609A'}>
+      <circle cx="20" cy="20" r="17" fill={fill} fillOpacity={tier ? 1 : 0} stroke={tier ? fill : '#D9C6D2'} strokeWidth="2" strokeDasharray={tier ? undefined : '4 4'} />
+      <g fill={tier ? '#4A3048' : '#D9C6D2'}>
         <ellipse cx="20" cy="24" rx="5" ry="4.2" />
         <circle cx="13.5" cy="18" r="2" />
         <circle cx="17.5" cy="13.8" r="2" />

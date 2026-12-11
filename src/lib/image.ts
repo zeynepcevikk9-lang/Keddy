@@ -49,9 +49,9 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: numb
   ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
 }
 
-const NAVY = '#1E2146';
-const AMBER = '#FFC27A';
-const CREAM = '#FFF6E8';
+const NAVY = '#4A3B63';
+const AMBER = '#FFB98A';
+const CREAM = '#FFF7EE';
 
 /**
  * Çıkartma: 512×512 WebP, şeffaf arka plan, beyaz kenarlıklı yuvarlak kesilmiş kedi,
@@ -106,7 +106,7 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   lines.forEach((l, i) => ctx.fillText(l, 256, by + 38 + i * 28));
 
   // küçük işaret
-  ctx.font = '700 18px Fredoka, Inter, sans-serif';
+  ctx.font = '700 18px Fredoka, Nunito, sans-serif';
   const tag = 'Catstanbul';
   const tw = ctx.measureText(tag).width + 24;
   ctx.fillStyle = NAVY;
@@ -171,7 +171,7 @@ export async function renderShareCard(opts: {
   ctx.fillText(opts.badge, cardX + 56, cardY + 74);
 
   ctx.fillStyle = NAVY;
-  ctx.font = '700 78px Fredoka, Inter, sans-serif';
+  ctx.font = '700 78px Fredoka, Nunito, sans-serif';
   ctx.fillText(opts.name, cardX + 48, cardY + cardW + 100);
   ctx.font = '400 32px Nunito, system-ui, sans-serif';
   ctx.fillStyle = '#5A5844';
@@ -185,7 +185,7 @@ export async function renderShareCard(opts: {
     .forEach((l, i) => ctx.fillText(l, cardX + 48, cardY + cardW + 168 + i * 50));
 
   ctx.fillStyle = CREAM;
-  ctx.font = '700 36px Fredoka, Inter, sans-serif';
+  ctx.font = '700 36px Fredoka, Nunito, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(opts.footer, W / 2, H - 28);
   return canvasToBlob(c, 'image/png');

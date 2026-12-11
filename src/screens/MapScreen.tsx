@@ -19,9 +19,9 @@ const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = [
   { name: 'Kadıköy', lat: 40.9907, lng: 29.029 },
 ];
 
-const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#FFC27A" fill-opacity=".18"/><circle cx="22" cy="22" r="15" fill="#1E2146" stroke="#FFC27A" stroke-width="2"/><path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#FFC27A"/><rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#1E2146"/><rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#1E2146"/></svg>`;
-const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#7F8BBF" fill-opacity=".15"/><circle cx="22" cy="22" r="15" fill="#1E2146" stroke="#7A80C0" stroke-width="2"/><text x="22" y="28" text-anchor="middle" font-size="16" fill="#A9AED6" font-family="Inter">?</text></svg>`;
-const EYES_BIG = `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="none" stroke="#FFC27A" stroke-opacity=".35" stroke-width="1.5"/><circle cx="48" cy="48" r="38" fill="#FFC27A" fill-opacity=".2"/><circle cx="48" cy="48" r="26" fill="#1E2146" stroke="#FFC27A" stroke-width="3"/><path d="M30 48 Q38 36 46 48 Q38 58 30 48Z M50 48 Q58 36 66 48 Q58 58 50 48Z" fill="#FFC27A"/><rect x="36.5" y="42" width="2.4" height="12" rx="1.2" fill="#1E2146"/><rect x="56.5" y="42" width="2.4" height="12" rx="1.2" fill="#1E2146"/></svg>`;
+const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#FFB98A" fill-opacity=".18"/><circle cx="22" cy="22" r="15" fill="#4A3B63" stroke="#FFB98A" stroke-width="2"/><path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#FFB98A"/><rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#4A3B63"/><rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#4A3B63"/></svg>`;
+const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#C6B5D8" fill-opacity=".15"/><circle cx="22" cy="22" r="15" fill="#FFFFFF" stroke="#C6B5D8" stroke-width="2"/><text x="22" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#9A8DB0" font-family="Nunito">?</text></svg>`;
+const EYES_BIG = `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="none" stroke="#FFB98A" stroke-opacity=".35" stroke-width="1.5"/><circle cx="48" cy="48" r="38" fill="#FFB98A" fill-opacity=".2"/><circle cx="48" cy="48" r="26" fill="#4A3B63" stroke="#FFB98A" stroke-width="3"/><path d="M30 48 Q38 36 46 48 Q38 58 30 48Z M50 48 Q58 36 66 48 Q58 58 50 48Z" fill="#FFB98A"/><rect x="36.5" y="42" width="2.4" height="12" rx="1.2" fill="#4A3B63"/><rect x="56.5" y="42" width="2.4" height="12" rx="1.2" fill="#4A3B63"/></svg>`;
 
 function catIcon(known: boolean, selected: boolean) {
   if (selected)
@@ -47,7 +47,7 @@ function SelectedCat({ cat, known, me }: { cat: Cat; known: boolean; me: LatLng 
     <div className="sheet-cat">
       <div className="sheet-cat-row">
         <div className="avatar" style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
-          {!photo && <CatSilhouette size={34} body="#1E2146" eyes="#FFC27A" />}
+          {!photo && <CatSilhouette size={34} body="#4A3B63" eyes="#FFB98A" />}
         </div>
         <div className="grow">
           <div className="cat-title">
@@ -118,11 +118,17 @@ export function MapScreen() {
       [ISTANBUL_CENTER.lat, ISTANBUL_CENTER.lng],
       16,
     );
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      className: 'night-tiles',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
+    // Sade vektör harita: vapur hatları, raylar ve mekân simgeleri yok.
+    // Harita kütüphanesi ayrı parça olarak yüklenir; ilk açılış hızlı kalır.
+    Promise.all([import('@maplibre/maplibre-gl-leaflet'), import('../lib/mapStyle'), import('maplibre-gl/dist/maplibre-gl.css')]).then(
+      ([{ maplibreGL }, { SOFT_STYLE }]) => {
+        if (mapRef.current !== map) return;
+        maplibreGL({ style: SOFT_STYLE, attributionControl: false } as Parameters<typeof maplibreGL>[0]).addTo(map);
+      },
+    );
+    map.attributionControl.addAttribution(
+      '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+    );
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
@@ -152,7 +158,7 @@ export function MapScreen() {
     layer.clearLayers();
     for (const c of cats) {
       const isSel = selected?.id === c.id;
-      if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#FFC27A', weight: 1, opacity: 0.5, fillOpacity: 0.06 }).addTo(layer);
+      if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#FFB98A', weight: 1, opacity: 0.5, fillOpacity: 0.06 }).addTo(layer);
       L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : 0 })
         .on('click', (e) => {
           L.DomEvent.stopPropagation(e);
@@ -210,7 +216,7 @@ export function MapScreen() {
         ) : cats.length === 0 ? (
           <div className="sheet-empty">
             <div className="sheet-empty-art">
-              <CatSilhouette size={56} body="#1E2146" />
+              <CatSilhouette size={56} body="#4A3B63" />
             </div>
             <div>
               <div className="sheet-empty-title">{t('map.emptyTitle')}</div>
@@ -219,7 +225,7 @@ export function MapScreen() {
           </div>
         ) : null}
         <button className="btn btn-primary" onClick={() => navigate('/catch')}>
-          <CameraIcon color="#1E2146" /> {t('map.catch')}
+          <CameraIcon color="#4A3B63" /> {t('map.catch')}
         </button>
       </section>
     </div>
