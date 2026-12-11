@@ -38,3 +38,6 @@ export function CatEyesLogo({ size = 34 }: { size?: number }) {
     </svg>
   );
 }
+export const PawIcon = ({ size = 24, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><ellipse cx="12" cy="16" rx="4.5" ry="3.8" /><circle cx="6" cy="10.5" r="1.8" /><circle cx="9.5" cy="6.5" r="1.8" /><circle cx="14.5" cy="6.5" r="1.8" /><circle cx="18" cy="10.5" r="1.8" /></svg>
+);

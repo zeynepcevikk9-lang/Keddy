@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
 import { Header } from '../components/Header';
-import { CameraIcon } from '../components/Icons';
+import { CameraIcon, PawIcon } from '../components/Icons';
 import type { Cat } from '../data/types';
+import { useDailyTasks } from '../hooks';
 import { useT } from '../i18n';
 import { distanceMeters, getCurrentPosition, ISTANBUL_CENTER, type LatLng } from '../lib/geo';
 
@@ -83,6 +84,7 @@ export function MapScreen() {
   const [selected, setSelected] = useState<Cat | null>(null);
   const [me, setMe] = useState<LatLng | null>(null);
   const [activeArea, setActiveArea] = useState('Galata');
+  const { tasks } = useDailyTasks();
 
   const mine = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
 
@@ -175,6 +177,9 @@ export function MapScreen() {
       <div className="map-overlay-top">
         <Header />
         <div className="chips">
+          <a className="chip chip-tasks" href="#/tasks">
+            <PawIcon size={16} /> {t('tasks.mapChip', { done: tasks.filter((x) => x.done).length, total: tasks.length })}
+          </a>
           {areas.map((a) => (
             <button
               key={a.name}

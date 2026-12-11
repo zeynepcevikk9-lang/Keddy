@@ -11,6 +11,7 @@ import { CatScreen } from './screens/CatScreen';
 import { CollectionScreen } from './screens/CollectionScreen';
 import { HelpScreen } from './screens/HelpScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { TasksScreen } from './screens/TasksScreen';
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(detectLang);
@@ -67,6 +68,9 @@ export default function App() {
         break;
       case 'collection':
         screen = <CollectionScreen />;
+        break;
+      case 'tasks':
+        screen = <TasksScreen />;
         break;
       case 'help':
         screen = <HelpScreen />;
