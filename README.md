@@ -1,3 +1,81 @@
 # Catstanbul
 
-İstanbul sokak kedilerini bulup topladığın bir web uygulaması (PWA).
+İstanbul sokak kedilerini bul, fotoğrafla, kedinin repliğini oku, kartını koleksiyonuna ekle, arkadaşına gönder.
+Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (PWA). Türkçe ve İngilizce.
+
+## İlk sürümde olanlar
+
+| Özellik | Durum |
+|---|---|
+| Harita (OpenStreetMap + Leaflet, gece teması), kedi işaretleri, semt seçici | ✓ |
+| Kedi yakalama: fotoğraf, ad, semt, yaklaşık konum | ✓ |
+| Ortak kedi kimliği: yakındaki bilinen kediler önerilir, kullanıcı "bu o" diye eşleştirir | ✓ |
+| "İlk keşfeden", "Ön keşif" → ikinci kişi görünce "Doğrulandı" | ✓ |
+| Replik havuzu (TR/EN, önceden yazılmış; seviye 5'te yeni replikler) | ✓ |
+| Bağ seviyesi (Tanıştık → Efsane), kullanıcı seviyesi ve puan | ✓ |
+| Takma ad (bağ seviyesi 2'de açılır, yalnızca kullanıcıda görünür) | ✓ |
+| Yorum + hızlı durum etiketleri (yalnızca metin; yalnızca kediyi görenler okur/yazar) | ✓ (sunucu gerekli) |
+| Misafir mod, e-posta bağlantısıyla giriş, Google ile giriş | ✓ (sunucu gerekli) |
+| Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
+| Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
+
+Sonraya bırakılanlar: kedi saati, bildirimler, Wrapped, takımlar, fotoğraflı yorum, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
+
+## Çalıştırma
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # birim testleri
+npm run build    # dist/ klasörüne üretim derlemesi
+```
+
+`.env` dosyası yoksa uygulama **yerel deneme modunda** çalışır: her şey yalnızca o cihazda saklanır, ortak kedi kimliği ve yorumlar kapalıdır. Tasarımı ve akışı denemek için yeterlidir.
+
+## Sunucu (Supabase) kurulumu
+
+1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
+2. **SQL Editor**'e `supabase/migrations/0001_init.sql` dosyasını yapıştırıp çalıştırın.
+3. **Authentication** ayarlarında:
+   - Anonim girişi açın (misafir mod bununla çalışır).
+   - E-posta sağlayıcısını açın.
+   - Google sağlayıcısını açın (Google Cloud'da OAuth istemcisi gerekir).
+   - "Manual linking" seçeneğini açın: misafir hesabını Google hesabına bağlarken kartlar korunur.
+   - Site URL ve yönlendirme adreslerine yayın adresini ekleyin (ör. `https://zeynepcevikk9-lang.github.io/Keddy/`).
+4. `.env.example` dosyasını `.env` olarak kopyalayın, `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` değerlerini girin.
+
+Şemada neler var:
+- Konumlar sunucuda da ~150 m'lik hücre merkezine yuvarlanır; tam nokta hiçbir yerde saklanmaz.
+- Kediler yalnızca İstanbul il sınırları içinde (kaba kutu) eklenebilir.
+- Görmeleri yalnızca sahibi görür. Yorumları yalnızca o kediyi görmüş kişiler okur; yazmak için misafir değil, hesaplı olmak gerekir.
+- Fotoğraflar tarayıcıda küçültülüp yeniden kodlanır (EXIF/GPS bilgisi silinir), en çok 2 MB.
+
+## Yayın (GitHub Pages)
+
+`.github/workflows/ci.yml` her PR'da test ve derleme yapar, `main`'e her birleştirmede siteyi yayınlar.
+
+1. Repo **Settings → Pages → Source: GitHub Actions** seçin.
+2. Sunucuyu bağlamak için **Settings → Secrets and variables → Actions → Variables** bölümüne `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` ekleyin. (Anon anahtar tarayıcıya zaten gider; gizli değildir. Asıl koruma veritabanı kurallarıdır.)
+
+Adres: `https://zeynepcevikk9-lang.github.io/Keddy/`
+
+## Yayından önce yapılacaklar
+
+- **Yardım ekranı:** `src/data/help.ts` içindeki hiçbir numara/saat doğrulanmadı. Her giriş resmî kaynaktan kontrol edilip `verified: true`, `source`, `checkedAt` eklenmeden "Ara" düğmesi görünmez.
+- **WhatsApp çıkartma biçimi:** 512×512 WebP, 100 KB altı olarak üretiliyor; güncel kuralı resmî belgeden doğrulayın.
+- **Arka plan silme:** şimdilik fotoğraf yuvarlak kesiliyor. Tarayıcıda çalışan arka plan silme kütüphanelerinin ve modellerinin lisansı ticari kullanıma uygun mu, seçmeden önce kontrol edilmeli.
+- **KVKK:** fotoğraf saklama süresi ve aydınlatma metni.
+- **OpenStreetMap karo kullanımı:** kullanıcı sayısı artınca OSM'nin kullanım kuralı gereği başka bir karo sağlayıcısına geçmek gerekebilir.
+- **Apple ile giriş:** mağaza uygulaması yapılırsa gerekebilir; PWA için şimdilik yok.
+
+## Klasörler
+
+```
+src/
+  data/       depo katmanı (yerel deneme + Supabase), yardım listesi
+  lib/        konum yuvarlama, seviye/puan, replikler, görsel ve çıkartma üretimi
+  screens/    Harita, Yakala, Kart, Koleksiyon, Yardım, Profil
+  i18n.ts     Türkçe/İngilizce metinler
+supabase/migrations/  veritabanı şeması ve erişim kuralları
+tests/        birim testleri
+```
