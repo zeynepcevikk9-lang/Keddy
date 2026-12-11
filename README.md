@@ -7,7 +7,7 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 
 | Özellik | Durum |
 |---|---|
-| Harita (OpenStreetMap + Leaflet, gece teması), kedi işaretleri, semt seçici | ✓ |
+| Harita (Leaflet + OpenFreeMap vektör karoları, sade pastel stil: vapur hatları, raylar ve simgeler yok), kedi işaretleri, semt seçici | ✓ |
 | Kedi yakalama: fotoğraf, ad, semt, yaklaşık konum | ✓ |
 | Ortak kedi kimliği: yakındaki bilinen kediler önerilir, kullanıcı "bu o" diye eşleştirir | ✓ |
 | "İlk keşfeden", "Ön keşif" → ikinci kişi görünce "Doğrulandı" | ✓ |
@@ -65,7 +65,7 @@ Adres: `https://zeynepcevikk9-lang.github.io/Keddy/`
 - **WhatsApp çıkartma biçimi:** 512×512 WebP, 100 KB altı olarak üretiliyor; güncel kuralı resmî belgeden doğrulayın.
 - **Arka plan silme:** şimdilik fotoğraf yuvarlak kesiliyor. Tarayıcıda çalışan arka plan silme kütüphanelerinin ve modellerinin lisansı ticari kullanıma uygun mu, seçmeden önce kontrol edilmeli.
 - **KVKK:** fotoğraf saklama süresi ve aydınlatma metni.
-- **OpenStreetMap karo kullanımı:** kullanıcı sayısı artınca OSM'nin kullanım kuralı gereği başka bir karo sağlayıcısına geçmek gerekebilir.
+- **Harita karoları:** OpenFreeMap (ücretsiz, anahtarsız, ticari kullanım serbest). Stil: `src/lib/mapStyle.ts`.
 - **Apple ile giriş:** mağaza uygulaması yapılırsa gerekebilir; PWA için şimdilik yok.
 
 ## Klasörler
