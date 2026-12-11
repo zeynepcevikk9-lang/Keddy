@@ -4,6 +4,7 @@ import { store } from './data/store';
 import type { Cat, Session, Sighting } from './data/types';
 import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
+import { Skyline } from './components/Art';
 import { MapScreen } from './screens/MapScreen';
 import { CatchScreen } from './screens/CatchScreen';
 import { CatScreen } from './screens/CatScreen';
@@ -80,6 +81,8 @@ export default function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang }}>
+      <Skyline />
+      <div className="app-frame">
       {data ? (
         <AppCtx.Provider value={data}>
           <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
@@ -92,6 +95,7 @@ export default function App() {
           {error && <p className="error">{translate(lang, 'common.error', { msg: error })}</p>}
         </div>
       )}
+      </div>
     </LangContext.Provider>
   );
 }

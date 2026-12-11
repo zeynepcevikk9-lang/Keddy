@@ -41,7 +41,7 @@ export function useRoute(): string[] {
   useEffect(() => {
     const on = () => {
       setRoute(parse());
-      window.scrollTo(0, 0);
+      document.querySelector('.app-frame')?.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);

@@ -1,22 +1,76 @@
 import L from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { navigate, useApp } from '../AppContext';
+import { navigate, useApp, usePhoto } from '../AppContext';
+import { CatSilhouette } from '../components/Art';
 import { Header } from '../components/Header';
 import { CameraIcon } from '../components/Icons';
 import type { Cat } from '../data/types';
 import { useT } from '../i18n';
-import { ISTANBUL_CENTER } from '../lib/geo';
+import { distanceMeters, getCurrentPosition, ISTANBUL_CENTER, type LatLng } from '../lib/geo';
 
-const EYES_KNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#FFB547" fill-opacity=".18"/><circle cx="22" cy="22" r="15" fill="#0D1128" stroke="#FFB547" stroke-width="2"/><path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#FFB547"/><rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#0D1128"/><rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#0D1128"/></svg>`;
+// Başlangıç semtleri (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
+const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = [
+  { name: 'Galata', lat: 41.0256, lng: 28.9742 },
+  { name: 'Karaköy', lat: 41.0242, lng: 28.9775 },
+  { name: 'Cihangir', lat: 41.0318, lng: 28.9829 },
+  { name: 'Balat', lat: 41.0294, lng: 28.9487 },
+  { name: 'Moda', lat: 40.9836, lng: 29.0257 },
+  { name: 'Kadıköy', lat: 40.9907, lng: 29.029 },
+];
+
+const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#FFB547" fill-opacity=".18"/><circle cx="22" cy="22" r="15" fill="#0D1128" stroke="#FFB547" stroke-width="2"/><path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#FFB547"/><rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#0D1128"/><rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#0D1128"/></svg>`;
 const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#7F8BBF" fill-opacity=".15"/><circle cx="22" cy="22" r="15" fill="#0D1128" stroke="#5E6AA0" stroke-width="2"/><text x="22" y="28" text-anchor="middle" font-size="16" fill="#9AA3C7" font-family="Inter">?</text></svg>`;
+const EYES_BIG = `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="none" stroke="#FFB547" stroke-opacity=".35" stroke-width="1.5"/><circle cx="48" cy="48" r="38" fill="#FFB547" fill-opacity=".2"/><circle cx="48" cy="48" r="26" fill="#0D1128" stroke="#FFB547" stroke-width="3"/><path d="M30 48 Q38 36 46 48 Q38 58 30 48Z M50 48 Q58 36 66 48 Q58 58 50 48Z" fill="#FFB547"/><rect x="36.5" y="42" width="2.4" height="12" rx="1.2" fill="#0D1128"/><rect x="56.5" y="42" width="2.4" height="12" rx="1.2" fill="#0D1128"/></svg>`;
 
-function icon(known: boolean, selected: boolean) {
+function catIcon(known: boolean, selected: boolean) {
+  if (selected)
+    return L.divIcon({ className: 'cat-marker selected', html: EYES_BIG, iconSize: [96, 96], iconAnchor: [48, 48] });
   return L.divIcon({
-    className: `cat-marker${selected ? ' selected' : ''}`,
+    className: `cat-marker${known ? ' known' : ''}`,
     html: known ? EYES_KNOWN : EYES_UNKNOWN,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
   });
+}
+const youIcon = L.divIcon({ className: 'you-marker', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
+
+function formatDistance(m: number) {
+  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+}
+
+function SelectedCat({ cat, known, me }: { cat: Cat; known: boolean; me: LatLng | null }) {
+  const t = useT();
+  const photo = usePhoto(cat.photoPath);
+  const verified = cat.sighterCount >= 2;
+  return (
+    <div className="sheet-cat">
+      <div className="sheet-cat-row">
+        <div className="avatar" style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
+          {!photo && <CatSilhouette size={34} body="#0D1128" eyes="#FFB547" />}
+        </div>
+        <div className="grow">
+          <div className="cat-title">
+            {cat.name}
+            <span className={`badge ${verified ? 'badge-ok' : ''}`}>{verified ? t('map.verified') : t('map.unverified')}</span>
+          </div>
+          <div className="muted small">
+            {[cat.area, t('map.seenBy', { n: cat.sighterCount })].filter(Boolean).join(' · ')}
+          </div>
+        </div>
+        {me && (
+          <div className="dist">
+            <div className="dist-num">{formatDistance(distanceMeters(me, cat))}</div>
+          </div>
+        )}
+      </div>
+      <p className="muted tiny">{t('map.approx')}</p>
+      {known && (
+        <a className="btn btn-ghost" href={`#/cat/${cat.id}`}>
+          {t('map.open')}
+        </a>
+      )}
+    </div>
+  );
 }
 
 export function MapScreen() {
@@ -25,33 +79,42 @@ export function MapScreen() {
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const youRef = useRef<L.Marker | null>(null);
   const [selected, setSelected] = useState<Cat | null>(null);
+  const [me, setMe] = useState<LatLng | null>(null);
+  const [activeArea, setActiveArea] = useState('Galata');
 
   const mine = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
 
   const areas = useMemo(() => {
-    const m = new Map<string, { total: number; mine: number; lat: number; lng: number }>();
+    const counts = new Map<string, { total: number; mine: number }>();
     for (const c of cats) {
-      const key = c.area || '—';
-      const a = m.get(key) ?? { total: 0, mine: 0, lat: 0, lng: 0 };
+      const a = counts.get(c.area) ?? { total: 0, mine: 0 };
       a.total++;
       if (mine.has(c.id)) a.mine++;
-      a.lat += c.lat;
-      a.lng += c.lng;
-      m.set(key, a);
+      counts.set(c.area, a);
     }
-    return [...m.entries()]
-      .map(([name, a]) => ({ name, ...a, lat: a.lat / a.total, lng: a.lng / a.total }))
-      .filter((a) => a.name !== '—')
-      .sort((x, y) => y.total - x.total)
-      .slice(0, 6);
+    const known = NEIGHBORHOODS.map((n) => ({ ...n, ...(counts.get(n.name) ?? { total: 0, mine: 0 }) }));
+    // kullanıcıların eklediği diğer semtler
+    const extra = [...counts.entries()]
+      .filter(([name]) => name && !NEIGHBORHOODS.some((n) => n.name === name))
+      .map(([name, cnt]) => {
+        const list = cats.filter((c) => c.area === name);
+        return {
+          name,
+          lat: list.reduce((s, c) => s + c.lat, 0) / list.length,
+          lng: list.reduce((s, c) => s + c.lng, 0) / list.length,
+          ...cnt,
+        };
+      });
+    return [...known, ...extra];
   }, [cats, mine]);
 
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
     const map = L.map(mapEl.current, { zoomControl: false, attributionControl: true }).setView(
       [ISTANBUL_CENTER.lat, ISTANBUL_CENTER.lng],
-      15,
+      16,
     );
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -61,6 +124,13 @@ export function MapScreen() {
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
+    // Konum izni daha önce verildiyse sessizce konumu göster (izin sormaz).
+    navigator.permissions
+      ?.query({ name: 'geolocation' as PermissionName })
+      .then((p) => {
+        if (p.state === 'granted') getCurrentPosition().then(setMe).catch(() => {});
+      })
+      .catch(() => {});
     return () => {
       map.remove();
       mapRef.current = null;
@@ -68,16 +138,20 @@ export function MapScreen() {
   }, []);
 
   useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !me) return;
+    if (!youRef.current) youRef.current = L.marker([me.lat, me.lng], { icon: youIcon, interactive: false, title: t('map.you') }).addTo(map);
+    else youRef.current.setLatLng([me.lat, me.lng]);
+  }, [me, t]);
+
+  useEffect(() => {
     const layer = layerRef.current;
     if (!layer) return;
     layer.clearLayers();
     for (const c of cats) {
-      const known = mine.has(c.id);
       const isSel = selected?.id === c.id;
-      if (isSel) {
-        L.circle([c.lat, c.lng], { radius: 120, color: '#FFB547', weight: 1, fillOpacity: 0.08 }).addTo(layer);
-      }
-      L.marker([c.lat, c.lng], { icon: icon(known, isSel), title: c.name, keyboard: true })
+      if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#FFB547', weight: 1, opacity: 0.5, fillOpacity: 0.06 }).addTo(layer);
+      L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : 0 })
         .on('click', (e) => {
           L.DomEvent.stopPropagation(e);
           setSelected(c);
@@ -86,55 +160,59 @@ export function MapScreen() {
     }
   }, [cats, mine, selected]);
 
+  const locate = () =>
+    getCurrentPosition()
+      .then((p) => {
+        setMe(p);
+        mapRef.current?.flyTo([p.lat, p.lng], 17);
+      })
+      .catch(() => {});
+
   return (
     <div className="map-screen">
       <div ref={mapEl} className="map" role="application" aria-label={t('nav.map')} />
+      <div className="map-vignette" aria-hidden="true" />
       <div className="map-overlay-top">
         <Header />
-        {areas.length > 0 && (
-          <div className="chips">
-            {areas.map((a, i) => (
-              <button
-                key={a.name}
-                className={`chip ${i === 0 ? 'chip-amber' : ''}`}
-                onClick={() => mapRef.current?.flyTo([a.lat, a.lng], 16)}
-              >
-                {a.name} {a.mine}/{a.total}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="chips">
+          {areas.map((a) => (
+            <button
+              key={a.name}
+              className={`chip ${activeArea === a.name ? 'chip-amber' : ''}`}
+              aria-pressed={activeArea === a.name}
+              onClick={() => {
+                setActiveArea(a.name);
+                setSelected(null);
+                mapRef.current?.flyTo([a.lat, a.lng], 16);
+              }}
+            >
+              {a.name}
+              {a.total > 0 && <span className="chip-count">{a.mine}/{a.total}</span>}
+            </button>
+          ))}
+        </div>
       </div>
+      <button className="fab-locate" onClick={locate} aria-label={t('map.locateMe')} title={t('map.locateMe')}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        </svg>
+      </button>
       <section className="sheet" aria-live="polite">
         <div className="sheet-handle" />
         {selected ? (
-          <div className="sheet-cat">
-            <div className="sheet-cat-row">
-              <div className="avatar-dot" aria-hidden="true">
-                <svg width="40" height="46" viewBox="0 0 100 120"><polygon points="34,30 36,8 50,22" fill="#0D1128" /><polygon points="66,30 64,8 50,22" fill="#0D1128" /><circle cx="50" cy="42" r="22" fill="#0D1128" /><ellipse cx="50" cy="90" rx="28" ry="30" fill="#0D1128" /></svg>
-              </div>
-              <div className="grow">
-                <div className="cat-title">
-                  {selected.name}
-                  <span className={`badge ${selected.sighterCount >= 2 ? 'badge-ok' : ''}`}>
-                    {selected.sighterCount >= 2 ? t('map.verified') : t('map.unverified')}
-                  </span>
-                </div>
-                <div className="muted">
-                  {[selected.area, t('map.seenBy', { n: selected.sighterCount })].filter(Boolean).join(' · ')}
-                </div>
-              </div>
+          <SelectedCat cat={selected} known={mine.has(selected.id)} me={me} />
+        ) : cats.length === 0 ? (
+          <div className="sheet-empty">
+            <div className="sheet-empty-art">
+              <CatSilhouette size={56} body="#0D1128" />
             </div>
-            <p className="muted small">{t('map.approx')}</p>
-            {mine.has(selected.id) && (
-              <a className="btn btn-ghost" href={`#/cat/${selected.id}`}>
-                {t('map.open')}
-              </a>
-            )}
+            <div>
+              <div className="sheet-empty-title">{t('map.emptyTitle')}</div>
+              <p className="muted small">{t('map.emptyBody')}</p>
+            </div>
           </div>
-        ) : (
-          cats.length === 0 && <p className="muted center">{t('map.empty')}</p>
-        )}
+        ) : null}
         <button className="btn btn-primary" onClick={() => navigate('/catch')}>
           <CameraIcon color="#0D1128" /> {t('map.catch')}
         </button>

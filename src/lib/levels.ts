@@ -87,3 +87,8 @@ export function unlocksFor(level: number) {
     goldFrame: level >= 6,
   };
 }
+
+/** Sayısal seviye n için gereken en düşük puan. */
+export function xpForLevel(n: number): number {
+  return 20 * (n - 1) ** 2;
+}

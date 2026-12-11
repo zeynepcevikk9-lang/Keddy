@@ -9,6 +9,20 @@ const tr = {
   'nav.help': 'Yardım',
   'nav.profile': 'Profil',
   'map.catch': 'Yakalamaya başla',
+  'map.emptyTitle': 'İlk kediyi sen bul',
+  'map.emptyBody': 'Sokakta bir kedi gördüğünde fotoğrafını çek. Kartı oluşur, haritaya yaklaşık yeriyle düşer.',
+  'map.locateMe': 'Konumuma git',
+  'map.you': 'Sen',
+  'catch.close': 'Kapat',
+  'catch.flashOff': 'Flaş kapalı',
+  'catch.hint': 'Biraz yaklaş, kedi kadrajı doldursun',
+  'catch.gallery': 'Galeriden seç',
+  'catch.shutter': 'Fotoğraf çek',
+  'collection.levelTo': 'Seviye {n}\u2019e {xp} puan kaldı',
+  'collection.locked': '{area}\u2019da bir kedi',
+  'collection.reward': 'Semti tamamlayınca çıkartma paketi açılacak',
+  'collection.soon': 'Yakında',
+  'collection.emptyTitle': 'Koleksiyonun boş',
   'map.empty': 'Bu bölgede henüz kedi yok. İlk keşfeden sen ol.',
   'map.approx': 'Kediler yaklaşık bir alan içinde gösterilir.',
   'map.unverified': 'Ön keşif',
@@ -118,6 +132,20 @@ const en: Dict = {
   'nav.help': 'Help',
   'nav.profile': 'Profile',
   'map.catch': 'Start catching',
+  'map.emptyTitle': 'Find the first cat',
+  'map.emptyBody': 'Spot a cat on the street and take its photo. Its card is created and it appears on the map in an approximate area.',
+  'map.locateMe': 'Go to my location',
+  'map.you': 'You',
+  'catch.close': 'Close',
+  'catch.flashOff': 'Flash off',
+  'catch.hint': 'Get a little closer so the cat fills the frame',
+  'catch.gallery': 'Choose from gallery',
+  'catch.shutter': 'Take photo',
+  'collection.levelTo': '{xp} points to level {n}',
+  'collection.locked': 'A cat in {area}',
+  'collection.reward': 'Complete the neighborhood to unlock a sticker pack',
+  'collection.soon': 'Soon',
+  'collection.emptyTitle': 'Your collection is empty',
   'map.empty': 'No cats here yet. Be the first to discover one.',
   'map.approx': 'Cats are shown within an approximate area.',
   'map.unverified': 'Preliminary',
@@ -230,7 +258,7 @@ export function translate(lang: Lang, key: TKey, vars?: Record<string, string | 
 export function detectLang(): Lang {
   const saved = localStorage.getItem('catstanbul.lang');
   if (saved === 'tr' || saved === 'en') return saved;
-  return navigator.language?.toLowerCase().startsWith('tr') ? 'tr' : 'en';
+  return 'tr'; // İstanbul uygulaması: varsayılan Türkçe, Profil'den İngilizceye geçilir
 }
 
 export const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
