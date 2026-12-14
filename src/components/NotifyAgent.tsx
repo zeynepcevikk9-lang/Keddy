@@ -1,0 +1,215 @@
+import { get as idbGet, set as idbSet } from 'idb-keyval';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useApp } from '../AppContext';
+import { useDailyTasks } from '../hooks';
+import { LangContext, type TKey, translate, useT } from '../i18n';
+import { localDayKey, TASKS_PER_DAY } from '../lib/tasks';
+import {
+  geoPermission,
+  loadLog,
+  loadPrefs,
+  markNearby,
+  type NotifyPrefs,
+  permissionView,
+  pickNearby,
+  registerPeriodicReminder,
+  reminderDue,
+  type ReminderState,
+  reminderText,
+  roughDistance,
+  saveLog,
+  showNotification,
+  SW_STATE_KEY,
+} from '../lib/notify';
+import { inPeriod, monthKey, monthlyRecapDue, periodFor } from '../lib/wrapped';
+import './notify.css';
+
+type Banner = { title: string; body: string; href: string };
+
+export function usePrefs(): NotifyPrefs {
+  const [prefs, setPrefs] = useState(loadPrefs);
+  useEffect(() => {
+    const on = () => setPrefs(loadPrefs());
+    window.addEventListener('catstanbul:notify-prefs', on);
+    window.addEventListener('storage', on);
+    return () => {
+      window.removeEventListener('catstanbul:notify-prefs', on);
+      window.removeEventListener('storage', on);
+    };
+  }, []);
+  return prefs;
+}
+
+/**
+ * Arka planda çalışan bildirim ajanı: seri hatırlatmasını zamanlar, yakındaki kedileri izler.
+ * Sayfa görünürken bildirim yerine uygulama içi bir şerit gösterir.
+ */
+export function NotifyAgent({ route }: { route: string }) {
+  const t = useT();
+  const { cats, sightings } = useApp();
+  const { day, tasks, streak } = useDailyTasks();
+  const prefs = usePrefs();
+  const [banner, setBanner] = useState<Banner | null>(null);
+  const granted = permissionView() === 'granted';
+  const active = prefs.enabled && granted;
+  const stateRef = useRef<ReminderState | null>(null);
+  const routeRef = useRef(route);
+  routeRef.current = route;
+
+  // Hatırlatma durumunu hazırla ve service worker için IndexedDB'ye yaz.
+  const left = tasks.filter((x) => !x.done).length;
+  const allDone = left === 0;
+  const { lang } = useContext(LangContext);
+  useEffect(() => {
+    let alive = true;
+    const t = (k: TKey, v?: Record<string, string | number>) => translate(lang, k, v);
+    const today = allDone
+      ? { title: t('notify.tasksTitle'), body: '' }
+      : streak > 0
+        ? { title: t('notify.streakTitle'), body: t('notify.streakBody', { n: streak, left }) }
+        : { title: t('notify.tasksTitle'), body: t('notify.tasksBody', { left }) };
+    const next =
+      allDone && streak > 0
+        ? { title: t('notify.streakTitle'), body: t('notify.streakBody', { n: streak, left: TASKS_PER_DAY }) }
+        : { title: t('notify.tasksTitle'), body: t('notify.tasksBody', { left: TASKS_PER_DAY }) };
+    idbGet<ReminderState>(SW_STATE_KEY)
+      .catch(() => undefined)
+      .then((prev) => {
+        if (!alive) return;
+        const s: ReminderState = {
+          enabled: active && prefs.streak,
+          hour: prefs.reminderHour,
+          quiet: prefs.quiet,
+          day,
+          allDone,
+          left,
+          streak,
+          lastSentDay: prev?.lastSentDay ?? stateRef.current?.lastSentDay ?? null,
+          today,
+          next,
+        };
+        stateRef.current = s;
+        idbSet(SW_STATE_KEY, s).catch(() => {});
+      });
+    return () => {
+      alive = false;
+    };
+  }, [active, prefs.streak, prefs.reminderHour, prefs.quiet, day, allDone, left, streak, lang]);
+
+  useEffect(() => {
+    registerPeriodicReminder(active && prefs.streak);
+  }, [active, prefs.streak]);
+
+  const deliver = useCallback(async (b: Banner, tag: string) => {
+    if (document.visibilityState === 'visible') {
+      if (routeRef.current !== 'catch') setBanner(b);
+      return;
+    }
+    await showNotification(b.title, b.body, b.href, tag);
+  }, []);
+
+  // Seri hatırlatması: dakikada bir kontrol (uygulama açıkken).
+  useEffect(() => {
+    if (!active || !prefs.streak) return;
+    const check = () => {
+      const s = stateRef.current;
+      const now = new Date();
+      const today = localDayKey(now);
+      if (!s || !reminderDue(s, now, today)) return;
+      const text = reminderText(s, today);
+      const next = { ...s, lastSentDay: today };
+      stateRef.current = next;
+      idbSet(SW_STATE_KEY, next).catch(() => {});
+      deliver({ ...text, href: '#/tasks' }, 'streak');
+    };
+    const first = window.setTimeout(check, 4000);
+    const id = window.setInterval(check, 60_000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, [active, prefs.streak, deliver]);
+
+  // Yakındaki kediler: konum izni zaten verildiyse konumu izler. İzin burada istenmez.
+  const seenToday = useMemo(
+    () => new Set(sightings.filter((s) => localDayKey(new Date(s.createdAt)) === day).map((s) => s.catId)),
+    [sightings, day],
+  );
+  const seenEver = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
+  const nearbyRef = useRef({ cats, seenToday, seenEver, quiet: prefs.quiet, t });
+  nearbyRef.current = { cats, seenToday, seenEver, quiet: prefs.quiet, t };
+
+  useEffect(() => {
+    if (!active || !prefs.nearby || !('geolocation' in navigator)) return;
+    let watch: number | null = null;
+    let alive = true;
+    geoPermission().then((st) => {
+      if (!alive || st !== 'granted') return;
+      watch = navigator.geolocation.watchPosition(
+        (p) => {
+          const { cats: list, seenToday: seen, seenEver: ever, quiet, t: tr } = nearbyRef.current;
+          const now = new Date();
+          const today = localDayKey(now);
+          const hit = pickNearby({ lat: p.coords.latitude, lng: p.coords.longitude }, list, seen, loadLog(), now, today, quiet);
+          if (!hit) return;
+          saveLog(markNearby(loadLog(), hit.cat.id, now, today));
+          const dist = roughDistance(hit.distance);
+          const known = ever.has(hit.cat.id);
+          deliver(
+            {
+              title: tr('notify.nearbyTitle'),
+              body: known ? tr('notify.nearbyKnown', { name: hit.cat.name, dist }) : tr('notify.nearbyUnknown', { dist }),
+              href: known ? `#/cat/${hit.cat.id}` : `#/map`,
+            },
+            'nearby',
+          );
+        },
+        () => {},
+        { enableHighAccuracy: false, maximumAge: 60_000, timeout: 30_000 },
+      );
+    });
+    return () => {
+      alive = false;
+      if (watch !== null) navigator.geolocation.clearWatch(watch);
+    };
+  }, [active, prefs.nearby, deliver]);
+
+  // Aylık özet: ayın ilk haftasında bir kez (uygulama içi şerit ya da bildirim).
+  useEffect(() => {
+    if (!prefs.monthly) return;
+    const now = new Date();
+    const last = periodFor('lastMonth', now);
+    const n = new Set(sightings.filter((s) => inPeriod(s.createdAt, last)).map((s) => s.catId)).size;
+    const KEY = 'catstanbul.wrapped.notified';
+    if (!monthlyRecapDue(now, n, localStorage.getItem(KEY))) return;
+    const id = window.setTimeout(() => {
+      localStorage.setItem(KEY, monthKey(now));
+      const month = last.start.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { month: 'long' });
+      const tr = (k: TKey, v?: Record<string, string | number>) => translate(lang, k, v);
+      deliver({ title: tr('wrapped.notifyTitle', { month }), body: tr('wrapped.notifyBody', { n }), href: '#/wrapped/lastMonth' }, 'monthly');
+    }, 2500);
+    return () => window.clearTimeout(id);
+  }, [prefs.monthly, sightings, day, lang, deliver]);
+
+  useEffect(() => {
+    if (!banner) return;
+    const id = window.setTimeout(() => setBanner(null), 12_000);
+    return () => window.clearTimeout(id);
+  }, [banner]);
+
+  if (!banner || route === 'catch') return null;
+  return (
+    <div className="notify-banner" role="status" aria-live="polite">
+      <div className="grow">
+        <div className="notify-banner-title">{banner.title}</div>
+        {banner.body && <div className="small">{banner.body}</div>}
+      </div>
+      <a className="btn btn-primary btn-small" href={banner.href} onClick={() => setBanner(null)}>
+        {t('notify.open')}
+      </a>
+      <button className="iconbtn notify-x" onClick={() => setBanner(null)} aria-label={t('notify.dismiss')}>
+        ×
+      </button>
+    </div>
+  );
+}

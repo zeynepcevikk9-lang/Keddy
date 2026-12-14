@@ -13,6 +13,9 @@ import { CollectionScreen } from './screens/CollectionScreen';
 import { HelpScreen } from './screens/HelpScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { TasksScreen } from './screens/TasksScreen';
+import { NotificationsScreen } from './screens/NotificationsScreen';
+import { WrappedScreen } from './screens/WrappedScreen';
+import { NotifyAgent } from './components/NotifyAgent';
 import { hideIntro } from './lib/intro';
 
 export default function App() {
@@ -86,6 +89,12 @@ export default function App() {
       case 'profile':
         screen = <ProfileScreen />;
         break;
+      case 'notifications':
+        screen = <NotificationsScreen />;
+        break;
+      case 'wrapped':
+        screen = <WrappedScreen initial={route[1]} />;
+        break;
       default:
         screen = <MapScreen focus={route[0] === 'map' ? route[1] : undefined} />;
     }
@@ -98,8 +107,9 @@ export default function App() {
       {data ? (
         <AppCtx.Provider value={data}>
           <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
-          {route[0] !== 'catch' && <NavBar active={route[0] || 'map'} />}
+          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'map'} />}
           <Welcome />
+          <NotifyAgent route={route[0] || 'map'} />
         </AppCtx.Provider>
       ) : (
         <div className="splash">

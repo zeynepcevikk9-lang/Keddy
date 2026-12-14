@@ -1,0 +1,31 @@
+/* Kedi saati */
+.clock-body { display: flex; align-items: center; gap: 14px; }
+.clock-dial { width: 156px; height: 156px; flex: none; overflow: visible; }
+.clock-ring { fill: none; stroke: var(--line); stroke-width: 1; }
+.clock-night { fill: none; stroke: #e3eaf3; stroke-width: 7; stroke-linecap: round; }
+.clock-core { fill: var(--mist); }
+.clock-bar { stroke: #b9c8db; stroke-width: 6.5; stroke-linecap: round; }
+.clock-bar.peak { stroke: var(--amber); }
+.clock-bar.zero { stroke: var(--line-2); stroke-width: 3; }
+.clock-label { font: 600 13px var(--sans); fill: var(--muted); text-anchor: middle; }
+.clock-now line { stroke: var(--pink); stroke-width: 2; stroke-dasharray: 2 3; }
+.clock-now circle { fill: var(--pink); stroke: #fff; stroke-width: 2; }
+.clock-center-big { font: 600 19px var(--sans); fill: var(--text); text-anchor: middle; letter-spacing: -.02em; }
+.clock-center-small { font: 500 11px var(--sans); fill: var(--muted); text-anchor: middle; }
+.clock-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.clock-text p { margin: 0; }
+.clock-usually { font-weight: 600; font-size: 16px; }
+.clock-now-chip { align-self: flex-start; background: var(--mint); border-color: #cfe5e1; color: #23706c; min-height: 28px; padding: 4px 10px; font-size: 12px; margin: 2px 0; }
+@media (max-width: 360px) { .clock-body { flex-direction: column; align-items: flex-start; } }
+
+.clock-strip { display: flex; align-items: flex-end; gap: 2px; height: 22px; }
+.clock-strip span { flex: 1; background: #c5d3e4; border-radius: 2px; min-height: 2px; }
+.clock-strip span.now { background: var(--pink); }
+.sheet-clock { display: flex; flex-direction: column; gap: 4px; }
+.sheet-clock-text { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--soft); }
+.sheet-clock-text strong { color: var(--text); font-weight: 600; }
+
+.chip-now { gap: 6px; }
+.chip-now .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+.cat-marker.dim { opacity: .28; filter: grayscale(1); }
+.cat-marker.around .pulse, .cat-marker.around svg { filter: drop-shadow(0 0 6px rgba(46, 140, 136, .55)); }

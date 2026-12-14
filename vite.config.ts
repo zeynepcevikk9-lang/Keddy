@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           navigateFallback: 'index.html',
+          // Bildirime dokunma ve arka plan hatırlatması (public/notify-sw.js).
+          importScripts: ['notify-sw.js'],
           // Harita karoları önbelleğe alınmaz (OSM kullanım kuralı ve depolama).
           globPatterns: ['**/*.{js,css,html,svg,webp,png}'],
         },

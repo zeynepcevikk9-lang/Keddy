@@ -49,3 +49,9 @@ export const TeaIcon = ({ size = 24, color = 'currentColor' }: P) => (
 export const SimitIcon = ({ size = 24, color = 'currentColor' }: P) => (
   <svg {...base(size, color)} strokeWidth={1.7}><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="3" /><path d="M9 6.8l.4.6M14.6 6.8l-.4.6M17.2 10.2l-.7.2M17 14.4l-.7-.3M7 10.2l.7.2M7.2 14.4l.6-.3M10.4 17.4l.3-.7M13.8 17.4l-.3-.7" /></svg>
 );
+export const BellIcon = ({ size = 24, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></svg>
+);
+export const SparkIcon = ({ size = 24, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></svg>
+);
