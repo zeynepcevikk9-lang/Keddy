@@ -14,11 +14,14 @@
   "dependencies": {
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "@supabase/supabase-js": "^2.120.0",
+    "@tailwindcss/vite": "^4.3.5",
     "idb-keyval": "^6.3.0",
+    "konsta": "^5.6.0",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^5.24.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.23",

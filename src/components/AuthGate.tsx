@@ -110,8 +110,7 @@ export function AuthGate({
           <Bosphorus />
         </div>
         <div className="gate-hero">
-          <LogoMark size={56} className="gate-mark" />
-          <div className="gate-brand">Keddy</div>
+          <div className="gate-brand"><LogoMark size={40} className="gate-mark" />Keddy</div>
           <h1 id="gate-title">{t('gate.title')}</h1>
           <p className="muted">{t('gate.tagline')}</p>
         </div>

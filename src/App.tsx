@@ -1,3 +1,4 @@
+import { App as KonstaApp } from 'konsta/react';
 import { LogoMark } from './components/Logo';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppCtx, type AppData, navigate, useRoute } from './AppContext';
@@ -167,12 +168,13 @@ export default function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang }}>
+      <KonstaApp theme="ios" dark={false} safeAreas>
       <aside className="desk-aside" aria-hidden="false">
-        <div className="desk-scene"><Bosphorus /></div>
+        <div className="desk-scene"><Bosphorus tint="#1B2F5B" /></div>
         <h1>{translate(lang, 'desk.title')}</h1>
         <p>{translate(lang, 'desk.body')}</p>
         <div className="desk-links">
-          <a className="chip" href="#/explore">{translate(lang, 'nav.explore')}</a>
+          <a className="chip chip-amber" href="#/explore">{translate(lang, 'nav.explore')}</a>
           <a className="chip" href="#/map">{translate(lang, 'nav.map')}</a>
           <a className="chip" href="#/collection">{translate(lang, 'nav.collection')}</a>
         </div>
@@ -188,7 +190,7 @@ export default function App() {
       {overlay && session === null ? null : data ? (
         <AppCtx.Provider value={data}>
           <main className={`screen screen-${route[0] || 'explore'}`}>{screen}</main>
-          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'explore'} />}
+          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'explore'} fab={['explore', '', 'collection', 'tasks'].includes(route[0]) && !route[1]} />}
           {!overlay && <Welcome />}
           <NotifyAgent route={route[0] || 'explore'} />
         </AppCtx.Provider>
@@ -200,6 +202,7 @@ export default function App() {
         </div>
       )}
       </div>
+      </KonstaApp>
     </LangContext.Provider>
   );
 }

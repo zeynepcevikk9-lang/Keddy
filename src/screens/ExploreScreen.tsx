@@ -331,20 +331,23 @@ function ExploreHome() {
   const next = tasks.find((x) => !x.done);
   const name = session.username ? `@${session.username}` : session.nickname;
   const hour = new Date().getHours();
-  const heroPhoto = useHeroCatPhoto(0);
 
   return (
     <div className="page page-home">
       <Header />
-      <section className="home-hero">
-        <Bosphorus label={t('home.coverLabel')} photo={heroPhoto} />
-        <div className="home-hero-text">
-          <span className="kicker kicker-light">{t('explore.kicker')}</span>
-          <h1 className="display">{t(greetingKey(hour))}{name ? `, ${name}` : ''}</h1>
-          <p>{me ? t('home.subNear') : t('home.sub')}</p>
-        </div>
+      <section className="home-greet">
+        <span className="kicker">{t('explore.kicker')}</span>
+        <h1 className="display">{t(greetingKey(hour))}{name ? `, ${name}` : ''}</h1>
+        <p>{me ? t('home.subNear') : t('home.sub')}</p>
       </section>
       <MapHero me={me} cats={cats} focus={nearCats.slice(0, 4).map((n) => n.cat)} />
+
+      <nav className="quick" aria-label="Keddy">
+        <a href="#/catch" className="quick-catch"><span><CameraIcon size={22} /></span>{t('home.qCatch')}</a>
+        <button type="button" onClick={() => document.getElementById('spots')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><CameraIcon size={22} /></span>{t('home.qSpots')}</button>
+        <button type="button" onClick={() => document.getElementById('routes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><RouteIcon size={22} /></span>{t('home.qRoutes')}</button>
+        <a href="#/help"><span><HeartPlusIcon size={22} /></span>{t('home.qHelp')}</a>
+      </nav>
 
       <section className="section section-tight">
         <div className="section-head">
@@ -370,12 +373,6 @@ function ExploreHome() {
         )}
       </section>
 
-      <nav className="quick" aria-label="Keddy">
-        <a href="#/catch" className="quick-catch"><span><CameraIcon size={22} /></span>{t('home.qCatch')}</a>
-        <button type="button" onClick={() => document.getElementById('spots')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><CameraIcon size={22} /></span>{t('home.qSpots')}</button>
-        <button type="button" onClick={() => document.getElementById('routes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><RouteIcon size={22} /></span>{t('home.qRoutes')}</button>
-        <a href="#/help"><span><HeartPlusIcon size={22} /></span>{t('home.qHelp')}</a>
-      </nav>
 
       <section className="section" id="spots">
         <div className="section-head">

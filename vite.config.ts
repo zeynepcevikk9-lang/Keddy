@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { bosphorusSvg } from './src/lib/bosphorus';
+import { SKYLINE_LAND, SKYLINE_VIEWBOX, SKYLINE_WATER } from './src/lib/skyline';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -10,12 +11,13 @@ export default defineConfig(({ mode }) => {
     base,
     plugins: [
       react(),
+      tailwindcss(),
       {
-        // Açılıştaki hareketli Boğaz sahnesini src/lib/bosphorus.ts'ten basar (tek kaynak).
+        // Açılıştaki düz İstanbul silüetini src/lib/skyline.ts'ten basar (tek kaynak).
         name: 'keddy-intro-art',
         transformIndexHtml: (html) =>
           html
-            .replace('<!--SCENE-->', bosphorusSvg({ id: 'intro', sky: true, slice: true, attrs: 'aria-hidden="true"' })),
+            .replace('<!--SCENE-->', `<svg viewBox="${SKYLINE_VIEWBOX}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="420" cy="92" r="34" fill="#FFE2A6" opacity=".85"/><path fill="#13233F" d="${SKYLINE_LAND}"/><path fill="#13233F" opacity=".55" d="${SKYLINE_WATER}"/></svg>`),
       },
       VitePWA({
         registerType: 'autoUpdate',

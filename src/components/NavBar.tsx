@@ -1,7 +1,9 @@
+import { Tabbar, TabbarLink, ToolbarPane } from 'konsta/react';
 import { useT } from '../i18n';
-import { CardsIcon, CompassIcon, PawIcon, PinIcon, UserIcon } from './Icons';
+import { CameraIcon, CardsIcon, CompassIcon, PawIcon, PinIcon, UserIcon } from './Icons';
 
-export function NavBar({ active }: { active: string }) {
+/** Alt menü: Konsta UI iOS "cam" sekme çubuğu + sağda yuvarlak yakala düğmesi. */
+export function NavBar({ active, fab = true }: { active: string; fab?: boolean }) {
   const t = useT();
   const items = [
     { id: 'explore', label: t('nav.explore'), Icon: CompassIcon },
@@ -12,13 +14,27 @@ export function NavBar({ active }: { active: string }) {
   ];
   const current = active === 'cat' ? 'collection' : active === 'notifications' || active === 'wrapped' || active === 'help' ? 'profile' : active;
   return (
-    <nav className="navbar" aria-label="Keddy">
-      {items.map(({ id, label, Icon }) => (
-        <a key={id} href={`#/${id}`} className={current === id ? 'active' : ''} aria-current={current === id ? 'page' : undefined}>
-          <span className="nav-icon"><Icon size={22} /></span>
-          <span className="nav-label">{label}</span>
+    <>
+      {fab && (
+        <a className="catch-fab" href="#/catch" aria-label={t('map.catch')} title={t('map.catch')}>
+          <CameraIcon size={26} />
         </a>
-      ))}
-    </nav>
+      )}
+      <div className="k-tabbar-wrap">
+        <Tabbar labels icons aria-label="Keddy">
+          <ToolbarPane>
+            {items.map(({ id, label, Icon }) => (
+              <TabbarLink
+                key={id}
+                active={current === id}
+                linkProps={{ href: `#/${id}`, 'aria-current': current === id ? 'page' : undefined }}
+                icon={<Icon size={24} />}
+                label={label}
+              />
+            ))}
+          </ToolbarPane>
+        </Tabbar>
+      </div>
+    </>
   );
 }

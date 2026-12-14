@@ -1,25 +1,49 @@
-import { useId, useMemo } from 'react';
-import { bosphorusSvg } from '../lib/bosphorus';
+import { SKYLINE_LAND, SKYLINE_VIEWBOX, SKYLINE_WATER } from '../lib/skyline';
 
 /**
- * Küçük İstanbul sahnesi (semt/rota kartları, sayfa başları): gün batımı göğü, duoton silüet
- * (Galata, Kız Kulesi, vapur; camiler uzakta soluk), martı ve dalga çizgileri. tint: göğün üst tonu.
+ * Semt/rota kartlarının fotoğrafsız hali: düz, iki tonlu İstanbul kartpostalı.
+ * Üstte semt tonu, altta gün batımı (mercan → altın), önde tek renk silüet; altta İznik çini şeridi.
+ * Gerçek fotoğraf varsa kart onu gösterir, bu yalnızca zemin olarak kalır.
  */
-export function Scene({ tint, className, label, tower = false }: { variant?: 'dusk'; tint?: string; className?: string; label?: string; seed?: number; tower?: boolean }) {
-  const id = `sc${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const html = useMemo(() => bosphorusSvg({ id, sky: true, slice: true, tint, tower, attrs: label ? `role="img" aria-label="${label.replace(/"/g, '')}"` : 'aria-hidden="true"' }), [id, tint, label, tower]);
-  return <div className={`scene ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: html }} />;
+export function Scene({ tint, className, label }: { variant?: 'dusk'; tint?: string; className?: string; label?: string; seed?: number; tower?: boolean }) {
+  return (
+    <div
+      className={`scene ${className ?? ''}`}
+      style={tint ? { ['--hue' as string]: tint } : undefined}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      <span className="scene-sun" />
+      <svg className="scene-city" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        {/* uzakta, soluk: tarihi yarımada (camiler yalnızca küçük bir ayrıntı) */}
+        <svg x="70" y="112" width="330" height="62" viewBox={SKYLINE_VIEWBOX} preserveAspectRatio="none" className="far">
+          <path d={SKYLINE_LAND} />
+        </svg>
+        <rect className="water" x="0" y="172" width="400" height="28" />
+        {/* yakında: Galata Kulesi ve evler */}
+        <svg x="-6" y="52" width="150" height="122" viewBox="0 0 175 140">
+          <path d={SKYLINE_LAND} />
+        </svg>
+        {/* Kız Kulesi ve vapur */}
+        <svg x="318" y="140" width="64" height="46" viewBox="572 88 64 46">
+          <path d={SKYLINE_WATER} />
+        </svg>
+        <svg x="196" y="166" width="66" height="28" viewBox="296 104 62 30">
+          <path d={SKYLINE_WATER} />
+        </svg>
+      </svg>
+    </div>
+  );
 }
 
-/** Sayfa başı: küçük sinematik İstanbul şeridi ve üzerinde başlık. */
-export function PageHero({ title, kicker, seed = 0, tint }: { title: string; kicker?: string; seed?: number; tint?: string }) {
+/** Sayfa başı: iOS tarzı büyük başlık, üstünde küçük üst yazı, altında ince çini şeridi. */
+export function PageHero({ title, kicker }: { title: string; kicker?: string; seed?: number; tint?: string }) {
   return (
     <section className="page-hero">
-      <Scene variant="dusk" seed={seed} tint={tint} tower />
-      <div className="page-hero-text">
-        {kicker && <span className="kicker kicker-light">{kicker}</span>}
-        <h1 className="display-sm">{title}</h1>
-      </div>
+      {kicker && <span className="kicker">{kicker}</span>}
+      <h1 className="display">{title}</h1>
+      <span className="cini-strip" aria-hidden="true" />
     </section>
   );
 }
