@@ -2,7 +2,7 @@
 .wrapped { position: relative; min-height: 100%; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); transition: background .35s; }
 .screen-wrapped { padding-bottom: 0; height: 100%; }
 .screen-wrapped > .page { min-height: 100%; }
-.wrapped.tone-tile { background: var(--bg) var(--iznik) repeat; background-size: 40px 40px; background-blend-mode: normal; }
+.wrapped.tone-tile { background: linear-gradient(rgba(251,246,239,.9), rgba(251,246,239,.9)), var(--iznik) repeat; background-size: auto, 56px 56px; }
 .wrapped.tone-tile::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(247,243,234,.82), rgba(247,243,234,.95) 55%); pointer-events: none; }
 .wrapped.tone-blue { background: #edece0; }
 .wrapped.tone-mist { background: #efe9dc; }

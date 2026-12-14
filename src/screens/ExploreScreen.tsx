@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { Segmented, SegmentedButton } from 'konsta/react';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
@@ -426,13 +427,13 @@ function ExploreHome() {
         <div className="section-head">
           <h2>{t('explore.hoodsTitle')}</h2>
         </div>
-        <div className="seg" role="group">
+        <Segmented strong rounded role="group">
           {(['all', 'europe', 'asia'] as const).map((sd) => (
-            <button key={sd} className={`seg-btn ${side === sd ? 'on' : ''}`} aria-pressed={side === sd} onClick={() => setSide(sd)}>
+            <SegmentedButton key={sd} active={side === sd} aria-pressed={side === sd} onClick={() => setSide(sd)}>
               {sd === 'all' ? t('explore.allHoods') : t(`explore.${sd}`)}
-            </button>
+            </SegmentedButton>
           ))}
-        </div>
+        </Segmented>
         <div className="hood-grid">
           {hoods.map((h) => (
             <HoodCard key={h.id} hood={h} cats={catsIn(h.id)} photoPath={catsIn.photo(h.id)} />

@@ -72,12 +72,12 @@ async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: n
 }
 
 // Açık İstanbul teması (styles.css ile aynı): gece mavisi metin, Boğaz mavisi, turkuaz, Boğaz sisi.
-const INK = '#2B2622';
-const PRIMARY = '#4F5D3A'; // İznik turkuazı
-const COBALT = '#7A2E3A'; // İznik kobaltı
-const MIST = '#EDECE0';
-const PAPER = '#F7F3EA';
-const MUTED = '#7A7068';
+const INK = '#13233F';
+const PRIMARY = '#0B7A86'; // Boğaz turkuazı
+const COBALT = '#E46A4E'; // gün batımı mercanı
+const MIST = '#E3F2F1';
+const PAPER = '#FBF6EF';
+const MUTED = '#7A8499';
 const SERIF = '"DM Serif Display", Georgia, serif';
 const SANS = '"DM Sans", system-ui, sans-serif';
 
@@ -193,7 +193,7 @@ export async function renderShareCard(opts: {
 
   // altta İstanbul silueti (kartın arkasında, kenarlardan görünür)
   const skyW = W + 40;
-  drawSkyline(ctx, -20, H - (skyW * SKYLINE_H) / SKYLINE_W, skyW, { land: '#D6D2C2', water: '#CFC8B6', stroke: '#CFC8B6' });
+  drawSkyline(ctx, -20, H - (skyW * SKYLINE_H) / SKYLINE_W, skyW, { land: '#E8D9C4', water: '#E2CFB5', stroke: '#E2CFB5' });
 
   const cardX = 140, cardY = 64, cardW = 800, cardH = 1036;
   ctx.save();
@@ -283,7 +283,7 @@ export async function renderPostcard(opts: {
 }): Promise<Blob> {
   const img = await loadImage(opts.photoUrl);
   const W = 1600, H = 1040;
-  const LINE = '#D6CCB8';
+  const LINE = '#DCCFBD';
   await ensureFonts();
   const c = document.createElement('canvas');
   c.width = W;
@@ -317,7 +317,7 @@ export async function renderPostcard(opts: {
 
   // pul: tırtıklı kenar + İznik yıldızı
   const sw = 150, sh = 180, sx = W - 70 - sw - 10, sy = 80;
-  ctx.fillStyle = '#EDECE0';
+  ctx.fillStyle = '#E3F2F1';
   ctx.fillRect(sx, sy, sw, sh);
   ctx.fillStyle = PAPER;
   for (let x = sx; x <= sx + sw; x += 15) {
@@ -387,7 +387,7 @@ export async function renderPostcard(opts: {
     });
 
   // selamın altında küçük İstanbul silueti
-  drawSkyline(ctx, rx - 6, H - 420, W - rx - 84, { land: '#D6D2C2', water: '#CFC8B6', stroke: '#CFC8B6' });
+  drawSkyline(ctx, rx - 6, H - 420, W - rx - 84, { land: '#E8D9C4', water: '#E2CFB5', stroke: '#E2CFB5' });
 
   // adres satırları gibi ince çizgiler
   ctx.strokeStyle = LINE;

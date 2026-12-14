@@ -1,3 +1,4 @@
+import { Toggle } from 'konsta/react';
 import { useEffect, useState } from 'react';
 import { BackIcon } from '../components/Icons';
 import { usePrefs } from '../components/NotifyAgent';
@@ -17,7 +18,7 @@ import '../components/notify.css';
 
 export function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} className="switch" disabled={disabled} onClick={() => onChange(!on)} />
+    <Toggle component="label" checked={on} disabled={disabled} aria-label={label} onChange={() => onChange(!on)} className="k-switch" />
   );
 }
 

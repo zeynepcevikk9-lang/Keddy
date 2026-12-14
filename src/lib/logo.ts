@@ -15,6 +15,15 @@ export const BRAND = {
   sea: '#6C7F8E', // Boğaz mavisi: yalnızca küçük işaretler
 } as const;
 
+/** Arayüz paleti (src/styles.css :root, Konsta UI görünümü): deniz turkuazı, kum, gece laciverdi, gün batımı mercanı. */
+export const PALETTE = {
+  sea: '#0b7a86',
+  sand: '#fbf6ef',
+  ink: '#13233f',
+  coral: '#e46a4e',
+  gold: '#e3a538',
+} as const;
+
 // ---- Oturan kedi (yandan, sağa bakıyor). Görünüm kutusu 0 0 512 512, taban y = 420. ----
 /** Gövde ve baş: tek parça silüet. */
 export const CAT_BODY =

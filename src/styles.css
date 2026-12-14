@@ -584,3 +584,13 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Konsta bileşenlerinin uygulama içindeki ayarları */
+.page > h1, .notifications > h1 { font-family: var(--serif); font-weight: 700; font-size: 36px; line-height: 1.08; letter-spacing: -0.01em; }
+.page .k-list-card { margin: 0; }
+.page .k-list-card > ul { border-radius: var(--r-lg); box-shadow: var(--sh-1); }
+.k-list-card svg { color: var(--sea); }
+.k-segmented { font-weight: 700; }
+.k-segmented button { white-space: nowrap; font-size: 13px; }
+.k-switch:has(input:disabled) { opacity: .45; }
+.help > h1 { font-size: 30px; }

@@ -1,9 +1,10 @@
+import { List, ListItem, Segmented, SegmentedButton } from 'konsta/react';
 import { PageHero } from '../components/Scene';
 import { useContext, useState } from 'react';
 import { useApp } from '../AppContext';
 import { AccountPanel } from '../components/Account';
 import { Header, useXp } from '../components/Header';
-import { BellIcon, SparkIcon } from '../components/Icons';
+import { BellIcon, HeartPlusIcon, SparkIcon } from '../components/Icons';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
 import { userLevelNumber, userTitle } from '../lib/levels';
@@ -61,29 +62,17 @@ export function ProfileScreen() {
 
       <section className="panel">
         <span className="field-label">{t('profile.language')}</span>
-        <div className="inline">
-          <button className={`chip ${lang === 'tr' ? 'chip-amber' : ''}`} aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>Türkçe</button>
-          <button className={`chip ${lang === 'en' ? 'chip-amber' : ''}`} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
-        </div>
+        <Segmented strong rounded>
+          <SegmentedButton active={lang === 'tr'} aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>Türkçe</SegmentedButton>
+          <SegmentedButton active={lang === 'en'} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</SegmentedButton>
+        </Segmented>
       </section>
 
-      <a className="panel link-row" href="#/wrapped">
-        <SparkIcon />
-        <div className="grow">
-          <div>{t('wrapped.profileLink')}</div>
-          <div className="muted small">{t('wrapped.profileHint')}</div>
-        </div>
-        <span className="chev" aria-hidden="true">›</span>
-      </a>
-
-      <a className="panel link-row" href="#/notifications">
-        <BellIcon />
-        <div className="grow">
-          <div>{t('notify.profileLink')}</div>
-          <div className="muted small">{t('notify.profileHint')}</div>
-        </div>
-        <span className="chev" aria-hidden="true">›</span>
-      </a>
+      <List strong inset className="k-list-card">
+        <ListItem link href="#/wrapped" chevron media={<SparkIcon />} title={t('wrapped.profileLink')} text={t('wrapped.profileHint')} />
+        <ListItem link href="#/notifications" chevron media={<BellIcon />} title={t('notify.profileLink')} text={t('notify.profileHint')} />
+        <ListItem link href="#/help" chevron media={<HeartPlusIcon />} title={t('help.short')} />
+      </List>
 
       <p className="muted small">{t('profile.safety')}</p>
       {msg && <p className="toast" role="status">{msg}</p>}

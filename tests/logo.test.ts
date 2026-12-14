@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BRAND, CAT_BODY, LOGO_INK, iconSvg, logoMark, logoSvg } from '../src/lib/logo';
+import { PALETTE, CAT_BODY, LOGO_INK, iconSvg, logoMark, logoSvg } from '../src/lib/logo';
 
 const pub = (f: string) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -21,10 +21,13 @@ describe('Keddy logosu', () => {
 
   it('palet CSS değişkenleriyle aynı', () => {
     const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').toLowerCase();
-    expect(css).toContain(`--amber: ${BRAND.olive.toLowerCase()}`);
-    expect(css).toContain(`--bg: ${BRAND.bone.toLowerCase()}`);
-    expect(css).toContain(`--text: ${BRAND.ink.toLowerCase()}`);
-    expect(css).toContain(`--pink: ${BRAND.wine.toLowerCase()}`);
+    expect(css).toContain(`--sea: ${PALETTE.sea}`);
+    expect(css).toContain(`--sand: ${PALETTE.sand}`);
+    expect(css).toContain(`--ink: ${PALETTE.ink}`);
+    expect(css).toContain(`--coral: ${PALETTE.coral}`);
+    expect(css).toContain(`--gold: ${PALETTE.gold}`);
+    const theme = readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8').toLowerCase();
+    expect(theme).toContain(`--color-brand-primary: ${PALETTE.sea}`);
   });
 
   it('favicon halkasız, yalnızca kedi', () => {
