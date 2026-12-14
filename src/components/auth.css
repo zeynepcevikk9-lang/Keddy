@@ -4,38 +4,47 @@
   margin: 0 auto; width: 100%; max-width: var(--frame);
   background: var(--bg);
   display: flex; flex-direction: column;
-  padding: calc(12px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
   overflow-y: auto; overscroll-behavior: contain;
-  animation: gate-in .22s ease-out;
+  animation: gate-in .24s var(--ease, ease-out);
 }
 @keyframes gate-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.gate h1 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; }
 .gate p { margin: 0; }
 
-.gate-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-.gate-back { background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 15px; color: var(--accent-text); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-.gate-back span { font-size: 22px; line-height: 1; }
-.gate-langs { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; overflow: hidden; }
-.gate-langs button { background: transparent; border: 0; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 600; color: var(--soft); cursor: pointer; min-height: 32px; }
-.gate-langs button.on { background: var(--amber); color: var(--on-accent); }
+/* Üst çubuk: geri/kapat ve dil seçimi. Sahnenin üstünde camlı, beyaz. */
+.gate-top { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: calc(10px + env(safe-area-inset-top)) var(--s5, 20px) 0; }
+.gate-back { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 6px 14px 6px 10px; font: inherit; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); min-height: 36px; }
+.gate-back span { font-size: 20px; line-height: 1; }
+.gate-langs { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.gate-langs button { background: transparent; border: 0; padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.85); cursor: pointer; min-height: 30px; }
+.gate-langs button.on { background: #fff; color: var(--cobalt, #1f4e9c); }
 
-.gate-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px 0 8px; }
-.gate-mark { display: block; }
-.gate-brand { font-family: var(--serif); font-weight: 600; font-size: 22px; color: var(--accent-text); }
-.gate-hero h1 { font-size: 38px; }
-.gate-hero p { font-size: 16px; max-width: 30ch; }
+/* Karşılama: Boğaz'da gün batımı sahnesi + başlık; altında kart gibi yükselen düğmeler. */
+.gate-scene { position: relative; flex: 1 0 auto; min-height: 58vh; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(#0c2864, #0f2f72); }
+.gate-scene .bosphorus { position: absolute; inset: 0; }
+.gate-scene::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgba(8,20,52,.5), rgba(8,20,52,0) 55%); }
+.gate-scene::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 12px; background: var(--cini) 0 0 / 36px 12px repeat-x; }
+.gate-scene-text { position: relative; z-index: 2; padding: 18px var(--s5, 20px) 0; color: #fff; }
+.gate-scene-text .display { color: #fff; font-size: 42px; line-height: 1.02; margin-top: 8px; text-shadow: 0 2px 20px rgba(0,0,0,.35); }
+.gate-scene-text p { margin-top: 10px; color: rgba(255,255,255,.88); font-size: 15px; max-width: 30ch; }
 
-.gate-art { position: relative; height: 70px; margin: 0 -22px; color: var(--amber); opacity: .5; overflow: hidden; }
-.gate-art .skyline-line { position: absolute; left: 0; right: 0; bottom: -4px; margin: 0; width: 100%; }
+.gate-actions { position: relative; z-index: 3; background: var(--bg); display: flex; flex-direction: column; gap: 10px; padding: 0 var(--s5, 20px) calc(18px + env(safe-area-inset-bottom)); }
+.gate-mark { align-self: center; margin-top: -28px; position: relative; z-index: 3; background: var(--bg); border-radius: 50%; padding: 4px; box-shadow: var(--sh-2); }
+.gate-or { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px !important; }
+.gate-guest { align-self: center; background: none; border: 0; padding: 8px; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-.gate-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
-.gate-or { text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px !important; }
-.gate-guest { align-self: center; background: none; border: 0; padding: 10px 8px; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Formlar: ince sahne şeridi ve üstünde başlık. */
+.gate-band { position: relative; flex: none; height: 150px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(#0c2864, #0f2f72); }
+.gate-band .bosphorus { position: absolute; inset: 0; }
+.gate-band .bosphorus > svg { max-height: none; flex: none; }
+.gate-scene .bosphorus > svg { max-height: none; flex: none; }
+.gate-band::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgba(8,20,52,.45), rgba(8,20,52,0) 60%); }
+.gate-band::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 10px; background: var(--cini) 0 0 / 30px 10px repeat-x; }
+.gate-band-top { position: relative; z-index: 3; }
+.gate-title { margin: 22px var(--s5, 20px) 0; font-size: 34px; line-height: 1.05; color: var(--text); }
 
-.gate-form { display: flex; flex-direction: column; gap: 14px; padding-top: 12px; }
-.gate-form h1 { margin-bottom: 4px; }
+.gate-form { display: flex; flex-direction: column; gap: 14px; padding: 16px var(--s5, 20px) calc(22px + env(safe-area-inset-bottom)); }
 .gate-form input { width: 100%; }
-.gate-link { align-self: center; background: none; border: 0; padding: 8px; font: inherit; font-size: 14px; color: var(--accent-text); cursor: pointer; }
+.gate-link { align-self: center; background: none; border: 0; padding: 8px; font: inherit; font-size: 14px; font-weight: 600; color: var(--turq-deep, #0d6967); cursor: pointer; }
 .gate-forgot { align-self: flex-end; margin-top: -8px; padding: 4px 0; font-size: 13px; }
 .gate .error.small, .gate .warning.small { font-size: 13px; }
 

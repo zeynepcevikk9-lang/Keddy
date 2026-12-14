@@ -2,7 +2,7 @@ import { useCallback, useContext, useState } from 'react';
 import { store } from '../data/store';
 import { LangContext, useT } from '../i18n';
 import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameProblem } from '../lib/username';
-import { SkylineLine } from './Art';
+import { Bosphorus } from './Bosphorus';
 import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText } from './AuthFields';
 import { LogoMark } from './Logo';
 import './auth.css';
@@ -64,7 +64,7 @@ export function AuthGate({
   const canLogin = login.trim().length > 0 && password.length > 0;
 
   const top = (
-    <div className="gate-top">
+    <div className={`gate-top ${view === 'home' ? 'on-scene' : ''}`}>
       {view !== 'home' ? (
         <button type="button" className="gate-back" onClick={() => go(view === 'forgot' ? 'login' : 'home')}>
           <span aria-hidden="true">‹</span> {t('gate.back')}
@@ -87,6 +87,18 @@ export function AuthGate({
     </div>
   );
 
+  const band = (title: string) => (
+    <>
+      <div className="gate-band">
+        <Bosphorus />
+        <div className="gate-band-top">{top}</div>
+      </div>
+      <h1 id="gate-title" className="display gate-title">
+        {title}
+      </h1>
+    </>
+  );
+
   const messages = (
     <>
       {note && (
@@ -104,19 +116,19 @@ export function AuthGate({
 
   if (view === 'home') {
     return (
-      <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-        {top}
-        <div className="gate-hero">
-          <LogoMark size={76} className="gate-mark" />
-          <div className="gate-brand">Keddy</div>
-          <h1 id="gate-title">{t('gate.title')}</h1>
-          <p className="muted">{t('gate.tagline')}</p>
-        </div>
-        <div className="gate-art" aria-hidden="true">
-          <SkylineLine />
+      <div className="gate gate-home" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+        <div className="gate-scene">
+          <Bosphorus />
+          {top}
+          <div className="gate-scene-text">
+            <span className="kicker kicker-light">Keddy · İstanbul</span>
+            <h1 id="gate-title" className="display">{t('gate.title')}</h1>
+            <p>{t('gate.tagline')}</p>
+          </div>
         </div>
         <div className="gate-actions">
-          <button className="btn btn-primary" onClick={() => go('register')} autoFocus>
+          <LogoMark size={54} className="gate-mark" />
+          <button className="btn btn-primary" onClick={() => go('register')}>
             {t('gate.register')}
           </button>
           <p className="gate-or">{t('gate.haveAccount')}</p>
@@ -137,7 +149,7 @@ export function AuthGate({
   if (view === 'register') {
     return (
       <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-        {top}
+        {band(t('gate.registerTitle'))}
         <form
           className="gate-form"
           onSubmit={(e) => {
@@ -150,7 +162,6 @@ export function AuthGate({
             });
           }}
         >
-          <h1 id="gate-title">{t('gate.registerTitle')}</h1>
           <UsernameField value={name} onChange={setName} onCheck={onCheck} />
           <EmailField value={email} onChange={setEmail} hint={email && !isValidEmail(email) ? t('auth.emailBad') : t('auth.emailWhy')} />
           <PasswordField value={password} onChange={setPassword} isNew />
@@ -170,7 +181,7 @@ export function AuthGate({
   if (view === 'login') {
     return (
       <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-        {top}
+        {band(t('gate.loginTitle'))}
         <form
           className="gate-form"
           onSubmit={(e) => {
@@ -182,7 +193,6 @@ export function AuthGate({
             });
           }}
         >
-          <h1 id="gate-title">{t('gate.loginTitle')}</h1>
           <label className="field">
             <span>{t('auth.loginId')}</span>
             <input
@@ -219,7 +229,7 @@ export function AuthGate({
   // Şifremi unuttum
   return (
     <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-      {top}
+      {band(t('reset.title'))}
       <form
         className="gate-form"
         onSubmit={(e) => {
@@ -231,7 +241,6 @@ export function AuthGate({
           });
         }}
       >
-        <h1 id="gate-title">{t('reset.title')}</h1>
         <p className="muted">{t('reset.body')}</p>
         <EmailField value={email} onChange={setEmail} />
         {messages}
@@ -253,9 +262,12 @@ export function NewPasswordScreen({ onDone }: { onDone: (msg: string) => void })
   const [err, setErr] = useState('');
   return (
     <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-      <div className="gate-top">
-        <span />
+      <div className="gate-band">
+        <Bosphorus />
       </div>
+      <h1 id="gate-title" className="display gate-title">
+        {t('reset.newTitle')}
+      </h1>
       <form
         className="gate-form"
         onSubmit={async (e) => {
@@ -273,8 +285,6 @@ export function NewPasswordScreen({ onDone }: { onDone: (msg: string) => void })
           }
         }}
       >
-        <LogoMark size={56} className="gate-mark" />
-        <h1 id="gate-title">{t('reset.newTitle')}</h1>
         <p className="muted">{t('reset.newBody')}</p>
         <PasswordField value={password} onChange={setPassword} isNew label={t('reset.newPassword')} />
         {err && (
