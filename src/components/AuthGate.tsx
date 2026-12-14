@@ -2,7 +2,7 @@ import { useCallback, useContext, useState } from 'react';
 import { store } from '../data/store';
 import { LangContext, useT } from '../i18n';
 import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameProblem } from '../lib/username';
-import { SkylineLine } from './Art';
+import { Bosphorus } from './Bosphorus';
 import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText } from './AuthFields';
 import { LogoMark } from './Logo';
 import './auth.css';
@@ -106,14 +106,14 @@ export function AuthGate({
     return (
       <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
         {top}
+        <div className="gate-art" aria-hidden="true">
+          <Bosphorus />
+        </div>
         <div className="gate-hero">
-          <LogoMark size={76} className="gate-mark" />
+          <LogoMark size={56} className="gate-mark" />
           <div className="gate-brand">Keddy</div>
           <h1 id="gate-title">{t('gate.title')}</h1>
           <p className="muted">{t('gate.tagline')}</p>
-        </div>
-        <div className="gate-art" aria-hidden="true">
-          <SkylineLine />
         </div>
         <div className="gate-actions">
           <button className="btn btn-primary" onClick={() => go('register')} autoFocus>

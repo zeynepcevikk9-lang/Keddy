@@ -797,7 +797,7 @@ input:focus, textarea:focus, .handle-input:focus-within { border-color: var(--tu
 .map-hero-open { position: absolute; z-index: 500; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px;
   background: linear-gradient(135deg, var(--coral), #e8645c); color: #fff; font-weight: 600; font-size: 14px; box-shadow: 0 8px 20px rgba(232,100,92,.35); transition: transform .15s; }
 .map-hero:active .map-hero-open { transform: scale(.96); }
-.mini-cat span { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--ginger); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.mini-cat span { display: block; width: 18px; height: 18px; border-radius: 50%; background: #0d6967; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .mini-me span { display: block; width: 18px; height: 18px; border-radius: 50%; background: #2f7fd8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47,127,216,.22); }
 .section-tight { margin-top: 14px; }
 .section-sub { margin: -4px 0 10px; color: var(--muted, #6b645c); font-size: 14px; }
@@ -821,13 +821,13 @@ input:focus, textarea:focus, .handle-input:focus-within { border-color: var(--tu
 
 /* Yazı kartı ve sayfası */
 .story-card { display: block; border-radius: 24px; overflow: hidden; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 12px 30px rgba(43,38,34,.12); }
-.story-art { position: relative; height: 170px; }
+.story-art { position: relative; aspect-ratio: 2 / 1; }
 .story-text { padding: 14px 16px 16px; }
 .story-text h3 { margin: 4px 0 4px; font-family: var(--serif); font-size: 22px; font-weight: 600; }
 .story-text p { margin: 0 0 8px; color: var(--muted, #6b645c); font-size: 14px; }
 .story-text .linkbtn { display: inline-flex; align-items: center; gap: 4px; }
 .page-story { padding-top: 0; }
-.story-hero { position: relative; height: 240px; margin: 0 calc(-1 * var(--s5)); overflow: hidden; }
+.story-hero { position: relative; aspect-ratio: 2 / 1; margin: 0 calc(-1 * var(--s5)); overflow: hidden; }
 .story { padding: 18px 0 30px; max-width: 64ch; }
 .story .display { margin: 4px 0 6px; font-size: 32px; }
 .story-lead { font-size: 17px; color: var(--muted, #6b645c); margin: 0 0 8px; }
@@ -848,3 +848,11 @@ input:focus, textarea:focus, .handle-input:focus-within { border-color: var(--tu
   .home-greet, .map-hero, .page > .section { animation: none; }
   .map-hero-badge .pulse { animation: none; }
 }
+
+/* Giriş/kayıt ekranı: kapak sahnesi ve sıcak tonlar */
+.gate .gate-art { height: auto; aspect-ratio: 2 / 1; flex: none; margin: 8px 0 0; opacity: 1; border-radius: 28px; overflow: hidden; color: inherit; }
+.gate .gate-hero { justify-content: center; gap: 8px; padding-top: 12px; }
+.gate .gate-hero h1 { font-size: 32px; line-height: 1.1; }
+.gate .gate-brand { color: #c9682f; }
+.gate .gate-langs button.on { background: var(--lilac); color: #fff; }
+.gate .gate-guest { color: var(--sea-2); }
