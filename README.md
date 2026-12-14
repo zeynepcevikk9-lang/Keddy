@@ -43,7 +43,7 @@ Logo (alnında İznik yıldızı olan kedi başı) `src/lib/logo.ts` içinde tek
 Logoyu değiştirdikten sonra `public/` altındaki ikonları (PWA 192/512, maskable, apple-touch-icon, favicon) yeniden üretin:
 
 ```bash
-node --experimental-strip-types scripts/icons.mjs   # PNG için Playwright Chromium gerekir
+node scripts/icons.mjs   # PNG için Playwright Chromium gerekir
 ```
 
 Not: tarayıcıda saklanan ayar anahtarları (`catstanbul.*`) eski kullanıcıların verisi kaybolmasın diye aynı bırakıldı.

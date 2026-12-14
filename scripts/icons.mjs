@@ -1,9 +1,14 @@
 // Uygulama ikonlarını src/lib/logo.ts'ten üretir: public/ altına SVG ve PNG dosyaları.
-// Çalıştırma: node --experimental-strip-types scripts/icons.mjs
+// Çalıştırma: node scripts/icons.mjs
 // PNG için Playwright (Chromium) gerekir: npx playwright install chromium
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { iconSvg, logoSvg } from '../src/lib/logo.ts';
+import { createServer } from 'vite';
+
+// logo.ts TypeScript; Vite ile yüklenir
+const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const { iconSvg, logoSvg } = await vite.ssrLoadModule('/src/lib/logo.ts');
+await vite.close();
 
 const out = (f) => new URL(`../public/${f}`, import.meta.url);
 const icon = iconSvg();
@@ -24,6 +29,7 @@ await png(icon, 192, 'icon-192.png');
 await png(icon, 512, 'icon-512.png');
 await png(maskable, 512, 'icon-maskable-512.png');
 await png(maskable, 180, 'apple-touch-icon.png'); // iOS köşeleri kendisi yuvarlar
-await png(icon, 32, 'favicon-32.png');
+await png(iconSvg({ small: true }), 32, 'favicon-32.png');
+writeFileSync(out('favicon.svg'), iconSvg({ small: true }) + '\n');
 await browser.close();
 console.log('ikonlar güncellendi');

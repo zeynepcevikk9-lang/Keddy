@@ -1,16 +1,16 @@
 // Paylaşılabilir özet kartı: 1080×1920 (hikâye biçimi), açık İstanbul teması.
 import { canvasToBlob, drawLogo, loadImage } from './image';
 
-const BG = '#FAF7F0';
-const TEXT = '#22363D';
-const MUTED = '#6F7B7A';
-const PRIMARY = '#1E7C78'; // İznik turkuazı
-const PRIMARY_DARK = '#17635F';
-const COBALT = '#2F5597'; // İznik kobaltı
-const LINE = '#ECE6DA';
-const MIST = '#E6F2EF';
+const BG = '#F7F3EA';
+const TEXT = '#2B2622';
+const MUTED = '#7A7068';
+const PRIMARY = '#4F5D3A'; // İznik turkuazı
+const PRIMARY_DARK = '#3F4B2E';
+const COBALT = '#7A2E3A'; // İznik kobaltı
+const LINE = '#E7DFD0';
+const MIST = '#EDECE0';
 const SANS = "'DM Sans', system-ui, sans-serif";
-const SERIF = "'Instrument Serif', Georgia, serif";
+const SERIF = "'Cormorant Garamond', Georgia, serif";
 
 export type WrappedCardData = {
   kicker: string; // "Keddy özeti"
@@ -83,7 +83,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, font: (px: number) => 
 
 export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   try {
-    await Promise.all([document.fonts.load(`600 64px 'DM Sans'`), document.fonts.load(`400 64px 'Instrument Serif'`)]);
+    await Promise.all([document.fonts.load(`600 64px 'DM Sans'`), document.fonts.load(`600 64px 'Cormorant Garamond'`)]);
   } catch {
     // Yazı tipleri yüklenemezse sistem yazı tipiyle devam edilir.
   }
@@ -112,7 +112,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   ctx.font = `600 34px ${SANS}`;
   ctx.fillText(d.kicker.toLocaleUpperCase(), X, 470);
   ctx.fillStyle = TEXT;
-  fit(ctx, d.period, (px) => `400 ${px}px ${SERIF}`, 150, W - 2 * X);
+  fit(ctx, d.period, (px) => `600 ${px}px ${SERIF}`, 150, W - 2 * X);
   ctx.fillText(d.period, X, 610);
 
   // Kişilik
@@ -187,7 +187,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
     ctx.font = `600 30px ${SANS}`;
     ctx.fillText(d.topLabel.toLocaleUpperCase(), tx, cy - 50);
     ctx.fillStyle = TEXT;
-    fit(ctx, d.topCat.name, (px) => `400 ${px}px ${SERIF}`, 96, W - tx - X);
+    fit(ctx, d.topCat.name, (px) => `600 ${px}px ${SERIF}`, 96, W - tx - X);
     ctx.fillText(d.topCat.name, tx, cy + 30);
     ctx.fillStyle = MUTED;
     fit(ctx, d.topCat.line, (px) => `400 ${px}px ${SANS}`, 30, W - tx - X);
@@ -197,7 +197,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   skyline(ctx, 1806, W);
   ctx.fillStyle = TEXT;
   ctx.textAlign = 'center';
-  ctx.font = `400 40px ${SERIF}`;
+  ctx.font = `600 40px ${SERIF}`;
   const fw = ctx.measureText(d.footer).width;
   ctx.fillText(d.footer, W / 2 + 30, 1866);
   await drawLogo(ctx, W / 2 + 30 - fw / 2 - 66, 1818, 56);

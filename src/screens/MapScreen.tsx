@@ -5,6 +5,7 @@ import { CatSilhouette } from '../components/Art';
 import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
 import { Header } from '../components/Header';
 import { CameraIcon, PawIcon } from '../components/Icons';
+import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
 import { useT } from '../i18n';
@@ -15,9 +16,12 @@ import { distanceMeters, getCurrentPosition, ISTANBUL_CENTER, type LatLng } from
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
 
-const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="#E6F2EF" stroke="#FFFFFF" stroke-width="3"/><path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#1E7C78"/><rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E6F2EF"/><rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E6F2EF"/></svg>`;
-const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="#FFFFFF" stroke="#9CC4BD" stroke-width="1.5" stroke-dasharray="3 3"/><text x="22" y="28" text-anchor="middle" font-size="17" fill="#17635F" font-family="Instrument Serif, Georgia, serif">?</text></svg>`;
-const EYES_BIG = `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#2F5597" fill-opacity=".12" stroke="#2F5597" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="3 5"/><circle cx="48" cy="48" r="26" fill="#1E7C78" stroke="#FFFFFF" stroke-width="3"/><path d="M30 48 Q38 36 46 48 Q38 58 30 48Z M50 48 Q58 36 66 48 Q58 58 50 48Z" fill="#FFFFFF"/><rect x="36.5" y="42" width="2.4" height="12" rx="1.2" fill="#1E7C78"/><rect x="56.5" y="42" width="2.4" height="12" rx="1.2" fill="#1E7C78"/></svg>`;
+// Haritadaki kedi işaretleri: yuvarlak içinde oturan kedi silüeti (logodaki kediyle aynı çizim).
+const catIn = (x: number, y: number, w: number, color: string, bg: string) =>
+  `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.2}" viewBox="${CAT_VIEWBOX}">${catShape(color, bg)}</svg>`;
+const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="#EDECE0" stroke="#FFFFFF" stroke-width="3"/>${catIn(12.5, 10, 19, '#4F5D3A', '#EDECE0')}</svg>`;
+const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="#FFFFFF" stroke="#B9B29C" stroke-width="1.5" stroke-dasharray="3 3"/><text x="22" y="28" text-anchor="middle" font-size="17" fill="#3F4B2E" font-family="Cormorant Garamond, Georgia, serif">?</text></svg>`;
+const EYES_BIG = `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#7A2E3A" fill-opacity=".08" stroke="#7A2E3A" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="3 5"/><circle cx="48" cy="48" r="26" fill="#4F5D3A" stroke="#FFFFFF" stroke-width="3"/>${catIn(34, 30, 28, '#F7F3EA', '#4F5D3A')}</svg>`;
 
 function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null = null) {
   if (selected)
@@ -191,7 +195,7 @@ export function MapScreen({ focus }: { focus?: string }) {
     layer.clearLayers();
     for (const c of cats) {
       const isSel = selected?.id === c.id;
-      if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#2F5597', weight: 1, opacity: 0.45, fillOpacity: 0.1, dashArray: '3 5' }).addTo(layer);
+      if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#7A2E3A', weight: 1, opacity: 0.45, fillOpacity: 0.1, dashArray: '3 5' }).addTo(layer);
       const now = nowOnly ? (around.has(c.id) ? 'around' : 'dim') : null;
       L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel, now), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : now === 'around' ? 500 : 0 })
         .on('click', (e) => {

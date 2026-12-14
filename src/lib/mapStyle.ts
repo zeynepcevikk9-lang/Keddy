@@ -5,16 +5,16 @@ import type { StyleSpecification } from 'maplibre-gl';
 // Var: deniz, parklar, binalar (yakında), yollar (ince), semt ve deniz adları.
 
 const C = {
-  land: '#f8f5ee',
-  water: '#cfe6e4',
+  land: '#f6f2e9',
+  water: '#d9dfdf',
   park: '#e1e8dd',
   building: '#ebe6db',
   roadMinor: '#ffffff',
   roadMajor: '#ffffff',
-  roadMotorway: '#faf7f0',
-  label: '#56666a',
-  waterLabel: '#17635f',
-  halo: '#faf7f0',
+  roadMotorway: '#f7f3ea',
+  label: '#5e554d',
+  waterLabel: '#3f4b2e',
+  halo: '#f7f3ea',
 };
 
 export const SOFT_STYLE: StyleSpecification = {

@@ -22,8 +22,8 @@ function Check({ done }: { done: boolean }) {
 
 /** Mahalle rozeti: İznik çinisinden sekiz köşeli yıldız; renk seviyeyi gösterir. */
 export function Medal({ tier, size = 40 }: { tier: string | null; size?: number }) {
-  const tone = tier === 'gold' ? '#B0823A' : tier === 'silver' ? '#8A9696' : tier === 'bronze' ? '#17635F' : '#9CC4BD';
-  const bg = tier === 'gold' ? '#F4EDDF' : tier === 'silver' ? '#EEEEEA' : tier === 'bronze' ? '#E3EFEC' : 'none';
+  const tone = tier === 'gold' ? '#B0823A' : tier === 'silver' ? '#8F8B84' : tier === 'bronze' ? '#8A6440' : '#B9B29C';
+  const bg = tier === 'gold' ? '#F4EDDF' : tier === 'silver' ? '#EEECE7' : tier === 'bronze' ? '#F1E8DC' : 'none';
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={`medal ${tier ?? 'none'}`}>
       <rect x="1" y="1" width="38" height="38" rx="11" fill={bg} stroke={tier ? 'none' : tone} strokeDasharray={tier ? undefined : '3 3'} />
@@ -38,12 +38,12 @@ export function Medal({ tier, size = 40 }: { tier: string | null; size?: number 
 
 /** Pasaport pulu: tırtıklı kenar, ortada İznik yıldızı, altta semt adı. */
 function StampArt({ on, name }: { on: boolean; name: string }) {
-  const tone = on ? '#17635F' : '#9CC4BD';
+  const tone = on ? '#3F4B2E' : '#B9B29C';
   return (
     <svg viewBox="0 0 80 96" className={`stamp-art ${on ? 'on' : ''}`} aria-hidden="true">
       <path
         d="M4 4h72v88H4z"
-        fill={on ? '#E6F2EF' : '#FFFFFF'}
+        fill={on ? '#EDECE0' : '#FFFFFF'}
         stroke={tone}
         strokeWidth="1.4"
         strokeDasharray={on ? '0.1 6' : '3 3'}
@@ -59,7 +59,7 @@ function StampArt({ on, name }: { on: boolean; name: string }) {
       <text x="40" y="72" textAnchor="middle" fontSize={name.length > 9 ? 9 : 10.5} fontWeight="600" fill={tone} fontFamily="DM Sans, system-ui, sans-serif">
         {name}
       </text>
-      {on && <circle cx="62" cy="18" r="11" fill="none" stroke="#2F5597" strokeOpacity=".55" strokeWidth="1.3" strokeDasharray="2 2" />}
+      {on && <circle cx="62" cy="18" r="11" fill="none" stroke="#7A2E3A" strokeOpacity=".55" strokeWidth="1.3" strokeDasharray="2 2" />}
     </svg>
   );
 }

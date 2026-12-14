@@ -19,7 +19,7 @@ export function Header() {
   return (
     <header className="topbar">
       <a href="#/map" className="brandrow">
-        <Wordmark size={30} />
+        <Wordmark size={24} />
       </a>
       <div className="topbar-end">
         <button

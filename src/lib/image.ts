@@ -72,19 +72,19 @@ async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: n
 }
 
 // Açık İstanbul teması (styles.css ile aynı): gece mavisi metin, Boğaz mavisi, turkuaz, Boğaz sisi.
-const INK = '#22363D';
-const PRIMARY = '#1E7C78'; // İznik turkuazı
-const COBALT = '#2F5597'; // İznik kobaltı
-const MIST = '#E6F2EF';
-const PAPER = '#FAF7F0';
-const MUTED = '#6F7B7A';
-const SERIF = '"Instrument Serif", Georgia, serif';
+const INK = '#2B2622';
+const PRIMARY = '#4F5D3A'; // İznik turkuazı
+const COBALT = '#7A2E3A'; // İznik kobaltı
+const MIST = '#EDECE0';
+const PAPER = '#F7F3EA';
+const MUTED = '#7A7068';
+const SERIF = '"Cormorant Garamond", Georgia, serif';
 const SANS = '"DM Sans", system-ui, sans-serif';
 
 /** Tuvale yazmadan önce sayfanın yazı tiplerinin yüklenmesini bekle (yoksa yedek yazı tipiyle çizilir). */
 async function ensureFonts() {
   try {
-    await Promise.all([document.fonts.load(`400 40px ${SERIF}`), document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]);
+    await Promise.all([document.fonts.load(`600 40px ${SERIF}`), document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]);
   } catch {
     /* çevrimdışı: yedek yazı tipi */
   }
@@ -144,7 +144,7 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   lines.forEach((l, i) => ctx.fillText(l, 256, by + 38 + i * 28));
 
   // küçük işaret
-  ctx.font = `400 22px ${SERIF}`;
+  ctx.font = `600 22px ${SERIF}`;
   const tag = 'Keddy';
   const tw = ctx.measureText(tag).width + 28 + 26;
   ctx.fillStyle = PAPER;
@@ -193,11 +193,11 @@ export async function renderShareCard(opts: {
 
   // altta İstanbul silueti (kartın arkasında, kenarlardan görünür)
   const skyW = W + 40;
-  drawSkyline(ctx, -20, H - (skyW * SKYLINE_H) / SKYLINE_W, skyW, { land: '#C6DED8', water: '#B5D3CD', stroke: '#B5D3CD' });
+  drawSkyline(ctx, -20, H - (skyW * SKYLINE_H) / SKYLINE_W, skyW, { land: '#D6D2C2', water: '#CFC8B6', stroke: '#CFC8B6' });
 
   const cardX = 140, cardY = 64, cardW = 800, cardH = 1036;
   ctx.save();
-  ctx.shadowColor = 'rgba(26,46,51,.14)';
+  ctx.shadowColor = 'rgba(43,38,34,.14)';
   ctx.shadowBlur = 40;
   ctx.shadowOffsetY = 12;
   ctx.fillStyle = '#fff';
@@ -227,7 +227,7 @@ export async function renderShareCard(opts: {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.font = `400 80px ${SERIF}`;
+  ctx.font = `600 80px ${SERIF}`;
   ctx.fillText(opts.name, cardX + 44, cardY + cardW + 92, cardW - 300);
   ctx.font = `500 30px ${SANS}`;
   ctx.fillStyle = PRIMARY;
@@ -242,7 +242,7 @@ export async function renderShareCard(opts: {
 
   // marka: kartın sağ altında küçük turkuaz yazı ve logo
   ctx.fillStyle = PRIMARY;
-  ctx.font = `400 34px ${SERIF}`;
+  ctx.font = `600 34px ${SERIF}`;
   ctx.textAlign = 'right';
   ctx.fillText(opts.footer, cardX + cardW - 40, cardY + cardH - 28);
   const fw = ctx.measureText(opts.footer).width;
@@ -283,7 +283,7 @@ export async function renderPostcard(opts: {
 }): Promise<Blob> {
   const img = await loadImage(opts.photoUrl);
   const W = 1600, H = 1040;
-  const LINE = '#DCD5C6';
+  const LINE = '#D6CCB8';
   await ensureFonts();
   const c = document.createElement('canvas');
   c.width = W;
@@ -317,7 +317,7 @@ export async function renderPostcard(opts: {
 
   // pul: tırtıklı kenar + İznik yıldızı
   const sw = 150, sh = 180, sx = W - 70 - sw - 10, sy = 80;
-  ctx.fillStyle = '#E6F2EF';
+  ctx.fillStyle = '#EDECE0';
   ctx.fillRect(sx, sy, sw, sh);
   ctx.fillStyle = PAPER;
   for (let x = sx; x <= sx + sw; x += 15) {
@@ -373,7 +373,7 @@ export async function renderPostcard(opts: {
   // yazılar
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.font = '400 76px "Instrument Serif", Georgia, serif';
+  ctx.font = '600 76px "Cormorant Garamond", Georgia, serif';
   const gl = wrapLines(ctx, opts.greeting, W - rx - 90);
   gl.slice(0, 2).forEach((l, i) => ctx.fillText(l, rx, 400 + i * 80));
   let y = 400 + Math.min(gl.length, 2) * 80 + 20;
@@ -387,7 +387,7 @@ export async function renderPostcard(opts: {
     });
 
   // selamın altında küçük İstanbul silueti
-  drawSkyline(ctx, rx - 6, H - 420, W - rx - 84, { land: '#C6DED8', water: '#B5D3CD', stroke: '#B5D3CD' });
+  drawSkyline(ctx, rx - 6, H - 420, W - rx - 84, { land: '#D6D2C2', water: '#CFC8B6', stroke: '#CFC8B6' });
 
   // adres satırları gibi ince çizgiler
   ctx.strokeStyle = LINE;
@@ -399,8 +399,8 @@ export async function renderPostcard(opts: {
     ctx.lineTo(W - 100, ly);
     ctx.stroke();
   }
-  ctx.fillStyle = MUTED;
-  ctx.font = `500 30px ${SANS}`;
+  ctx.fillStyle = INK;
+  ctx.font = `600 38px ${SERIF}`;
   await drawLogo(ctx, rx - 4, H - 146, 52);
   ctx.fillText('Keddy', rx + 56, H - 104);
   return canvasToBlob(c, 'image/png');

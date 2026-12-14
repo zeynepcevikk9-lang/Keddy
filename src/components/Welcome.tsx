@@ -1,7 +1,6 @@
 import { useContext, useState } from 'react';
 import { LangContext, useT } from '../i18n';
-import { SkylineLine } from './Art';
-import { LogoMark } from './Logo';
+import { CatSilhouette, SkylineLine } from './Art';
 
 const KEY = 'catstanbul.welcomed';
 
@@ -22,7 +21,7 @@ export function Welcome() {
       <section className="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div className="welcome-art" aria-hidden="true">
           <SkylineLine />
-          <LogoMark size={76} className="welcome-mark" />
+          <CatSilhouette size={46} body="#4F5D3A" bg="#EDECE0" />
         </div>
         <div className="welcome-hello">
           <span className="welcome-brand">Keddy</span> Merhaba · Hello

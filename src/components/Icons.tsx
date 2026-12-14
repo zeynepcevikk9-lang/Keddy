@@ -28,16 +28,6 @@ export const CameraIcon = ({ size = 20, color = 'currentColor' }: P) => (
 export const BackIcon = ({ size = 22, color = 'currentColor' }: P) => (
   <svg {...base(size, color)}><path d="M15 5l-7 7 7 7" /></svg>
 );
-export function CatEyesLogo({ size = 34 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-      <circle cx="22" cy="22" r="21" fill="#E3EFEC" />
-      <path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#1A2E33" />
-      <rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E3EFEC" />
-      <rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E3EFEC" />
-    </svg>
-  );
-}
 export const PawIcon = ({ size = 24, color = 'currentColor' }: P) => (
   <svg {...base(size, color)}><ellipse cx="12" cy="16" rx="4.5" ry="3.8" /><circle cx="6" cy="10.5" r="1.8" /><circle cx="9.5" cy="6.5" r="1.8" /><circle cx="14.5" cy="6.5" r="1.8" /><circle cx="18" cy="10.5" r="1.8" /></svg>
 );

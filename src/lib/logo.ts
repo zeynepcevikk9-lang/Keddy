@@ -1,83 +1,100 @@
-// Keddy logosu: kendi çizdiğimiz kedi başı (lisans sorunu yok).
-// İznik turkuazı baş, krem ağız, simit altını gözler, alnında lale; burun ve lale
-// İznik çinilerindeki koyu lale kırmızısı. Tek kaynak: React bileşeni (components/Logo.tsx),
-// açılış animasyonu (vite.config.ts index.html'e basar) ve public/ altındaki uygulama ikonları
-// (scripts/icons.mjs) buradan üretilir.
-//
-// Görünüm kutusu 0 0 512 512, baş (256, 264) civarında; kulak uçları merkeze ~190 birim
-// uzaklıkta, yani maskable ikonun güvenli dairesine (r = 205) sığar.
+// Keddy logosu: kendi çizdiğimiz damga (lisans sorunu yok).
+// Çift halkalı yuvarlak bir mühür; içinde rıhtımda oturan gerçekçi bir sokak kedisi silüeti,
+// arkasında ince İstanbul silueti, altında Boğaz'ın gravür çizgileri. Tek renk (derin zeytin).
+// Tek kaynak: React bileşenleri (components/Logo.tsx, Art.tsx), açılış animasyonu (vite.config.ts
+// index.html'e basar), tuval çizimleri (image.ts) ve public/ altındaki ikonlar (scripts/icons.mjs).
+import { SKYLINE_LAND, SKYLINE_W } from './skyline';
 
 /** Uygulama paletiyle aynı renkler (src/styles.css :root). */
 export const BRAND = {
-  teal: '#1E7C78', // İznik turkuazı: ana renk
-  tealDeep: '#17635F',
-  cream: '#FAF7F0',
-  mist: '#E6F2EF',
-  gold: '#E2B866', // simit altını (açık)
-  goldDeep: '#B0823A',
-  tulip: '#B23A48', // lale kırmızısı
-  ink: '#1A2E33',
-  cobalt: '#2F5597',
+  olive: '#4F5D3A', // derin zeytin: ana renk
+  oliveDeep: '#3F4B2E',
+  bone: '#F7F3EA', // kemik beyazı zemin
+  stone: '#EDECE0',
+  ink: '#2B2622', // sıcak antrasit metin
+  wine: '#7A2E3A', // şarap: ikincil vurgu
+  gold: '#B0823A', // simit altını: ödüller
+  sea: '#6C7F8E', // Boğaz mavisi: yalnızca küçük işaretler
 } as const;
 
-const C = BRAND;
+// ---- Oturan kedi (yandan, sağa bakıyor). Görünüm kutusu 0 0 512 512, taban y = 420. ----
+/** Gövde ve baş: tek parça silüet. */
+export const CAT_BODY =
+  'M172 420C120 420 100 370 112 326C122 288 150 262 178 240C202 221 219 199 226 176' +
+  'C228 152 234 134 246 122L252 78L282 102C292 97 302 97 310 100L330 74L334 115' +
+  'C342 122 348 128 352 135C355 140 354 145 350 148C346 152 341 154 336 156C332 161 327 164 321 167' +
+  'C318 172 318 176 320 180C334 198 343 220 341 246C339 268 333 286 331 302L332 400' +
+  'C334 408 346 410 350 416L350 420Z';
+/** Kuyruk: ön ayakların önüne dolanır (kalın çizgi). */
+export const CAT_TAIL = 'M176 417C232 433 320 432 372 420C394 414 398 398 388 392';
+/** Arka bacağı belirten ince boşluk çizgisi (zemin renginde). */
+export const CAT_THIGH = 'M272 418C240 402 228 356 258 322';
+/** Kediyi kırpan görünüm kutusu. */
+export const CAT_VIEWBOX = '96 60 312 376';
 
-/** Kedi başı işaretinin SVG içeriği (dış <svg> etiketi olmadan). */
-export function logoMark(): string {
-  const ear = (pts: string, fill: string, w: number) =>
-    `<polygon points="${pts}" fill="${fill}" stroke="${fill}" stroke-width="${w}" stroke-linejoin="round"/>`;
-  const ears =
-    ear('118,252 138,98 236,168', C.teal, 30) +
-    ear('394,252 374,98 276,168', C.teal, 30) +
-    ear('152,210 158,132 214,174', C.gold, 16) +
-    ear('360,210 354,132 298,174', C.gold, 16);
-  // yanaklarda hafif tüy çıkıntısı olan baş
-  const head =
-    `<path d="M256 150C344 150 404 196 412 266C416 296 410 318 398 336L420 352L388 360C364 396 316 420 256 420` +
-    `C196 420 148 396 124 360L92 352L114 336C102 318 96 296 100 266C108 196 168 150 256 150Z" fill="${C.teal}"/>`;
-  const muzzle =
-    `<g fill="${C.cream}"><circle cx="218" cy="356" r="46"/><circle cx="294" cy="356" r="46"/>` +
-    `<ellipse cx="256" cy="380" rx="44" ry="34"/></g>`;
-  const eye = (x: number, dir: 1 | -1) =>
-    `<ellipse cx="${x}" cy="282" rx="31" ry="33" fill="${C.gold}"/>` +
-    `<ellipse cx="${x + 3 * dir}" cy="286" rx="19" ry="22" fill="${C.ink}"/>` +
-    `<circle cx="${x - 7}" cy="273" r="8" fill="#fff"/><circle cx="${x + 9}" cy="297" r="3.5" fill="#fff"/>`;
-  const eyes = `<g class="logo-eyes">${eye(194, 1)}${eye(318, -1)}</g>`;
-  // lale: üç uçlu çanak, kısa sap
-  const tulip =
-    `<path d="M234 190L246 204L256 184L266 204L278 190C282 216 272 232 256 234C240 232 230 216 234 190Z" fill="${C.tulip}"/>` +
-    `<path d="M256 234V250" stroke="${C.tulip}" stroke-width="6" stroke-linecap="round"/>`;
-  const nose = `<path d="M242 320H270Q276 320 272 326L260 338Q256 342 252 338L240 326Q236 320 242 320Z" fill="${C.tulip}"/>`;
-  const mouth =
-    `<path d="M256 340V352M256 352Q246 366 234 360M256 352Q266 366 278 360" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>`;
-  const whiskers =
-    `<g stroke="${C.cream}" stroke-width="6" stroke-linecap="round" opacity=".75">` +
-    `<path d="M166 344L120 334"/><path d="M168 362L124 370"/><path d="M346 344L392 334"/><path d="M344 362L388 370"/></g>`;
-  return ears + head + muzzle + eyes + tulip + nose + mouth + whiskers;
+/** Kedi silüeti SVG parçası. bg: arka bacak çizgisinin rengi (zemin). */
+export function catShape(color: string, bg: string): string {
+  return (
+    `<path d="${CAT_BODY}" fill="${color}"/>` +
+    `<path d="${CAT_TAIL}" fill="none" stroke="${color}" stroke-width="15" stroke-linecap="round"/>` +
+    `<path d="${CAT_THIGH}" fill="none" stroke="${bg}" stroke-width="5" stroke-linecap="round"/>`
+  );
+}
+
+/** Damga logosunun SVG içeriği (dış <svg> etiketi olmadan), 0 0 512 512. */
+export function logoMark(color: string = BRAND.olive, bg: string = BRAND.bone): string {
+  const ground = 360;
+  const s = 0.72; // kedi ölçeği
+  const tx = 256 - 236 * s; // kedi ortanın biraz solunda
+  const ty = ground - 420 * s;
+  const sk = 440 / SKYLINE_W; // siluet genişliği 440
+  const water = [384, 404, 422, 438]
+    .map((y, i) => {
+      const half = Math.round(Math.sqrt(212 * 212 - (y - 256) ** 2) - 26 - i * 6);
+      const gap = i % 2 ? 0 : 40;
+      return gap
+        ? `<path d="M${256 - half} ${y}H${256 - gap}M${256 + gap} ${y}H${256 + half}"/>`
+        : `<path d="M${256 - half} ${y}H${256 + half}"/>`;
+    })
+    .join('');
+  return (
+    `<defs><clipPath id="keddy-seal"><circle cx="256" cy="256" r="214"/></clipPath></defs>` +
+    `<circle class="seal-ring" pathLength="100" cx="256" cy="256" r="236" fill="none" stroke="${color}" stroke-width="10"/>` +
+    `<circle class="seal-ring" pathLength="100" cx="256" cy="256" r="218" fill="none" stroke="${color}" stroke-width="2.5"/>` +
+    `<g class="seal-scene" clip-path="url(#keddy-seal)">` +
+    `<g transform="translate(${256 - 220} ${ground - 118 * sk}) scale(${sk})" fill="${color}" opacity=".3"><path d="${SKYLINE_LAND}"/></g>` +
+    `<path d="M40 ${ground}H472" stroke="${color}" stroke-width="3"/>` +
+    `<g stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity=".55">${water}</g>` +
+    `<g transform="translate(${tx} ${ty}) scale(${s})">${catShape(color, bg)}</g>` +
+    `</g>`
+  );
 }
 
 /** Bağımsız logo SVG'si (şeffaf zemin). */
-export function logoSvg(attrs = ''): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" ${attrs}>${logoMark()}</svg>`;
+export function logoSvg(attrs = '', color?: string, bg?: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" ${attrs}>${logoMark(color, bg)}</svg>`;
 }
 
 /**
- * Uygulama ikonu: krem zemin, altta Boğaz dalgası, ortada kedi başı.
- * maskable: zemin kenara kadar taşar (köşe yuvarlatmayı işletim sistemi yapar);
- * normal: yuvarlak köşeli kare.
+ * Uygulama ikonu: kemik beyazı zemin, ortada zeytin yeşili damga.
+ * maskable: zemin kenara kadar taşar (köşe yuvarlatmayı işletim sistemi yapar), damga güvenli dairede.
  */
-export function iconSvg(opts: { maskable?: boolean } = {}): string {
+export function iconSvg(opts: { maskable?: boolean; small?: boolean } = {}): string {
   const rx = opts.maskable ? 0 : 116;
-  const scale = opts.maskable ? 0.8 : 0.9;
+  if (opts.small) {
+    // favicon: halkasız, yalnızca kedi (16-32 px'te okunur kalsın)
+    return (
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CAT_VIEWBOX}">` +
+      `<rect x="96" y="60" width="312" height="376" rx="60" fill="${BRAND.bone}"/>` +
+      `<g transform="translate(26 22) scale(.9)">${catShape(BRAND.olive, BRAND.bone)}</g></svg>`
+    );
+  }
+  const scale = opts.maskable ? 0.78 : 0.86;
   const off = 256 * (1 - scale);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
-    `<defs><clipPath id="kc"><rect width="512" height="512" rx="${rx}"/></clipPath></defs>` +
-    `<g clip-path="url(#kc)">` +
-    `<rect width="512" height="512" fill="${C.cream}"/>` +
-    `<path d="M0 448Q64 428 128 448T256 448T384 448T512 448V512H0Z" fill="${C.mist}"/>` +
-    `<path d="M0 470Q64 452 128 470T256 470T384 470T512 470" fill="none" stroke="${C.teal}" stroke-opacity=".18" stroke-width="6"/>` +
-    `<g transform="translate(${off} ${off - 6}) scale(${scale})">${logoMark()}</g>` +
-    `</g></svg>`
+    `<rect width="512" height="512" rx="${rx}" fill="${BRAND.bone}"/>` +
+    `<g transform="translate(${off} ${off}) scale(${scale})">${logoMark()}</g>` +
+    `</svg>`
   );
 }

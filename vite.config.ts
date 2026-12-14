@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { skylineSvg } from './src/lib/skyline';
 import { logoSvg } from './src/lib/logo';
 
 export default defineConfig(({ mode }) => {
@@ -12,30 +11,28 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       {
-        // Açılış animasyonundaki İstanbul siluetini src/lib/skyline.ts'ten basar (tek kaynak).
-        // Keddy logosu da aynı şekilde src/lib/logo.ts'ten gelir.
+        // Açılış animasyonundaki Keddy damgasını src/lib/logo.ts'ten basar (tek kaynak).
         name: 'keddy-intro-art',
         transformIndexHtml: (html) =>
           html
-            .replace('<!--SKYLINE-->', skylineSvg('class="intro-sky"'))
             .replace('<!--LOGO-->', logoSvg('class="intro-logo" aria-hidden="true"')),
       },
       VitePWA({
         registerType: 'autoUpdate',
         // Kayıt src/main.tsx içinde (yeni sürümü düzenli kontrol edip sayfayı yeniler).
         injectRegister: false,
-        includeAssets: ['icon.svg', 'favicon-32.png', 'apple-touch-icon.png'],
+        includeAssets: ['icon.svg', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'],
         manifest: {
           name: 'Keddy',
           short_name: 'Keddy',
           description: 'İstanbul sokak kedilerini bul, fotoğrafla, koleksiyonuna ekle.',
           lang: 'tr',
-          theme_color: '#FAF7F0',
-          background_color: '#FAF7F0',
+          theme_color: '#F7F3EA',
+          background_color: '#F7F3EA',
           display: 'standalone',
           start_url: base,
           scope: base,
-          // İkonlar src/lib/logo.ts'ten üretilir: node --experimental-strip-types scripts/icons.mjs
+          // İkonlar src/lib/logo.ts'ten üretilir: node scripts/icons.mjs
           icons: [
             { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
