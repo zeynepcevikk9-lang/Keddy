@@ -2,107 +2,15 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
+import { Comments } from '../components/Comments';
 import { IznikBand } from '../components/Art';
 import { AccessoryLayer, AccessoryPanel } from '../components/Accessories';
 import { loadWorn, moveWorn, resizeWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
 import { store } from '../data/store';
-import { type Comment, STATUS_TAGS, type StatusTag } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
 import { BOND_KEYS, bondLevel, bondProgress, unlocksFor } from '../lib/levels';
 import { quoteForCat } from '../lib/quotes';
 import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
-
-function Comments({ catId }: { catId: string }) {
-  const t = useT();
-  const [items, setItems] = useState<Comment[]>([]);
-  const [body, setBody] = useState('');
-  const [tags, setTags] = useState<StatusTag[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
-  const can = store.canComment();
-
-  useEffect(() => {
-    if (store.mode === 'supabase') store.listComments(catId).then(setItems).catch((e: Error) => setErr(e.message));
-  }, [catId]);
-
-  const toggle = (tag: StatusTag) => setTags((cur) => (cur.includes(tag) ? cur.filter((x) => x !== tag) : [...cur, tag]));
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!body.trim() && tags.length === 0) return;
-    setBusy(true);
-    setErr('');
-    try {
-      await store.addComment(catId, body, tags);
-      setBody('');
-      setTags([]);
-      setItems(await store.listComments(catId));
-    } catch (e2) {
-      setErr((e2 as Error).message);
-    }
-    setBusy(false);
-  };
-
-  return (
-    <section className="panel">
-      <h2>{t('comments.title')}</h2>
-      <p className="muted small">{t('comments.onlySeen')}</p>
-      {store.mode === 'local' ? (
-        <p className="muted">{t('comments.needBackend')}</p>
-      ) : (
-        <>
-          {can ? (
-            <form onSubmit={submit} className="comment-form">
-              <div className="tagrow">
-                {STATUS_TAGS.map((tag) => (
-                  <button
-                    type="button"
-                    key={tag}
-                    className={`chip ${tags.includes(tag) ? 'chip-amber' : ''}`}
-                    aria-pressed={tags.includes(tag)}
-                    onClick={() => toggle(tag)}
-                  >
-                    {t(`tag.${tag}` as TKey)}
-                  </button>
-                ))}
-              </div>
-              <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={280} rows={2} placeholder={t('comments.placeholder')} aria-label={t('comments.placeholder')} />
-              <button className="btn btn-primary btn-small" disabled={busy || (!body.trim() && tags.length === 0)}>
-                {t('comments.send')}
-              </button>
-            </form>
-          ) : (
-            <p className="muted">
-              <a href="#/profile">{t('comments.needAccount')}</a>
-            </p>
-          )}
-          {items.length === 0 ? (
-            <p className="muted small">{t('comments.empty')}</p>
-          ) : (
-            <ul className="comments">
-              {items.map((c) => (
-                <li key={c.id}>
-                  <div className="comment-head">
-                    <strong>{c.authorNickname ?? '—'}</strong>
-                    <time className="muted small">{new Date(c.createdAt).toLocaleString()}</time>
-                  </div>
-                  {c.tags.length > 0 && (
-                    <div className="tagrow">
-                      {c.tags.map((tag) => (
-                        <span key={tag} className="chip chip-static">{t(`tag.${tag}` as TKey)}</span>
-                      ))}
-                    </div>
-                  )}
-                  {c.body && <p>{c.body}</p>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-      {err && <p className="error">{t('common.error', { msg: err })}</p>}
-    </section>
-  );
-}
 
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
   const t = useT();

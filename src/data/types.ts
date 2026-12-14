@@ -32,6 +32,7 @@ export type Comment = {
   body: string;
   tags: StatusTag[];
   createdAt: string;
+  photoPath: string | null; // gizli depodaki yorum fotoğrafı (0003_comment_photos.sql)
 };
 
 export type Session = {
@@ -61,7 +62,12 @@ export interface Store {
 
   canComment(): boolean;
   listComments(catId: string): Promise<Comment[]>;
-  addComment(catId: string, body: string, tags: StatusTag[]): Promise<void>;
+  addComment(catId: string, body: string, tags: StatusTag[], photo?: Blob | null): Promise<void>;
+  deleteComment(comment: Comment): Promise<void>;
+  /** Sunucuda fotoğraflı yorum desteği (migration 0003) var mı? */
+  commentPhotosEnabled(): Promise<boolean>;
+  /** Yorum fotoğrafı için kısa ömürlü imzalı bağlantı. */
+  commentPhotoUrl(path: string): Promise<string>;
 
   photoUrl(path: string): Promise<string>;
 

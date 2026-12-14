@@ -14,14 +14,14 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Replik havuzu (TR/EN, önceden yazılmış; seviye 5'te yeni replikler) | ✓ |
 | Bağ seviyesi (Tanıştık → Efsane), kullanıcı seviyesi ve puan | ✓ |
 | Takma ad (bağ seviyesi 2'de açılır, yalnızca kullanıcıda görünür) | ✓ |
-| Yorum + hızlı durum etiketleri (yalnızca metin; yalnızca kediyi görenler okur/yazar) | ✓ (sunucu gerekli) |
+| Yorum + hızlı durum etiketleri + fotoğraf (yalnızca kediyi görenler okur/yazar; fotoğraflar gizli depoda, en çok 1 MB) | ✓ (sunucu gerekli; fotoğraf için `0003_comment_photos.sql`) |
 | Misafir mod, e-posta bağlantısıyla giriş, Google ile giriş | ✓ (sunucu gerekli) |
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
 | Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0002_cat_clock.sql`) |
 | Bildirimler: yakındaki kedi, seri hatırlatması, sessiz saatler (Profil → Bildirim ayarları) | ✓ (cihazda üretilir, sunucu gerekmez) |
 
-Sonraya bırakılanlar: Wrapped, takımlar, fotoğraflı yorum, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
+Sonraya bırakılanlar: Wrapped, takımlar, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
 
 ## Çalıştırma
 
@@ -51,6 +51,8 @@ npm run build    # dist/ klasörüne üretim derlemesi
 - Kediler yalnızca İstanbul il sınırları içinde (kaba kutu) eklenebilir.
 - Görmeleri yalnızca sahibi görür. Yorumları yalnızca o kediyi görmüş kişiler okur; yazmak için misafir değil, hesaplı olmak gerekir.
 - Fotoğraflar tarayıcıda küçültülüp yeniden kodlanır (EXIF/GPS bilgisi silinir), en çok 2 MB.
+
+Veritabanı kurallarını yerelde denemek için (Postgres gerekir): `supabase/tests/run.sh`. Supabase'in auth/storage şemalarının küçük bir taklidini kurar, bütün migration'ları sırayla çalıştırır ve yorum/fotoğraf/kedi saati kurallarını üç örnek kullanıcıyla sınar.
 
 ## Yayın (GitHub Pages)
 
