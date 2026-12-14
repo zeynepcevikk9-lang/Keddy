@@ -1,4 +1,5 @@
 import { accessoryById, svgDataUrl, type Worn } from './accessories';
+import { drawSkyline, SKYLINE_H, SKYLINE_W } from './skyline';
 
 // Fotoğraf tarayıcıda küçültülür ve yeniden kodlanır: bu EXIF (GPS dahil) bilgisini de siler.
 export async function loadImage(src: Blob | string): Promise<HTMLImageElement> {
@@ -63,9 +64,24 @@ async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: n
   }
 }
 
-const NAVY = '#4A3B63';
-const AMBER = '#FFB98A';
-const CREAM = '#FFF7EE';
+// Açık İstanbul teması (styles.css ile aynı): gece mavisi metin, Boğaz mavisi, turkuaz, Boğaz sisi.
+const INK = '#2B3A4E';
+const BLUE = '#3D73B5';
+const TEAL = '#2E8C88';
+const MIST = '#EAF1F6';
+const PAPER = '#FBFAF7';
+const MUTED = '#6E7983';
+const SERIF = '"Instrument Serif", Georgia, serif';
+const SANS = '"DM Sans", system-ui, sans-serif';
+
+/** Tuvale yazmadan önce sayfanın yazı tiplerinin yüklenmesini bekle (yoksa yedek yazı tipiyle çizilir). */
+async function ensureFonts() {
+  try {
+    await Promise.all([document.fonts.load(`400 40px ${SERIF}`), document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]);
+  } catch {
+    /* çevrimdışı: yedek yazı tipi */
+  }
+}
 
 /**
  * Çıkartma: 512×512 WebP, şeffaf arka plan, beyaz kenarlıklı yuvarlak kesilmiş kedi,
@@ -74,6 +90,7 @@ const CREAM = '#FFF7EE';
  */
 export async function renderSticker(photoUrl: string, quote: string): Promise<Blob> {
   const img = await loadImage(photoUrl);
+  await ensureFonts();
   const S = 512;
   const c = document.createElement('canvas');
   c.width = S;
@@ -99,12 +116,12 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   ctx.restore();
 
   // replik balonu
-  ctx.font = '600 22px Nunito, system-ui, sans-serif';
+  ctx.font = `500 22px ${SANS}`;
   const lines = wrapLines(ctx, quote, 380).slice(0, 3);
   const bh = 24 + lines.length * 28;
   const bx = 40, by = 12, bw = 432;
   ctx.fillStyle = '#fff';
-  ctx.strokeStyle = NAVY;
+  ctx.strokeStyle = BLUE;
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.roundRect(bx, by, bw, bh, 22);
@@ -115,20 +132,20 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   ctx.stroke();
   ctx.fillStyle = '#fff';
   ctx.fillRect(232, by + bh - 4, 48, 6);
-  ctx.fillStyle = NAVY;
+  ctx.fillStyle = INK;
   ctx.textAlign = 'center';
   lines.forEach((l, i) => ctx.fillText(l, 256, by + 38 + i * 28));
 
   // küçük işaret
-  ctx.font = '700 18px Fredoka, Nunito, sans-serif';
+  ctx.font = `400 22px ${SERIF}`;
   const tag = 'Catstanbul';
-  const tw = ctx.measureText(tag).width + 24;
-  ctx.fillStyle = NAVY;
+  const tw = ctx.measureText(tag).width + 28;
+  ctx.fillStyle = BLUE;
   ctx.beginPath();
   ctx.roundRect(S - tw - 16, S - 44, tw, 32, 16);
   ctx.fill();
-  ctx.fillStyle = AMBER;
-  ctx.fillText(tag, S - 16 - tw / 2, S - 22);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(tag, S - 16 - tw / 2, S - 21);
 
   // WhatsApp için küçük dosya: kaliteyi düşürerek ~100 KB altına in
   let q = 0.9;
@@ -140,7 +157,7 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   return blob;
 }
 
-/** Paylaşım kartı görseli (1080×1350, ekran görüntüsü gibi paylaşılmak için). */
+/** Paylaşım kartı görseli (1080×1350): Boğaz sisi zemin, beyaz kart, altta İstanbul silueti. */
 export async function renderShareCard(opts: {
   photoUrl: string;
   name: string;
@@ -151,59 +168,72 @@ export async function renderShareCard(opts: {
   accessories?: Worn[];
 }): Promise<Blob> {
   const img = await loadImage(opts.photoUrl);
+  await ensureFonts();
   const W = 1080, H = 1350;
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = NAVY;
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, PAPER);
+  bg.addColorStop(1, MIST);
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  const cardX = 110, cardY = 90, cardW = 860, cardH = 1170;
-  ctx.fillStyle = AMBER;
+  // altta İstanbul silueti (kartın arkasında, kenarlardan görünür)
+  const skyW = W + 40;
+  drawSkyline(ctx, -20, H - (skyW * SKYLINE_H) / SKYLINE_W, skyW, { land: '#C9D8E6', water: '#B7CADB', stroke: '#B7CADB' });
+
+  const cardX = 140, cardY = 64, cardW = 800, cardH = 1036;
+  ctx.save();
+  ctx.shadowColor = 'rgba(23,38,58,.14)';
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 12;
+  ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.roundRect(cardX - 12, cardY - 12, cardW + 24, cardH + 24, 72);
+  ctx.roundRect(cardX, cardY, cardW, cardH, 32);
   ctx.fill();
-  ctx.fillStyle = CREAM;
-  ctx.beginPath();
-  ctx.roundRect(cardX, cardY, cardW, cardH, 62);
-  ctx.fill();
+  ctx.restore();
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(cardX, cardY, cardW, cardW, [62, 62, 0, 0]);
+  ctx.roundRect(cardX, cardY, cardW, cardW, [32, 32, 0, 0]);
   ctx.clip();
   drawCover(ctx, img, cardX, cardY, cardW, cardW);
   await drawAccessories(ctx, opts.accessories ?? [], cardX, cardY, cardW);
   ctx.restore();
 
-  ctx.font = '600 34px Nunito, system-ui, sans-serif';
-  const bw = ctx.measureText(opts.badge).width + 48;
-  ctx.fillStyle = NAVY;
-  ctx.beginPath();
-  ctx.roundRect(cardX + 32, cardY + 32, bw, 60, 30);
-  ctx.fill();
-  ctx.fillStyle = AMBER;
-  ctx.textAlign = 'left';
-  ctx.fillText(opts.badge, cardX + 56, cardY + 74);
+  if (opts.badge) {
+    ctx.font = `500 30px ${SANS}`;
+    const bw = ctx.measureText(opts.badge).width + 44;
+    ctx.fillStyle = BLUE;
+    ctx.beginPath();
+    ctx.roundRect(cardX + 28, cardY + 28, bw, 54, 27);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'left';
+    ctx.fillText(opts.badge, cardX + 50, cardY + 66);
+  }
 
-  ctx.fillStyle = NAVY;
-  ctx.font = '700 78px Fredoka, Nunito, sans-serif';
-  ctx.fillText(opts.name, cardX + 48, cardY + cardW + 100);
-  ctx.font = '400 32px Nunito, system-ui, sans-serif';
-  ctx.fillStyle = '#5A5844';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = INK;
+  ctx.font = `400 80px ${SERIF}`;
+  ctx.fillText(opts.name, cardX + 44, cardY + cardW + 92, cardW - 300);
+  ctx.font = `500 30px ${SANS}`;
+  ctx.fillStyle = BLUE;
   ctx.textAlign = 'right';
-  ctx.fillText(opts.area, cardX + cardW - 48, cardY + cardW + 98);
+  ctx.fillText(opts.area, cardX + cardW - 44, cardY + cardW + 88, 260);
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#26233A';
-  ctx.font = '400 38px Nunito, system-ui, sans-serif';
-  wrapLines(ctx, `“${opts.quote}”`, cardW - 96)
-    .slice(0, 4)
-    .forEach((l, i) => ctx.fillText(l, cardX + 48, cardY + cardW + 168 + i * 50));
+  ctx.fillStyle = MUTED;
+  ctx.font = `400 32px ${SANS}`;
+  wrapLines(ctx, `“${opts.quote}”`, cardW - 88)
+    .slice(0, 2)
+    .forEach((l, i) => ctx.fillText(l, cardX + 44, cardY + cardW + 146 + i * 42));
 
-  ctx.fillStyle = CREAM;
-  ctx.font = '700 36px Fredoka, Nunito, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(opts.footer, W / 2, H - 28);
+  // marka: kartın sağ altında küçük turkuaz yazı
+  ctx.fillStyle = TEAL;
+  ctx.font = `400 34px ${SERIF}`;
+  ctx.textAlign = 'right';
+  ctx.fillText(opts.footer, cardX + cardW - 40, cardY + cardH - 28);
   return canvasToBlob(c, 'image/png');
 }
 
@@ -240,7 +270,8 @@ export async function renderPostcard(opts: {
 }): Promise<Blob> {
   const img = await loadImage(opts.photoUrl);
   const W = 1600, H = 1040;
-  const BLUE = '#3D73B5', INK = '#2B3A4E', TEAL = '#2E8C88', PAPER = '#FBFAF7', LINE = '#D6DBDC';
+  const LINE = '#D6DBDC';
+  await ensureFonts();
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -342,6 +373,9 @@ export async function renderPostcard(opts: {
       y += 52;
     });
 
+  // selamın altında küçük İstanbul silueti
+  drawSkyline(ctx, rx - 6, H - 420, W - rx - 84, { land: '#C9D8E6', water: '#B7CADB', stroke: '#B7CADB' });
+
   // adres satırları gibi ince çizgiler
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 2;
@@ -352,8 +386,8 @@ export async function renderPostcard(opts: {
     ctx.lineTo(W - 100, ly);
     ctx.stroke();
   }
-  ctx.fillStyle = '#6E7983';
-  ctx.font = '500 30px "DM Sans", system-ui, sans-serif';
+  ctx.fillStyle = MUTED;
+  ctx.font = `500 30px ${SANS}`;
   ctx.fillText('Catstanbul', rx, H - 104);
   return canvasToBlob(c, 'image/png');
 }

@@ -13,6 +13,7 @@ import { CollectionScreen } from './screens/CollectionScreen';
 import { HelpScreen } from './screens/HelpScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { TasksScreen } from './screens/TasksScreen';
+import { hideIntro } from './lib/intro';
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(detectLang);
@@ -51,6 +52,12 @@ export default function App() {
       refresh();
     });
   }, [refresh]);
+
+  // Uygulama hazır (ya da hata) olunca açılış animasyonu kalkar.
+  const ready = session !== null || error !== null;
+  useEffect(() => {
+    if (ready) hideIntro();
+  }, [ready]);
 
   const route = useRoute();
   const data = useMemo<AppData | null>(
