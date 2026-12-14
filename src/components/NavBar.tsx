@@ -4,8 +4,8 @@ import { CardsIcon, CompassIcon, PawIcon, PinIcon, UserIcon } from './Icons';
 export function NavBar({ active }: { active: string }) {
   const t = useT();
   const items = [
-    { id: 'map', label: t('nav.map'), Icon: PinIcon },
     { id: 'explore', label: t('nav.explore'), Icon: CompassIcon },
+    { id: 'map', label: t('nav.map'), Icon: PinIcon },
     { id: 'collection', label: t('nav.collection'), Icon: CardsIcon },
     { id: 'tasks', label: t('nav.tasks'), Icon: PawIcon },
     { id: 'profile', label: t('nav.profile'), Icon: UserIcon },

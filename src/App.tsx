@@ -86,7 +86,11 @@ export default function App() {
         screen = <TasksScreen />;
         break;
       case 'explore':
+      case '':
         screen = <ExploreScreen route={route} />;
+        break;
+      case 'map':
+        screen = <MapScreen focus={route[1]} />;
         break;
       case 'help':
         screen = <HelpScreen />;
@@ -101,7 +105,7 @@ export default function App() {
         screen = <WrappedScreen initial={route[1]} />;
         break;
       default:
-        screen = <MapScreen focus={route[0] === 'map' ? route[1] : undefined} />;
+        screen = <ExploreScreen route={['explore']} />;
     }
   }
 
@@ -121,10 +125,10 @@ export default function App() {
       <div className="app-frame">
       {data ? (
         <AppCtx.Provider value={data}>
-          <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
-          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'map'} />}
+          <main className={`screen screen-${route[0] || 'explore'}`}>{screen}</main>
+          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'explore'} />}
           <Welcome />
-          <NotifyAgent route={route[0] || 'map'} />
+          <NotifyAgent route={route[0] || 'explore'} />
         </AppCtx.Provider>
       ) : (
         <div className="splash">

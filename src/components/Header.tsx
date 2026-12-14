@@ -19,7 +19,7 @@ export function Header() {
   const { lang, setLang } = useContext(LangContext);
   return (
     <header className="topbar">
-      <a href="#/map" className="brandrow">
+      <a href="#/explore" className="brandrow">
         <Wordmark size={24} />
       </a>
       <div className="topbar-end">
