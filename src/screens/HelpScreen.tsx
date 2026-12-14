@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { HELP_ENTRIES } from '../data/help';
 import { LangContext, useT } from '../i18n';
-import { getCurrentPosition, type LatLng } from '../lib/geo';
+import { getCurrentPosition, type LatLng, locationErrorKind } from '../lib/geo';
 
 export function HelpScreen() {
   const t = useT();
@@ -15,7 +15,7 @@ export function HelpScreen() {
     try {
       setPos(await getCurrentPosition());
     } catch (e) {
-      setMsg(t('common.error', { msg: (e as Error).message || 'location' }));
+      setMsg(t(`loc.${locationErrorKind(e)}`));
     }
   };
 

@@ -36,6 +36,10 @@
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
+/* Sayfanın kendisi hiç kaymaz: iOS'taki lastik bant kaydırması ve çekip yenileme düzeni oynatmasın.
+   Kaydırma yalnızca ekranın içerik alanında (main.screen) olur; başlık ve alt menü yerinde kalır. */
+html, body { overflow: hidden; overscroll-behavior: none; }
+body { position: fixed; inset: 0; width: 100%; }
 body {
   background: var(--deep);
   color: var(--text);
@@ -68,14 +72,15 @@ button { font: inherit; color: inherit; }
 .app-frame {
   position: relative;
   z-index: 1;
+  height: 100vh; /* dvh desteklemeyen eski tarayıcılar */
   height: 100dvh;
   max-width: var(--frame);
   margin: 0 auto;
-  overflow-x: hidden;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--bg);
   transform: translateZ(0); /* fixed öğeler çerçeveye göre konumlanır */
-  scrollbar-width: none;
 }
 @media (min-width: 600px) {
   .app-frame { height: min(920px, calc(100dvh - 48px)); margin-top: max(24px, calc((100dvh - 920px) / 2)); border-radius: 40px; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(43,38,34,.14); }
@@ -88,8 +93,9 @@ button { font: inherit; color: inherit; }
 .wordmark { display: inline-flex; align-items: center; gap: 7px; }
 .wordmark svg { flex: none; margin-top: -3px; }
 
-.screen { min-height: 100%; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
-.screen-catch { padding-bottom: 0; }
+.screen { position: relative; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.screen::-webkit-scrollbar { display: none; }
+.screen-map { overflow: hidden; }
 .page { position: relative; padding: calc(16px + env(safe-area-inset-top)) 20px 28px; display: flex; flex-direction: column; gap: 14px; }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -131,13 +137,13 @@ input:focus, textarea:focus { border-color: var(--amber); outline: none; box-sha
 input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 /* Gezinme çubuğu kaydırılan çerçevenin içinde "sticky": çerçevede transform olduğu için "fixed" kaydırınca kayıyordu. */
-.navbar { position: sticky; left: 0; right: 0; bottom: 0; margin-top: calc(-1 * (var(--nav-h) + env(safe-area-inset-bottom))); z-index: 1000; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: rgba(255, 255, 255, .95); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: flex; justify-content: space-around; align-items: center; }
+.navbar { position: relative; flex: none; z-index: 1000; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: rgba(255, 255, 255, .95); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: flex; justify-content: space-around; align-items: center; }
 .navbar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--soft); font-size: 11px; font-weight: 500; min-width: 56px; min-height: 52px; justify-content: center; }
 .navbar a.active { color: var(--accent-text); font-weight: 600; }
 .navbar a.active::after { content: ''; position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--pink); }
 
 /* ---------- Harita ---------- */
-.map-screen { position: fixed; inset: 0 0 calc(var(--nav-h) + env(safe-area-inset-bottom)) 0; overflow: hidden; }
+.map-screen { position: absolute; inset: 0; overflow: hidden; }
 .map { position: absolute; inset: 0; background: var(--bg); }
 .leaflet-container { background: var(--bg); font-family: inherit; }
 .map-vignette { display: none; }
@@ -364,3 +370,27 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .other-ways { border-top: 1px solid var(--line); padding-top: 10px; }
 .other-ways summary { cursor: pointer; font-size: 13px; color: var(--soft); min-height: 32px; display: flex; align-items: center; }
 .other-ways[open] { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Konum: durum, hata, haritadan seçme ---------- */
+:root { --primary: var(--amber); }
+.spinner { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; vertical-align: -3px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loc-status { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 14px; color: var(--soft); }
+.linkbtn { background: none; border: 0; padding: 6px 4px; min-height: 32px; color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.panel-warn { border-color: #e6d6b4; background: var(--simit-bg); }
+.iconbtn-sm { width: 32px; height: 32px; box-shadow: none; flex: none; }
+.fab-locate.busy svg { animation: spin 1.2s linear infinite; }
+.fab-locate.has-fix { color: var(--lilac); }
+.map-toast { position: absolute; z-index: 600; left: 16px; right: 16px; top: calc(176px + env(safe-area-inset-top)); display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 12px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(43,38,34,.14); font-size: 14px; line-height: 1.4; animation: welcome-up .2s ease-out; }
+.map-toast span { flex: 1; }
+.map-toast ~ .fab-locate { display: none; }
+.picker { position: fixed; inset: 0; z-index: 2500; display: flex; flex-direction: column; background: var(--bg); animation: welcome-up .22s ease-out; }
+.picker-head { display: flex; align-items: flex-start; gap: 12px; padding: calc(14px + env(safe-area-inset-top)) 20px 12px; }
+.picker-head > div { flex: 1; }
+.picker-head p { margin: 4px 0 0; }
+.picker-map { position: relative; flex: 1; min-height: 0; }
+.picker-map .map { position: absolute; inset: 0; }
+.picker-pin { position: absolute; left: 50%; top: 50%; z-index: 500; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 6px 8px rgba(43,38,34,.3)); }
+.picker-shadow { position: absolute; left: 50%; top: 50%; z-index: 499; width: 14px; height: 6px; margin: -3px 0 0 -7px; border-radius: 50%; background: rgba(43,38,34,.3); pointer-events: none; }
+.picker-foot { display: flex; flex-direction: column; gap: 8px; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+.picker-foot .hint { margin: 0; text-align: center; }
