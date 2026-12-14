@@ -122,7 +122,7 @@ function CommentItem({ c, mine, onDelete }: { c: Comment; mine: boolean; onDelet
 }
 
 /** Kedi kartındaki yorumlar: durum etiketleri, kısa metin ve isteğe bağlı fotoğraf. */
-export function Comments({ catId }: { catId: string }) {
+export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: boolean }) {
   const t = useT();
   const { session } = useApp();
   const [items, setItems] = useState<Comment[]>([]);
@@ -138,10 +138,10 @@ export function Comments({ catId }: { catId: string }) {
   const can = store.canComment();
 
   useEffect(() => {
-    if (store.mode !== 'supabase') return;
+    if (store.mode !== 'supabase' || !hasSeen) return;
     store.listComments(catId).then(setItems).catch((e: Error) => setErr(e.message));
     store.commentPhotosEnabled().then(setPhotosOn);
-  }, [catId]);
+  }, [catId, hasSeen]);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -205,6 +205,8 @@ export function Comments({ catId }: { catId: string }) {
       <p className="muted small">{t('comments.onlySeen')}</p>
       {store.mode === 'local' ? (
         <p className="muted">{t('comments.needBackend')}</p>
+      ) : !hasSeen ? (
+        <p className="muted">{t('comments.seeFirst')}</p>
       ) : (
         <>
           {can ? (

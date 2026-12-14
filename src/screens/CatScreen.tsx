@@ -1,12 +1,14 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { useApp, usePhoto } from '../AppContext';
+import { navigate, useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
 import { Comments } from '../components/Comments';
+import { CatFixPanel, CoatBadge } from '../components/Matching';
 import { IznikBand } from '../components/Art';
 import { AccessoryLayer, AccessoryPanel } from '../components/Accessories';
 import { loadWorn, moveWorn, resizeWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
 import { store } from '../data/store';
+import type { Cat } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
 import { BOND_KEYS, bondLevel, bondProgress, unlocksFor } from '../lib/levels';
 import { quoteForCat } from '../lib/quotes';
@@ -16,7 +18,9 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const t = useT();
   const { lang } = useContext(LangContext);
   const { cats, sightings, nicknames, session, refresh } = useApp();
-  const cat = cats.find((c) => c.id === id);
+  // Uygulamadaki listede olmayan (eski/uzak) bir kedi de açılabilsin.
+  const [extra, setExtra] = useState<Cat | null>(null);
+  const cat = cats.find((c) => c.id === id) ?? (extra?.id === id ? extra : undefined);
   const mine = useMemo(() => sightings.filter((s) => s.catId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [sightings, id]);
   const level = bondLevel(mine);
   const progress = bondProgress(mine);
@@ -39,6 +43,23 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
   useEffect(() => setNick(nicknames[id] ?? ''), [nicknames, id]);
 
+  // Birleşmiş bir kaydın eski bağlantısı açılırsa güncel karta geç.
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (cat || cats.length === 0) return;
+    let alive = true;
+    store.resolveCatId(id).then((to) => {
+      if (!alive) return;
+      if (to && to !== id) navigate(`/cat/${to}`);
+      else if (to) store.getCat(to).then((c) => alive && (c ? setExtra(c) : setGone(true)));
+      else setGone(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [cat, cats.length, id]);
+
+  if (!cat && gone) return <div className="page"><p className="muted">{t('rule.cat_gone')}</p><a className="btn btn-ghost" href="#/collection">{t('card.toCollection')}</a></div>;
   if (!cat) return <div className="page"><p className="muted">…</p></div>;
 
   const worn = visibleWorn(wornAll, level);
@@ -131,6 +152,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
           <div className="catcard-title">
             <span className="name">{displayName}</span>
             <span className="meta">{[cat.area, t('card.level', { n: level })].filter(Boolean).join(' · ')}</span>
+            {cat.coat && <CoatBadge coat={cat.coat} />}
           </div>
           <p className="quote">“{quote}”</p>
           <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
@@ -194,7 +216,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         </label>
       </section>
 
-      <Comments catId={id} />
+      <Comments catId={id} hasSeen={mine.length > 0} />
+      {mine.length > 0 && <CatFixPanel cat={cat} />}
       {err && <p className="error">{t('common.error', { msg: err })}</p>}
     </div>
   );

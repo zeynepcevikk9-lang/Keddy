@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
-import { snapToCell } from '../lib/geo';
-import type { Cat, Comment, Session, Sighting, StatusTag, Store } from './types';
+import { distanceMeters, snapToCell } from '../lib/geo';
+import { type Coat, isCoat } from '../lib/matching';
+import type { Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
 const BUCKET = 'cat-photos';
 const COMMENT_BUCKET = 'comment-photos';
@@ -16,6 +17,7 @@ type CatRow = {
   first_discoverer_nickname: string | null;
   sighter_count: number;
   created_at: string;
+  coat?: string | null; // 0005_cat_matching.sql
 };
 type SightingRow = { id: string; cat_id: string; user_id: string; lat: number; lng: number; photo_path: string | null; created_at: string };
 
@@ -30,6 +32,7 @@ const toCat = (r: CatRow): Cat => ({
   firstDiscovererNickname: r.first_discoverer_nickname,
   sighterCount: r.sighter_count,
   createdAt: r.created_at,
+  coat: isCoat(r.coat) ? r.coat : null,
 });
 const toSighting = (r: SightingRow): Sighting => ({
   id: r.id,
@@ -134,19 +137,38 @@ export class SupabaseStore implements Store {
     const row = check(await this.sb.from('cats_public').select('*').eq('id', id).maybeSingle());
     return row ? toCat(row as CatRow) : null;
   }
+  async nearbyCats(p: { lat: number; lng: number }, radiusM: number) {
+    // Kaba kutu sorgusu (cats_lat_lng dizini), sonra gerçek mesafe. listCats yalnızca son 2000 kediyi getirir;
+    // kalabalık semtlerde eski bir kedi o listede olmayabilir, bu yüzden adaylar ayrıca buradan alınır.
+    const dLat = radiusM / 111000;
+    const dLng = radiusM / (111000 * Math.cos((p.lat * Math.PI) / 180));
+    const rows = check(
+      await this.sb
+        .from('cats_public')
+        .select('*')
+        .gte('lat', p.lat - dLat)
+        .lte('lat', p.lat + dLat)
+        .gte('lng', p.lng - dLng)
+        .lte('lng', p.lng + dLng)
+        .limit(300),
+    ) as CatRow[];
+    return rows.map(toCat).filter((c) => distanceMeters(p, c) <= radiusM);
+  }
   private async uploadPhoto(photo: Blob): Promise<string> {
     const path = `${this.uid}/${crypto.randomUUID()}.jpg`;
     const { error } = await this.sb.storage.from(BUCKET).upload(path, photo, { contentType: 'image/jpeg', upsert: false });
     if (error) throw new Error(error.message);
     return path;
   }
-  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob }) {
+  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null }) {
     const p = snapToCell(input);
     const photoPath = await this.uploadPhoto(input.photo);
+    // Renk sütunu yalnızca migration 0005 varsa gönderilir.
+    const coat = input.coat && (await this.matchingEnabled()) ? { coat: input.coat } : {};
     const row = check(
       await this.sb
         .from('cats')
-        .insert({ name: input.name.trim(), area: input.area.trim(), lat: p.lat, lng: p.lng, photo_path: photoPath })
+        .insert({ name: input.name.trim(), area: input.area.trim(), lat: p.lat, lng: p.lng, photo_path: photoPath, ...coat })
         .select('id')
         .single(),
     ) as { id: string };
@@ -162,6 +184,26 @@ export class SupabaseStore implements Store {
     const p = snapToCell(input);
     const photoPath = await this.uploadPhoto(input.photo);
     return this.insertSighting(input.catId, p.lat, p.lng, photoPath);
+  }
+  private matching: Promise<boolean> | null = null;
+  matchingEnabled() {
+    // report_cat yoksa (migration 0005 çalıştırılmadıysa) renk etiketi ve bildirim gizlenir.
+    this.matching ??= Promise.resolve(this.sb.from('cat_reports').select('id').limit(0)).then(
+      (r) => !r.error,
+      () => false,
+    );
+    return this.matching;
+  }
+  async setCatCoat(catId: string, coat: Coat) {
+    check(await this.sb.rpc('set_cat_coat', { p_cat: catId, p_coat: coat }));
+  }
+  async reportCat(catId: string, kind: ReportKind, duplicateOf?: string): Promise<ReportResult> {
+    return check(await this.sb.rpc('report_cat', { p_cat: catId, p_kind: kind, p_duplicate_of: duplicateOf ?? null })) as ReportResult;
+  }
+  async resolveCatId(id: string): Promise<string | null> {
+    const { data, error } = await this.sb.rpc('resolve_cat', { p_cat: id });
+    if (error) return (await this.getCat(id)) ? id : null; // migration 0005 yok: birleştirme de yok
+    return (data as string | null) ?? null;
   }
   async mySightings() {
     const rows = check(await this.sb.from('sightings').select('*').eq('user_id', this.uid));
