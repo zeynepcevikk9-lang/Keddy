@@ -114,20 +114,24 @@ export function MapScreen({ focus }: { focus?: string }) {
     );
     // Sade vektör harita: vapur hatları, raylar ve mekân simgeleri yok.
     // Harita kütüphanesi ayrı parça olarak yüklenir; ilk açılış hızlı kalır.
+    // MapLibre 5: WebGL2 yoksa WebGL1'e düşer (6. sürüm WebGL1'de boş harita veriyordu).
+    // Yine de çizemezse sade bir raster haritaya geçeriz; ekran asla boş kalmaz.
+    const fallback = () => {
+      if (mapRef.current !== map) return;
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+    };
     Promise.all([
       import('@maplibre/maplibre-gl-leaflet'),
       import('../lib/mapStyle'),
-      import('maplibre-gl'),
-      import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
       import('maplibre-gl/dist/maplibre-gl.css'),
-    ]).then(
-      ([{ maplibreGL }, { SOFT_STYLE }, maplibre, worker]) => {
+    ])
+      .then(([{ maplibreGL }, { SOFT_STYLE }]) => {
         if (mapRef.current !== map) return;
-        // Paketlenince MapLibre kendi worker dosyasını bulamıyor; adresini açıkça veriyoruz.
-        maplibre.setWorkerUrl(new URL(worker.default, window.location.href).href);
-        maplibreGL({ style: SOFT_STYLE, attributionControl: false } as Parameters<typeof maplibreGL>[0]).addTo(map);
-      },
-    );
+        const gl = maplibreGL({ style: SOFT_STYLE, attributionControl: false } as Parameters<typeof maplibreGL>[0]);
+        gl.addTo(map);
+        if (!gl.getMaplibreMap()) throw new Error('no-gl');
+      })
+      .catch(fallback);
     map.attributionControl.addAttribution(
       '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     );
