@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react';
 import { useApp } from '../AppContext';
 import { Header, useXp } from '../components/Header';
+import { BellIcon, SparkIcon } from '../components/Icons';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
 import { userLevelNumber, userTitle } from '../lib/levels';
@@ -88,6 +89,24 @@ export function ProfileScreen() {
           <button className={`chip ${lang === 'en' ? 'chip-amber' : ''}`} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
         </div>
       </section>
+
+      <a className="panel link-row" href="#/wrapped">
+        <SparkIcon />
+        <div className="grow">
+          <div>{t('wrapped.profileLink')}</div>
+          <div className="muted small">{t('wrapped.profileHint')}</div>
+        </div>
+        <span className="chev" aria-hidden="true">›</span>
+      </a>
+
+      <a className="panel link-row" href="#/notifications">
+        <BellIcon />
+        <div className="grow">
+          <div>{t('notify.profileLink')}</div>
+          <div className="muted small">{t('notify.profileHint')}</div>
+        </div>
+        <span className="chev" aria-hidden="true">›</span>
+      </a>
 
       <p className="muted small">{t('profile.safety')}</p>
       {msg && <p className="toast" role="status">{msg}</p>}
