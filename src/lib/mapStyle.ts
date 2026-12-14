@@ -5,8 +5,8 @@ import type { StyleSpecification } from 'maplibre-gl';
 // Var: deniz, parklar, binalar (yakında), yollar (ince), semt ve deniz adları.
 
 const C = {
-  land: '#f2f1ec',
-  water: '#bcd3de',
+  land: '#f7f6f2',
+  water: '#cfe2ec',
   park: '#e1e8dd',
   building: '#e8e6df',
   roadMinor: '#ffffff',
@@ -14,7 +14,7 @@ const C = {
   roadMotorway: '#fbfaf7',
   label: '#56636f',
   waterLabel: '#2f5d9e',
-  halo: '#f6f5f1',
+  halo: '#fbfaf7',
 };
 
 export const SOFT_STYLE: StyleSpecification = {

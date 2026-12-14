@@ -1,29 +1,29 @@
 /* İstanbul teması: taş ve Boğaz sisi zeminler, gece mavisi metin,
    İznik kobalt ve turkuaz vurgular, simit sarısı yalnızca ödüllerde. */
 :root {
-  --bg: #f6f5f1;
-  --bg-2: #ecebe5;
+  --bg: #fbfaf7;
+  --bg-2: #f1f2ee;
   --surface: #ffffff;
   --surface-2: #fbfaf7;
   --card: #ffffff;
-  --text: #17263a;
+  --text: #2b3a4e;
   --on-accent: #ffffff;
-  --plum: #17263a;
+  --plum: #2b3a4e;
   --navy-3: #fbfaf7;
-  --deep: #ecebe5;
-  --line: #e4e5e1;
-  --line-2: #cfd3d3;
-  --amber: #2f5d9e;            /* İznik kobalt: ana vurgu */
-  --accent-text: #21477e;
-  --amber-glow: rgba(47, 93, 158, 0.18);
-  --cream: #17263a;
-  --muted: #6b7680;
-  --soft: #56636f;
-  --ink: #2a3647;
+  --deep: #eef2f3;
+  --line: #e8eae6;
+  --line-2: #d6dbdc;
+  --amber: #3d73b5;            /* İznik kobalt: ana vurgu */
+  --accent-text: #2f5d9e;
+  --amber-glow: rgba(61, 115, 181, 0.18);
+  --cream: #2b3a4e;
+  --muted: #6e7983;
+  --soft: #5a6774;
+  --ink: #3a4859;
   --pink: #2e8c88;             /* turkuaz */
   --lilac: #6f86b5;            /* martı mavisi */
   --mint: #e3f0ee;
-  --mist: #e5edf3;             /* Boğaz sisi */
+  --mist: #eaf1f6;             /* Boğaz sisi */
   --simit: #b0823a;
   --simit-bg: #f4eddf;
   --radius: 14px;
@@ -91,8 +91,8 @@ button { font: inherit; color: inherit; }
 .brandrow { display: flex; align-items: center; gap: 10px; color: var(--text); }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
-.chip-amber { background: var(--text); color: #fff; border-color: var(--text); }
-.chip-amber .chip-count { color: #9fc0e8; }
+.chip-amber { background: var(--mist); color: var(--accent-text); border-color: #c9d9ea; font-weight: 600; }
+.chip-amber .chip-count { color: var(--amber); }
 .chip-level { font-weight: 600; }
 .chip-static { cursor: default; }
 .chip-count { font-size: 12px; color: var(--muted); font-weight: 500; }
@@ -102,8 +102,8 @@ button { font: inherit; color: inherit; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 18px; border-radius: var(--radius); border: 1px solid transparent; font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; transition: transform .1s, background .15s; }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .5; cursor: default; }
-.btn-primary { background: var(--text); color: #fff; }
-.btn-primary:hover { background: #22344c; }
+.btn-primary { background: var(--amber); color: #fff; box-shadow: 0 6px 16px rgba(61,115,181,.22); }
+.btn-primary:hover { background: #3566a3; }
 .btn-ghost { background: var(--surface); border-color: var(--line-2); color: var(--text); }
 .btn-small { min-height: 44px; font-size: 14px; padding: 0 14px; }
 .iconbtn, .roundbtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--text); cursor: pointer; box-shadow: 0 2px 8px rgba(23,38,58,.06); }
@@ -117,7 +117,7 @@ button { font: inherit; color: inherit; }
 .panel p { margin: 0; }
 .warning { margin: 0; background: var(--simit-bg); border: 1px solid #e6d6b4; color: var(--text); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
 .unverified { color: var(--accent-text); font-size: 13px; }
-.toast { position: fixed; left: 16px; right: 16px; bottom: calc(var(--nav-h) + 16px); z-index: 2000; background: var(--text); color: #fff; padding: 12px 16px; border-radius: 12px; }
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(var(--nav-h) + 16px); z-index: 2000; background: var(--accent-text); color: #fff; padding: 12px 16px; border-radius: 12px; }
 
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--soft); }
 .field-label { font-size: 13px; color: var(--soft); }
@@ -127,7 +127,7 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 
 .navbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: rgba(255, 255, 255, .95); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: flex; justify-content: space-around; align-items: center; }
 .navbar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--soft); font-size: 11px; font-weight: 500; min-width: 56px; min-height: 52px; justify-content: center; }
-.navbar a.active { color: var(--text); font-weight: 600; }
+.navbar a.active { color: var(--accent-text); font-weight: 600; }
 .navbar a.active::after { content: ''; position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--pink); }
 
 /* ---------- Harita ---------- */
@@ -145,7 +145,7 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .cat-marker.selected svg { filter: drop-shadow(0 8px 16px rgba(23,38,58,.25)); }
 @keyframes pulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
 .you-marker span { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--lilac); border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(111,134,181,.22); }
-.map-overlay-top { position: absolute; z-index: 500; left: 0; right: 0; top: 0; padding: calc(16px + env(safe-area-inset-top)) 20px 18px; background: linear-gradient(var(--bg) 55%, rgba(246,245,241,0)); }
+.map-overlay-top { position: absolute; z-index: 500; left: 0; right: 0; top: 0; padding: calc(16px + env(safe-area-inset-top)) 20px 18px; background: linear-gradient(var(--bg) 55%, rgba(251,250,247,0)); }
 .fab-locate { position: absolute; z-index: 500; right: 16px; top: calc(176px + env(safe-area-inset-top)); width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(23,38,58,.1); }
 .sheet { position: absolute; z-index: 500; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 10px 20px 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 30px rgba(23,38,58,.08); }
 .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--line-2); margin: 0 auto; }
@@ -187,7 +187,7 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .sidebtn { width: 52px; height: 52px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--soft); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .sidebtn.ghost { visibility: hidden; }
 .shutter { width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--line-2); background: var(--surface); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-.shutter span { width: 66px; height: 66px; border-radius: 50%; background: var(--text); transition: transform .1s; }
+.shutter span { width: 66px; height: 66px; border-radius: 50%; background: var(--amber); transition: transform .1s; }
 .shutter:active span { transform: scale(.9); }
 .candidates { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .candidate { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
@@ -205,7 +205,7 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .catcard.gold { border-color: var(--simit); box-shadow: 0 0 0 3px var(--simit-bg), 0 16px 40px rgba(176,130,58,.18); }
 .catcard-photo { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; background: var(--mist) center/cover no-repeat; }
 .pill { position: absolute; border-radius: 10px; padding: 4px 10px; font-size: 12px; font-weight: 500; }
-.pill-navy { left: 10px; top: 10px; background: var(--text); color: #fff; }
+.pill-navy { left: 10px; top: 10px; background: var(--mist); color: var(--accent-text); }
 .pill-cream { left: 10px; bottom: 10px; background: rgba(255,255,255,.92); color: var(--text); }
 .pill-status { right: 10px; top: 10px; background: rgba(255,255,255,.92); color: var(--soft); }
 .pill-status.ok { color: #1f6e6a; }

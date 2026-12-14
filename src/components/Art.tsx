@@ -1,6 +1,6 @@
 // Dekoratif çizimler (yer tutucu kedi silüetleri, İstanbul silueti).
 
-export function CatSilhouette({ size = 120, eyes = '#8FC7C2', body = '#17263A' }: { size?: number; eyes?: string; body?: string }) {
+export function CatSilhouette({ size = 120, eyes = '#FFFFFF', body = '#7FA3CC' }: { size?: number; eyes?: string; body?: string }) {
   return (
     <svg width={size} height={size * 1.2} viewBox="0 0 100 120" aria-hidden="true">
       <path d="M74 100 C98 104 100 76 88 66" fill="none" stroke={body} strokeWidth="7" strokeLinecap="round" />
