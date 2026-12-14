@@ -1,5 +1,5 @@
 // Yorum fotoğrafı: tür ve boyut sınırları, küçültme.
-// Sunucu deposu yalnızca JPEG/WebP ve en çok 1 MB kabul eder (0003_comment_photos.sql);
+// Sunucu deposu yalnızca JPEG/WebP ve en çok 1 MB kabul eder (0004_comment_photos.sql);
 // tarayıcı fotoğrafı yeniden kodladığı için EXIF/GPS bilgisi de silinir.
 import { canvasToBlob, loadImage } from './image';
 

@@ -1,4 +1,5 @@
 -- Fotoğraflı yorumlar.
+-- Not: kullanıcı adı girişi (0002_usernames.sql) varsa ondan SONRA çalıştırın; dosyalar numara sırasıyla çalıştırılır.
 -- Supabase panelinde SQL Editor'e yapıştırıp çalıştırın. Çalıştırılmazsa yorumlar yalnızca metinle çalışır.
 --
 -- Mevcut yorum kuralları (0001) aynen korunur:
@@ -43,10 +44,27 @@ drop trigger if exists comments_photo on public.comments;
 create trigger comments_photo before insert or update of photo_path on public.comments
   for each row execute function public.comments_check_photo();
 
--- Görünüme fotoğraf sütunu eklenir (sütunlar sona eklendiği için "create or replace" yeterli).
-create or replace view public.comments_public with (security_invoker = true) as
-  select cm.id, cm.cat_id, cm.user_id, p.nickname as author_nickname, cm.body, cm.tags, cm.created_at, cm.photo_path
-  from public.comments cm left join public.profiles p on p.id = cm.user_id;
+-- Görünüme fotoğraf sütunu eklenir (sütun sona eklendiği için "create or replace" yeterli).
+-- Kullanıcı adı girişi (0002_usernames.sql) kuruluysa yazar adı "@kullanıcıadı" olarak kalır.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'profiles' and column_name = 'username') then
+    execute $v$
+      create or replace view public.comments_public with (security_invoker = true) as
+        select cm.id, cm.cat_id, cm.user_id, coalesce('@' || p.username, p.nickname) as author_nickname,
+               cm.body, cm.tags, cm.created_at, cm.photo_path
+        from public.comments cm left join public.profiles p on p.id = cm.user_id
+    $v$;
+  else
+    execute $v$
+      create or replace view public.comments_public with (security_invoker = true) as
+        select cm.id, cm.cat_id, cm.user_id, p.nickname as author_nickname,
+               cm.body, cm.tags, cm.created_at, cm.photo_path
+        from public.comments cm left join public.profiles p on p.id = cm.user_id
+    $v$;
+  end if;
+end $$;
 
 -- Gizli depo: en çok 1 MB, yalnızca JPEG/WebP (fotoğraflar tarayıcıda küçültülür, EXIF/GPS silinir).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

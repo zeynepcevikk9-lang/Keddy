@@ -32,7 +32,7 @@ export type Comment = {
   body: string;
   tags: StatusTag[];
   createdAt: string;
-  photoPath: string | null; // gizli depodaki yorum fotoğrafı (0003_comment_photos.sql)
+  photoPath: string | null; // gizli depodaki yorum fotoğrafı (0004_comment_photos.sql)
 };
 
 export type Session = {
