@@ -53,7 +53,7 @@ Not: tarayıcıda saklanan ayar anahtarları (`catstanbul.*`) eski kullanıcıla
 ## Sunucu (Supabase) kurulumu
 
 1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
-2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`; numara sırası önemli) yapıştırıp çalıştırın.
+2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
 3. **Authentication** ayarlarında:
    - Anonim girişi açın (misafir mod bununla çalışır).
    - E-posta sağlayıcısını açık bırakın ve **"Confirm email" seçeneğini kapatın** (kullanıcı adıyla giriş bunu gerektirir, aşağıya bakın).

@@ -13,4 +13,5 @@ create table storage.objects (id uuid primary key default gen_random_uuid(), buc
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'),1)-1] $$;
 grant all on storage.objects to authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated;
+-- Yeni Supabase projeleri public tablolarını anon/authenticated rollerine otomatik açmaz;
+-- izinler 0007_api_grants.sql ile açıkça verilir. Bu taklit de otomatik izin vermez.
