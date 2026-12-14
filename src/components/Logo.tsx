@@ -1,4 +1,5 @@
-import { logoMark } from '../lib/logo';
+import { BRAND, LOGO_INK, logoMark } from '../lib/logo';
+import { CatSilhouette } from './Art';
 
 /** Keddy damgası (src/lib/logo.ts ile aynı çizim). */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
@@ -15,17 +16,11 @@ export function LogoMark({ size = 32, className }: { size?: number; className?: 
   );
 }
 
-/** Başlıktaki işaret: küçük boyutta yuvarlak kedi logosu + "Keddy" yazısı. */
+/** Başlıktaki işaret: küçük boyutta tek renk kedi silüeti + "Keddy" yazısı. */
 export function Wordmark({ size = 26 }: { size?: number }) {
   return (
     <span className="wordmark">
-      <svg
-        width={size}
-        height={size}
-        viewBox="20 20 472 472"
-        aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: logoMark(undefined, undefined, { ring: false }) }}
-      />
+      <CatSilhouette size={size} body={LOGO_INK} bg={BRAND.bone} />
       <span className="brand">Keddy</span>
     </span>
   );

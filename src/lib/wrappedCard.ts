@@ -10,7 +10,7 @@ const COBALT = '#7A2E3A'; // İznik kobaltı
 const LINE = '#E7DFD0';
 const MIST = '#EDECE0';
 const SANS = "'DM Sans', system-ui, sans-serif";
-const SERIF = "'Fredoka', 'DM Sans', system-ui, sans-serif";
+const SERIF = "'DM Serif Display', Georgia, serif";
 
 export type WrappedCardData = {
   kicker: string; // "Keddy özeti"
@@ -83,7 +83,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, font: (px: number) => 
 
 export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   try {
-    await Promise.all([document.fonts.load(`600 64px 'DM Sans'`), document.fonts.load(`600 64px 'Fredoka'`)]);
+    await Promise.all([document.fonts.load(`600 64px 'DM Sans'`), document.fonts.load(`400 64px 'DM Serif Display'`)]);
   } catch {
     // Yazı tipleri yüklenemezse sistem yazı tipiyle devam edilir.
   }
@@ -112,7 +112,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   ctx.font = `600 34px ${SANS}`;
   ctx.fillText(d.kicker.toLocaleUpperCase(), X, 470);
   ctx.fillStyle = TEXT;
-  fit(ctx, d.period, (px) => `600 ${px}px ${SERIF}`, 150, W - 2 * X);
+  fit(ctx, d.period, (px) => `400 ${px}px ${SERIF}`, 150, W - 2 * X);
   ctx.fillText(d.period, X, 610);
 
   // Kişilik
@@ -187,7 +187,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
     ctx.font = `600 30px ${SANS}`;
     ctx.fillText(d.topLabel.toLocaleUpperCase(), tx, cy - 50);
     ctx.fillStyle = TEXT;
-    fit(ctx, d.topCat.name, (px) => `600 ${px}px ${SERIF}`, 96, W - tx - X);
+    fit(ctx, d.topCat.name, (px) => `400 ${px}px ${SERIF}`, 96, W - tx - X);
     ctx.fillText(d.topCat.name, tx, cy + 30);
     ctx.fillStyle = MUTED;
     fit(ctx, d.topCat.line, (px) => `400 ${px}px ${SANS}`, 30, W - tx - X);
@@ -197,7 +197,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   skyline(ctx, 1806, W);
   ctx.fillStyle = TEXT;
   ctx.textAlign = 'center';
-  ctx.font = `600 40px ${SERIF}`;
+  ctx.font = `400 40px ${SERIF}`;
   const fw = ctx.measureText(d.footer).width;
   ctx.fillText(d.footer, W / 2 + 30, 1866);
   await drawLogo(ctx, W / 2 + 30 - fw / 2 - 66, 1818, 56);

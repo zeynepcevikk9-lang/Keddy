@@ -78,13 +78,13 @@ const COBALT = '#7A2E3A'; // İznik kobaltı
 const MIST = '#EDECE0';
 const PAPER = '#F7F3EA';
 const MUTED = '#7A7068';
-const SERIF = '"Fredoka", "DM Sans", system-ui, sans-serif';
+const SERIF = '"DM Serif Display", Georgia, serif';
 const SANS = '"DM Sans", system-ui, sans-serif';
 
 /** Tuvale yazmadan önce sayfanın yazı tiplerinin yüklenmesini bekle (yoksa yedek yazı tipiyle çizilir). */
 async function ensureFonts() {
   try {
-    await Promise.all([document.fonts.load(`600 40px ${SERIF}`), document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]);
+    await Promise.all([document.fonts.load(`400 40px ${SERIF}`), document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]);
   } catch {
     /* çevrimdışı: yedek yazı tipi */
   }
@@ -144,7 +144,7 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   lines.forEach((l, i) => ctx.fillText(l, 256, by + 38 + i * 28));
 
   // küçük işaret
-  ctx.font = `600 22px ${SERIF}`;
+  ctx.font = `400 22px ${SERIF}`;
   const tag = 'Keddy';
   const tw = ctx.measureText(tag).width + 28 + 26;
   ctx.fillStyle = PAPER;
@@ -227,7 +227,7 @@ export async function renderShareCard(opts: {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.font = `600 80px ${SERIF}`;
+  ctx.font = `400 80px ${SERIF}`;
   ctx.fillText(opts.name, cardX + 44, cardY + cardW + 92, cardW - 300);
   ctx.font = `500 30px ${SANS}`;
   ctx.fillStyle = PRIMARY;
@@ -242,7 +242,7 @@ export async function renderShareCard(opts: {
 
   // marka: kartın sağ altında küçük turkuaz yazı ve logo
   ctx.fillStyle = PRIMARY;
-  ctx.font = `600 34px ${SERIF}`;
+  ctx.font = `400 34px ${SERIF}`;
   ctx.textAlign = 'right';
   ctx.fillText(opts.footer, cardX + cardW - 40, cardY + cardH - 28);
   const fw = ctx.measureText(opts.footer).width;
@@ -373,7 +373,7 @@ export async function renderPostcard(opts: {
   // yazılar
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.font = '600 76px "Fredoka", "DM Sans", system-ui, sans-serif';
+  ctx.font = '400 76px "DM Serif Display", Georgia, serif';
   const gl = wrapLines(ctx, opts.greeting, W - rx - 90);
   gl.slice(0, 2).forEach((l, i) => ctx.fillText(l, rx, 400 + i * 80));
   let y = 400 + Math.min(gl.length, 2) * 80 + 20;
@@ -400,7 +400,7 @@ export async function renderPostcard(opts: {
     ctx.stroke();
   }
   ctx.fillStyle = INK;
-  ctx.font = `600 38px ${SERIF}`;
+  ctx.font = `400 38px ${SERIF}`;
   await drawLogo(ctx, rx - 4, H - 146, 52);
   ctx.fillText('Keddy', rx + 56, H - 104);
   return canvasToBlob(c, 'image/png');

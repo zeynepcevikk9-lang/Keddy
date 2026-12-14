@@ -21,7 +21,7 @@ const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STO
 const catIn = (x: number, y: number, w: number, color: string, bg: string) =>
   `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.2}" viewBox="${CAT_VIEWBOX}">${catShape(color, bg)}</svg>`;
 const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="#DEF1EE" stroke="#FFFFFF" stroke-width="3"/>${catIn(12.5, 10, 19, '#0D6967', '#DEF1EE')}</svg>`;
-const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="#FFFFFF" stroke="#B9B29C" stroke-width="1.5" stroke-dasharray="3 3"/><text x="22" y="28" text-anchor="middle" font-size="17" fill="#3F4B2E" font-family="Fredoka, DM Sans, sans-serif">?</text></svg>`;
+const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="#FFFFFF" stroke="#B9B29C" stroke-width="1.5" stroke-dasharray="3 3"/><text x="22" y="28" text-anchor="middle" font-size="17" fill="#3F4B2E" font-family="DM Serif Display, Georgia, serif">?</text></svg>`;
 const EYES_BIG = `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#1F4E9C" fill-opacity=".08" stroke="#1F4E9C" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="3 5"/><circle cx="48" cy="48" r="26" fill="#0D6967" stroke="#FFFFFF" stroke-width="3"/>${catIn(34, 30, 28, '#F7F3EA', '#0D6967')}</svg>`;
 
 function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null = null) {

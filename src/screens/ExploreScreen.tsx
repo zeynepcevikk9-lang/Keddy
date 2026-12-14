@@ -44,14 +44,18 @@ function useCatsInHood() {
   const { cats } = useApp();
   return useMemo(() => {
     const counts = new Map<string, number>();
+    const photos = new Map<string, string>();
     for (const stop of PASSPORT_STOPS) {
       const names = new Set([stop.name, ...stop.aliases].map(normalizeArea));
-      counts.set(
-        stop.id,
-        cats.filter((c) => names.has(normalizeArea(c.area)) || distanceMeters(c, stop) <= STOP_RADIUS_M).length,
-      );
+      const here = cats.filter((c) => names.has(normalizeArea(c.area)) || distanceMeters(c, stop) <= STOP_RADIUS_M);
+      counts.set(stop.id, here.length);
+      const withPhoto = here.filter((c) => c.photoPath).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+      if (withPhoto?.photoPath) photos.set(stop.id, withPhoto.photoPath);
     }
-    return (id: string) => counts.get(id) ?? 0;
+    const fn = (id: string) => counts.get(id) ?? 0;
+    /** O semtte çekilmiş en yeni kedi fotoğrafının yolu */
+    fn.photo = (id: string) => photos.get(id) ?? null;
+    return fn;
   }, [cats]);
 }
 
@@ -103,11 +107,13 @@ function RouteCard({ route, meters }: { route: WalkRoute; meters?: number }) {
   );
 }
 
-function HoodCard({ hood, cats }: { hood: Hood; cats: number }) {
+function HoodCard({ hood, cats, photoPath }: { hood: Hood; cats: number; photoPath?: string | null }) {
   const lang = useLangKey();
+  const photo = usePhoto(photoPath ?? null);
   return (
     <a className="hood-card" href={`#/explore/hood/${hood.id}`}>
       <Scene variant="dusk" tint={hood.hue} seed={HOODS.indexOf(hood) + 1} tower={GALATA_SIDE.has(hood.id)} />
+      {photo && <img className="hood-card-photo" src={photo} alt="" />}
       <div className="hood-card-shade" />
       <div className="hood-card-text">
         <div className="hood-card-name">{hood.name}</div>
@@ -214,6 +220,13 @@ function MapHero({ me, cats, focus }: { me: LatLng | null; cats: Cat[]; focus: C
   );
 }
 
+/** Kapaklar için en yeni fotoğraflı kedinin fotoğrafı (yoksa null). */
+function useHeroCatPhoto(skip = 0) {
+  const { cats } = useApp();
+  const withPhoto = useMemo(() => [...cats].filter((c) => c.photoPath).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [cats]);
+  return usePhoto(withPhoto.length ? withPhoto[skip % withPhoto.length].photoPath : null);
+}
+
 const LIGHT_KEYS = { morning: 'spots.morning', afternoon: 'spots.afternoon', sunset: 'spots.sunset' } as const;
 
 function SpotCard({ spot, meters }: { spot: PhotoSpot; meters?: number }) {
@@ -249,12 +262,13 @@ function SpotCard({ spot, meters }: { spot: PhotoSpot; meters?: number }) {
 
 function StoryCard() {
   const t = useT();
+  const photo = useHeroCatPhoto(1);
   const lang = useLangKey();
   const L2 = lang === 'tr' ? 'tr' : 'en';
   return (
     <a className="story-card" href="#/explore/story">
       <div className="story-art">
-        <Bosphorus label={t('home.coverLabel')} />
+        <Bosphorus label={t('home.coverLabel')} photo={photo} />
       </div>
       <div className="story-text">
         <span className="kicker">{t('story.kicker')}</span>
@@ -268,13 +282,14 @@ function StoryCard() {
 
 function StoryPage() {
   const t = useT();
+  const photo = useHeroCatPhoto(1);
   const lang = useLangKey();
   const L2 = lang === 'tr' ? 'tr' : 'en';
   return (
     <div className="page page-story">
       <BackBar />
       <section className="story-hero">
-        <Bosphorus label={t('home.coverLabel')} />
+        <Bosphorus label={t('home.coverLabel')} photo={photo} />
       </section>
       <article className="story">
         <span className="kicker">{t('story.kicker')}</span>
@@ -316,14 +331,19 @@ function ExploreHome() {
   const next = tasks.find((x) => !x.done);
   const name = session.username ? `@${session.username}` : session.nickname;
   const hour = new Date().getHours();
+  const heroPhoto = useHeroCatPhoto(0);
 
   return (
     <div className="page page-home">
       <Header />
-      <div className="home-greet">
-        <h1 className="display">{t(greetingKey(hour))}{name ? `, ${name}` : ''}</h1>
-        <p>{me ? t('home.subNear') : t('home.sub')}</p>
-      </div>
+      <section className="home-hero">
+        <Bosphorus label={t('home.coverLabel')} photo={heroPhoto} />
+        <div className="home-hero-text">
+          <span className="kicker kicker-light">{t('explore.kicker')}</span>
+          <h1 className="display">{t(greetingKey(hour))}{name ? `, ${name}` : ''}</h1>
+          <p>{me ? t('home.subNear') : t('home.sub')}</p>
+        </div>
+      </section>
       <MapHero me={me} cats={cats} focus={nearCats.slice(0, 4).map((n) => n.cat)} />
 
       <section className="section section-tight">
@@ -402,7 +422,7 @@ function ExploreHome() {
 
       <section className="section">
         <div className="section-head"><h2>{t('explore.day')}</h2></div>
-        <HoodCard hood={today} cats={catsIn(today.id)} />
+        <HoodCard hood={today} cats={catsIn(today.id)} photoPath={catsIn.photo(today.id)} />
       </section>
 
       <section className="section">
@@ -418,7 +438,7 @@ function ExploreHome() {
         </div>
         <div className="hood-grid">
           {hoods.map((h) => (
-            <HoodCard key={h.id} hood={h} cats={catsIn(h.id)} />
+            <HoodCard key={h.id} hood={h} cats={catsIn(h.id)} photoPath={catsIn.photo(h.id)} />
           ))}
         </div>
       </section>

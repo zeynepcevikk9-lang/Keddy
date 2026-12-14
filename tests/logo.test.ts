@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { catFace } from '../src/lib/catFace';
-import { BRAND, CAT_BODY, LOGO_COLORS, iconSvg, logoMark, logoSvg } from '../src/lib/logo';
+import { BRAND, CAT_BODY, LOGO_INK, iconSvg, logoMark, logoSvg } from '../src/lib/logo';
 
 const pub = (f: string) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -12,12 +11,12 @@ describe('Keddy logosu', () => {
     expect(pub('logo.svg')).toBe(logoSvg() + '\n');
   });
 
-  it('logo: gün batımı ve deniz renklerinde yuvarlak, tatlı kedi başı; eski zeytin damga yok', () => {
+  it('logo: tek renk sade kedi silüeti (çizgi film yüz yok)', () => {
     const mark = logoMark();
-    expect(mark).toContain(catFace());
-    for (const c of [...LOGO_COLORS.sky, ...LOGO_COLORS.sea]) expect(mark).toContain(c);
-    expect(mark).not.toContain(CAT_BODY);
-    expect(mark).not.toContain(BRAND.olive);
+    expect(mark).toContain(CAT_BODY);
+    expect(mark).toContain(LOGO_INK);
+    expect(mark).not.toContain('<ellipse');
+    expect(mark).not.toContain('gradient');
   });
 
   it('palet CSS değişkenleriyle aynı', () => {

@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
         name: 'keddy-intro-art',
         transformIndexHtml: (html) =>
           html
-            .replace('<!--SCENE-->', bosphorusSvg({ id: 'intro', slice: true, attrs: 'aria-hidden="true"' })),
+            .replace('<!--SCENE-->', bosphorusSvg({ id: 'intro', sky: true, slice: true, attrs: 'aria-hidden="true"' })),
       },
       VitePWA({
         registerType: 'autoUpdate',

@@ -1,35 +1,53 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useContext, useEffect, useId, useMemo, useRef } from 'react';
+import { HERO_PHOTOS } from '../data/heroPhotos';
+import { LangContext } from '../i18n';
 import { bosphorusSvg } from '../lib/bosphorus';
 
 /**
- * Hareketli "Boğaz'da gün batımı" sahnesi. Ekranda görünmüyorsa ya da sekme gizliyse
- * animasyonlar durur (pil dostu); "hareketi azalt" tercihinde hiç oynamaz (SVG'nin kendi stili).
+ * İstanbul manzarası + (varsa) gerçek kedi fotoğrafı. Arkada gerçek bir İstanbul fotoğrafı varsa
+ * (data/heroPhotos.ts) o, yoksa gün batımı göğü ve silüet; önde kedi fotoğrafı kemer biçimli bir
+ * pencerede. Ekranda görünmüyorsa ya da sekme gizliyse animasyonlar durur; "hareketi azalt"ta hiç oynamaz.
  */
-export function Bosphorus({ className, cat = true, label }: { className?: string; cat?: boolean; label?: string }) {
+export function Bosphorus({ className, label, photo, backdrop = 0 }: { className?: string; label?: string; photo?: string | null; backdrop?: number }) {
+  const { lang } = useContext(LangContext);
   const id = `bz${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const html = useMemo(
-    () => bosphorusSvg({ id, cat, attrs: label ? `role="img" aria-label="${label.replace(/"/g, '')}"` : 'aria-hidden="true"' }),
-    [id, cat, label],
-  );
+  const bg = HERO_PHOTOS.length ? HERO_PHOTOS[backdrop % HERO_PHOTOS.length] : null;
+  const html = useMemo(() => bosphorusSvg({ id, sky: !bg, skyline: !bg, slice: true, attrs: 'aria-hidden="true"' }), [id, bg]);
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = el.current;
-    const svg = box?.querySelector('svg');
-    if (!box || !svg) return;
+    if (!box) return;
     let onScreen = true;
-    const apply = () => svg.classList.toggle('paused', !onScreen || document.hidden);
-    const io = typeof IntersectionObserver !== 'undefined'
-      ? new IntersectionObserver(([e]) => {
-          onScreen = e.isIntersecting;
-          apply();
-        })
-      : null;
+    const apply = () => box.classList.toggle('bz-paused', !onScreen || document.hidden);
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(([e]) => {
+            onScreen = e.isIntersecting;
+            apply();
+          })
+        : null;
     io?.observe(box);
     document.addEventListener('visibilitychange', apply);
     return () => {
       io?.disconnect();
       document.removeEventListener('visibilitychange', apply);
     };
-  }, [html]);
-  return <div ref={el} className={`bosphorus ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  }, []);
+  return (
+    <div
+      ref={el}
+      className={`bosphorus ${photo ? 'has-cat' : ''} ${className ?? ''}`}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      {bg && <img className="bz-backdrop" src={import.meta.env.BASE_URL + bg.src} alt={bg.alt[lang === 'tr' ? 'tr' : 'en']} />}
+      <div className="bz-layer" dangerouslySetInnerHTML={{ __html: html }} />
+      {photo && (
+        <div className="bz-cat">
+          <img src={photo} alt="" />
+        </div>
+      )}
+    </div>
+  );
 }
