@@ -83,7 +83,7 @@
 .ig-skel .ig-avatar { background-color: var(--bg-2); }
 
 /* Altta sabit yazma çubuğu: yorumlara inince gezinme çubuğunun hemen üstünde kalır. */
-.ig-composer { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 5; margin: 4px -18px -16px; padding: 10px 14px 12px; background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ig-composer { position: sticky; bottom: 0; z-index: 5; margin: 4px -18px -16px; padding: 10px 14px 12px; background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; display: flex; flex-direction: column; gap: 8px; }
 .ig-guest { align-items: center; font-weight: 600; font-size: 14px; padding: 14px; }
 .ig-replying { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -10px -14px 0; padding: 8px 14px; background: var(--bg-2); color: var(--soft); font-size: 12.5px; }
 .ig-x { border: 0; background: none; font-size: 20px; line-height: 1; width: 32px; height: 32px; color: var(--muted); cursor: pointer; }

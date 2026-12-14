@@ -4,7 +4,8 @@ import { CatSilhouette, PawIcon } from '../components/Art';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { useT } from '../i18n';
-import { getCurrentPosition, type LatLng, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
+import { getCurrentPosition, type LatLng, type LocationErrorKind, locationErrorKind, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
+import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
@@ -43,6 +44,9 @@ export function CatchScreen() {
   const [preview, setPreview] = useState('');
   const [pos, setPos] = useState<LatLng | null>(null);
   const [locState, setLocState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [locErr, setLocErr] = useState<LocationErrorKind>('unavailable');
+  const [manual, setManual] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [mode, setMode] = useState<'match' | 'new'>('match');
   const [name, setName] = useState('');
   const [area, setArea] = useState('');
@@ -58,14 +62,24 @@ export function CatchScreen() {
     if (preview) URL.revokeObjectURL(preview);
   }, [preview]);
 
+  // Konum, fotoğraf düğmesine basılınca (kullanıcı hareketiyle) istenir: iOS izni ancak böyle sorar
+  // ve fotoğraf çekilirken konum da hazırlanır.
   const locate = () => {
+    if (locState === 'loading') return;
     setLocState('loading');
     getCurrentPosition()
       .then((p) => {
         setPos(p);
+        setManual(false);
         setLocState('idle');
       })
-      .catch(() => setLocState('error'));
+      .catch((e) => {
+        setLocErr(locationErrorKind(e));
+        setLocState('error');
+      });
+  };
+  const ensureLocation = () => {
+    if (!pos && locState !== 'loading') locate();
   };
 
   const onFile = async (f: File | undefined) => {
@@ -75,7 +89,7 @@ export function CatchScreen() {
       const small = await resizePhoto(f);
       setPhoto(small);
       setPreview(URL.createObjectURL(small));
-      if (!pos) locate();
+      if (!pos && locState !== 'loading') locate();
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -116,6 +130,11 @@ export function CatchScreen() {
     if (photo && pos)
       setTimeout(() => document.querySelector('.catch-screen .panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
   }, [photo, pos, mode]);
+
+  useEffect(() => {
+    if (photo && locState === 'error')
+      setTimeout(() => document.querySelector('.catch-screen .panel-warn')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  }, [photo, locState]);
 
   // semt önerisi: en yakın kedinin semti
   useEffect(() => {
@@ -185,22 +204,46 @@ export function CatchScreen() {
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       <input ref={galleryRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       <div className="shutter-row">
-        <button className="sidebtn" onClick={() => galleryRef.current?.click()} aria-label={t('catch.gallery')} title={t('catch.gallery')}>
+        <button className="sidebtn" onClick={() => { ensureLocation(); galleryRef.current?.click(); }} aria-label={t('catch.gallery')} title={t('catch.gallery')}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="M4 17l5-4 4 3 3-2 4 3" /></svg>
         </button>
-        <button className="shutter" onClick={() => fileRef.current?.click()} aria-label={photo ? t('catch.retake') : t('catch.shutter')}>
+        <button className="shutter" onClick={() => { ensureLocation(); fileRef.current?.click(); }} aria-label={photo ? t('catch.retake') : t('catch.shutter')}>
           <span />
         </button>
         <span className="sidebtn ghost" aria-hidden="true" />
       </div>
       <p className="muted tiny center">{t('catch.ownPhoto')}</p>
 
-      {photo && locState === 'loading' && <p className="muted">{t('catch.locating')}</p>}
-      {photo && locState === 'error' && (
-        <div className="panel">
-          <p>{t('catch.locationNeeded')}</p>
-          <button className="btn btn-ghost" onClick={locate}>{t('catch.locationRetry')}</button>
+      {photo && !pos && locState === 'loading' && (
+        <p className="loc-status" role="status"><span className="spinner" aria-hidden="true" /> {t('catch.locating')}</p>
+      )}
+      {photo && !pos && locState === 'error' && (
+        <div className="panel panel-warn" role="alert">
+          <p><strong>{t('catch.locationNeeded')}</strong></p>
+          <p className="small muted">{t(`loc.${locErr}`)}</p>
+          <div className="actions">
+            <button className="btn btn-ghost btn-small" onClick={locate}>{t('loc.retry')}</button>
+            <button className="btn btn-primary btn-small" onClick={() => setPicking(true)}>{t('loc.pickOnMap')}</button>
+          </div>
         </div>
+      )}
+      {photo && pos && manual && (
+        <p className="loc-status">
+          {t('loc.manual')}
+          <button className="linkbtn" onClick={() => setPicking(true)}>{t('loc.change')}</button>
+        </p>
+      )}
+      {picking && (
+        <LocationPicker
+          start={pos}
+          onClose={() => setPicking(false)}
+          onPick={(p) => {
+            setPos(p);
+            setManual(true);
+            setLocState('idle');
+            setPicking(false);
+          }}
+        />
       )}
 
       {photo && pos && mode === 'match' && anyNearby.length > 0 && (

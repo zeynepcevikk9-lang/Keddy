@@ -30,13 +30,88 @@ export const MATCH_RADIUS_M = 350;
 
 export const ISTANBUL_CENTER: LatLng = { lat: 41.0256, lng: 28.9744 }; // Galata çevresi
 
-export function getCurrentPosition(timeoutMs = 15000): Promise<LatLng> {
+/** Sunucudaki kaba İstanbul sınırı (0001_init.sql ile aynı). */
+export function inIstanbul(p: LatLng): boolean {
+  return p.lat >= 40.7 && p.lat <= 41.6 && p.lng >= 27.9 && p.lng <= 29.95;
+}
+
+export type LocationErrorKind = 'denied' | 'unavailable' | 'timeout' | 'insecure' | 'unsupported';
+
+export class LocationError extends Error {
+  constructor(readonly kind: LocationErrorKind) {
+    super(`location:${kind}`);
+  }
+}
+
+export function locationErrorKind(e: unknown): LocationErrorKind {
+  if (e instanceof LocationError) return e.kind;
+  const code = (e as GeolocationPositionError | null)?.code;
+  if (code === 1) return 'denied';
+  if (code === 3) return 'timeout';
+  return 'unavailable';
+}
+
+const LAST_KEY = 'catstanbul.lastPos';
+
+/** Son bilinen konum (yalnızca bu cihazda; harita açılışta oradan başlar). */
+export function lastKnownPosition(): LatLng | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(LAST_KEY) ?? 'null') as LatLng | null;
+    return p && Number.isFinite(p.lat) && Number.isFinite(p.lng) ? p : null;
+  } catch {
+    return null;
+  }
+}
+function remember(p: LatLng) {
+  try {
+    localStorage.setItem(LAST_KEY, JSON.stringify({ lat: round6(p.lat), lng: round6(p.lng) }));
+  } catch {
+    /* gizli sekme */
+  }
+}
+
+function once(opts: PositionOptions): Promise<LatLng> {
   return new Promise((resolve, reject) => {
-    if (!('geolocation' in navigator)) return reject(new Error('no-geolocation'));
+    // Bazı tarayıcılar (özellikle kurulu PWA'larda) hiç yanıt vermeyebiliyor: kendi zaman aşımımız da var.
+    const guard = setTimeout(() => reject(new LocationError('timeout')), (opts.timeout ?? 10000) + 2000);
     navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      (err) => reject(err),
-      { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 60000 },
+      (pos) => {
+        clearTimeout(guard);
+        resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      },
+      (err) => {
+        clearTimeout(guard);
+        reject(new LocationError(locationErrorKind(err)));
+      },
+      opts,
     );
   });
+}
+
+/**
+ * Konumu alır. Önce hassas (GPS) dener; kapalı alanda zaman aşımı olursa ya da GPS yoksa
+ * daha kaba (Wi-Fi / baz istasyonu) konuma düşer. Hata her zaman LocationError'dır.
+ */
+export async function getCurrentPosition(timeoutMs = 10000): Promise<LatLng> {
+  if (typeof window !== 'undefined' && window.isSecureContext === false) throw new LocationError('insecure');
+  if (typeof navigator === 'undefined' || !('geolocation' in navigator)) throw new LocationError('unsupported');
+  let p: LatLng;
+  try {
+    p = await once({ enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 30000 });
+  } catch (e) {
+    if (locationErrorKind(e) === 'denied') throw e;
+    p = await once({ enableHighAccuracy: false, timeout: timeoutMs + 5000, maximumAge: 5 * 60000 });
+  }
+  remember(p);
+  return p;
+}
+
+/** Konum izninin durumu; tarayıcı söylemiyorsa 'unknown'. */
+export async function locationPermission(): Promise<'granted' | 'denied' | 'prompt' | 'unknown'> {
+  try {
+    const p = await navigator.permissions?.query({ name: 'geolocation' as PermissionName });
+    return p ? (p.state as 'granted' | 'denied' | 'prompt') : 'unknown';
+  } catch {
+    return 'unknown';
+  }
 }

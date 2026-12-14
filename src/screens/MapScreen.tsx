@@ -11,7 +11,8 @@ import { useDailyTasks } from '../hooks';
 import { useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { distanceMeters, getCurrentPosition, ISTANBUL_CENTER, type LatLng } from '../lib/geo';
+import { addBaseLayer } from '../lib/baseMap';
+import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, type LatLng, type LocationErrorKind, locationErrorKind, locationPermission } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
@@ -143,39 +144,14 @@ export function MapScreen({ focus }: { focus?: string }) {
       [ISTANBUL_CENTER.lat, ISTANBUL_CENTER.lng],
       16,
     );
-    // Sade vektör harita: vapur hatları, raylar ve mekân simgeleri yok.
-    // Harita kütüphanesi ayrı parça olarak yüklenir; ilk açılış hızlı kalır.
-    // MapLibre 5: WebGL2 yoksa WebGL1'e düşer (6. sürüm WebGL1'de boş harita veriyordu).
-    // Yine de çizemezse sade bir raster haritaya geçeriz; ekran asla boş kalmaz.
-    const fallback = () => {
-      if (mapRef.current !== map) return;
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-    };
-    Promise.all([
-      import('@maplibre/maplibre-gl-leaflet'),
-      import('../lib/mapStyle'),
-      import('maplibre-gl/dist/maplibre-gl.css'),
-    ])
-      .then(([{ maplibreGL }, { SOFT_STYLE }]) => {
-        if (mapRef.current !== map) return;
-        const gl = maplibreGL({ style: SOFT_STYLE, attributionControl: false } as Parameters<typeof maplibreGL>[0]);
-        gl.addTo(map);
-        if (!gl.getMaplibreMap()) throw new Error('no-gl');
-      })
-      .catch(fallback);
-    map.attributionControl.addAttribution(
-      '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-    );
+    addBaseLayer(map, () => mapRef.current === map);
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
     // Konum izni daha önce verildiyse sessizce konumu göster (izin sormaz).
-    navigator.permissions
-      ?.query({ name: 'geolocation' as PermissionName })
-      .then((p) => {
-        if (p.state === 'granted') getCurrentPosition().then(setMe).catch(() => {});
-      })
-      .catch(() => {});
+    locationPermission().then((state) => {
+      if (state === 'granted') getCurrentPosition().then(setMe).catch(() => {});
+    });
     return () => {
       map.remove();
       mapRef.current = null;
@@ -215,13 +191,26 @@ export function MapScreen({ focus }: { focus?: string }) {
     mapRef.current.setView([stop.lat, stop.lng], 16);
   }, [focus]);
 
-  const locate = () =>
+  const [locating, setLocating] = useState(false);
+  const [locErr, setLocErr] = useState<LocationErrorKind | 'outside' | null>(null);
+  useEffect(() => {
+    if (!locErr) return;
+    const id = setTimeout(() => setLocErr(null), 9000);
+    return () => clearTimeout(id);
+  }, [locErr]);
+  const locate = () => {
+    if (locating) return;
+    setLocating(true);
+    setLocErr(null);
     getCurrentPosition()
       .then((p) => {
         setMe(p);
-        mapRef.current?.flyTo([p.lat, p.lng], 17);
+        if (!inIstanbul(p)) setLocErr('outside');
+        else mapRef.current?.flyTo([p.lat, p.lng], 17);
       })
-      .catch(() => {});
+      .catch((e) => setLocErr(locationErrorKind(e)))
+      .finally(() => setLocating(false));
+  };
 
   return (
     <div className="map-screen">
@@ -256,7 +245,15 @@ export function MapScreen({ focus }: { focus?: string }) {
           ))}
         </div>
       </div>
-      <button className="fab-locate" onClick={locate} aria-label={t('map.locateMe')} title={t('map.locateMe')}>
+      {locErr && (
+        <div className="map-toast" role="alert">
+          <span>{t(`loc.${locErr}`)}</span>
+          <button className="iconbtn iconbtn-sm" onClick={() => setLocErr(null)} aria-label={t('loc.cancel')}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+      )}
+      <button className={`fab-locate${locating ? ' busy' : ''}${me ? ' has-fix' : ''}`} onClick={locate} aria-label={t('map.locateMe')} title={t('map.locateMe')} aria-busy={locating}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />

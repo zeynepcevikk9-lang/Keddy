@@ -1,0 +1,36 @@
+// Konum hataları ve haritadan elle konum seçme metinleri.
+export const locationTr = {
+  'loc.denied': 'Konum izni kapalı. iPhone: Ayarlar › Gizlilik ve Güvenlik › Konum Servisleri açık olsun, tarayıcın için "Kullanırken" seç. Android: adres çubuğundaki simge › İzinler › Konum.',
+  'loc.timeout': 'Konum zamanında gelmedi. Açık bir yere geçip tekrar dene ya da yeri haritada işaretle.',
+  'loc.unavailable': 'Konum bulunamadı. Cihazında konum servisleri açık mı?',
+  'loc.insecure': 'Konum yalnızca güvenli (https) bağlantıda çalışır.',
+  'loc.unsupported': 'Bu tarayıcı konum vermiyor. Yeri haritada işaretleyebilirsin.',
+  'loc.locating': 'Konum aranıyor…',
+  'loc.retry': 'Tekrar dene',
+  'loc.pickOnMap': 'Haritada işaretle',
+  'loc.pickTitle': 'Kediyi gördüğün yer',
+  'loc.pickHint': 'Haritayı kaydırıp iğneyi kedinin olduğu sokağa getir. Tam nokta kimseyle paylaşılmaz.',
+  'loc.pickConfirm': 'Bu konumu kullan',
+  'loc.outside': 'Keddy şimdilik yalnızca İstanbul içinde çalışıyor.',
+  'loc.cancel': 'Vazgeç',
+  'loc.manual': 'Konum haritadan seçildi',
+  'loc.change': 'Değiştir',
+};
+
+export const locationEn: Record<keyof typeof locationTr, string> = {
+  'loc.denied': 'Location access is off. iPhone: Settings › Privacy & Security › Location Services on, and "While Using" for your browser. Android: the icon in the address bar › Permissions › Location.',
+  'loc.timeout': 'Location took too long. Move somewhere more open and retry, or mark the spot on the map.',
+  'loc.unavailable': 'Could not find your location. Are location services on?',
+  'loc.insecure': 'Location only works over a secure (https) connection.',
+  'loc.unsupported': 'This browser does not share location. You can mark the spot on the map.',
+  'loc.locating': 'Finding you…',
+  'loc.retry': 'Try again',
+  'loc.pickOnMap': 'Mark on map',
+  'loc.pickTitle': 'Where you saw the cat',
+  'loc.pickHint': 'Drag the map to put the pin on the street where the cat is. The exact spot is never shared.',
+  'loc.pickConfirm': 'Use this spot',
+  'loc.outside': 'Keddy only works inside Istanbul for now.',
+  'loc.cancel': 'Cancel',
+  'loc.manual': 'Location picked on the map',
+  'loc.change': 'Change',
+};
