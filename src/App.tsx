@@ -190,7 +190,7 @@ export default function App() {
       {overlay && session === null ? null : data ? (
         <AppCtx.Provider value={data}>
           <main className={`screen screen-${route[0] || 'explore'}`}>{screen}</main>
-          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'explore'} fab={['explore', '', 'collection', 'tasks'].includes(route[0]) && !route[1]} />}
+          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'explore'} fab={['collection', 'tasks'].includes(route[0])} />}
           {!overlay && <Welcome />}
           <NotifyAgent route={route[0] || 'explore'} />
         </AppCtx.Provider>

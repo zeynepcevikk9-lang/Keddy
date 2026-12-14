@@ -216,7 +216,7 @@
 .home-greet { display: flex; flex-direction: column; gap: 4px; }
 .home-greet .display { font-size: 31px; }
 .home-greet p { color: var(--ink-2); font-size: 14.5px; }
-.map-hero { position: relative; display: block; height: 330px; border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-2); isolation: isolate; background: #e8efe9; }
+.map-hero { position: relative; display: block; height: min(330px, 44vh); min-height: 250px; border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-2); isolation: isolate; background: #e8efe9; }
 .map-hero-map { position: absolute; inset: 0; z-index: 0; }
 .map-hero::after { content: ''; position: absolute; inset: 0; z-index: 400; pointer-events: none; background: linear-gradient(rgba(19,35,63,.0) 55%, rgba(19,35,63,.35)); }
 .map-hero .leaflet-control-attribution { font-size: 9px !important; }
