@@ -5,16 +5,16 @@ import type { StyleSpecification } from 'maplibre-gl';
 // Var: deniz, parklar, binalar (yakında), yollar (ince), semt ve deniz adları.
 
 const C = {
-  land: '#fff4ea',
-  water: '#c6def5',
-  park: '#dcefd6',
-  building: '#f7e6da',
+  land: '#f7f6f2',
+  water: '#cfe2ec',
+  park: '#e1e8dd',
+  building: '#e8e6df',
   roadMinor: '#ffffff',
   roadMajor: '#ffffff',
-  roadMotorway: '#ffe1cc',
-  label: '#7d6f92',
-  waterLabel: '#7aa3cf',
-  halo: '#fff7ee',
+  roadMotorway: '#fbfaf7',
+  label: '#56636f',
+  waterLabel: '#2f5d9e',
+  halo: '#fbfaf7',
 };
 
 export const SOFT_STYLE: StyleSpecification = {
@@ -100,7 +100,7 @@ export const SOFT_STYLE: StyleSpecification = {
       layout: {
         'text-field': ['coalesce', ['get', 'name:tr'], ['get', 'name']],
         'text-font': ['Noto Sans Italic'],
-        'text-size': 13,
+        'text-size': 14,
         'text-letter-spacing': 0.1,
       },
       paint: { 'text-color': C.waterLabel, 'text-halo-color': C.halo, 'text-halo-width': 1 },

@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useApp } from '../AppContext';
 import { useT } from '../i18n';
 import { totalXp, userLevelNumber } from '../lib/levels';
-import { CatEyesLogo } from './Icons';
 
 export function useXp() {
   const { cats, sightings, session } = useApp();
@@ -18,7 +17,6 @@ export function Header() {
   return (
     <header className="topbar">
       <a href="#/map" className="brandrow">
-        <CatEyesLogo />
         <span className="brand">Catstanbul</span>
       </a>
       <a href="#/profile" className="chip chip-level">{t('level.short', { n: userLevelNumber(xp) })}</a>

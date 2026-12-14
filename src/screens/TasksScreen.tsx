@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
-import { PawIcon } from '../components/Icons';
+import { SkylineLine } from '../components/Art';
+import { SimitIcon, TeaIcon } from '../components/Icons';
 import { PARTNER_REWARDS } from '../data/rewards';
 import { useDailyTasks } from '../hooks';
 import { type TKey, useT } from '../i18n';
@@ -17,17 +18,17 @@ function Check({ done }: { done: boolean }) {
   );
 }
 
+/** Mahalle rozeti: İznik çinisinden sekiz köşeli yıldız; renk seviyeyi gösterir. */
 export function Medal({ tier, size = 40 }: { tier: string | null; size?: number }) {
-  const fill = tier === 'gold' ? '#FFD36E' : tier === 'silver' ? '#DCDDEB' : tier === 'bronze' ? '#E7A77A' : 'none';
+  const tone = tier === 'gold' ? '#B0823A' : tier === 'silver' ? '#8A97A6' : tier === 'bronze' ? '#2F5D9E' : '#9FB3CF';
+  const bg = tier === 'gold' ? '#F4EDDF' : tier === 'silver' ? '#EEF0F2' : tier === 'bronze' ? '#E5EDF3' : 'none';
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={`medal ${tier ?? 'none'}`}>
-      <circle cx="20" cy="20" r="17" fill={fill} fillOpacity={tier ? 1 : 0} stroke={tier ? fill : '#D9C6D2'} strokeWidth="2" strokeDasharray={tier ? undefined : '4 4'} />
-      <g fill={tier ? '#4A3048' : '#D9C6D2'}>
-        <ellipse cx="20" cy="24" rx="5" ry="4.2" />
-        <circle cx="13.5" cy="18" r="2" />
-        <circle cx="17.5" cy="13.8" r="2" />
-        <circle cx="22.5" cy="13.8" r="2" />
-        <circle cx="26.5" cy="18" r="2" />
+      <rect x="1" y="1" width="38" height="38" rx="11" fill={bg} stroke={tier ? 'none' : tone} strokeDasharray={tier ? undefined : '3 3'} />
+      <g fill="none" stroke={tone} strokeWidth="1.6" strokeLinejoin="round">
+        <rect x="12" y="12" width="16" height="16" />
+        <rect x="12" y="12" width="16" height="16" transform="rotate(45 20 20)" />
+        <circle cx="20" cy="20" r="3.2" />
       </g>
     </svg>
   );
@@ -59,7 +60,7 @@ function AreaCard({ a }: { a: AreaCollection }) {
         ))}
       </div>
       <div className={`reward ${a.rewardUnlocked ? 'reward-on' : ''}`}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" /><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3" /></svg>
+        <SimitIcon size={26} />
         <span className="grow">
           {a.rewardUnlocked
             ? partner
@@ -86,12 +87,13 @@ export function TasksScreen() {
   return (
     <div className="page tasks">
       <Header />
+      <SkylineLine />
       <h1>{t('tasks.title')}</h1>
       <p className="muted small intro">{t('tasks.intro')}</p>
 
       <section className="tasks-card">
         <div className="streak">
-          <span className="streak-icon"><PawIcon size={20} /></span>
+          <span className="streak-icon"><TeaIcon size={24} /></span>
           <span>{streak > 0 ? t('tasks.streak', { n: streak }) : t('tasks.streakNone')}</span>
           <span className="chip chip-static chip-count-lg">{doneCount}/{tasks.length}</span>
         </div>
