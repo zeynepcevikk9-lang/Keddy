@@ -5,6 +5,7 @@ import { UserError } from './errors';
 import type { Cat, Comment, Session, Sighting, StatusTag, Store } from './types';
 
 const BUCKET = 'cat-photos';
+const COMMENT_BUCKET = 'comment-photos';
 
 type CatRow = {
   id: string;
@@ -245,7 +246,7 @@ export class SupabaseStore implements Store {
   async listComments(catId: string): Promise<Comment[]> {
     const rows = check(
       await this.sb.from('comments_public').select('*').eq('cat_id', catId).order('created_at', { ascending: false }).limit(100),
-    ) as { id: string; cat_id: string; user_id: string; author_nickname: string | null; body: string; tags: StatusTag[]; created_at: string }[];
+    ) as { id: string; cat_id: string; user_id: string; author_nickname: string | null; body: string; tags: StatusTag[]; created_at: string; photo_path?: string | null }[];
     return rows.map((r) => ({
       id: r.id,
       catId: r.cat_id,
@@ -254,12 +255,57 @@ export class SupabaseStore implements Store {
       body: r.body,
       tags: r.tags,
       createdAt: r.created_at,
+      photoPath: r.photo_path ?? null,
     }));
   }
-  async addComment(catId: string, body: string, tags: StatusTag[]) {
-    check(await this.sb.from('comments').insert({ cat_id: catId, body: body.trim(), tags }));
+  async addComment(catId: string, body: string, tags: StatusTag[], photo?: Blob | null) {
+    let photoPath: string | null = null;
+    if (photo) {
+      const ext = photo.type === 'image/webp' ? 'webp' : 'jpg';
+      photoPath = `${this.uid}/${catId}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await this.sb.storage.from(COMMENT_BUCKET).upload(photoPath, photo, { contentType: photo.type || 'image/jpeg', upsert: false });
+      if (error) throw new Error(error.message);
+    }
+    const res = await this.sb.from('comments').insert({ cat_id: catId, body: body.trim(), tags, ...(photoPath ? { photo_path: photoPath } : {}) });
+    if (res.error) {
+      // Yorum kaydedilemediyse yüklenen fotoğraf sahipsiz kalmasın.
+      if (photoPath) await this.sb.storage.from(COMMENT_BUCKET).remove([photoPath]);
+      throw new Error(res.error.message);
+    }
+  }
+  async deleteComment(comment: Comment) {
+    check(await this.sb.from('comments').delete().eq('id', comment.id).eq('user_id', this.uid));
+    if (comment.photoPath) await this.sb.storage.from(COMMENT_BUCKET).remove([comment.photoPath]);
+  }
+  private photosEnabled: Promise<boolean> | null = null;
+  commentPhotosEnabled() {
+    // Sütun yoksa (migration 0003 çalıştırılmadıysa) fotoğraf düğmesi gizlenir.
+    this.photosEnabled ??= Promise.resolve(this.sb.from('comments').select('photo_path').limit(0)).then(
+      (r) => !r.error,
+      () => false,
+    );
+    return this.photosEnabled;
+  }
+  private signed = new Map<string, { url: string; until: number }>();
+  async commentPhotoUrl(path: string) {
+    const hit = this.signed.get(path);
+    if (hit && hit.until > Date.now()) return hit.url;
+    const { data, error } = await this.sb.storage.from(COMMENT_BUCKET).createSignedUrl(path, 3600);
+    if (error || !data) throw new Error(error?.message ?? 'signed url');
+    this.signed.set(path, { url: data.signedUrl, until: Date.now() + 50 * 60 * 1000 });
+    return data.signedUrl;
   }
   async photoUrl(path: string) {
     return this.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  async catHours(): Promise<Record<string, number[]>> {
+    // 0003_cat_clock.sql çalıştırılmadıysa sessizce boş döner (kendi görmeler kullanılır).
+    const { data, error } = await this.sb.rpc('cat_hours');
+    if (error || !data) return {};
+    const out: Record<string, number[]> = {};
+    for (const r of data as { cat_id: string; hour: number; n: number }[]) {
+      (out[r.cat_id] ??= Array.from({ length: 24 }, () => 0))[r.hour] = r.n;
+    }
+    return out;
   }
 }

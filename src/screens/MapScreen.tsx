@@ -2,12 +2,14 @@ import L from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
+import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
 import { Header } from '../components/Header';
 import { CameraIcon, PawIcon } from '../components/Icons';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
 import { useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
+import { type CatClock, likelyAround } from '../lib/catClock';
 import { distanceMeters, getCurrentPosition, ISTANBUL_CENTER, type LatLng } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
@@ -17,11 +19,11 @@ const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewB
 const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="#FFFFFF" stroke="#9FB3CF" stroke-width="1.5" stroke-dasharray="3 3"/><text x="22" y="28" text-anchor="middle" font-size="17" fill="#2F5D9E" font-family="Instrument Serif, Georgia, serif">?</text></svg>`;
 const EYES_BIG = `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#2E8C88" fill-opacity=".12" stroke="#2E8C88" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="3 5"/><circle cx="48" cy="48" r="26" fill="#3D73B5" stroke="#FFFFFF" stroke-width="3"/><path d="M30 48 Q38 36 46 48 Q38 58 30 48Z M50 48 Q58 36 66 48 Q58 58 50 48Z" fill="#FFFFFF"/><rect x="36.5" y="42" width="2.4" height="12" rx="1.2" fill="#3D73B5"/><rect x="56.5" y="42" width="2.4" height="12" rx="1.2" fill="#3D73B5"/></svg>`;
 
-function catIcon(known: boolean, selected: boolean) {
+function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null = null) {
   if (selected)
     return L.divIcon({ className: 'cat-marker selected', html: EYES_BIG, iconSize: [96, 96], iconAnchor: [48, 48] });
   return L.divIcon({
-    className: `cat-marker${known ? ' known' : ''}`,
+    className: `cat-marker${known ? ' known' : ''}${now ? ` ${now}` : ''}`,
     html: known ? EYES_KNOWN : EYES_UNKNOWN,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
@@ -33,7 +35,21 @@ function formatDistance(m: number) {
   return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
 }
 
-function SelectedCat({ cat, known, me }: { cat: Cat; known: boolean; me: LatLng | null }) {
+function SheetClock({ clock, hour }: { clock: CatClock; hour: number }) {
+  const t = useT();
+  const s = useClockSummary()(clock);
+  return (
+    <div className="sheet-clock">
+      <div className="sheet-clock-text">
+        <strong>{s.usually}</strong>
+        <span>{likelyAround(clock.hist, hour) ? t('clock.aroundNow') : s.peak}</span>
+      </div>
+      <ClockStrip hist={clock.hist} hour={hour} />
+    </div>
+  );
+}
+
+function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean; me: LatLng | null; clock: CatClock | null; hour: number }) {
   const t = useT();
   const photo = usePhoto(cat.photoPath);
   const verified = cat.sighterCount >= 2;
@@ -58,6 +74,7 @@ function SelectedCat({ cat, known, me }: { cat: Cat; known: boolean; me: LatLng 
           </div>
         )}
       </div>
+      {clock && <SheetClock clock={clock} hour={hour} />}
       <p className="muted tiny">{t('map.approx')}</p>
       {known && (
         <a className="btn btn-ghost" href={`#/cat/${cat.id}`}>
@@ -79,6 +96,16 @@ export function MapScreen({ focus }: { focus?: string }) {
   const [me, setMe] = useState<LatLng | null>(null);
   const [activeArea, setActiveArea] = useState('Galata');
   const { tasks } = useDailyTasks();
+  const { get: clockOf, hour } = useCatClocks();
+  const [nowOnly, setNowOnly] = useState(false);
+  const around = useMemo(() => {
+    const ids = new Set<string>();
+    for (const c of cats) {
+      const clock = clockOf(c.id);
+      if (clock && likelyAround(clock.hist, hour)) ids.add(c.id);
+    }
+    return ids;
+  }, [cats, clockOf, hour]);
 
   const mine = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
 
@@ -165,14 +192,15 @@ export function MapScreen({ focus }: { focus?: string }) {
     for (const c of cats) {
       const isSel = selected?.id === c.id;
       if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#2E8C88', weight: 1, opacity: 0.45, fillOpacity: 0.1, dashArray: '3 5' }).addTo(layer);
-      L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : 0 })
+      const now = nowOnly ? (around.has(c.id) ? 'around' : 'dim') : null;
+      L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel, now), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : now === 'around' ? 500 : 0 })
         .on('click', (e) => {
           L.DomEvent.stopPropagation(e);
           setSelected(c);
         })
         .addTo(layer);
     }
-  }, [cats, mine, selected]);
+  }, [cats, mine, selected, nowOnly, around]);
 
   // Pasaporttan gelince (#/map/<durak>) o semte uç.
   useEffect(() => {
@@ -201,6 +229,12 @@ export function MapScreen({ focus }: { focus?: string }) {
           <a className="chip chip-tasks" href="#/tasks">
             <PawIcon size={16} /> {t('tasks.mapChip', { done: tasks.filter((x) => x.done).length, total: tasks.length })}
           </a>
+          {cats.length > 0 && (
+            <button className={`chip chip-now ${nowOnly ? 'chip-amber' : ''}`} aria-pressed={nowOnly} onClick={() => setNowOnly((v) => !v)}>
+              <span className="dot" aria-hidden="true" />
+              {nowOnly ? t('clock.mapChipOn', { n: around.size }) : t('clock.mapChip')}
+            </button>
+          )}
           {areas.map((a) => (
             <button
               key={a.name}
@@ -227,7 +261,9 @@ export function MapScreen({ focus }: { focus?: string }) {
       <section className="sheet" aria-live="polite">
         <div className="sheet-handle" />
         {selected ? (
-          <SelectedCat cat={selected} known={mine.has(selected.id)} me={me} />
+          <SelectedCat cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} />
+        ) : nowOnly && around.size === 0 ? (
+          <p className="muted small">{t('clock.mapNone')}</p>
         ) : cats.length === 0 ? (
           <div className="sheet-empty">
             <div className="sheet-empty-art">

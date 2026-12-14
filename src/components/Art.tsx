@@ -1,4 +1,5 @@
 // Dekoratif çizimler (yer tutucu kedi silüetleri, İstanbul silueti).
+import { SKYLINE_LAND, SKYLINE_STROKES, SKYLINE_VIEWBOX, SKYLINE_WATER } from '../lib/skyline';
 
 export function CatSilhouette({ size = 120, eyes = '#FFFFFF', body = '#7FA3CC' }: { size?: number; eyes?: string; body?: string }) {
   return (
@@ -19,11 +20,10 @@ export function CatSilhouette({ size = 120, eyes = '#FFFFFF', body = '#7FA3CC' }
 /** Masaüstünde uygulama çerçevesinin arkasında duran İstanbul silueti. */
 export function Skyline() {
   return (
-    <svg className="skyline" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <path
-        fill="#DCE5EB"
-        d="M0 260 V200 H60 V185 H90 V200 H140 V170 C140 150 175 135 190 135 C205 135 240 150 240 170 V200 H260 V120 L264 100 L268 120 V200 H300 V175 H340 V200 H380 V150 C380 125 430 105 455 105 C480 105 530 125 530 150 V200 H545 V95 L549 70 L553 95 V200 H600 V180 H640 V200 H700 V60 L712 20 L724 60 V200 H760 V185 H800 V200 H860 V160 C860 140 890 128 905 128 C920 128 950 140 950 160 V200 H965 V110 L969 88 L973 110 V200 H1010 V178 H1060 V200 H1120 V140 C1120 118 1160 102 1180 102 C1200 102 1240 118 1240 140 V200 H1255 V118 L1259 96 L1263 118 V200 H1310 V185 H1360 V200 H1440 V260 Z"
-      />
+    <svg className="skyline" viewBox={SKYLINE_VIEWBOX} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <path fill="#DCE5EB" d={SKYLINE_LAND} />
+      <path fill="#CFDCE6" d={SKYLINE_WATER} />
+      <path fill="none" stroke="#C3D2DE" strokeWidth="1.4" strokeLinecap="round" d={SKYLINE_STROKES} />
     </svg>
   );
 }
@@ -33,18 +33,13 @@ export function IznikBand() {
   return <div className="iznik-band" aria-hidden="true" />;
 }
 
-/** İnce çizgi İstanbul silueti: kubbeler, minareler, vapur, Galata Kulesi, martılar. */
+/** Ekran altlarındaki küçük İstanbul silueti: Galata, Ayasofya, Sultanahmet, Kız Kulesi, vapur. */
 export function SkylineLine() {
   return (
-    <svg className="skyline-line" viewBox="0 0 360 64" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M0 62H360" />
-      <path d="M20 62V24l2.5-10 2.5 10v38M21 34h3" />
-      <path d="M40 62V48a8 8 0 0 1 16 0v14M52 62V42a20 20 0 0 1 40 0v20M72 22v-4M88 62V48a8 8 0 0 1 16 0v14" />
-      <path d="M118 62V20l2.5-10 2.5 10v42M119 30h3" />
-      <path d="M150 62c20-4 40-4 60 0M178 58v-6h16v6M186 52v-6" />
-      <path d="M248 62V24h16v38M246 24l10-18 10 18M248 34h16M253 44v6M259 44v6" />
-      <path d="M300 62V50a10 10 0 0 1 20 0v12M330 62V28l2-8 2 8v34" />
-      <path d="M210 30q4-4 8 0q4-4 8 0M286 18q3-3 6 0q3-3 6 0" />
+    <svg className="skyline-line" viewBox={SKYLINE_VIEWBOX} aria-hidden="true">
+      <path fill="currentColor" d={SKYLINE_LAND} />
+      <path fill="currentColor" opacity=".7" d={SKYLINE_WATER} />
+      <path fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity=".6" d={SKYLINE_STROKES} />
     </svg>
   );
 }

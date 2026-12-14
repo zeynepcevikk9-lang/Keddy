@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react';
+import { featureEn, featureTr } from './locales';
 
 export type Lang = 'tr' | 'en';
 
 const tr = {
+  ...featureTr,
   appName: 'Catstanbul',
   'nav.map': 'Harita',
   'nav.collection': 'Koleksiyon',
@@ -216,6 +218,7 @@ const tr = {
 type Dict = Record<keyof typeof tr, string>;
 
 const en: Dict = {
+  ...featureEn,
   appName: 'Catstanbul',
   'nav.map': 'Map',
   'nav.collection': 'Collection',

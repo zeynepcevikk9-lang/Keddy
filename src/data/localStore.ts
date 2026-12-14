@@ -144,8 +144,15 @@ export class LocalStore implements Store {
   async listComments(): Promise<Comment[]> {
     return [];
   }
-  async addComment(_catId: string, _body: string, _tags: StatusTag[]): Promise<void> {
+  async addComment(_catId: string, _body: string, _tags: StatusTag[], _photo?: Blob | null): Promise<void> {
     throw new Error('Yorumlar yerel modda kapalı / Comments are off in local mode');
+  }
+  async deleteComment(): Promise<void> {}
+  async commentPhotosEnabled() {
+    return false;
+  }
+  async commentPhotoUrl() {
+    return '';
   }
   async photoUrl(path: string) {
     const hit = this.urlCache.get(path);
@@ -155,5 +162,9 @@ export class LocalStore implements Store {
     const url = URL.createObjectURL(blob);
     this.urlCache.set(path, url);
     return url;
+  }
+  async catHours(): Promise<Record<string, number[]>> {
+    // Yerel modda ortak veri yok; ekranlar kullanıcının kendi görmelerini kullanır.
+    return {};
   }
 }
