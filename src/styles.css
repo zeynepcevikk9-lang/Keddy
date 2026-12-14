@@ -622,3 +622,86 @@ input, textarea { border-radius: var(--r-md); transition: border-color .2s, box-
 .welcome-backdrop { background: rgba(20,16,14,.38); backdrop-filter: blur(2px); }
 .tile .tile-photo.skeleton, .catcard .catcard-photo.skeleton, .sheet .avatar.skeleton { background: linear-gradient(90deg, var(--bg-2) 0%, #f6f1e7 50%, var(--bg-2) 100%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
 .chip-routes { color: var(--tulip); font-weight: 600; }
+
+/* =====================================================================
+   Canlı İstanbul katmanı: çini şeritler, İznik yıldızı, turkuaz eylemler, kobalt seçimler.
+   ===================================================================== */
+:root {
+  --cobalt: #1f4e9c;
+  --turq: #12807e;
+  --turq-deep: #0d6967;
+  --turq-bg: #def1ee;
+  --tulip: #b8283a;
+  --gold: #c8922f;
+  --cini: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16' viewBox='0 0 48 16'%3E%3Crect width='48' height='16' fill='%23FBF7EE'/%3E%3Crect width='48' height='1.6' fill='%231F4E9C'/%3E%3Crect y='14.4' width='48' height='1.6' fill='%231F4E9C'/%3E%3Cpath d='M24 2.6 29.4 8 24 13.4 18.6 8Z' fill='%231F4E9C'/%3E%3Cpath d='M24 5.2 26.8 8 24 10.8 21.2 8Z' fill='%232BA3A0'/%3E%3Ccircle cx='24' cy='8' r='1' fill='%23FBF7EE'/%3E%3Ccircle cx='0' cy='8' r='3.2' fill='%23B8283A'/%3E%3Ccircle cx='48' cy='8' r='3.2' fill='%23B8283A'/%3E%3Ccircle cx='9' cy='8' r='1.3' fill='%232BA3A0'/%3E%3Ccircle cx='39' cy='8' r='1.3' fill='%232BA3A0'/%3E%3Cpath d='M12 8h4M32 8h4' stroke='%23C8922F' stroke-width='1.2'/%3E%3C/svg%3E");
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1l2.6 3.8 4.4-.9-.9 4.4L19 10l-3.8 2.6.9 4.4-4.4-.9L10 19l-2.6-3.8-4.4.9.9-4.4L1 10l3.8-2.6-.9-4.4 4.4.9Z' fill='%231F4E9C'/%3E%3Ccircle cx='10' cy='10' r='3.4' fill='%232BA3A0'/%3E%3Ccircle cx='10' cy='10' r='1.3' fill='%23FBF7EE'/%3E%3C/svg%3E");
+}
+.page-hero::before, .explore-hero::before, .detail-hero::before, .desk-scene::before, .welcome-art::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 12px; background: var(--cini) 0 0 / 36px 12px repeat-x; box-shadow: 0 -1px 0 rgba(255,255,255,.4); }
+.page-hero-text, .explore-hero-text, .detail-hero-text { bottom: calc(var(--s5) + 8px); }
+.route-card-art::after, .hood-card::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 8px; background: var(--cini) 0 0 / 24px 8px repeat-x; }
+.hood-card::before { top: 0; bottom: auto; }
+.section-head h2 { display: inline-flex; align-items: center; gap: 8px; }
+.section-head h2::before { content: ''; width: 16px; height: 16px; flex: none; background: var(--star) center / contain no-repeat; }
+.kicker { color: var(--cobalt); }
+.kicker-light { color: #ffe3a3; }
+.note-card .kicker { color: var(--tulip); }
+.btn-primary { background: linear-gradient(180deg, #149290, var(--turq-deep)); border-color: var(--turq-deep); box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 20px rgba(13,105,103,.32); }
+.btn-primary:hover { background: linear-gradient(180deg, #11807e, #0a5856); box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 12px 26px rgba(13,105,103,.36); }
+.btn-ghost:hover { border-color: var(--turq); }
+.shutter span { background: radial-gradient(circle at 35% 30%, #1aa5a2, var(--turq-deep)); }
+.shutter { border-color: #bfe3df; }
+.chip-amber, .map-overlay-top .chip-amber { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.chip-lang span.on { background: var(--cobalt); }
+.chip-level { background: #fff1d3; border-color: #f0d79e; color: #7a5212; }
+.seg-btn.on { color: var(--cobalt); }
+.navbar a.active { color: var(--turq-deep); }
+.navbar a.active .nav-icon { background: var(--turq-bg); }
+.navbar { border-top: 0; box-shadow: 0 -1px 0 rgba(31,78,156,.12), 0 -8px 24px rgba(43,38,34,.06); }
+.bar > div, .tier-fill { background: linear-gradient(90deg, var(--cobalt), var(--turq)); }
+.tier-dot.on { background: var(--turq); border-color: var(--turq); }
+.task-check.done { background: var(--turq); border-color: var(--turq); }
+.task-list li.done .task-progress, .all-done { color: var(--turq-deep); }
+.streak-icon { background: #fff1d3; color: var(--gold); }
+.badge { background: #e8eef8; color: var(--cobalt); }
+.badge-ok { background: var(--turq-bg); color: var(--turq-deep); }
+.info-icon { background: #e8eef8; color: var(--cobalt); }
+.info-row:nth-child(2) .info-icon { background: var(--turq-bg); color: var(--turq-deep); }
+.info-row:nth-child(3) .info-icon { background: #fbe7e9; color: var(--tulip); }
+.timeline-dot { border-color: var(--cobalt); color: var(--cobalt); }
+.timeline-dot.first { background: var(--tulip); border-color: var(--tulip); color: #fff; }
+.route-pin span { color: var(--cobalt); border-color: var(--cobalt); }
+.route-pin span.first { background: var(--tulip); border-color: var(--tulip); }
+.reward { background: #fff4dc; }
+.reward svg { color: var(--gold); }
+.fab-locate { color: var(--cobalt); }
+.you-marker span { background: var(--cobalt); box-shadow: 0 0 0 8px rgba(31,78,156,.18); }
+.cat-marker .pulse { border-color: var(--turq); }
+.level-card, .tasks-card, .passport { border-top: 3px solid var(--turq); }
+.empty-state { border-top: 3px solid var(--cobalt); }
+:focus-visible { outline-color: var(--cobalt); }
+input:focus, textarea:focus, .handle-input:focus-within { border-color: var(--turq); box-shadow: 0 0 0 3px rgba(18,128,126,.18); }
+@media (min-width: 600px) {
+  body { background: radial-gradient(1100px 700px at 70% 0%, rgba(239,231,214,.55) 0%, rgba(236,230,218,.93) 60%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60' fill='none' stroke='%231F4E9C' stroke-width='1.1'%3E%3Crect x='17' y='17' width='26' height='26'/%3E%3Crect x='17' y='17' width='26' height='26' transform='rotate(45 30 30)'/%3E%3Ccircle cx='30' cy='30' r='4' stroke='%2312807E'/%3E%3C/svg%3E") 0 0 / 60px 60px, var(--deep); }
+}
+.explore-hero::after, .detail-hero::after, .page-hero::after { background: linear-gradient(rgba(10,14,30,0) 35%, rgba(10,14,30,.62) 92%); }
+.explore-hero { height: 260px; }
+.explore-hero-text .display, .detail-hero-text .display, .page-hero-text .display-sm { text-shadow: 0 2px 20px rgba(0,0,0,.45); }
+
+/* ---------- Hareketli Boğaz sahnesi ---------- */
+.bosphorus { position: absolute; inset: 0; display: flex; align-items: flex-end; background: linear-gradient(#0c2864, #0f2f72); overflow: hidden; }
+.bosphorus > svg { width: 100%; height: auto; max-height: 100%; }
+.explore-hero { height: 320px; }
+.explore-hero::after { background: linear-gradient(rgba(8,20,52,.35), rgba(8,20,52,0) 45%); }
+.explore-hero-text { top: calc(var(--s5) + 6px); bottom: auto; }
+.explore-hero-text .display { font-size: 42px; }
+.welcome-art { height: 190px; }
+.desk-scene { height: 340px; }
+
+/* ---------- Harita: yalnızca ilçe ve su adları ---------- */
+.map-label { pointer-events: none; }
+.map-label span { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--serif); font-weight: 600; text-shadow: 0 0 3px #f7f3ea, 0 0 8px #f7f3ea, 0 0 12px #f7f3ea; transition: opacity .25s; }
+.map-label-district span { font-size: 19px; letter-spacing: .06em; color: #2b2622; opacity: .78; }
+.map-label-water span { font-size: 17px; font-style: italic; letter-spacing: .14em; color: var(--turq-deep); opacity: .85; }
+.labels-far .map-label-district span { font-size: 14px; }
+.labels-near .map-label-district span { opacity: .35; font-size: 22px; }
+.raster-soft { filter: grayscale(.85) sepia(.18) contrast(.8) brightness(1.08); opacity: .8; }

@@ -4,6 +4,7 @@ import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
 import { BackIcon, BulbIcon, ChevronIcon, ClockIcon, FerryIcon, PinIcon, RouteIcon } from '../components/Icons';
 import { Scene } from '../components/Scene';
+import { Bosphorus } from '../components/Bosphorus';
 import { HOODS, type Hood, hoodById, routeById, routeMeters, routeMinutes, ROUTES, routesNear, type WalkRoute } from '../data/guide';
 import { LangContext, useT } from '../i18n';
 import { addBaseLayer } from '../lib/baseMap';
@@ -139,7 +140,7 @@ function ExploreHome() {
     <div className="page page-explore">
       <Header />
       <section className="explore-hero">
-        <Scene variant="dusk" label="İstanbul" />
+        <Bosphorus label={lang === 'tr' ? 'Boğaz’da gün batımı: Galata Kulesi, Sultanahmet, Ayasofya, Topkapı Sarayı ve Kız Kulesi' : 'Sunset on the Bosphorus: Galata Tower, the Blue Mosque, Hagia Sophia, Topkapı Palace and the Maiden’s Tower'} />
         <div className="explore-hero-text">
           <span className="kicker kicker-light">{t('explore.kicker')}</span>
           <h1 className="display">{t('explore.title')}</h1>
@@ -310,7 +311,7 @@ function RouteMap({ route }: { route: WalkRoute }) {
     addBaseLayer(map, () => alive);
     const pts = route.stops.map((s) => L.latLng(s.lat, s.lng));
     L.polyline(pts, { color: '#FFFFFF', weight: 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
-    L.polyline(pts, { color: '#7A2E3A', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
+    L.polyline(pts, { color: '#1F4E9C', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
     route.stops.forEach((s, i) => L.marker([s.lat, s.lng], { icon: stopIcon(i + 1, i === 0), title: s.name }).addTo(map));
     map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 17 });
     return () => {

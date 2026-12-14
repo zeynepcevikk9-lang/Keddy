@@ -1,5 +1,5 @@
 // index.html içindeki açılış animasyonunu (#intro) kaldırır.
-// İlk açılışta animasyon bütünüyle oynar (~1,6 sn); sonraki açılışlarda kısa tutulur.
+// İlk açılışta Boğaz sahnesi bütünüyle görünür (~2,4 sn); sonraki açılışlarda kısa tutulur.
 // Dokununca hemen geçilir. Hareket azaltma tercihinde hiç beklenmez.
 
 const SEEN_KEY = 'catstanbul.introSeen';
@@ -9,7 +9,7 @@ let done = false;
 /** Ne kadar süre gösterileceği (ms). Saf fonksiyon, test edilir. */
 export function introDuration(opts: { firstTime: boolean; reducedMotion: boolean }): number {
   if (opts.reducedMotion) return 0;
-  return opts.firstTime ? 1600 : 700;
+  return opts.firstTime ? 2400 : 700;
 }
 
 function removeIntro(el: HTMLElement) {

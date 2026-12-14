@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { logoSvg } from './src/lib/logo';
+import { bosphorusSvg } from './src/lib/bosphorus';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -11,11 +11,11 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       {
-        // Açılış animasyonundaki Keddy damgasını src/lib/logo.ts'ten basar (tek kaynak).
+        // Açılıştaki hareketli Boğaz sahnesini src/lib/bosphorus.ts'ten basar (tek kaynak).
         name: 'keddy-intro-art',
         transformIndexHtml: (html) =>
           html
-            .replace('<!--LOGO-->', logoSvg('class="intro-logo" aria-hidden="true"')),
+            .replace('<!--SCENE-->', bosphorusSvg({ id: 'intro', attrs: 'aria-hidden="true"' })),
       },
       VitePWA({
         registerType: 'autoUpdate',

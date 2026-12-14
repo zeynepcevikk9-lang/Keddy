@@ -6,7 +6,7 @@ import type { Cat, Session, Sighting } from './data/types';
 import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
-import { Scene } from './components/Scene';
+import { Bosphorus } from './components/Bosphorus';
 import { MapScreen } from './screens/MapScreen';
 import { CatchScreen } from './screens/CatchScreen';
 import { CatScreen } from './screens/CatScreen';
@@ -108,7 +108,7 @@ export default function App() {
   return (
     <LangContext.Provider value={{ lang, setLang }}>
       <aside className="desk-aside" aria-hidden="false">
-        <div className="desk-scene"><Scene variant="dusk" label="İstanbul" /></div>
+        <div className="desk-scene"><Bosphorus /></div>
         <h1>{translate(lang, 'desk.title')}</h1>
         <p>{translate(lang, 'desk.body')}</p>
         <div className="desk-links">

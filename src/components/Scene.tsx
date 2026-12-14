@@ -4,7 +4,7 @@ import { SKYLINE_LAND, SKYLINE_STROKES, SKYLINE_WATER } from '../lib/skyline';
 type Variant = 'dusk' | 'day' | 'dawn';
 
 const SKIES: Record<Variant, { stops: string[]; sun: string; land: string; far: string; water: [string, string]; glint: string }> = {
-  dusk: { stops: ['#21406C', '#6C7AA3', '#E3A96B', '#F7DBA2'], sun: '#FFE6AE', land: '#231D2A', far: '#7C7596', water: ['#36577A', '#1B2C42'], glint: '#F8D48E' },
+  dusk: { stops: ['#123C82', '#4C6CB8', '#EAA24A', '#FCD77E'], sun: '#FFE9A8', land: '#1C1830', far: '#6F6FA8', water: ['#14708A', '#0B2F55'], glint: '#FFD77A' },
   day: { stops: ['#5E93AE', '#9DC2CC', '#DCE7E1', '#F4EBD6'], sun: '#FFF6DE', land: '#30414F', far: '#8EAAB5', water: ['#4E7E93', '#2D566B'], glint: '#FFFFFF' },
   dawn: { stops: ['#7D8FA6', '#BCB6B5', '#E9CF9F', '#F8E8C4'], sun: '#FFF0C8', land: '#3B3436', far: '#A59C9E', water: ['#6E8497', '#43586B'], glint: '#FFF3D2' },
 };
@@ -63,6 +63,24 @@ export function Scene({ variant = 'dusk', tint, className, label, seed = 0 }: { 
       <g stroke={s.glint} strokeLinecap="round" className="scene-glint" transform={`translate(${sunX - 470} 0)`}>
         <path d="M444 252h52M452 259h36M440 266h60M458 273h24M448 281h44M462 290h16" strokeWidth="2" opacity=".75" />
         <path d="M60 258h40M150 268h70M300 262h50M560 270h40M220 286h60" strokeWidth="1.2" opacity=".22" />
+      </g>
+      {/* vapur: beyaz gövde, iki kat, siyah bacada beyaz bant; arkasında köpük izi */}
+      <g className="scene-ferry" transform={`translate(${380 + ((seed * 53) % 150)} 0)`}>
+        <path d="M-56 266h-40M-40 272h-70M-30 278h-36" stroke="#FFFFFF" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M0 262H96L88 273H8Z" fill="#F7F4EC" />
+        <path d="M0 262H96L95 264H1Z" fill="#B23A3A" />
+        <rect x="12" y="253" width="70" height="9" rx="1.5" fill="#FFFFFF" />
+        <rect x="20" y="246" width="52" height="7" rx="1.5" fill="#F1ECE1" />
+        <g fill="#24324A">
+          {[16, 24, 32, 40, 48, 56, 64, 72].map((x) => (
+            <rect key={x} x={x} y="256" width="4" height="3" rx=".6" />
+          ))}
+        </g>
+        <rect x="43" y="237" width="7" height="9" fill="#1C1830" />
+        <rect x="43" y="240" width="7" height="2" fill="#FFFFFF" />
+      </g>
+      <g fill="none" stroke={s.land} strokeWidth="1.5" strokeLinecap="round" opacity=".75" className="scene-gulls">
+        <path d="M90 70q5-5 10 0q5-5 10 0M250 44q4-4 8 0q4-4 8 0M330 92q3-3 6 0q3-3 6 0M60 120q3-3 6 0q3-3 6 0" />
       </g>
       <g transform="translate(0 -6)" fill="none" stroke={s.land} strokeWidth="1.6" strokeLinecap="round" opacity=".7" className="scene-gulls">
         <path d={SKYLINE_STROKES.split('M20 128')[0]} />

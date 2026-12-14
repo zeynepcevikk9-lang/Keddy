@@ -32,7 +32,7 @@ export const HOODS: Hood[] = [
     id: 'sultanahmet',
     name: 'Sultanahmet',
     side: 'europe',
-    hue: '#2F5F8A',
+    hue: '#1F4E9C',
     tagline: { tr: 'Tarihî yarımadanın kalbi', en: 'Heart of the historic peninsula' },
     story: {
       tr: 'Bizans’ın Hipodromu, 537’de tamamlanan Ayasofya ve 1609–1616 arasında yapılan Sultan Ahmet Camii aynı meydanın çevresinde. Bin beş yüz yıllık bir şehir tek bir yürüyüşe sığar.',
@@ -48,7 +48,7 @@ export const HOODS: Hood[] = [
     id: 'galata',
     name: 'Galata',
     side: 'europe',
-    hue: '#7A2E3A',
+    hue: '#8E2340',
     tagline: { tr: 'Ceneviz kulesi ve dik yokuşlar', en: 'A Genoese tower and steep lanes' },
     story: {
       tr: 'Galata Kulesi 1348’de Cenevizliler tarafından yapıldı. Çevresindeki dar sokaklar, merdivenler ve müzik dükkânları şehrin en çok yürünen köşelerinden.',
@@ -64,7 +64,7 @@ export const HOODS: Hood[] = [
     id: 'karakoy',
     name: 'Karaköy',
     side: 'europe',
-    hue: '#1C7C7D',
+    hue: '#0E6F86',
     tagline: { tr: 'Eski liman, vapur ve kahve', en: 'Old port, ferries and coffee' },
     story: {
       tr: 'Osmanlı’nın ticaret ve bankacılık merkeziydi; Bankalar Caddesi’nin taş binaları hâlâ ayakta. Bugün iskele, galeriler ve kafeler bir arada.',
@@ -80,7 +80,7 @@ export const HOODS: Hood[] = [
     id: 'cihangir',
     name: 'Cihangir',
     side: 'europe',
-    hue: '#4F5D3A',
+    hue: '#2B5C8A',
     tagline: { tr: 'Kedilerin başkenti sayılan mahalle', en: 'Often called the capital of cats' },
     story: {
       tr: 'Boğaz’a bakan yamaçtaki bu mahalle kafeleri, antikacıları ve kedilere gösterdiği özenle bilinir. Kapı önlerindeki su kapları sıradan bir manzaradır.',
@@ -96,7 +96,7 @@ export const HOODS: Hood[] = [
     id: 'balat',
     name: 'Balat',
     side: 'europe',
-    hue: '#9A3B32',
+    hue: '#6E2A5C',
     tagline: { tr: 'Haliç kıyısında renkli evler', en: 'Colourful houses on the Golden Horn' },
     story: {
       tr: 'Rum, Yahudi ve Ermeni toplulukların yüzyıllarca birlikte yaşadığı Fener ve Balat; kiliseleri, sinagogları ve rengârenk cumbalı evleriyle Haliç’in en fotojenik köşesi.',
@@ -112,7 +112,7 @@ export const HOODS: Hood[] = [
     id: 'kadikoy',
     name: 'Kadıköy',
     side: 'asia',
-    hue: '#2E6E4E',
+    hue: '#155E75',
     tagline: { tr: 'Anadolu yakasının çarşısı', en: 'The market of the Asian side' },
     story: {
       tr: 'Antik Khalkedon, Byzantion’dan bile önce kuruldu. Bugün balıkçıları, şarküteriler ve sokak kedileriyle dolu çarşısı şehrin en canlı yerlerinden. Ünlü kedi Tombili’nin heykeli de burada.',
@@ -128,7 +128,7 @@ export const HOODS: Hood[] = [
     id: 'moda',
     name: 'Moda',
     side: 'asia',
-    hue: '#B0823A',
+    hue: '#3B3F8C',
     tagline: { tr: 'Gün batımı sahili', en: 'The sunset shore' },
     story: {
       tr: 'Kadıköy’ün denize uzanan burnu. Sahil parkından akşamüstü tarihî yarımadanın siluetinin ardında güneşin batışı izlenir.',
@@ -144,7 +144,7 @@ export const HOODS: Hood[] = [
     id: 'uskudar',
     name: 'Üsküdar',
     side: 'asia',
-    hue: '#24508F',
+    hue: '#1E3A8A',
     tagline: { tr: 'Kız Kulesi’ne bakan kıyı', en: 'The shore facing the Maiden’s Tower' },
     story: {
       tr: 'İskelenin hemen önündeki Mihrimah Sultan Camii Mimar Sinan’ın eseridir. Salacak sahili Kız Kulesi ve Avrupa yakasının en güzel manzarasını sunar.',
@@ -160,7 +160,7 @@ export const HOODS: Hood[] = [
     id: 'ortakoy',
     name: 'Ortaköy',
     side: 'europe',
-    hue: '#3E6F8E',
+    hue: '#0F5E7A',
     tagline: { tr: 'Köprünün altındaki meydan', en: 'The square under the bridge' },
     story: {
       tr: '19. yüzyılda yapılan Ortaköy Camii, Boğaz Köprüsü’nün hemen dibinde suya uzanır. Meydan, kumpir ve waffle tezgâhlarıyla akşamları kalabalıktır.',

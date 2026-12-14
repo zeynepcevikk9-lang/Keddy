@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { LangContext, useT } from '../i18n';
-import { Scene } from './Scene';
+import { Bosphorus } from './Bosphorus';
 
 const KEY = 'catstanbul.welcomed';
 
@@ -20,7 +20,7 @@ export function Welcome() {
     <div className="welcome-backdrop">
       <section className="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div className="welcome-art" aria-hidden="true">
-          <Scene variant="dusk" seed={2} />
+          <Bosphorus />
         </div>
         <div className="welcome-hello">
           <span className="welcome-brand">Keddy</span> Merhaba · Hello
