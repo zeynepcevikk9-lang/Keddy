@@ -1,6 +1,7 @@
 // Keşfet: semt rehberi ve yürüyüş rotaları.
 export const exploreTr = {
   'nav.explore': 'Keşfet',
+  'nav.catch': 'Yakala',
   'explore.kicker': 'İstanbul’u kedilerle gez',
   'explore.title': 'Bugün nereye?',
   'explore.intro': 'Semtlerin kısa hikâyeleri, ulaşım notları ve kedilerin en sevdiği sokaklardan geçen yürüyüş rotaları.',
@@ -84,6 +85,7 @@ export const exploreTr = {
 };
 export const exploreEn: Record<keyof typeof exploreTr, string> = {
   'nav.explore': 'Explore',
+  'nav.catch': 'Catch',
   'explore.kicker': 'See Istanbul with its cats',
   'explore.title': 'Where to today?',
   'explore.intro': 'Short stories of each neighbourhood, how to get there, and walking routes through the streets cats love most.',

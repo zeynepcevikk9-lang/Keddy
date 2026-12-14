@@ -36,7 +36,7 @@ export function navigate(to: string) {
 }
 
 export function useRoute(): string[] {
-  const parse = () => (window.location.hash.replace(/^#\/?/, '') || 'explore').split('/');
+  const parse = () => (window.location.hash.replace(/^#\/?/, '') || 'map').split('/');
   const [route, setRoute] = useState(parse);
   useEffect(() => {
     const on = () => {

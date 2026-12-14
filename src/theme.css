@@ -9,11 +9,11 @@
 
 @theme {
   /* Konsta ana rengi: Boğaz turkuazı (düğmeler, bağlantılar, etkin sekme) */
-  --color-brand-primary: #0b7a86;
-  --color-ios-light-surface: #fbf6ef;
-  --font-ios: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-material: 'Manrope', system-ui, sans-serif;
-  --font-display: 'Playfair Display', Georgia, serif;
+  --color-brand-primary: #1fa89b;
+  --color-ios-light-surface: #fff7ee;
+  --font-ios: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-material: 'Nunito', system-ui, sans-serif;
+  --font-display: 'Baloo 2', system-ui, sans-serif;
 
   --color-ink: #13233f;
   --color-sea: #0b7a86;

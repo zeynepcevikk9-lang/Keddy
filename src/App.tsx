@@ -119,10 +119,10 @@ export default function App() {
         screen = <TasksScreen />;
         break;
       case 'explore':
-      case '':
         screen = <ExploreScreen route={route} />;
         break;
       case 'map':
+      case '':
         screen = <MapScreen focus={route[1]} />;
         break;
       case 'help':
@@ -189,10 +189,10 @@ export default function App() {
       )}
       {overlay && session === null ? null : data ? (
         <AppCtx.Provider value={data}>
-          <main className={`screen screen-${route[0] || 'explore'}`}>{screen}</main>
-          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'explore'} fab={['collection', 'tasks'].includes(route[0])} />}
+          <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
+          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'map'} />}
           {!overlay && <Welcome />}
-          <NotifyAgent route={route[0] || 'explore'} />
+          <NotifyAgent route={route[0] || 'map'} />
         </AppCtx.Provider>
       ) : (
         <div className="splash">

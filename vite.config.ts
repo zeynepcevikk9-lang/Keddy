@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
         name: 'keddy-intro-art',
         transformIndexHtml: (html) =>
           html
-            .replace('<!--SCENE-->', `<svg viewBox="${SKYLINE_VIEWBOX}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="420" cy="92" r="34" fill="#FFE2A6" opacity=".85"/><path fill="#13233F" d="${SKYLINE_LAND}"/><path fill="#13233F" opacity=".55" d="${SKYLINE_WATER}"/></svg>`),
+            .replace('<!--SCENE-->', `<svg viewBox="${SKYLINE_VIEWBOX}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="420" cy="92" r="34" fill="#FFF1C2" opacity=".95"/><path fill="#6B5FA8" d="${SKYLINE_LAND}"/><path fill="#6B5FA8" opacity=".55" d="${SKYLINE_WATER}"/></svg>`),
       },
       VitePWA({
         registerType: 'autoUpdate',
@@ -29,8 +29,8 @@ export default defineConfig(({ mode }) => {
           short_name: 'Keddy',
           description: 'İstanbul sokak kedilerini bul, fotoğrafla, koleksiyonuna ekle.',
           lang: 'tr',
-          theme_color: '#FBF6EF',
-          background_color: '#FBF6EF',
+          theme_color: '#FFF7EE',
+          background_color: '#FFF7EE',
           display: 'standalone',
           start_url: base,
           scope: base,

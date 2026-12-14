@@ -17,11 +17,11 @@ export const BRAND = {
 
 /** Arayüz paleti (src/styles.css :root, Konsta UI görünümü): deniz turkuazı, kum, gece laciverdi, gün batımı mercanı. */
 export const PALETTE = {
-  sea: '#0b7a86',
-  sand: '#fbf6ef',
-  ink: '#13233f',
-  coral: '#e46a4e',
-  gold: '#e3a538',
+  sea: '#1fa89b',
+  sand: '#fff7ee',
+  ink: '#2e3a5c',
+  coral: '#ff8b6e',
+  gold: '#ffc44d',
 } as const;
 
 // ---- Oturan kedi (yandan, sağa bakıyor). Görünüm kutusu 0 0 512 512, taban y = 420. ----

@@ -5,6 +5,7 @@ import { CatClockPanel } from '../components/CatClock';
 import { Comments } from '../components/Comments';
 import { CatFixPanel, CoatBadge } from '../components/Matching';
 import { IznikBand } from '../components/Art';
+import { Celebrate } from '../components/Celebrate';
 import { AccessoryLayer, AccessoryPanel } from '../components/Accessories';
 import { loadWorn, moveWorn, resizeWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
 import { store } from '../data/store';
@@ -126,6 +127,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
           <BackIcon />
         </a>
       </div>
+      {fresh && <Celebrate seed={id.length + level} />}
       {fresh && (
         <div className="hero-text">
           <div className="kicker">{fresh === 'new' ? t('card.newCat') : t('card.level', { n: level })}</div>

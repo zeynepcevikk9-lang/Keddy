@@ -6,13 +6,14 @@ import type { StyleSpecification } from 'maplibre-gl';
 // uygulama kendisi basar (src/data/districts.ts), böylece yedek haritada da aynı sadelik olur.
 
 const C = {
-  land: '#f6f2e9',
-  water: '#cfe3e6',
-  park: '#e2ead9',
-  building: '#ebe6db',
+  // oyun haritası gibi pastel: nane kara, gök mavisi deniz, canlı yeşil parklar, beyaz yollar
+  land: '#dff3e4',
+  water: '#a9dcf5',
+  park: '#bfe8b5',
+  building: '#d2ecd9',
   roadMinor: '#ffffff',
-  roadMajor: '#ffffff',
-  roadMotorway: '#f7f3ea',
+  roadMajor: '#fff8e8',
+  roadMotorway: '#ffe9b8',
 };
 
 export const SOFT_STYLE: StyleSpecification = {
