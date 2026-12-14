@@ -4,6 +4,7 @@ import { store } from './data/store';
 import type { Cat, Session, Sighting } from './data/types';
 import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
+import { Welcome } from './components/Welcome';
 import { Skyline } from './components/Art';
 import { MapScreen } from './screens/MapScreen';
 import { CatchScreen } from './screens/CatchScreen';
@@ -79,7 +80,7 @@ export default function App() {
         screen = <ProfileScreen />;
         break;
       default:
-        screen = <MapScreen />;
+        screen = <MapScreen focus={route[0] === 'map' ? route[1] : undefined} />;
     }
   }
 
@@ -91,6 +92,7 @@ export default function App() {
         <AppCtx.Provider value={data}>
           <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
           {route[0] !== 'catch' && <NavBar active={route[0] || 'map'} />}
+          <Welcome />
         </AppCtx.Provider>
       ) : (
         <div className="splash">

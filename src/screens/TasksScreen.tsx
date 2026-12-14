@@ -1,11 +1,12 @@
-import { useMemo } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
 import { SkylineLine } from '../components/Art';
 import { SimitIcon, TeaIcon } from '../components/Icons';
 import { PARTNER_REWARDS } from '../data/rewards';
 import { useDailyTasks } from '../hooks';
-import { type TKey, useT } from '../i18n';
+import { LangContext, type TKey, useT } from '../i18n';
+import { passport, type Stamp } from '../lib/passport';
 import { type AreaCollection, AREA_TIERS, areaCollections } from '../lib/tasks';
 
 function Check({ done }: { done: boolean }) {
@@ -31,6 +32,77 @@ export function Medal({ tier, size = 40 }: { tier: string | null; size?: number 
         <circle cx="20" cy="20" r="3.2" />
       </g>
     </svg>
+  );
+}
+
+/** Pasaport pulu: tırtıklı kenar, ortada İznik yıldızı, altta semt adı. */
+function StampArt({ on, name }: { on: boolean; name: string }) {
+  const tone = on ? '#2F5D9E' : '#9FB3CF';
+  return (
+    <svg viewBox="0 0 80 96" className={`stamp-art ${on ? 'on' : ''}`} aria-hidden="true">
+      <path
+        d="M4 4h72v88H4z"
+        fill={on ? '#EAF1F6' : '#FFFFFF'}
+        stroke={tone}
+        strokeWidth="1.4"
+        strokeDasharray={on ? '0.1 6' : '3 3'}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x="10" y="10" width="60" height="76" rx="3" fill="none" stroke={tone} strokeOpacity={on ? 0.5 : 0.35} />
+      <g fill="none" stroke={tone} strokeWidth="1.6" strokeLinejoin="round" opacity={on ? 1 : 0.5}>
+        <rect x="30" y="26" width="20" height="20" />
+        <rect x="30" y="26" width="20" height="20" transform="rotate(45 40 36)" />
+        <circle cx="40" cy="36" r="4" />
+      </g>
+      <text x="40" y="72" textAnchor="middle" fontSize={name.length > 9 ? 9 : 10.5} fontWeight="600" fill={tone} fontFamily="DM Sans, system-ui, sans-serif">
+        {name}
+      </text>
+      {on && <circle cx="62" cy="18" r="11" fill="none" stroke="#2E8C88" strokeOpacity=".55" strokeWidth="1.3" strokeDasharray="2 2" />}
+    </svg>
+  );
+}
+
+function Passport({ stamps }: { stamps: Stamp[] }) {
+  const t = useT();
+  const { lang } = useContext(LangContext);
+  const [open, setOpen] = useState<string | null>(null);
+  const got = stamps.filter((s) => s.cats > 0).length;
+  const current = stamps.find((s) => s.stop.id === open);
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short' });
+  return (
+    <section className="passport">
+      <div className="passport-head">
+        <h2>{t('passport.title')}</h2>
+        <span className="chip chip-static chip-count-lg">{t('passport.count', { n: got, total: stamps.length })}</span>
+      </div>
+      <p className="muted small intro">{t('passport.intro')}</p>
+      <div className="stamp-grid">
+        {stamps.map((s) => (
+          <button
+            key={s.stop.id}
+            className={`stamp ${s.cats > 0 ? 'on' : ''} ${open === s.stop.id ? 'open' : ''}`}
+            aria-expanded={open === s.stop.id}
+            onClick={() => setOpen(open === s.stop.id ? null : s.stop.id)}
+          >
+            <StampArt on={s.cats > 0} name={s.stop.name} />
+          </button>
+        ))}
+      </div>
+      {current && (
+        <div className="stamp-note" aria-live="polite">
+          <div className="stamp-note-head">
+            <strong>{current.stop.name}</strong>
+            <span className="muted small">
+              {current.earnedAt ? t('passport.stamped', { n: current.cats, date: fmt(current.earnedAt) }) : t('passport.empty')}
+            </span>
+          </div>
+          <p>{current.stop.note[lang]}</p>
+          <a className="btn btn-ghost btn-small" href={`#/map/${current.stop.id}`}>{t('passport.go')}</a>
+        </div>
+      )}
+      {got === stamps.length && <p className="all-done">{t('passport.done')}</p>}
+    </section>
   );
 }
 
@@ -83,6 +155,7 @@ export function TasksScreen() {
     const seen = new Set(sightings.map((s) => s.catId));
     return areaCollections(cats, seen).filter((a) => a.mine > 0);
   }, [cats, sightings]);
+  const stamps = useMemo(() => passport(cats, sightings), [cats, sightings]);
 
   return (
     <div className="page tasks">
@@ -109,6 +182,8 @@ export function TasksScreen() {
         {doneCount === tasks.length && <p className="all-done">{t('tasks.allDone')}</p>}
         <a className="btn btn-primary" href="#/catch">{t('map.catch')}</a>
       </section>
+
+      <Passport stamps={stamps} />
 
       <h2>{t('tasks.collections')}</h2>
       <p className="muted small intro">{t('tasks.collectionsIntro')}</p>

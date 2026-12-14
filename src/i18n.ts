@@ -161,6 +161,23 @@ const tr = {
   'sticker.note': 'Arka plan silme sonraki sürümde. Şimdilik fotoğraf yuvarlak kesilir.',
   'sticker.share': 'Paylaş',
   'sticker.download': 'İndir',
+  'lang.switch': 'Dili İngilizce yap',
+  'welcome.title': 'İstanbul’un kedileriyle tanış',
+  'welcome.body': 'Sokakta bir kedi gördüğünde fotoğrafını çek, kartını topla, şehrin semtlerinde pasaportuna pul bas.',
+  'welcome.rule1': 'Kediye dokunma, yemekle çağırma, flaşı kapat.',
+  'welcome.rule2': 'Kediler haritada yaklaşık bir alanda görünür, tam yerleri paylaşılmaz.',
+  'welcome.rule3': 'Hesap açmadan misafir olarak hemen başlayabilirsin.',
+  'welcome.start': 'Başla',
+  'passport.title': 'İstanbul kedi pasaportu',
+  'passport.intro': 'Şehrin ünlü semtlerinde bir kedi gördüğünde pasaportuna o semtin pulu basılır.',
+  'passport.count': '{n}/{total} pul',
+  'passport.stamped': 'Görülen kedi: {n} · {date}',
+  'passport.empty': 'Henüz pul yok',
+  'passport.go': 'Haritada göster',
+  'passport.done': 'Bütün pullar sende! Gerçek bir İstanbul kedi gezgini oldun.',
+  'postcard.make': 'Kartpostal gönder',
+  'postcard.greeting': 'İstanbul’dan selamlar',
+  'postcard.from': '{name} ile tanıştım',
 };
 
 type Dict = Record<keyof typeof tr, string>;
@@ -324,6 +341,23 @@ const en: Dict = {
   'sticker.note': 'Background removal comes in a later version. For now the photo is cut into a circle.',
   'sticker.share': 'Share',
   'sticker.download': 'Download',
+  'lang.switch': 'Switch language to Turkish',
+  'welcome.title': 'Meet the cats of Istanbul',
+  'welcome.body': 'Spot a cat on the street, take its photo, collect its card and fill your passport with stamps from the city’s neighborhoods.',
+  'welcome.rule1': 'Don’t touch, don’t lure with food, flash off.',
+  'welcome.rule2': 'Cats appear on the map within an approximate area; exact spots are never shared.',
+  'welcome.rule3': 'No account needed: start right away as a guest.',
+  'welcome.start': 'Let’s go',
+  'passport.title': 'Istanbul cat passport',
+  'passport.intro': 'Spot a cat in one of the city’s famous neighborhoods and get its stamp in your passport.',
+  'passport.count': '{n}/{total} stamps',
+  'passport.stamped': 'Cats seen: {n} · {date}',
+  'passport.empty': 'No stamp yet',
+  'passport.go': 'Show on map',
+  'passport.done': 'You have every stamp! You’re a true Istanbul cat traveler.',
+  'postcard.make': 'Send a postcard',
+  'postcard.greeting': 'Greetings from Istanbul',
+  'postcard.from': 'I met {name}',
 };
 
 export const DICTS: Record<Lang, Dict> = { tr, en };
@@ -338,7 +372,10 @@ export function translate(lang: Lang, key: TKey, vars?: Record<string, string | 
 export function detectLang(): Lang {
   const saved = localStorage.getItem('catstanbul.lang');
   if (saved === 'tr' || saved === 'en') return saved;
-  return 'tr'; // İstanbul uygulaması: varsayılan Türkçe, Profil'den İngilizceye geçilir
+  // Türkçe telefonlarda Türkçe açılır; turistin telefonu başka dildeyse İngilizce.
+  // Dil her ekranın üstündeki TR/EN düğmesiyle ve Profil'den değiştirilebilir.
+  const nav = typeof navigator !== 'undefined' ? navigator.languages?.[0] ?? navigator.language : '';
+  return !nav || nav.toLowerCase().startsWith('tr') ? 'tr' : 'en';
 }
 
 export const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({

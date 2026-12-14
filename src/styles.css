@@ -304,3 +304,36 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .acc-edit p { margin: 0; }
 .acc-size { display: flex; align-items: center; gap: 10px; }
 .acc-size input { flex: 1; accent-color: var(--pink); }
+
+/* --- Turist akışı: dil düğmesi, karşılama, pasaport --- */
+.topbar-end { display: flex; align-items: center; gap: 8px; }
+.chip-lang { gap: 0; padding: 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.chip-lang span { padding: 5px 8px; border-radius: 10px; color: var(--muted); }
+.chip-lang span.on { background: var(--mist); color: var(--accent-text); }
+
+.welcome-backdrop { position: fixed; inset: 0; z-index: 2000; background: rgba(43,58,78,.28); display: flex; align-items: flex-end; justify-content: center; }
+.welcome { position: relative; width: 100%; max-width: var(--frame); background: var(--surface); border-radius: 24px 24px 0 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -12px 40px rgba(23,38,58,.14); animation: welcome-up .28s ease-out; }
+.welcome h1 { margin: 0; font-size: 24px; }
+.welcome p { margin: 0; }
+.welcome-art { width: 76px; height: 76px; border-radius: 20px; background: var(--iznik) 0 0 / 32px 32px, var(--mist); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.welcome-hello { font-family: var(--serif); font-size: 22px; color: var(--accent-text); }
+.welcome-langs { display: flex; gap: 8px; }
+.welcome-rules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--soft); }
+.welcome-rules li { position: relative; padding-left: 20px; }
+.welcome-rules li::before { content: ''; position: absolute; left: 4px; top: 7px; width: 7px; height: 7px; transform: rotate(45deg); border: 1.5px solid var(--pink); }
+@keyframes welcome-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.passport { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 18px; }
+.passport-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.passport-head h2 { margin: 0; }
+.passport .intro { margin: 0; }
+.stamp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stamp { padding: 4px; border: 0; border-radius: 10px; background: none; cursor: pointer; transition: transform .12s; }
+.stamp:active { transform: scale(.96); }
+.stamp.open { background: var(--mist); }
+.stamp-art { display: block; width: 100%; height: auto; }
+.stamp.on .stamp-art { transform: rotate(-2deg); }
+.stamp:nth-child(even).on .stamp-art { transform: rotate(2deg); }
+.stamp-note { display: flex; flex-direction: column; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.stamp-note p { margin: 0; font-size: 14px; }
+.stamp-note-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
