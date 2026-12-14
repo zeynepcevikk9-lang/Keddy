@@ -16,7 +16,7 @@ export function Scene({ tint, className, label }: { variant?: 'dusk'; tint?: str
     >
       <span className="scene-sun" />
       <svg className="scene-city" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        {/* uzakta, soluk: tarihi yarımada (camiler yalnızca küçük bir ayrıntı) */}
+        {/* uzakta, soluk: yamaç evleri ve Boğaz Köprüsü */}
         <svg x="70" y="112" width="330" height="62" viewBox={SKYLINE_VIEWBOX} preserveAspectRatio="none" className="far">
           <path d={SKYLINE_LAND} />
         </svg>

@@ -32,7 +32,7 @@ export function IznikBand() {
   return <div className="iznik-band" aria-hidden="true" />;
 }
 
-/** Ekran altlarındaki küçük İstanbul silueti: Galata, Ayasofya, Sultanahmet, Kız Kulesi, vapur. */
+/** Ekran altlarındaki küçük İstanbul silueti: Galata, evler, Boğaz Köprüsü, Kız Kulesi, vapur. */
 export function SkylineLine() {
   return (
     <svg className="skyline-line" viewBox={SKYLINE_VIEWBOX} aria-hidden="true">

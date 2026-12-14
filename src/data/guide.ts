@@ -35,11 +35,11 @@ export const HOODS: Hood[] = [
     hue: '#1F4E9C',
     tagline: { tr: 'Tarihî yarımadanın kalbi', en: 'Heart of the historic peninsula' },
     story: {
-      tr: 'Bizans’ın Hipodromu, 537’de tamamlanan Ayasofya ve 1609–1616 arasında yapılan Sultan Ahmet Camii aynı meydanın çevresinde. Bin beş yüz yıllık bir şehir tek bir yürüyüşe sığar.',
-      en: 'The Byzantine Hippodrome, Hagia Sophia (completed in 537) and the Sultan Ahmed Mosque (built 1609–1616) all stand around one square. Fifteen centuries of the city fit into a single walk.',
+      tr: 'Bizans’ın Hipodromu, yer altındaki Yerebatan Sarnıcı ve kedisi Gli’yle ünlü Ayasofya aynı meydanın çevresinde. Bin beş yüz yıllık bir şehir tek bir yürüyüşe sığar.',
+      en: 'The Byzantine Hippodrome, the underground Basilica Cistern and Hagia Sophia, famous for its cat Gli, all stand around one square. Fifteen centuries of the city fit into a single walk.',
     },
     tips: [
-      { tr: 'Camileri namaz vakitleri dışında ziyaret et; omuz ve dizler kapalı olsun.', en: 'Visit mosques outside prayer times, with shoulders and knees covered.' },
+      { tr: 'Tramvay hattı kalabalıktır; kediler ara sokaklarda daha sakin.', en: 'The tram line gets crowded; cats are calmer in the side streets.' },
       { tr: 'Sabah erken saatler hem serin hem sakin.', en: 'Early mornings are cooler and much calmer.' },
     ],
     transport: { tr: 'T1 tramvayı, Sultanahmet durağı.', en: 'T1 tram, Sultanahmet stop.' },
@@ -87,7 +87,7 @@ export const HOODS: Hood[] = [
       en: 'This hillside neighbourhood overlooking the Bosphorus is known for its cafés, antique shops and the care it gives its cats. Water bowls on doorsteps are an everyday sight.',
     },
     tips: [
-      { tr: 'Cihangir Camii’nin avlusundan Boğaz’ı gör.', en: 'See the Bosphorus from the courtyard of the Cihangir Mosque.' },
+      { tr: 'Merdivenli sokaklardan aşağı bakınca Boğaz görünür.', en: 'Look down the stepped streets for glimpses of the Bosphorus.' },
       { tr: 'Çukurcuma’nın antikacı sokakları hemen aşağıda.', en: 'The antique streets of Çukurcuma are just below.' },
     ],
     transport: { tr: 'M2 Taksim’den yürüyerek ya da T1 Fındıklı’dan yokuş yukarı.', en: 'Walk from M2 Taksim, or uphill from T1 Fındıklı.' },
@@ -147,8 +147,8 @@ export const HOODS: Hood[] = [
     hue: '#1E3A8A',
     tagline: { tr: 'Kız Kulesi’ne bakan kıyı', en: 'The shore facing the Maiden’s Tower' },
     story: {
-      tr: 'İskelenin hemen önündeki Mihrimah Sultan Camii Mimar Sinan’ın eseridir. Salacak sahili Kız Kulesi ve Avrupa yakasının en güzel manzarasını sunar.',
-      en: 'The Mihrimah Sultan Mosque right by the pier is a work of Mimar Sinan. The Salacak shore offers the best view of the Maiden’s Tower and the European side.',
+      tr: 'Vapurların ve Marmaray’ın buluştuğu iskeleden sahil boyunca yürünür. Salacak sahili Kız Kulesi ve Avrupa yakasının en güzel manzarasını sunar.',
+      en: 'From the pier where ferries and Marmaray meet, you can walk along the shore. The Salacak shore offers the best view of the Maiden’s Tower and the European side.',
     },
     tips: [
       { tr: 'Sahildeki minderlerde çay içip gün batımını bekle.', en: 'Have tea on the seaside cushions and wait for the sunset.' },
@@ -163,8 +163,8 @@ export const HOODS: Hood[] = [
     hue: '#0F5E7A',
     tagline: { tr: 'Köprünün altındaki meydan', en: 'The square under the bridge' },
     story: {
-      tr: '19. yüzyılda yapılan Ortaköy Camii, Boğaz Köprüsü’nün hemen dibinde suya uzanır. Meydan, kumpir ve waffle tezgâhlarıyla akşamları kalabalıktır.',
-      en: 'The 19th-century Ortaköy Mosque reaches into the water right below the Bosphorus Bridge. The square is busy in the evening with kumpir and waffle stalls.',
+      tr: 'Ortaköy meydanı Boğaz Köprüsü’nün hemen dibinde suya uzanır. Meydan, kumpir ve waffle tezgâhlarıyla akşamları kalabalıktır.',
+      en: 'Ortaköy square reaches into the water right below the Bosphorus Bridge. It is busy in the evening with kumpir and waffle stalls.',
     },
     tips: [
       { tr: 'Hafta içi sabahları meydan çok daha sakin.', en: 'Weekday mornings are much quieter on the square.' },
@@ -195,8 +195,7 @@ export const ROUTES: WalkRoute[] = [
     summary: { tr: 'Hipodromdan Gülhane’ye; Ayasofya’nın kedisi Gli’nin izinde.', en: 'From the Hippodrome to Gülhane, in the footsteps of Gli, the cat of Hagia Sophia.' },
     stops: [
       { name: 'Hipodrom', lat: 41.0063, lng: 28.9752, note: { tr: 'Dikilitaş ve Yılanlı Sütun buradadır.', en: 'Home of the Obelisk and the Serpent Column.' } },
-      { name: 'Sultan Ahmet Camii', lat: 41.0054, lng: 28.9768, note: { tr: 'Altı minareli cami, 1616’da tamamlandı.', en: 'The six-minaret mosque, completed in 1616.' } },
-      { name: 'Ayasofya', lat: 41.0086, lng: 28.9802, note: { tr: '537’de tamamlanan kubbe; Gli yıllarca burada yaşadı.', en: 'The dome completed in 537; Gli lived here for years.' } },
+      { name: 'Ayasofya', lat: 41.0086, lng: 28.9802, note: { tr: 'Kedi Gli yıllarca burada ziyaretçileri karşıladı.', en: 'Gli the cat greeted visitors here for years.' } },
       { name: 'Yerebatan Sarnıcı', lat: 41.0084, lng: 28.9779, note: { tr: 'Bizans döneminden kalma yer altı sarnıcı.', en: 'An underground Byzantine cistern.' } },
       { name: 'Gülhane Parkı', lat: 41.0129, lng: 28.9812, note: { tr: 'Gölgeli yollarda dinlen; kediler banklarda.', en: 'Rest on shady paths; cats on the benches.' } },
     ],
@@ -209,7 +208,6 @@ export const ROUTES: WalkRoute[] = [
     stops: [
       { name: 'Taksim Meydanı', lat: 41.0369, lng: 28.985, note: { tr: 'M2 metro; buradan Sıraselviler’e in.', en: 'M2 metro; head down Sıraselviler.' } },
       { name: 'Cihangir Parkı', lat: 41.0318, lng: 28.9829, note: { tr: 'Mahallenin buluşma noktası.', en: 'The neighbourhood meeting point.' } },
-      { name: 'Cihangir Camii', lat: 41.0302, lng: 28.9853, note: { tr: 'Avludan Boğaz ve Kız Kulesi manzarası.', en: 'Bosphorus and Maiden’s Tower view from the courtyard.' } },
       { name: 'Çukurcuma', lat: 41.0294, lng: 28.9785, note: { tr: 'Antikacı ve eskici sokakları.', en: 'Streets of antique and vintage shops.' } },
     ],
   },
@@ -241,11 +239,10 @@ export const ROUTES: WalkRoute[] = [
     id: 'uskudar-shore',
     hood: 'uskudar',
     title: { tr: 'Üsküdar sahili ve Kız Kulesi', en: 'Üsküdar shore and the Maiden’s Tower' },
-    summary: { tr: 'Mimar Sinan’ın camisinden Salacak’a; çay, martılar ve sahil kedileri.', en: 'From Sinan’s mosque to Salacak: tea, gulls and seaside cats.' },
+    summary: { tr: 'İskeleden Salacak’a sahil boyunca; çay, martılar ve sahil kedileri.', en: 'From the pier to Salacak along the shore: tea, gulls and seaside cats.' },
     stops: [
       { name: 'Üsküdar İskelesi', lat: 41.0268, lng: 29.0146, note: { tr: 'Marmaray ve vapurların buluştuğu yer.', en: 'Where Marmaray and the ferries meet.' } },
-      { name: 'Mihrimah Sultan Camii', lat: 41.0265, lng: 29.0158, note: { tr: 'Mimar Sinan’ın iskele camisi.', en: 'Sinan’s mosque by the pier.' } },
-      { name: 'Şemsi Paşa Camii', lat: 41.0239, lng: 29.0118, note: { tr: 'Suyun kıyısındaki küçük cami, yine Sinan’ın.', en: 'A small mosque on the water, also by Sinan.' } },
+      { name: 'Üsküdar sahil yolu', lat: 41.0239, lng: 29.0118, note: { tr: 'Martılı kıyı; banklarda güneşlenen kediler.', en: 'A shore full of gulls; cats sunbathing on the benches.' } },
       { name: 'Salacak', lat: 41.0196, lng: 29.0078, note: { tr: 'Kız Kulesi karşısında çay molası.', en: 'Tea break facing the Maiden’s Tower.' } },
     ],
   },
@@ -258,7 +255,6 @@ export const ROUTES: WalkRoute[] = [
       { name: 'Beşiktaş İskelesi', lat: 41.0418, lng: 29.0063, note: { tr: 'Sahil yolunu kuzeye doğru izle.', en: 'Follow the coast road north.' } },
       { name: 'Çırağan', lat: 41.0435, lng: 29.0155, note: { tr: 'Saray duvarları boyunca yürü.', en: 'Walk along the palace walls.' } },
       { name: 'Ortaköy Meydanı', lat: 41.0476, lng: 29.0262, note: { tr: 'Kumpir sırasını izleyen kediler.', en: 'Cats watching the kumpir queue.' } },
-      { name: 'Ortaköy Camii', lat: 41.0473, lng: 29.027, note: { tr: 'Köprünün dibinde, suyun kıyısında.', en: 'At the foot of the bridge, on the water.' } },
     ],
   },
 ];

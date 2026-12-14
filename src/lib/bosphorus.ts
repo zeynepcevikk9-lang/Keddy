@@ -1,12 +1,12 @@
 // Keddy'nin İstanbul manzara katmanı: gün batımı göğü, gerçekçi oranlı tek renk (duoton) silüet
-// (Galata Kulesi ve yamaç evleri, Kız Kulesi, Boğaz'da vapur; camiler yalnızca uzakta soluk), ince
+// (Galata Kulesi ve yamaç evleri, Kız Kulesi, Boğaz'da vapur, uzakta soluk Boğaz Köprüsü; cami yok), ince
 // çizgi martılar ve dalgalar. Karakter ya da çizgi film çizimi yok: önüne gerçek kedi fotoğrafı konur
 // (components/Bosphorus.tsx). Gerçek İstanbul fotoğrafı eklenirse (src/data/heroPhotos.ts) gök onun yerine geçer.
 //
 // Tek kaynak: React (components/Bosphorus.tsx) ve açılış ekranı (vite.config.ts index.html'e basar).
 // Hareketler yalnızca transform/opacity ile; "hareketi azalt" tercihinde ve .paused sınıfında durur.
 
-import { dome, G, galata, hagiaSophia, blueMosque, houses, minaret, rect } from './skyline';
+import { bridge, G, galata, houses, maidensTower, rect } from './skyline';
 
 const STYLE = `
 .bz{display:block;width:100%;height:100%}
@@ -41,8 +41,8 @@ export const SKY = {
 const NEAR = [houses(0, 58, 3), galata(72), houses(86, 150, 11)].join('');
 const NEAR_NO_TOWER = [houses(0, 150, 13)].join('');
 const SHORE = [houses(0, 120, 17)].join('');
-const FAR = [hagiaSophia(60), blueMosque(200)].join('');
-const MAIDEN = [dome(10, 127, 16, 4), rect(3, 104, 17, 127), rect(0, 100, 20, 104), dome(10, 100, 6.5, 6), rect(20, 108, 26, 127), minaret(23, 92, 108, 2.4)].join('');
+const FAR = [houses(0, 20, 21), bridge(20, 240), houses(240, 270, 9)].join('');
+const MAIDEN = maidensTower(10);
 const FERRY = ['M0 16H52L46 23H6Z', rect(8, 10, 44, 16), rect(13, 6, 39, 10), rect(24, 0, 29, 6)].join('');
 
 /**

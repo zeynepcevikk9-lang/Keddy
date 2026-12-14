@@ -36,7 +36,7 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
   ctx.stroke();
 }
 
-/** Alt kenarda ince çizgiyle tarihî yarımada silüeti. */
+/** Alt kenarda ince çizgiyle yamaç evleri ve Galata silüeti. */
 function skyline(ctx: CanvasRenderingContext2D, y: number, w: number) {
   ctx.save();
   ctx.strokeStyle = PRIMARY_DARK;
@@ -44,29 +44,27 @@ function skyline(ctx: CanvasRenderingContext2D, y: number, w: number) {
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(0, y);
-  const dome = (cx: number, r: number) => {
-    ctx.lineTo(cx - r, y);
-    ctx.arc(cx, y, r, Math.PI, 0);
+  // Kırma çatılı evler ve Galata Kulesi (cami yok)
+  const house = (x: number, wd: number, h: number) => {
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y - h);
+    ctx.lineTo(x + wd / 2, y - h - wd * 0.35);
+    ctx.lineTo(x + wd, y - h);
+    ctx.lineTo(x + wd, y);
   };
-  const minaret = (x: number, h: number) => {
-    ctx.lineTo(x - 6, y);
-    ctx.lineTo(x - 6, y - h);
-    ctx.lineTo(x, y - h - 26);
-    ctx.lineTo(x + 6, y - h);
-    ctx.lineTo(x + 6, y);
-  };
-  minaret(120, 100);
-  dome(260, 60);
-  dome(370, 32);
-  minaret(460, 120);
-  dome(620, 78);
-  minaret(780, 110);
+  house(60, 70, 50);
+  house(150, 90, 80);
+  house(260, 60, 40);
+  house(340, 100, 70);
+  house(470, 70, 55);
+  house(560, 90, 90);
+  house(680, 80, 45);
   ctx.lineTo(860, y);
   ctx.lineTo(860, y - 95);
   ctx.lineTo(880, y - 125);
   ctx.lineTo(900, y - 95);
   ctx.lineTo(900, y);
-  dome(980, 36);
+  house(940, 80, 60);
   ctx.lineTo(w, y);
   ctx.stroke();
   ctx.restore();
