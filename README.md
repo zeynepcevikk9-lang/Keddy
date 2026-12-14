@@ -53,24 +53,32 @@ Not: tarayıcıda saklanan ayar anahtarları (`catstanbul.*`) eski kullanıcıla
 ## Sunucu (Supabase) kurulumu
 
 1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
-2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
+2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
 3. **Authentication** ayarlarında:
    - Anonim girişi açın (misafir mod bununla çalışır).
-   - E-posta sağlayıcısını açık bırakın ve **"Confirm email" seçeneğini kapatın** (kullanıcı adıyla giriş bunu gerektirir, aşağıya bakın).
+   - E-posta sağlayıcısını açık bırakın; **"Confirm email" KAPALI**, **"Secure email change" KAPALI** olsun (gerekçesi aşağıda).
+   - **Custom SMTP** kurun: Supabase'in kendi e-posta gönderimi yalnızca proje ekibinin adreslerine ve saatte birkaç e-posta gönderir; şifre sıfırlama gerçek kullanıcılara ancak kendi SMTP'nizle ulaşır (aşağıya bakın).
    - Google sağlayıcısını açın (Google Cloud'da OAuth istemcisi gerekir).
    - "Manual linking" seçeneğini açın: misafir hesabını Google hesabına bağlarken kartlar korunur.
    - Site URL ve yönlendirme adreslerine yayın adresini ekleyin (ör. `https://zeynepcevikk9-lang.github.io/Keddy/`).
 4. `.env.example` dosyasını `.env` olarak kopyalayın, `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` değerlerini girin.
 
-### Kullanıcı adıyla giriş
+### Giriş, kayıt ve hesap kurtarma
 
-Herkes misafir başlar. Profil ekranından Twitter gibi benzersiz bir kullanıcı adı (`@kedisever_34`: 3-20 karakter, küçük harf, rakam, alt çizgi) ve şifre seçince misafir hesap aynı kimlikle kalıcı hesaba döner; toplanan kartlar ve keşifler korunur. Kartlarda ve yorumlarda `@kullaniciadi` görünür.
+Uygulama açılınca, giriş yapmamış kişi önce Twitter/X'teki gibi bir karşılama ekranı görür: **Hesap oluştur**, **Giriş yap** ve küçük bir **Hesap açmadan göz at** bağlantısı. Oturum kalıcıdır; giriş yapmış kişi doğrudan haritaya geçer. Misafir göz atmayı seçerse o açılış boyunca ekran bir daha çıkmaz, uygulama yeniden açıldığında karşılama ekranı tekrar gelir.
 
-- E-posta istenmez. Supabase Auth e-postayla çalıştığı için uygulama kullanıcı adından teslim edilemeyen bir iç adres türetir (`kedisever_34@users.catstanbul.invalid`). Bu adrese hiçbir zaman e-posta gitmez.
-- Bu yüzden **"Confirm email" kapalı olmalı**. Açık kalırsa Supabase bu adrese onay e-postası göndermeye çalışır ve uygulama "Sunucu ayarı eksik" hatası gösterir.
-- Şifre sıfırlama yoktur: şifresini unutan hesabını kaybeder. Uygulama bunu kayıt sırasında açıkça söyler ve hesaplı kullanıcılara Google hesabını yedek giriş olarak bağlamayı önerir.
-- Kullanıcı adı yalnızca giriş adresinden bir veritabanı tetikleyicisiyle yazılır; istemci elle değiştiremez, kullanıcı adı sonradan değiştirilemez.
-- "Password Changed" / "Email Changed" bildirim e-postalarını açmayın (bu adreslere gidemezler).
+- **Kayıt:** kullanıcı adı (`@kedisever_34`: 3-20 karakter, küçük harf, rakam, alt çizgi) + e-posta + şifre (en az 8). Misafirken kayıt olan kişinin topladığı kartlar aynı kimlikle hesaba geçer. Kartlarda ve yorumlarda yalnızca `@kullaniciadi` görünür; e-posta kimseye görünmez ve herkese açık `profiles` tablosuna yazılmaz.
+- **Giriş:** kullanıcı adı **veya** e-posta + şifre. Kullanıcı adıyla girişte `login_email()` fonksiyonu e-postayı **yalnızca şifre doğruysa** döndürür; aynı kullanıcı adına 15 dakikada 8, aynı IP'den 30 yanlış denemeden sonra bekletir. Böylece kimse kullanıcı adından başkasının e-postasını öğrenemez.
+- **Şifremi unuttum:** e-posta yazılır, Supabase sıfırlama bağlantısı gönderir; bağlantı uygulamayı "Yeni şifreni belirle" ekranıyla açar. Süresi dolmuş bağlantıda uygulama yeni bağlantı istemeyi önerir.
+- **Eski hesaplar** (PR #11'deki e-postasız kullanıcı adı hesapları, iç adres `ad@users.catstanbul.invalid`) aynen çalışır. Profil'den "E-posta ekle" ile gerçek adres ekleyebilirler; Supabase yeni adrese onay bağlantısı gönderir, onaylanınca sıfırlama o adrese çalışır. Kullanıcı adı değişmez.
+- Kullanıcı adı yalnızca bir veritabanı tetikleyicisiyle (kayıt bilgisinden ya da eski iç adresten) ve yalnızca bir kez yazılır; sonradan değiştirilemez.
+
+Supabase ayarları ve nedenleri:
+- **Confirm email KAPALI:** kayıt anında tamamlanır, misafirin kartları korunarak hesaba geçer ve kayıt e-posta kotası harcamaz. Bedeli: yazılan e-posta doğrulanmaz; yanlış yazılırsa sıfırlama bağlantısı gitmez. Bu yüzden Profil'de e-posta görünür ve değiştirilebilir. Açarsanız da uygulama çalışır ("onay bağlantısını gönderdik" der), ama her kayıt bir e-posta harcar.
+- **Secure email change KAPALI:** açıkken Supabase e-posta değişikliğini eski adrese de onaylatır; eski hesapların iç adresine e-posta gidemediği için "E-posta ekle" hiç tamamlanmaz.
+- **Custom SMTP:** ücretsiz seçenekler arasında Brevo (günde 300 e-posta, alan adı gerekmez, tek bir gönderen adresini doğrulamak yeter) veya bir Gmail hesabı + uygulama şifresi var. Authentication → Emails → SMTP Settings.
+- **Site URL** `https://zeynepcevikk9-lang.github.io/Keddy/` ve **Redirect URLs** içinde aynı adres olmalı; sıfırlama bağlantısı oraya döner.
+- "Reset Password" e-posta şablonunu Authentication → Emails → Templates'ten Türkçeleştirebilirsiniz; bağlantı için `{{ .ConfirmationURL }}` kalmalı.
 
 Şemada neler var:
 - Konumlar sunucuda da ~150 m'lik hücre merkezine yuvarlanır; tam nokta hiçbir yerde saklanmaz.
@@ -78,7 +86,7 @@ Herkes misafir başlar. Profil ekranından Twitter gibi benzersiz bir kullanıc�
 - Görmeleri yalnızca sahibi görür. Yorumları yalnızca o kediyi görmüş kişiler okur; yazmak için misafir değil, hesaplı olmak gerekir.
 - Fotoğraflar tarayıcıda küçültülüp yeniden kodlanır (EXIF/GPS bilgisi silinir), en çok 2 MB.
 
-Veritabanı kurallarını yerelde denemek için (Postgres gerekir): `supabase/tests/run.sh`. Supabase'in auth/storage şemalarının küçük bir taklidini kurar, bütün migration'ları sırayla çalıştırır ve yorum/fotoğraf/kedi saati kurallarını üç örnek kullanıcıyla sınar. Beğeni ve yanıt kuralları (`30_comment_likes_replies.sql`) kendi kendini denetler: bir beklenti tutmazsa betik hata koduyla biter.
+Veritabanı kurallarını yerelde denemek için (Postgres gerekir): `supabase/tests/run.sh`. `40_email_login.sql` kullanıcı adı tetikleyicisini, `login_email()` e-posta çözümlemesini ve deneme sınırını denetler. Supabase'in auth/storage şemalarının küçük bir taklidini kurar, bütün migration'ları sırayla çalıştırır ve yorum/fotoğraf/kedi saati kurallarını üç örnek kullanıcıyla sınar. Beğeni ve yanıt kuralları (`30_comment_likes_replies.sql`) kendi kendini denetler: bir beklenti tutmazsa betik hata koduyla biter.
 
 ### Benzer kediler nasıl ayırt edilir?
 Fotoğraftan kedi tanımak güvenilir değil (binlerce tekir birbirine benzer). Keddy üç ipucu kullanır ve son kararı insan verir: (1) yalnızca ~350 m içindeki kediler aday olur, (2) renk/desen etiketi aynı renkteki kedileri öne çıkarır, (3) kullanıcı adayların fotoğraflarına bakıp "Bu o" der ya da yeni kedi ekler. Yanlışlıkla açılan çift kayıtları, iki kediyi de görmüş 3 hesaplı kullanıcı bildirince yeni kayıt eskisine katılır (görmeler, yorumlar, takma adlar taşınır; eski bağlantılar yeni karta yönlenir). Kaydı açan kişi kendi kaydını bildirirse hemen düzelir. Puan şişirmeye karşı sunucu: görme saatini kendisi yazar, aynı kediyi 30 dk'da bir sayar, kediden ~1 km uzaktaki görmeyi reddeder, günde en çok 100 görme / 30 yeni kedi / 10 bildirim kabul eder.

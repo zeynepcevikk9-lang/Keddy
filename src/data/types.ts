@@ -44,6 +44,8 @@ export type Comment = {
   likedByMe: boolean;
 };
 
+export type AuthRedirect = 'none' | 'recovery' | 'expired';
+
 export type Session = {
   userId: string;
   isGuest: boolean; // hesap açmamış (anonim) kullanıcı
@@ -55,13 +57,25 @@ export type Session = {
 
 export interface Store {
   readonly mode: 'local' | 'supabase';
-  init(): Promise<Session>;
+  /** Açık oturum varsa onu, yoksa null döner (null: açılışta giriş/kayıt ekranı gösterilir). */
+  init(): Promise<Session | null>;
   onSessionChange(cb: (s: Session) => void): () => void;
+  /** Şifre sıfırlama bağlantısıyla mı açıldık? ('recovery': yeni şifre ekranı, 'expired': bağlantı geçersiz) */
+  readonly authRedirect: AuthRedirect;
+  /** Hesap açmadan göz at: misafir (anonim) oturum açar. Zaten oturum varsa bir şey yapmaz. */
+  continueAsGuest(): Promise<void>;
   usernameAvailable(username: string): Promise<boolean>;
-  /** Misafir hesabı kullanıcı adı + şifreyle kalıcı hesaba çevirir (toplanan kartlar korunur). */
-  registerWithUsername(username: string, password: string): Promise<void>;
-  signInWithUsername(username: string, password: string): Promise<void>;
-  signInWithEmail(email: string): Promise<void>;
+  /** Kullanıcı adı + e-posta + şifreyle hesap açar. Misafirse aynı kimlik kalıcı olur, kartlar korunur.
+   *  'checkEmail': sunucu e-posta onayı istiyor, kullanıcı gelen kutusuna bakmalı. */
+  register(username: string, email: string, password: string): Promise<'ok' | 'checkEmail'>;
+  /** Kullanıcı adı VEYA e-posta + şifreyle giriş. */
+  signIn(login: string, password: string): Promise<void>;
+  /** E-postaya şifre sıfırlama bağlantısı gönderir (adres kayıtlı olmasa da aynı yanıt döner). */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Giriş yapmış kullanıcının (ya da sıfırlama bağlantısıyla gelenin) şifresini değiştirir. */
+  updatePassword(password: string): Promise<void>;
+  /** Hesaba gerçek e-posta ekler ya da değiştirir. */
+  setEmail(email: string): Promise<'ok' | 'checkEmail'>;
   /** Misafirse Google'la giriş yapar; hesabı varsa Google'ı kurtarma yolu olarak bağlar. */
   signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
