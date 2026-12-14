@@ -52,3 +52,6 @@ export const SimitIcon = ({ size = 24, color = 'currentColor' }: P) => (
 export const BellIcon = ({ size = 24, color = 'currentColor' }: P) => (
   <svg {...base(size, color)}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></svg>
 );
+export const SparkIcon = ({ size = 24, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></svg>
+);

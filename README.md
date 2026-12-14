@@ -19,9 +19,10 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
 | Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0002_cat_clock.sql`) |
+| Catstanbul özeti (Wrapped): bu ay / geçen ay / bu yıl, hikâye sayfaları, 1080×1920 paylaşım kartı, ay başında hatırlatma | ✓ (cihazda hesaplanır) |
 | Bildirimler: yakındaki kedi, seri hatırlatması, sessiz saatler (Profil → Bildirim ayarları) | ✓ (cihazda üretilir, sunucu gerekmez) |
 
-Sonraya bırakılanlar: Wrapped, takımlar, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
+Sonraya bırakılanlar: takımlar, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
 
 ## Çalıştırma
 

@@ -138,6 +138,14 @@ export function NotificationsScreen() {
 
         <div className="switch-row">
           <div className="grow">
+            <div>{t('notify.monthly')}</div>
+            <p className="muted small">{t('notify.monthlyHint')}</p>
+          </div>
+          <Switch on={prefs.monthly} onChange={(v) => set({ monthly: v })} label={t('notify.monthly')} disabled={!on} />
+        </div>
+
+        <div className="switch-row">
+          <div className="grow">
             <div>{t('notify.quiet')}</div>
             <p className="muted small">{t('notify.quietHint')}</p>
           </div>

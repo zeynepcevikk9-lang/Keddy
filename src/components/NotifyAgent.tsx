@@ -21,6 +21,7 @@ import {
   showNotification,
   SW_STATE_KEY,
 } from '../lib/notify';
+import { inPeriod, monthKey, monthlyRecapDue, periodFor } from '../lib/wrapped';
 import './notify.css';
 
 type Banner = { title: string; body: string; href: string };
@@ -172,6 +173,23 @@ export function NotifyAgent({ route }: { route: string }) {
       if (watch !== null) navigator.geolocation.clearWatch(watch);
     };
   }, [active, prefs.nearby, deliver]);
+
+  // Aylık özet: ayın ilk haftasında bir kez (uygulama içi şerit ya da bildirim).
+  useEffect(() => {
+    if (!prefs.monthly) return;
+    const now = new Date();
+    const last = periodFor('lastMonth', now);
+    const n = new Set(sightings.filter((s) => inPeriod(s.createdAt, last)).map((s) => s.catId)).size;
+    const KEY = 'catstanbul.wrapped.notified';
+    if (!monthlyRecapDue(now, n, localStorage.getItem(KEY))) return;
+    const id = window.setTimeout(() => {
+      localStorage.setItem(KEY, monthKey(now));
+      const month = last.start.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { month: 'long' });
+      const tr = (k: TKey, v?: Record<string, string | number>) => translate(lang, k, v);
+      deliver({ title: tr('wrapped.notifyTitle', { month }), body: tr('wrapped.notifyBody', { n }), href: '#/wrapped/lastMonth' }, 'monthly');
+    }, 2500);
+    return () => window.clearTimeout(id);
+  }, [prefs.monthly, sightings, day, lang, deliver]);
 
   useEffect(() => {
     if (!banner) return;
