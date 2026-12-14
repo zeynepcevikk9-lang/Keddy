@@ -31,13 +31,21 @@ export const BackIcon = ({ size = 22, color = 'currentColor' }: P) => (
 export function CatEyesLogo({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-      <circle cx="22" cy="22" r="21" fill="#FFB98A" />
-      <path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#4A3B63" />
-      <rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#FFB98A" />
-      <rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#FFB98A" />
+      <circle cx="22" cy="22" r="21" fill="#E5EDF3" />
+      <path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#17263A" />
+      <rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E5EDF3" />
+      <rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E5EDF3" />
     </svg>
   );
 }
 export const PawIcon = ({ size = 24, color = 'currentColor' }: P) => (
   <svg {...base(size, color)}><ellipse cx="12" cy="16" rx="4.5" ry="3.8" /><circle cx="6" cy="10.5" r="1.8" /><circle cx="9.5" cy="6.5" r="1.8" /><circle cx="14.5" cy="6.5" r="1.8" /><circle cx="18" cy="10.5" r="1.8" /></svg>
+);
+/** İnce belli çay bardağı ve tabağı (günlük seri). */
+export const TeaIcon = ({ size = 24, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)} strokeWidth={1.7}><path d="M8.5 4.5h7c0 2.6-1.8 3.6-1.8 6.2 0 2.2 1.8 3.2 1.8 6.3h-7c0-3.1 1.8-4.1 1.8-6.3 0-2.6-1.8-3.6-1.8-6.2z" /><path d="M9.6 12.5h4.8M5 19.5h14" /></svg>
+);
+/** Simit (ödüller). */
+export const SimitIcon = ({ size = 24, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)} strokeWidth={1.7}><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="3" /><path d="M9 6.8l.4.6M14.6 6.8l-.4.6M17.2 10.2l-.7.2M17 14.4l-.7-.3M7 10.2l.7.2M7.2 14.4l.6-.3M10.4 17.4l.3-.7M13.8 17.4l-.3-.7" /></svg>
 );

@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
-import { Rays } from '../components/Art';
+import { IznikBand } from '../components/Art';
 import { AccessoryLayer, AccessoryPanel } from '../components/Accessories';
 import { loadWorn, moveWorn, resizeWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
 import { store } from '../data/store';
@@ -173,7 +173,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
   return (
     <div className={`page cat-page ${fresh ? 'celebrate' : ''}`}>
-      {fresh && <Rays />}
+      {fresh && <IznikBand />}
       <div className="pagebar">
         <a className="iconbtn" href="#/collection" aria-label={t('common.back')}>
           <BackIcon />
