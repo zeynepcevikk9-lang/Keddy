@@ -120,9 +120,17 @@ export function MapScreen() {
     );
     // Sade vektör harita: vapur hatları, raylar ve mekân simgeleri yok.
     // Harita kütüphanesi ayrı parça olarak yüklenir; ilk açılış hızlı kalır.
-    Promise.all([import('@maplibre/maplibre-gl-leaflet'), import('../lib/mapStyle'), import('maplibre-gl/dist/maplibre-gl.css')]).then(
-      ([{ maplibreGL }, { SOFT_STYLE }]) => {
+    Promise.all([
+      import('@maplibre/maplibre-gl-leaflet'),
+      import('../lib/mapStyle'),
+      import('maplibre-gl'),
+      import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
+      import('maplibre-gl/dist/maplibre-gl.css'),
+    ]).then(
+      ([{ maplibreGL }, { SOFT_STYLE }, maplibre, worker]) => {
         if (mapRef.current !== map) return;
+        // Paketlenince MapLibre kendi worker dosyasını bulamıyor; adresini açıkça veriyoruz.
+        maplibre.setWorkerUrl(new URL(worker.default, window.location.href).href);
         maplibreGL({ style: SOFT_STYLE, attributionControl: false } as Parameters<typeof maplibreGL>[0]).addTo(map);
       },
     );
