@@ -224,3 +224,136 @@ export async function shareOrDownload(blob: Blob, filename: string, text?: strin
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   return 'downloaded';
 }
+
+/**
+ * "İstanbul'dan selamlar" kartpostalı (1600×1040, yatay).
+ * Solda kedinin fotoğrafı, sağda selam yazısı, kedinin adı, semt, tarih ve İznik yıldızlı pul.
+ * Renkler açık İstanbul temasından: taş zemin, Boğaz mavisi, turkuaz damga.
+ */
+export async function renderPostcard(opts: {
+  photoUrl: string;
+  greeting: string;
+  line: string; // ör. "Pamuk ile tanıştım"
+  area: string;
+  date: string;
+  accessories?: Worn[];
+}): Promise<Blob> {
+  const img = await loadImage(opts.photoUrl);
+  const W = 1600, H = 1040;
+  const BLUE = '#3D73B5', INK = '#2B3A4E', TEAL = '#2E8C88', PAPER = '#FBFAF7', LINE = '#D6DBDC';
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, W, H);
+  // ince Boğaz mavisi çerçeve
+  ctx.strokeStyle = BLUE;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
+
+  // fotoğraf
+  const px = 70, py = 70, ps = H - 140;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(px, py, ps, ps, 18);
+  ctx.clip();
+  drawCover(ctx, img, px, py, ps, ps);
+  await drawAccessories(ctx, opts.accessories ?? [], px, py, ps);
+  ctx.restore();
+
+  // orta çizgi (kartpostal arkası gibi)
+  const rx = px + ps + 60;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(rx - 30, 120);
+  ctx.lineTo(rx - 30, H - 120);
+  ctx.stroke();
+
+  // pul: tırtıklı kenar + İznik yıldızı
+  const sw = 150, sh = 180, sx = W - 70 - sw - 10, sy = 80;
+  ctx.fillStyle = '#EAF1F6';
+  ctx.fillRect(sx, sy, sw, sh);
+  ctx.fillStyle = PAPER;
+  for (let x = sx; x <= sx + sw; x += 15) {
+    for (const y of [sy, sy + sh]) {
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  for (let y = sy; y <= sy + sh; y += 15) {
+    for (const x of [sx, sx + sw]) {
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.strokeStyle = BLUE;
+  ctx.lineWidth = 3;
+  const cx = sx + sw / 2, cy = sy + 74, r = 30;
+  ctx.strokeRect(cx - r, cy - r, r * 2, r * 2);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(Math.PI / 4);
+  ctx.strokeRect(-r, -r, r * 2, r * 2);
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = BLUE;
+  ctx.textAlign = 'center';
+  ctx.font = '600 22px "DM Sans", system-ui, sans-serif';
+  ctx.fillText(opts.area || 'İstanbul', cx, sy + sh - 30, sw - 24);
+
+  // damga: pulun üstüne binen turkuaz yuvarlak
+  ctx.save();
+  ctx.strokeStyle = TEAL;
+  ctx.globalAlpha = 0.75;
+  ctx.lineWidth = 3;
+  const dx = sx - 100, dy = sy + 96;
+  ctx.beginPath();
+  ctx.arc(dx, dy, 64, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(dx, dy, 52, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = TEAL;
+  ctx.font = '700 18px "DM Sans", system-ui, sans-serif';
+  ctx.fillText('İSTANBUL', dx, dy - 4);
+  ctx.font = '500 16px "DM Sans", system-ui, sans-serif';
+  ctx.fillText(opts.date, dx, dy + 20);
+  ctx.restore();
+
+  // yazılar
+  ctx.textAlign = 'left';
+  ctx.fillStyle = INK;
+  ctx.font = '400 76px "Instrument Serif", Georgia, serif';
+  const gl = wrapLines(ctx, opts.greeting, W - rx - 90);
+  gl.slice(0, 2).forEach((l, i) => ctx.fillText(l, rx, 400 + i * 80));
+  let y = 400 + Math.min(gl.length, 2) * 80 + 20;
+  ctx.fillStyle = BLUE;
+  ctx.font = '500 40px "DM Sans", system-ui, sans-serif';
+  wrapLines(ctx, opts.line, W - rx - 90)
+    .slice(0, 2)
+    .forEach((l) => {
+      ctx.fillText(l, rx, y);
+      y += 52;
+    });
+
+  // adres satırları gibi ince çizgiler
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    const ly = H - 310 + i * 64;
+    ctx.beginPath();
+    ctx.moveTo(rx, ly);
+    ctx.lineTo(W - 100, ly);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#6E7983';
+  ctx.font = '500 30px "DM Sans", system-ui, sans-serif';
+  ctx.fillText('Catstanbul', rx, H - 104);
+  return canvasToBlob(c, 'image/png');
+}

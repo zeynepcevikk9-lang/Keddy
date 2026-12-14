@@ -7,17 +7,11 @@ import { CameraIcon, PawIcon } from '../components/Icons';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
 import { useT } from '../i18n';
+import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { distanceMeters, getCurrentPosition, ISTANBUL_CENTER, type LatLng } from '../lib/geo';
 
-// Başlangıç semtleri (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
-const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = [
-  { name: 'Galata', lat: 41.0256, lng: 28.9742 },
-  { name: 'Karaköy', lat: 41.0242, lng: 28.9775 },
-  { name: 'Cihangir', lat: 41.0318, lng: 28.9829 },
-  { name: 'Balat', lat: 41.0294, lng: 28.9487 },
-  { name: 'Moda', lat: 40.9836, lng: 29.0257 },
-  { name: 'Kadıköy', lat: 40.9907, lng: 29.029 },
-];
+// Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
+const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
 
 const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="#EAF1F6" stroke="#FFFFFF" stroke-width="3"/><path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#3D73B5"/><rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#EAF1F6"/><rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#EAF1F6"/></svg>`;
 const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="#FFFFFF" stroke="#9FB3CF" stroke-width="1.5" stroke-dasharray="3 3"/><text x="22" y="28" text-anchor="middle" font-size="17" fill="#2F5D9E" font-family="Instrument Serif, Georgia, serif">?</text></svg>`;
@@ -74,7 +68,7 @@ function SelectedCat({ cat, known, me }: { cat: Cat; known: boolean; me: LatLng 
   );
 }
 
-export function MapScreen() {
+export function MapScreen({ focus }: { focus?: string }) {
   const t = useT();
   const { cats, sightings } = useApp();
   const mapEl = useRef<HTMLDivElement>(null);
@@ -175,6 +169,15 @@ export function MapScreen() {
         .addTo(layer);
     }
   }, [cats, mine, selected]);
+
+  // Pasaporttan gelince (#/map/<durak>) o semte uç.
+  useEffect(() => {
+    const stop = focus ? stopById(focus) : undefined;
+    if (!stop || !mapRef.current) return;
+    setActiveArea(stop.name);
+    setSelected(null);
+    mapRef.current.setView([stop.lat, stop.lng], 16);
+  }, [focus]);
 
   const locate = () =>
     getCurrentPosition()

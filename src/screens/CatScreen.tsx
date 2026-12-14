@@ -9,7 +9,7 @@ import { type Comment, STATUS_TAGS, type StatusTag } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
 import { BOND_KEYS, bondLevel, bondProgress, unlocksFor } from '../lib/levels';
 import { quoteForCat } from '../lib/quotes';
-import { renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
+import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
 
 function Comments({ catId }: { catId: string }) {
   const t = useT();
@@ -160,6 +160,23 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
       setErr((e as Error).message);
     }
   };
+  const postcard = async () => {
+    setErr('');
+    try {
+      const greeting = t('postcard.greeting');
+      const blob = await renderPostcard({
+        photoUrl: myPhoto,
+        greeting,
+        line: t('postcard.from', { name: displayName }),
+        area: cat.area,
+        date: new Date().toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+        accessories: worn,
+      });
+      await shareOrDownload(blob, `catstanbul-kartpostal-${cat.name}.png`, `${greeting} · ${displayName} · Catstanbul`);
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  };
   const makeSticker = async () => {
     setErr('');
     try {
@@ -217,6 +234,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
       <div className="actions stack">
         <button className="btn btn-primary" onClick={share}>{t('card.share')}</button>
+        <button className="btn btn-ghost" onClick={postcard}>{t('postcard.make')}</button>
         <button className="btn btn-ghost" onClick={makeSticker}>{t('card.sticker')}</button>
       </div>
 
