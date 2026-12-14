@@ -14,7 +14,7 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Replik havuzu (TR/EN, önceden yazılmış; seviye 5'te yeni replikler) | ✓ |
 | Bağ seviyesi (Tanıştık → Efsane), kullanıcı seviyesi ve puan | ✓ |
 | Takma ad (bağ seviyesi 2'de açılır, yalnızca kullanıcıda görünür) | ✓ |
-| Yorum + hızlı durum etiketleri + fotoğraf (yalnızca kediyi görenler okur/yazar; fotoğraflar gizli depoda, en çok 1 MB) | ✓ (sunucu gerekli; fotoğraf için `0003_comment_photos.sql`) |
+| Yorum + hızlı durum etiketleri + fotoğraf (yalnızca kediyi görenler okur/yazar; fotoğraflar gizli depoda, en çok 1 MB) | ✓ (sunucu gerekli; fotoğraf için `0004_comment_photos.sql`) |
 | Misafir mod, e-posta bağlantısıyla giriş, Google ile giriş | ✓ (sunucu gerekli) |
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
