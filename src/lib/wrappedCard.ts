@@ -1,14 +1,14 @@
 // Paylaşılabilir özet kartı: 1080×1920 (hikâye biçimi), açık İstanbul teması.
-import { canvasToBlob, loadImage } from './image';
+import { canvasToBlob, drawLogo, loadImage } from './image';
 
-const BG = '#FBFAF7';
-const TEXT = '#2B3A4E';
-const MUTED = '#6E7983';
-const COBALT = '#3D73B5';
-const COBALT_DARK = '#2F5D9E';
-const TURQ = '#2E8C88';
-const LINE = '#E8EAE6';
-const MIST = '#EAF1F6';
+const BG = '#FAF7F0';
+const TEXT = '#22363D';
+const MUTED = '#6F7B7A';
+const PRIMARY = '#1E7C78'; // İznik turkuazı
+const PRIMARY_DARK = '#17635F';
+const COBALT = '#2F5597'; // İznik kobaltı
+const LINE = '#ECE6DA';
+const MIST = '#E6F2EF';
 const SANS = "'DM Sans', system-ui, sans-serif";
 const SERIF = "'Instrument Serif', Georgia, serif";
 
@@ -39,7 +39,7 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
 /** Alt kenarda ince çizgiyle tarihî yarımada silüeti. */
 function skyline(ctx: CanvasRenderingContext2D, y: number, w: number) {
   ctx.save();
-  ctx.strokeStyle = COBALT_DARK;
+  ctx.strokeStyle = PRIMARY_DARK;
   ctx.globalAlpha = 0.35;
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -98,7 +98,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
 
   // Üstte soluk çini deseni
   ctx.save();
-  ctx.strokeStyle = COBALT_DARK;
+  ctx.strokeStyle = PRIMARY_DARK;
   ctx.lineWidth = 2;
   for (let row = 0; row < 4; row++) {
     ctx.globalAlpha = 0.13 - row * 0.03;
@@ -108,7 +108,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
 
   const X = 90;
   ctx.textAlign = 'left';
-  ctx.fillStyle = COBALT_DARK;
+  ctx.fillStyle = PRIMARY_DARK;
   ctx.font = `600 34px ${SANS}`;
   ctx.fillText(d.kicker.toLocaleUpperCase(), X, 470);
   ctx.fillStyle = TEXT;
@@ -120,7 +120,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   ctx.beginPath();
   ctx.roundRect(X, 670, W - 2 * X, 190, 32);
   ctx.fill();
-  ctx.fillStyle = TURQ;
+  ctx.fillStyle = COBALT;
   ctx.beginPath();
   ctx.arc(X + 70, 765, 26, 0, Math.PI * 2);
   ctx.fill();
@@ -143,7 +143,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
     ctx.roundRect(x, y, gw, 200, 28);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = i === 0 ? COBALT : TEXT;
+    ctx.fillStyle = i === 0 ? PRIMARY : TEXT;
     ctx.font = `600 104px ${SANS}`;
     ctx.fillText(String(s.value), x + 36, y + 118);
     ctx.fillStyle = MUTED;
@@ -170,7 +170,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
       const sh = (2 * r) / s;
       ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, cx - r, cy - r, 2 * r, 2 * r);
     } catch {
-      ctx.fillStyle = COBALT;
+      ctx.fillStyle = PRIMARY;
       ctx.globalAlpha = 0.35;
       ctx.beginPath();
       ctx.arc(cx, cy + 20, 60, 0, Math.PI * 2);
@@ -183,7 +183,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
     const tx = cx + r + 44;
-    ctx.fillStyle = COBALT_DARK;
+    ctx.fillStyle = PRIMARY_DARK;
     ctx.font = `600 30px ${SANS}`;
     ctx.fillText(d.topLabel.toLocaleUpperCase(), tx, cy - 50);
     ctx.fillStyle = TEXT;
@@ -198,6 +198,8 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   ctx.fillStyle = TEXT;
   ctx.textAlign = 'center';
   ctx.font = `400 40px ${SERIF}`;
-  ctx.fillText(d.footer, W / 2, 1866);
+  const fw = ctx.measureText(d.footer).width;
+  ctx.fillText(d.footer, W / 2 + 30, 1866);
+  await drawLogo(ctx, W / 2 + 30 - fw / 2 - 66, 1818, 56);
   return canvasToBlob(c, 'image/png');
 }

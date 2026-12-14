@@ -1,7 +1,7 @@
-import { logoMark, type LogoTone } from '../lib/logo';
+import { logoMark } from '../lib/logo';
 
 /** Keddy kedi başı işareti (src/lib/logo.ts ile aynı çizim). */
-export function LogoMark({ size = 32, tone = 'blue', className }: { size?: number; tone?: LogoTone; className?: string }) {
+export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg
       className={className}
@@ -10,7 +10,7 @@ export function LogoMark({ size = 32, tone = 'blue', className }: { size?: numbe
       viewBox="0 0 512 512"
       aria-hidden="true"
       // statik, kendi ürettiğimiz SVG içeriği
-      dangerouslySetInnerHTML={{ __html: logoMark(tone) }}
+      dangerouslySetInnerHTML={{ __html: logoMark() }}
     />
   );
 }

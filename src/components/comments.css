@@ -19,7 +19,7 @@
 .linklike.muted-link { color: var(--muted); font-weight: 500; text-decoration: none; font-size: 13px; }
 .linklike { background: none; border: 0; padding: 0; color: var(--accent-text); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; min-height: 32px; }
 
-.lightbox { position: fixed; inset: 0; z-index: 3000; background: rgba(20, 28, 40, .88); display: flex; align-items: center; justify-content: center; padding: 24px; animation: lb-in .18s ease-out; }
+.lightbox { position: fixed; inset: 0; z-index: 3000; background: rgba(22, 34, 38, .88); display: flex; align-items: center; justify-content: center; padding: 24px; animation: lb-in .18s ease-out; }
 .lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.4); cursor: default; }
 .lightbox-close { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; font-size: 22px; }
 @keyframes lb-in { from { opacity: 0; } }

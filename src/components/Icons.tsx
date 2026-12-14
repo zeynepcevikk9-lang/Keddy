@@ -31,10 +31,10 @@ export const BackIcon = ({ size = 22, color = 'currentColor' }: P) => (
 export function CatEyesLogo({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-      <circle cx="22" cy="22" r="21" fill="#E5EDF3" />
-      <path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#17263A" />
-      <rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E5EDF3" />
-      <rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E5EDF3" />
+      <circle cx="22" cy="22" r="21" fill="#E3EFEC" />
+      <path d="M11 22 Q15.5 15 20 22 Q15.5 27 11 22Z M24 22 Q28.5 15 33 22 Q28.5 27 24 22Z" fill="#1A2E33" />
+      <rect x="14.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E3EFEC" />
+      <rect x="27.8" y="18.5" width="1.6" height="7" rx=".8" fill="#E3EFEC" />
     </svg>
   );
 }

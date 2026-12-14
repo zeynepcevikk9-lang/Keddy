@@ -1,7 +1,7 @@
 // Dekoratif çizimler (yer tutucu kedi silüetleri, İstanbul silueti).
 import { SKYLINE_LAND, SKYLINE_STROKES, SKYLINE_VIEWBOX, SKYLINE_WATER } from '../lib/skyline';
 
-export function CatSilhouette({ size = 120, eyes = '#FFFFFF', body = '#7FA3CC' }: { size?: number; eyes?: string; body?: string }) {
+export function CatSilhouette({ size = 120, eyes = '#FFFFFF', body = '#7FB5AE' }: { size?: number; eyes?: string; body?: string }) {
   return (
     <svg width={size} height={size * 1.2} viewBox="0 0 100 120" aria-hidden="true">
       <path d="M74 100 C98 104 100 76 88 66" fill="none" stroke={body} strokeWidth="7" strokeLinecap="round" />
@@ -21,9 +21,9 @@ export function CatSilhouette({ size = 120, eyes = '#FFFFFF', body = '#7FA3CC' }
 export function Skyline() {
   return (
     <svg className="skyline" viewBox={SKYLINE_VIEWBOX} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <path fill="#DCE5EB" d={SKYLINE_LAND} />
-      <path fill="#CFDCE6" d={SKYLINE_WATER} />
-      <path fill="none" stroke="#C3D2DE" strokeWidth="1.4" strokeLinecap="round" d={SKYLINE_STROKES} />
+      <path fill="#DCEBE7" d={SKYLINE_LAND} />
+      <path fill="#CDE3DE" d={SKYLINE_WATER} />
+      <path fill="none" stroke="#C0D8D2" strokeWidth="1.4" strokeLinecap="round" d={SKYLINE_STROKES} />
     </svg>
   );
 }
@@ -44,7 +44,7 @@ export function SkylineLine() {
   );
 }
 
-export function PawIcon({ size = 40, color = '#2F5D9E' }: { size?: number; color?: string }) {
+export function PawIcon({ size = 40, color = '#17635F' }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ flex: 'none' }}>
       <ellipse cx="20" cy="27" rx="9" ry="7.5" fill={color} />

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { iconSvg, logoMark, logoSvg } from '../src/lib/logo';
+import { BRAND, iconSvg, logoMark, logoSvg } from '../src/lib/logo';
 
 const pub = (f: string) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -11,10 +11,18 @@ describe('Keddy logosu', () => {
     expect(pub('logo.svg')).toBe(logoSvg() + '\n');
   });
 
-  it('iki ton farklı renklerle çizilir', () => {
-    expect(logoMark('blue')).toContain('#3D73B5');
-    expect(logoMark('cream')).toContain('#FBFAF7');
-    expect(logoMark('blue')).not.toBe(logoMark('cream'));
+  it('logo uygulama paletini kullanır (turkuaz, simit altını, lale kırmızısı)', () => {
+    const mark = logoMark();
+    for (const c of [BRAND.teal, BRAND.gold, BRAND.tulip, BRAND.cream]) expect(mark).toContain(c);
+    // eski mavi tema renkleri kalmadı
+    expect(mark).not.toContain('#3D73B5');
+  });
+
+  it('palet CSS değişkenleriyle aynı', () => {
+    const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').toLowerCase();
+    expect(css).toContain(`--amber: ${BRAND.teal.toLowerCase()}`);
+    expect(css).toContain(`--bg: ${BRAND.cream.toLowerCase()}`);
+    expect(css).toContain(`--tulip: ${BRAND.tulip.toLowerCase()}`);
   });
 
   it('maskable ikonda zemin kenara kadar taşar', () => {
