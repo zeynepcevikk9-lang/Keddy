@@ -46,6 +46,35 @@ const toSighting = (r: SightingRow): Sighting => ({
   createdAt: r.created_at,
 });
 
+type CommentRow = {
+  id: string;
+  cat_id: string;
+  user_id: string;
+  author_nickname: string | null;
+  body: string;
+  tags: StatusTag[];
+  created_at: string;
+  photo_path?: string | null;
+  parent_id?: string | null;
+  like_count?: number | null;
+  liked_by_me?: boolean | null;
+};
+const toComment = (r: CommentRow): Comment => ({
+  id: r.id,
+  catId: r.cat_id,
+  userId: r.user_id,
+  authorNickname: r.author_nickname,
+  body: r.body,
+  tags: r.tags,
+  createdAt: r.created_at,
+  photoPath: r.photo_path ?? null,
+  parentId: r.parent_id ?? null,
+  likeCount: r.like_count ?? 0,
+  likedByMe: !!r.liked_by_me,
+});
+/** Sunucunun sınır hatasını ekranın tanıdığı kısa koda çevirir. */
+const friendly = (msg: string) => new Error(msg.includes('rate_limited') ? 'rate_limited' : msg);
+
 function authError(e: { message: string; code?: string; status?: number }): Error {
   switch (e.code) {
     case 'email_exists':
@@ -286,21 +315,13 @@ export class SupabaseStore implements Store {
     return !!this.session && !this.session.isGuest;
   }
   async listComments(catId: string): Promise<Comment[]> {
+    // Yanıtlar da aynı listede gelir; ekran ana yorum + yanıt ağacını kendisi kurar.
     const rows = check(
-      await this.sb.from('comments_public').select('*').eq('cat_id', catId).order('created_at', { ascending: false }).limit(100),
-    ) as { id: string; cat_id: string; user_id: string; author_nickname: string | null; body: string; tags: StatusTag[]; created_at: string; photo_path?: string | null }[];
-    return rows.map((r) => ({
-      id: r.id,
-      catId: r.cat_id,
-      userId: r.user_id,
-      authorNickname: r.author_nickname,
-      body: r.body,
-      tags: r.tags,
-      createdAt: r.created_at,
-      photoPath: r.photo_path ?? null,
-    }));
+      await this.sb.from('comments_public').select('*').eq('cat_id', catId).order('created_at', { ascending: false }).limit(300),
+    ) as CommentRow[];
+    return rows.map(toComment);
   }
-  async addComment(catId: string, body: string, tags: StatusTag[], photo?: Blob | null) {
+  async addComment(catId: string, body: string, tags: StatusTag[], photo?: Blob | null, parentId?: string | null) {
     let photoPath: string | null = null;
     if (photo) {
       const ext = photo.type === 'image/webp' ? 'webp' : 'jpg';
@@ -308,16 +329,38 @@ export class SupabaseStore implements Store {
       const { error } = await this.sb.storage.from(COMMENT_BUCKET).upload(photoPath, photo, { contentType: photo.type || 'image/jpeg', upsert: false });
       if (error) throw new Error(error.message);
     }
-    const res = await this.sb.from('comments').insert({ cat_id: catId, body: body.trim(), tags, ...(photoPath ? { photo_path: photoPath } : {}) });
+    const res = await this.sb.from('comments').insert({
+      cat_id: catId,
+      body: body.trim(),
+      tags,
+      ...(photoPath ? { photo_path: photoPath } : {}),
+      ...(parentId ? { parent_id: parentId } : {}),
+    });
     if (res.error) {
       // Yorum kaydedilemediyse yüklenen fotoğraf sahipsiz kalmasın.
       if (photoPath) await this.sb.storage.from(COMMENT_BUCKET).remove([photoPath]);
-      throw new Error(res.error.message);
+      throw friendly(res.error.message);
     }
   }
   async deleteComment(comment: Comment) {
     check(await this.sb.from('comments').delete().eq('id', comment.id).eq('user_id', this.uid));
     if (comment.photoPath) await this.sb.storage.from(COMMENT_BUCKET).remove([comment.photoPath]);
+  }
+  async setCommentLike(commentId: string, liked: boolean) {
+    const q = this.sb.from('comment_likes');
+    const res = liked
+      ? await q.upsert({ comment_id: commentId, user_id: this.uid }, { onConflict: 'comment_id,user_id', ignoreDuplicates: true })
+      : await q.delete().eq('comment_id', commentId).eq('user_id', this.uid);
+    if (res.error) throw friendly(res.error.message);
+  }
+  private socialEnabled: Promise<boolean> | null = null;
+  commentSocialEnabled() {
+    // 0006 çalıştırılmadıysa kalp ve "Yanıtla" gizlenir; yorumlar eskisi gibi çalışır.
+    this.socialEnabled ??= Promise.resolve(this.sb.from('comments_public').select('parent_id,like_count,liked_by_me').limit(0)).then(
+      (r) => !r.error,
+      () => false,
+    );
+    return this.socialEnabled;
   }
   private photosEnabled: Promise<boolean> | null = null;
   commentPhotosEnabled() {
