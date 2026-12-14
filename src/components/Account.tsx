@@ -1,198 +1,141 @@
-import { useEffect, useState } from 'react';
-import { useApp } from '../AppContext';
-import { UserError } from '../data/errors';
+import { useState } from 'react';
+import { navigate, useApp } from '../AppContext';
 import { store } from '../data/store';
-import { type TKey, useT } from '../i18n';
-import { normalizeUsername, PASSWORD_MIN, USERNAME_MAX, usernameProblem } from '../lib/username';
+import { useT } from '../i18n';
+import { isValidEmail, PASSWORD_MIN } from '../lib/username';
+import { EmailField, PasswordField, useErrorText } from './AuthFields';
+import './auth.css';
 
-type Tab = 'register' | 'login';
-type Check = 'idle' | 'checking' | 'free' | 'taken';
-
-// Profil ekranındaki hesap bölümü: Twitter gibi benzersiz kullanıcı adı + şifre. E-posta istenmez.
+// Profil ekranındaki hesap bölümü. Misafire hesap açma/giriş, hesaplıya kurtarma e-postası ve şifre değişikliği.
 export function AccountPanel({ onDone, onError }: { onDone: (msg: string) => void; onError: (msg: string) => void }) {
   const t = useT();
-  const { session, sightings } = useApp();
-  const [tab, setTab] = useState<Tab>('register');
-  const [name, setName] = useState('');
-  const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [check, setCheck] = useState<Check>('idle');
+  const errText = useErrorText();
+  const { session } = useApp();
+  const [editing, setEditing] = useState<'none' | 'email' | 'password'>('none');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const handle = normalizeUsername(name);
-  const problem = name ? usernameProblem(handle) : null;
-
-  // Yazarken "bu ad boş mu?" kontrolü (kısa bir beklemeyle).
-  useEffect(() => {
-    if (tab !== 'register' || !name || problem) {
-      setCheck('idle');
-      return;
-    }
-    setCheck('checking');
-    let alive = true;
-    const id = setTimeout(() => {
-      store
-        .usernameAvailable(handle)
-        .then((ok) => alive && setCheck(ok ? 'free' : 'taken'))
-        .catch(() => alive && setCheck('idle'));
-    }, 350);
-    return () => {
-      alive = false;
-      clearTimeout(id);
-    };
-  }, [handle, name, problem, tab]);
-
-  const run = async (fn: () => Promise<void>, ok: string) => {
+  const run = async (fn: () => Promise<string>) => {
     setBusy(true);
     onError('');
     try {
-      await fn();
+      const msg = await fn();
+      setEditing('none');
       setPassword('');
-      onDone(ok);
+      onDone(msg);
     } catch (e) {
-      onError(e instanceof UserError ? t(`auth.err.${e.code}` as TKey) : t('common.error', { msg: (e as Error).message }));
+      onError(errText(e));
     } finally {
       setBusy(false);
     }
   };
 
-  if (!session.isGuest) {
+  if (session.isGuest) {
     return (
       <section className="panel account">
-        {session.username && <div className="handle-big">@{session.username}</div>}
-        <p className="muted">
-          {session.username ? t('auth.signedIn') : t('profile.signedInAs', { email: session.email ?? '' })}
-        </p>
+        <p>{t('account.guest')}</p>
         {store.mode === 'local' ? (
-          <p className="muted small">{t('auth.localNote')}</p>
+          <p className="muted small">{t('profile.localMode')}</p>
         ) : (
-          <>
-            {session.username && !session.googleLinked && (
-              <>
-                <p className="small">{t('auth.recoveryHint')}</p>
-                <button className="btn btn-ghost" onClick={() => run(() => store.signInWithGoogle(), '')} disabled={busy}>
-                  {t('auth.linkGoogle')}
-                </button>
-              </>
-            )}
-            <button className="btn btn-ghost" onClick={() => run(() => store.signOut(), '')} disabled={busy}>
-              {t('profile.signOut')}
+          <div className="account-actions">
+            <button className="btn btn-primary" onClick={() => navigate('/auth/register')}>
+              {t('gate.register')}
             </button>
-          </>
+            <button className="btn btn-ghost" onClick={() => navigate('/auth/login')}>
+              {t('gate.login')}
+            </button>
+          </div>
         )}
       </section>
     );
   }
 
-  const canRegister = !problem && handle.length > 0 && check !== 'taken' && password.length >= PASSWORD_MIN;
-  const canLogin = handle.length > 0 && password.length > 0;
-
   return (
     <section className="panel account">
-      <p>{t('profile.guest')}</p>
-      {store.mode !== 'local' && (
-        <div className="seg" role="tablist">
-          <button role="tab" aria-selected={tab === 'register'} className={`chip ${tab === 'register' ? 'chip-amber' : ''}`} onClick={() => setTab('register')}>
-            {t('auth.tabRegister')}
-          </button>
-          <button role="tab" aria-selected={tab === 'login'} className={`chip ${tab === 'login' ? 'chip-amber' : ''}`} onClick={() => setTab('login')}>
-            {t('auth.tabLogin')}
-          </button>
-        </div>
-      )}
+      {session.username && <div className="handle-big">@{session.username}</div>}
+      <p className="muted">{t('auth.signedIn')}</p>
 
-      <form
-        className="account-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (tab === 'register' && canRegister) run(() => store.registerWithUsername(handle, password), t('auth.registered', { name: handle }));
-          if (tab === 'login' && canLogin) run(() => store.signInWithUsername(handle, password), t('auth.loggedIn', { name: handle }));
-        }}
-      >
-        <label className="field">
-          <span>{t('auth.username')}</span>
-          <div className="handle-input">
-            <span aria-hidden="true">@</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={USERNAME_MAX + 4}
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              autoComplete="username"
-              placeholder={t('auth.usernamePlaceholder')}
-              required
-            />
-          </div>
-          {tab === 'register' && (
-            <span className={`hint ${problem || check === 'taken' ? 'bad' : check === 'free' ? 'good' : ''}`} aria-live="polite">
-              {problem
-                ? t(`auth.rule.${problem}` as TKey)
-                : check === 'taken'
-                  ? t('auth.taken', { name: handle })
-                  : check === 'free'
-                    ? t('auth.free', { name: handle })
-                    : name && handle !== name.trim()
-                      ? t('auth.willBe', { name: handle })
-                      : t('auth.rules')}
-            </span>
-          )}
-        </label>
-
-        <label className="field">
-          <span>{t('auth.password')}</span>
-          <div className="inline">
-            <input
-              type={show ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={tab === 'register' ? PASSWORD_MIN : undefined}
-              autoComplete={tab === 'register' ? 'new-password' : 'current-password'}
-              required
-            />
-            <button type="button" className="btn btn-small btn-ghost" onClick={() => setShow((v) => !v)} aria-pressed={show}>
-              {show ? t('auth.hide') : t('auth.show')}
-            </button>
-          </div>
-          {tab === 'register' && <span className="hint">{t('auth.passwordRule', { n: PASSWORD_MIN })}</span>}
-        </label>
-
-        {tab === 'register' ? (
-          <p className="warning small">{t('auth.noReset')}</p>
-        ) : (
-          sightings.length > 0 && <p className="warning small">{t('auth.guestCardsStay')}</p>
-        )}
-
-        <button className="btn btn-primary" disabled={busy || (tab === 'register' ? !canRegister : !canLogin)}>
-          {tab === 'register' ? t('auth.register') : t('auth.login')}
-        </button>
-      </form>
-
-      {store.mode === 'local' ? (
-        <p className="muted small">{t('profile.localMode')}</p>
-      ) : (
-        <details className="other-ways">
-          <summary>{t('auth.otherWays')}</summary>
-          <button className="btn btn-ghost" onClick={() => run(() => store.signInWithGoogle(), '')} disabled={busy}>
-            {t('profile.google')}
-          </button>
+      <div className="account-email">
+        <span className="field-label">{t('account.emailLabel')}</span>
+        {session.email ? <span className="addr">{session.email}</span> : <p className="warning small">{t('account.emailNone')}</p>}
+        {editing === 'email' ? (
           <form
+            className="account-form"
             onSubmit={(e) => {
               e.preventDefault();
-              run(() => store.signInWithEmail(email), t('profile.emailSent'));
+              if (!isValidEmail(email)) return;
+              run(async () => ((await store.setEmail(email)) === 'ok' ? t('account.emailSaved') : t('account.emailConfirm', { email: email.trim() })));
             }}
           >
-            <label className="field">
-              <span>{t('profile.email')}</span>
-              <div className="inline">
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-                <button className="btn btn-small btn-ghost" disabled={busy}>{t('profile.emailSend')}</button>
-              </div>
-            </label>
+            <EmailField value={email} onChange={setEmail} hint={t('auth.emailWhy')} />
+            <div className="account-actions">
+              <button type="button" className="btn btn-ghost btn-small" onClick={() => setEditing('none')}>
+                {t('account.cancel')}
+              </button>
+              <button className="btn btn-primary btn-small" disabled={busy || !isValidEmail(email)}>
+                {t('account.emailSave')}
+              </button>
+            </div>
           </form>
-        </details>
+        ) : (
+          store.mode !== 'local' && (
+            <button
+              className="btn btn-ghost btn-small"
+              onClick={() => {
+                setEmail(session.email ?? '');
+                setEditing('email');
+              }}
+            >
+              {session.email ? t('account.emailChange') : t('account.emailAdd')}
+            </button>
+          )
+        )}
+      </div>
+
+      {store.mode === 'local' ? (
+        <p className="muted small">{t('auth.localNote')}</p>
+      ) : (
+        <>
+          {editing === 'password' ? (
+            <form
+              className="account-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (password.length < PASSWORD_MIN) return;
+                run(async () => {
+                  await store.updatePassword(password);
+                  return t('account.passwordSaved');
+                });
+              }}
+            >
+              <PasswordField value={password} onChange={setPassword} isNew label={t('reset.newPassword')} />
+              <div className="account-actions">
+                <button type="button" className="btn btn-ghost btn-small" onClick={() => setEditing('none')}>
+                  {t('account.cancel')}
+                </button>
+                <button className="btn btn-primary btn-small" disabled={busy || password.length < PASSWORD_MIN}>
+                  {t('reset.save')}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <button className="btn btn-ghost btn-small" onClick={() => setEditing('password')}>
+              {t('account.passwordChange')}
+            </button>
+          )}
+          {!session.googleLinked && !session.email && (
+            <>
+              <p className="small muted">{t('auth.recoveryHint')}</p>
+              <button className="btn btn-ghost btn-small" onClick={() => run(async () => (await store.signInWithGoogle(), ''))} disabled={busy}>
+                {t('auth.linkGoogle')}
+              </button>
+            </>
+          )}
+          <button className="btn btn-ghost" onClick={() => run(async () => (await store.signOut(), ''))} disabled={busy}>
+            {t('profile.signOut')}
+          </button>
+        </>
       )}
     </section>
   );

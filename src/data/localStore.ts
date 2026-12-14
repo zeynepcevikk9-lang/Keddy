@@ -4,7 +4,7 @@ import { get as idbGet, set as idbSet } from 'idb-keyval';
 import { LIMITS, overLimit } from '../lib/comments';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, cooldownLeft, mergeDirection, mergeSightings } from '../lib/matching';
-import { normalizeUsername, usernameProblem } from '../lib/username';
+import { isEmailLogin, isValidEmail, normalizeUsername, usernameProblem } from '../lib/username';
 import { UserError } from './errors';
 import type { Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
@@ -71,26 +71,41 @@ export class LocalStore implements Store {
     write(K.user, this.session);
     this.listeners.forEach((l) => l(this.session));
   }
+  readonly authRedirect = 'none' as const;
+  async continueAsGuest() {}
   // Deneme modunda tek bir cihaz hesabı vardır: kullanıcı adı bu cihaza ayrılır.
   async usernameAvailable(raw: string) {
     return !usernameProblem(normalizeUsername(raw));
   }
-  async registerWithUsername(raw: string, password: string) {
+  async register(raw: string, email: string, password: string): Promise<'ok'> {
     const name = normalizeUsername(raw);
     if (usernameProblem(name)) throw new UserError('invalid');
+    if (!isValidEmail(email)) throw new UserError('badEmail');
     if (!this.session.isGuest) throw new UserError('notGuest');
     write(K.password, await hashPassword(this.session.userId, password));
-    this.session = { ...this.session, isGuest: false, username: name };
+    this.session = { ...this.session, isGuest: false, username: name, email: email.trim().toLowerCase() };
     this.emit();
+    return 'ok';
   }
-  async signInWithUsername(raw: string, password: string) {
+  async signIn(raw: string, password: string) {
+    const login = raw.trim().toLowerCase();
     const name = normalizeUsername(raw);
     const saved = read<string | null>(K.password, null);
-    const ok = saved && name === this.session.username && saved === (await hashPassword(this.session.userId, password));
+    const who = isEmailLogin(raw) ? login === this.session.email : name === this.session.username;
+    const ok = saved && who && saved === (await hashPassword(this.session.userId, password));
     if (!ok) throw new UserError('wrongLogin');
   }
-  async signInWithEmail(): Promise<void> {
-    throw new Error('Yerel modda giriş yok / No sign-in in local mode');
+  async requestPasswordReset(): Promise<void> {
+    throw new Error('Yerel modda e-posta gönderilmez / No email in local mode');
+  }
+  async updatePassword(password: string) {
+    write(K.password, await hashPassword(this.session.userId, password));
+  }
+  async setEmail(email: string): Promise<'ok'> {
+    if (!isValidEmail(email)) throw new UserError('badEmail');
+    this.session = { ...this.session, email: email.trim().toLowerCase() };
+    this.emit();
+    return 'ok';
   }
   async signInWithGoogle(): Promise<void> {
     throw new Error('Yerel modda giriş yok / No sign-in in local mode');
