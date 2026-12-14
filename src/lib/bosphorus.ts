@@ -133,9 +133,9 @@ function tram() {
 
 /**
  * Sahnenin SVG'si. id: aynı sayfada birden fazla sahne olursa gradyanlar çakışmasın.
- * cat: önde kedi, çay ve simit görünsün mü.
+ * cat: önde kedi, çay ve simit görünsün mü. slice: kutuyu doldur (kenarlardan kırp; kedi ortada kalır).
  */
-export function bosphorusSvg(opts: { id?: string; attrs?: string; cat?: boolean } = {}): string {
+export function bosphorusSvg(opts: { id?: string; attrs?: string; cat?: boolean; slice?: boolean } = {}): string {
   const id = opts.id ?? 'bz';
   const W = 800;
   const H = 400;
@@ -153,7 +153,7 @@ export function bosphorusSvg(opts: { id?: string; attrs?: string; cat?: boolean 
   const galataT = `translate(40 ${200 - G * 1.05}) scale(1.05)`;
 
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" class="bz" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" ${opts.attrs ?? ''}>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" class="bz" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax ${opts.slice ? 'slice' : 'meet'}" ${opts.attrs ?? ''}>` +
     `<style>${STYLE}</style>` +
     `<defs>` +
     `<linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1">${C.sky.map((c, i) => `<stop offset="${[0, 0.45, 0.8, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>` +
