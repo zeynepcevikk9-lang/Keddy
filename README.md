@@ -18,7 +18,7 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Misafir mod, e-posta bağlantısıyla giriş, Google ile giriş | ✓ (sunucu gerekli) |
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
-| Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0002_cat_clock.sql`) |
+| Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0003_cat_clock.sql`) |
 | Bildirimler: yakındaki kedi, seri hatırlatması, sessiz saatler (Profil → Bildirim ayarları) | ✓ (cihazda üretilir, sunucu gerekmez) |
 
 Sonraya bırakılanlar: Wrapped, takımlar, fotoğraflı yorum, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.

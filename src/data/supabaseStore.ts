@@ -197,7 +197,7 @@ export class SupabaseStore implements Store {
     return this.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
   async catHours(): Promise<Record<string, number[]>> {
-    // 0002_cat_clock.sql çalıştırılmadıysa sessizce boş döner (kendi görmeler kullanılır).
+    // 0003_cat_clock.sql çalıştırılmadıysa sessizce boş döner (kendi görmeler kullanılır).
     const { data, error } = await this.sb.rpc('cat_hours');
     if (error || !data) return {};
     const out: Record<string, number[]> = {};

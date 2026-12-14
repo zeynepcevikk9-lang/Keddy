@@ -1,4 +1,5 @@
 -- Kedi saati: bir kedinin günün hangi saatlerinde görüldüğü (İstanbul saatiyle).
+-- Not: 0002 numarası kullanıcı adı girişine (0002_usernames.sql) ayrıldı; dosyalar numara sırasıyla çalıştırılır.
 -- Supabase panelinde SQL Editor'e yapıştırıp çalıştırın. Çalıştırılmazsa uygulama
 -- yalnızca kullanıcının kendi görmelerinden saat gösterir.
 --
