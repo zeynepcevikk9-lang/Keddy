@@ -29,7 +29,7 @@
   --radius: 14px;
   --nav-h: 76px;
   --frame: 440px;
-  --serif: 'Cormorant Garamond', Georgia, serif;
+  --serif: 'Fredoka', 'DM Sans', system-ui, sans-serif;
   --sans: 'DM Sans', system-ui, sans-serif;
   --iznik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40' fill='none' stroke='%233F4B2E' stroke-width='1'%3E%3Crect x='11' y='11' width='18' height='18'/%3E%3Crect x='11' y='11' width='18' height='18' transform='rotate(45 20 20)'/%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3C/svg%3E");
   color-scheme: light;
@@ -760,4 +760,91 @@ input:focus, textarea:focus, .handle-input:focus-within { border-color: var(--tu
 .bosphorus { background: #0f2f72; }
 @media (min-width: 600px) {
   body { background: linear-gradient(rgba(236,230,218,.95), rgba(236,230,218,.95)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60' fill='none' stroke='%231F4E9C' stroke-width='1.1'%3E%3Crect x='17' y='17' width='26' height='26'/%3E%3Crect x='17' y='17' width='26' height='26' transform='rotate(45 30 30)'/%3E%3Ccircle cx='30' cy='30' r='4' stroke='%2312807E'/%3E%3C/svg%3E") 0 0 / 60px 60px, var(--deep); }
+}
+
+/* ===== "Kedi + şehir" katmanı: tatlı, sıcak, turistik (2026-12-14) =====
+   Başlıklar yuvarlak Fredoka, metin DM Sans. Renkler gün batımı (altın/mercan) + Boğaz (turkuaz/lacivert).
+   Harita ana ekranın kahramanı. */
+:root {
+  --serif: 'Fredoka', 'DM Sans', system-ui, sans-serif;
+  --sun: #ffc46b;
+  --coral: #f2846f;
+  --lilac: #5a6bb0;
+  --sea-1: #2fa7b4;
+  --sea-2: #1b4f80;
+  --ginger: #efa25a;
+}
+.page > h1, .display, .display-sm, .brand, .name, .cat-title, .tile-name, .route-card-title, .hood-card-name { letter-spacing: 0; font-weight: 600; }
+.display { font-size: 30px; line-height: 1.1; }
+.quote { font-style: normal; font-weight: 500; font-size: 18px; }
+.section-head h2 { font-family: var(--serif); font-weight: 600; letter-spacing: 0; }
+.bosphorus { background: #5a6bb0; }
+
+/* Selamlama */
+.home-greet { padding: 6px 0 12px; animation: kd-up .5s ease-out both; }
+.home-greet .display { margin: 0; font-size: 28px; color: var(--text); }
+.home-greet p { margin: 4px 0 0; color: var(--muted, #6b645c); font-size: 15px; }
+
+/* Harita kahraman kartı */
+.map-hero { position: relative; display: block; height: 250px; border-radius: 26px; overflow: hidden; color: inherit; text-decoration: none;
+  background: linear-gradient(160deg, #d7eef0, #cfe3e6); box-shadow: 0 16px 36px rgba(27,79,128,.18), 0 0 0 1px rgba(27,79,128,.08) inset; animation: kd-up .55s .05s ease-out both; }
+.map-hero-map { position: absolute !important; inset: 0; width: 100%; height: 100%; background: transparent; }
+.map-hero .leaflet-control-attribution { font-size: 9px; opacity: .7; }
+.map-hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 80px; pointer-events: none; background: linear-gradient(rgba(27,79,128,0), rgba(27,79,128,.35)); z-index: 400; }
+.map-hero-badge { position: absolute; z-index: 500; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(8px); font-weight: 600; font-size: 13px; color: var(--sea-2); box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+.map-hero-badge .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--ginger); box-shadow: 0 0 0 0 rgba(239,162,90,.6); animation: kd-pulse 2s infinite; }
+.map-hero-open { position: absolute; z-index: 500; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--coral), #e8645c); color: #fff; font-weight: 600; font-size: 14px; box-shadow: 0 8px 20px rgba(232,100,92,.35); transition: transform .15s; }
+.map-hero:active .map-hero-open { transform: scale(.96); }
+.mini-cat span { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--ginger); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.mini-me span { display: block; width: 18px; height: 18px; border-radius: 50%; background: #2f7fd8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47,127,216,.22); }
+.section-tight { margin-top: 14px; }
+.section-sub { margin: -4px 0 10px; color: var(--muted, #6b645c); font-size: 14px; }
+
+/* Hızlı eylemler: sıcak tonlar */
+.quick a > span, .quick button > span { background: #fff3e4; color: #c9682f; }
+.quick .quick-catch > span { background: linear-gradient(135deg, var(--sun), var(--coral)); color: #fff; }
+
+/* Fotoğraf noktaları: kartpostal kartları */
+.spot-card { flex: 0 0 240px; scroll-snap-align: start; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 10px 26px rgba(43,38,34,.1); display: flex; flex-direction: column;
+  transition: transform .2s; }
+.spot-card:hover { transform: translateY(-2px); }
+.spot-photo { position: relative; height: 104px; display: grid; place-items: center; color: rgba(255,255,255,.9);
+  background: radial-gradient(120% 120% at 80% 0%, rgba(255,214,150,.75), rgba(255,214,150,0) 55%), linear-gradient(160deg, var(--hue), color-mix(in srgb, var(--hue) 55%, #1b2a4a)); }
+.spot-photo::after { content: ''; position: absolute; inset: 8px; border: 2px dashed rgba(255,255,255,.55); border-radius: 14px; pointer-events: none; }
+.spot-light { position: absolute; top: 12px; left: 14px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.9); color: #3a3029; font-size: 11px; font-weight: 600; }
+.spot-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.spot-body h3 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 17px; line-height: 1.2; }
+.spot-meta { margin: 0; font-size: 12px; color: var(--muted, #6b645c); }
+.spot-frame { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.4; flex: 1; }
+
+/* Yazı kartı ve sayfası */
+.story-card { display: block; border-radius: 24px; overflow: hidden; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 12px 30px rgba(43,38,34,.12); }
+.story-art { position: relative; height: 170px; }
+.story-text { padding: 14px 16px 16px; }
+.story-text h3 { margin: 4px 0 4px; font-family: var(--serif); font-size: 22px; font-weight: 600; }
+.story-text p { margin: 0 0 8px; color: var(--muted, #6b645c); font-size: 14px; }
+.story-text .linkbtn { display: inline-flex; align-items: center; gap: 4px; }
+.page-story { padding-top: 0; }
+.story-hero { position: relative; height: 240px; margin: 0 calc(-1 * var(--s5)); overflow: hidden; }
+.story { padding: 18px 0 30px; max-width: 64ch; }
+.story .display { margin: 4px 0 6px; font-size: 32px; }
+.story-lead { font-size: 17px; color: var(--muted, #6b645c); margin: 0 0 8px; }
+.story h2 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 22px 0 6px; color: #c9682f; }
+.story p { line-height: 1.6; margin: 0; }
+.story .btn { margin-top: 22px; }
+
+/* Görev kartı: gün batımından denize */
+.quest-card { background: radial-gradient(120% 140% at 100% 0%, #f59a7a 0%, #c97c9a 38%, #5a6bb0 100%); box-shadow: 0 14px 32px rgba(90,107,176,.3); }
+
+/* Ufak geçişler */
+@keyframes kd-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes kd-pulse { 0% { box-shadow: 0 0 0 0 rgba(239,162,90,.6); } 70% { box-shadow: 0 0 0 10px rgba(239,162,90,0); } 100% { box-shadow: 0 0 0 0 rgba(239,162,90,0); } }
+.page > .section { animation: kd-up .45s ease-out both; }
+.cat-thumb, .spot-card, .route-card, .hood-card { transition: transform .18s ease; }
+.cat-thumb:active, .spot-card:active, .route-card:active, .hood-card:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  .home-greet, .map-hero, .page > .section { animation: none; }
+  .map-hero-badge .pulse { animation: none; }
 }

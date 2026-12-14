@@ -1,9 +1,9 @@
-// Keddy logosu: kendi çizdiğimiz damga (lisans sorunu yok).
-// Çift halkalı yuvarlak bir mühür; içinde rıhtımda oturan gerçekçi bir sokak kedisi silüeti,
-// arkasında ince İstanbul silueti, altında Boğaz'ın gravür çizgileri. Tek renk (derin zeytin).
+// Keddy logosu: kendi çizimimiz (lisans sorunu yok).
+// Yuvarlak pencerede gün batımı ve Boğaz; ortada denizden başını uzatan yuvarlak, tatlı sarman kedi
+// (yüz çizimi catFace.ts, kapak sahnesiyle aynı). Harita işaretleri için yandan kedi silüeti de burada.
 // Tek kaynak: React bileşenleri (components/Logo.tsx, Art.tsx), açılış animasyonu (vite.config.ts
 // index.html'e basar), tuval çizimleri (image.ts) ve public/ altındaki ikonlar (scripts/icons.mjs).
-import { SKYLINE_LAND, SKYLINE_W } from './skyline';
+import { catFace } from './catFace';
 
 /** Uygulama paletiyle aynı renkler (src/styles.css :root). */
 export const BRAND = {
@@ -41,32 +41,35 @@ export function catShape(color: string, bg: string): string {
   );
 }
 
-/** Damga logosunun SVG içeriği (dış <svg> etiketi olmadan), 0 0 512 512. */
-export function logoMark(color: string = BRAND.olive, bg: string = BRAND.bone): string {
-  const ground = 360;
-  const s = 0.72; // kedi ölçeği
-  const tx = 256 - 236 * s; // kedi ortanın biraz solunda
-  const ty = ground - 420 * s;
-  const sk = 440 / SKYLINE_W; // siluet genişliği 440
-  const water = [384, 404, 422, 438]
-    .map((y, i) => {
-      const half = Math.round(Math.sqrt(212 * 212 - (y - 256) ** 2) - 26 - i * 6);
-      const gap = i % 2 ? 0 : 40;
-      return gap
-        ? `<path d="M${256 - half} ${y}H${256 - gap}M${256 + gap} ${y}H${256 + half}"/>`
-        : `<path d="M${256 - half} ${y}H${256 + half}"/>`;
-    })
+/** Logonun renkleri: gün batımı gökyüzü ve turkuaz-lacivert deniz. */
+export const LOGO_COLORS = {
+  sky: ['#7C8FD0', '#E99AAE', '#FFC98A'],
+  sea: ['#2FA7B4', '#1B4F80'],
+} as const;
+
+/**
+ * Logo: yuvarlak bir pencerede gün batımı, altta Boğaz, ortada denizden başını uzatan
+ * yuvarlak, tatlı sarman kedi. Dış <svg> etiketi olmadan, 0 0 512 512.
+ * color/bg eski imzayla uyum için durur; logo artık çok renkli.
+ */
+export function logoMark(_color?: string, _bg?: string, opts: { ring?: boolean } = {}): string {
+  const id = 'keddy-logo';
+  const sea = 372;
+  const waves = [sea + 24, sea + 52, sea + 80]
+    .map((y, i) => `<path d="M${120 + i * 20} ${y}q16 -8 32 0t32 0M${300 - i * 10} ${y + 10}q16 -8 32 0t32 0"/>`)
     .join('');
   return (
-    `<defs><clipPath id="keddy-seal"><circle cx="256" cy="256" r="214"/></clipPath></defs>` +
-    `<circle class="seal-ring" pathLength="100" cx="256" cy="256" r="236" fill="none" stroke="${color}" stroke-width="10"/>` +
-    `<circle class="seal-ring" pathLength="100" cx="256" cy="256" r="218" fill="none" stroke="${color}" stroke-width="2.5"/>` +
-    `<g class="seal-scene" clip-path="url(#keddy-seal)">` +
-    `<g transform="translate(${256 - 220} ${ground - 118 * sk}) scale(${sk})" fill="${color}" opacity=".3"><path d="${SKYLINE_LAND}"/></g>` +
-    `<path d="M40 ${ground}H472" stroke="${color}" stroke-width="3"/>` +
-    `<g stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity=".55">${water}</g>` +
-    `<g transform="translate(${tx} ${ty}) scale(${s})">${catShape(color, bg)}</g>` +
-    `</g>`
+    `<defs><clipPath id="${id}-clip"><circle cx="256" cy="256" r="236"/></clipPath>` +
+    `<linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1">${LOGO_COLORS.sky.map((c, i) => `<stop offset="${i / 2}" stop-color="${c}"/>`).join('')}</linearGradient>` +
+    `<linearGradient id="${id}-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LOGO_COLORS.sea[0]}"/><stop offset="1" stop-color="${LOGO_COLORS.sea[1]}"/></linearGradient></defs>` +
+    `<g clip-path="url(#${id}-clip)">` +
+    `<rect width="512" height="512" fill="url(#${id}-sky)"/>` +
+    `<circle cx="256" cy="${sea}" r="150" fill="#FFE7A8" opacity=".55"/>` +
+    `<rect y="${sea}" width="512" height="${512 - sea}" fill="url(#${id}-sea)"/>` +
+    `<g transform="translate(256 300) scale(2.25)">${catFace()}</g>` +
+    `<g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity=".6">${waves}</g>` +
+    `</g>` +
+    (opts.ring === false ? '' : `<circle class="seal-ring" cx="256" cy="256" r="236" fill="none" stroke="#FFF8EE" stroke-width="10"/>`)
   );
 }
 
@@ -82,12 +85,8 @@ export function logoSvg(attrs = '', color?: string, bg?: string): string {
 export function iconSvg(opts: { maskable?: boolean; small?: boolean } = {}): string {
   const rx = opts.maskable ? 0 : 116;
   if (opts.small) {
-    // favicon: halkasız, yalnızca kedi (16-32 px'te okunur kalsın)
-    return (
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CAT_VIEWBOX}">` +
-      `<rect x="96" y="60" width="312" height="376" rx="60" fill="${BRAND.bone}"/>` +
-      `<g transform="translate(26 22) scale(.9)">${catShape(BRAND.olive, BRAND.bone)}</g></svg>`
-    );
+    // favicon: halkasız, yalnızca yuvarlak pencere (16-32 px'te okunur kalsın)
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 472 472">${logoMark(undefined, undefined, { ring: false })}</svg>`;
   }
   const scale = opts.maskable ? 0.78 : 0.86;
   const off = 256 * (1 - scale);

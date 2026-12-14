@@ -4,7 +4,6 @@ import { useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
-import { passport } from '../lib/passport';
 import { Header } from '../components/Header';
 import { BackIcon, BulbIcon, CameraIcon, ChevronIcon, ClockIcon, FerryIcon, HeartPlusIcon, PinIcon, RouteIcon, TeaIcon } from '../components/Icons';
 import { Scene } from '../components/Scene';
@@ -15,6 +14,11 @@ import { addBaseLayer } from '../lib/baseMap';
 import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, locationPermission } from '../lib/geo';
 import { PASSPORT_STOPS, STOP_RADIUS_M } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
+import { type PhotoSpot, spotsNear } from '../data/photoSpots';
+import { STORY, STORY_LEAD, STORY_SOURCES, STORY_TITLE } from '../data/story';
+
+/** Galata Kulesi'nin göründüğü semtler: kart sahnelerinde kule bunlarda çizilir. */
+const GALATA_SIDE = new Set(['galata', 'karakoy', 'cihangir']);
 
 function useLangKey() {
   return useContext(LangContext).lang;
@@ -83,7 +87,7 @@ function RouteCard({ route, meters }: { route: WalkRoute; meters?: number }) {
   return (
     <a className="route-card" href={`#/explore/route/${route.id}`}>
       <div className="route-card-art">
-        <Scene variant="dusk" tint={hood?.hue} seed={HOODS.findIndex((h) => h.id === route.hood) + 1} />
+        <Scene variant="dusk" tint={hood?.hue} seed={HOODS.findIndex((h) => h.id === route.hood) + 1} tower={GALATA_SIDE.has(route.hood)} />
         <span className="route-card-hood">{hood?.name}</span>
         {meters !== undefined && <span className="route-card-away">{t('explore.away', { d: fmtAway(meters, lang) })}</span>}
       </div>
@@ -103,7 +107,7 @@ function HoodCard({ hood, cats }: { hood: Hood; cats: number }) {
   const lang = useLangKey();
   return (
     <a className="hood-card" href={`#/explore/hood/${hood.id}`}>
-      <Scene variant="dusk" tint={hood.hue} seed={HOODS.indexOf(hood) + 1} />
+      <Scene variant="dusk" tint={hood.hue} seed={HOODS.indexOf(hood) + 1} tower={GALATA_SIDE.has(hood.id)} />
       <div className="hood-card-shade" />
       <div className="hood-card-text">
         <div className="hood-card-name">{hood.name}</div>
@@ -126,6 +130,7 @@ function dayIndex(n: number) {
 export function ExploreScreen({ route }: { route: string[] }) {
   if (route[1] === 'hood') return <HoodPage id={route[2]} />;
   if (route[1] === 'route') return <RoutePage id={route[2]} />;
+  if (route[1] === 'story') return <StoryPage />;
   return <ExploreHome />;
 }
 
@@ -147,10 +152,10 @@ function useAgo() {
   };
 }
 
-function CatThumb({ cat, when, sub }: { cat: Cat; when: string; sub?: string }) {
+function CatThumb({ cat, when, sub, href }: { cat: Cat; when: string; sub?: string; href?: string }) {
   const photo = usePhoto(cat.photoPath);
   return (
-    <a className="cat-thumb" href={`#/cat/${cat.id}`}>
+    <a className="cat-thumb" href={href ?? `#/cat/${cat.id}`}>
       <div className={`cat-thumb-photo ${!photo && cat.photoPath ? 'skeleton' : ''}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
         {!photo && !cat.photoPath && <CatSilhouette size={40} />}
       </div>
@@ -162,21 +167,129 @@ function CatThumb({ cat, when, sub }: { cat: Cat; when: string; sub?: string }) 
   );
 }
 
-function FeedRow({ cat, mine }: { cat: Cat; mine: boolean }) {
+
+
+const ISTANBUL_CENTER: LatLng = { lat: 41.03, lng: 28.99 };
+
+/** Ana ekranın kahramanı: küçük harita, üstünde kediler ve sen. Dokununca tam haritaya gider. */
+function MapHero({ me, cats, focus }: { me: LatLng | null; cats: Cat[]; focus: Cat[] }) {
+  const el = useRef<HTMLDivElement>(null);
   const t = useT();
-  const ago = useAgo();
-  const photo = usePhoto(cat.photoPath);
+  useEffect(() => {
+    if (!el.current) return;
+    const map = L.map(el.current, {
+      zoomControl: false,
+      attributionControl: true,
+      dragging: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      touchZoom: false,
+      boxZoom: false,
+      keyboard: false,
+    });
+    let alive = true;
+    addBaseLayer(map, () => alive);
+    const dot = (cls: string, size: number) => L.divIcon({ className: cls, html: '<span></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+    for (const c of cats) L.marker([c.lat, c.lng], { icon: dot('mini-cat', 18), interactive: false, keyboard: false }).addTo(map);
+    if (me) L.marker([me.lat, me.lng], { icon: dot('mini-me', 18), interactive: false, keyboard: false }).addTo(map);
+    const pts = [...(me ? [me] : []), ...focus].map((p) => L.latLng(p.lat, p.lng));
+    if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [34, 34], maxZoom: 16 });
+    else map.setView(pts[0] ?? ISTANBUL_CENTER, pts.length ? 15 : 12);
+    return () => {
+      alive = false;
+      map.remove();
+    };
+  }, [me, cats, focus]);
   return (
-    <a className="feed-row" href={mine ? `#/cat/${cat.id}` : `#/map`}>
-      <span className={`feed-avatar ${!photo && cat.photoPath ? 'skeleton' : ''}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
-      <span className="grow">
-        <span className="feed-name">{cat.name}</span>
-        <span className="feed-sub">
-          {cat.firstDiscovererNickname ? t('home.feedBy', { who: cat.firstDiscovererNickname }) : t('home.feedSomeone')} · {cat.area}
-        </span>
+    <a className="map-hero" href="#/map" aria-label={t('home.openMap')}>
+      <div ref={el} className="map-hero-map" aria-hidden="true" />
+      <span className="map-hero-badge">
+        <span className="pulse" aria-hidden="true" />
+        {t('home.catsOnMap', { n: cats.length })}
       </span>
-      <span className="feed-when">{ago(cat.createdAt)}</span>
+      <span className="map-hero-open">
+        <PinIcon size={18} /> {t('home.openMap')}
+      </span>
     </a>
+  );
+}
+
+const LIGHT_KEYS = { morning: 'spots.morning', afternoon: 'spots.afternoon', sunset: 'spots.sunset' } as const;
+
+function SpotCard({ spot, meters }: { spot: PhotoSpot; meters?: number }) {
+  const t = useT();
+  const lang = useLangKey();
+  const L2 = lang === 'tr' ? 'tr' : 'en';
+  const hood = hoodById(spot.hood);
+  return (
+    <article className="spot-card" style={{ ['--hue' as string]: spot.hue }}>
+      <div className="spot-photo">
+        <span className="spot-light">{t(LIGHT_KEYS[spot.light])}</span>
+        <CameraIcon size={30} />
+      </div>
+      <div className="spot-body">
+        <h3>{spot.name[L2]}</h3>
+        <p className="spot-meta">
+          {hood ? hood.name : ''}
+          {meters !== undefined ? ` · ${fmtAway(meters, lang)}` : ''}
+        </p>
+        <p className="spot-frame">{spot.frame[L2]}</p>
+        <a
+          className="linkbtn"
+          href={`https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lng}#map=18/${spot.lat}/${spot.lng}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t('spots.open')}
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function StoryCard() {
+  const t = useT();
+  const lang = useLangKey();
+  const L2 = lang === 'tr' ? 'tr' : 'en';
+  return (
+    <a className="story-card" href="#/explore/story">
+      <div className="story-art">
+        <Bosphorus label={t('home.coverLabel')} />
+      </div>
+      <div className="story-text">
+        <span className="kicker">{t('story.kicker')}</span>
+        <h3>{STORY_TITLE[L2]}</h3>
+        <p>{STORY_LEAD[L2]}</p>
+        <span className="linkbtn">{t('story.read')} <ChevronIcon size={16} /></span>
+      </div>
+    </a>
+  );
+}
+
+function StoryPage() {
+  const t = useT();
+  const lang = useLangKey();
+  const L2 = lang === 'tr' ? 'tr' : 'en';
+  return (
+    <div className="page page-story">
+      <BackBar />
+      <section className="story-hero">
+        <Bosphorus label={t('home.coverLabel')} />
+      </section>
+      <article className="story">
+        <span className="kicker">{t('story.kicker')}</span>
+        <h1 className="display">{STORY_TITLE[L2]}</h1>
+        <p className="story-lead">{STORY_LEAD[L2]}</p>
+        {STORY.map((part) => (
+          <section key={part.title.en}>
+            <h2>{part.title[L2]}</h2>
+            <p>{part.body[L2]}</p>
+          </section>
+        ))}
+        <p className="tiny muted">{STORY_SOURCES[L2]}</p>
+        <a className="btn primary block" href="#/catch">{t('story.cta')}</a>
+      </article>
+    </div>
   );
 }
 
@@ -193,22 +306,12 @@ function ExploreHome() {
   const today = HOODS[dayIndex(HOODS.length)];
   const hoods = HOODS.filter((h) => side === 'all' || h.side === side);
   const routes = near ? near.map((n) => n.route) : ROUTES.filter((r) => side === 'all' || hoodById(r.hood)?.side === side);
-  const byId = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats]);
-  const recent = useMemo(() => {
-    const seen = new Set<string>();
-    const out: { cat: Cat; at: string }[] = [];
-    for (const s of [...sightings].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
-      const c = byId.get(s.catId);
-      if (!c || seen.has(c.id)) continue;
-      seen.add(c.id);
-      out.push({ cat: c, at: s.createdAt });
-      if (out.length >= 10) break;
-    }
-    return out;
-  }, [sightings, byId]);
   const mineIds = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
-  const feed = useMemo(() => [...cats].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5), [cats]);
-  const stamps = useMemo(() => passport(cats, sightings).filter((x) => x.cats > 0).length, [cats, sightings]);
+  const nearCats = useMemo(() => {
+    if (me) return cats.map((cat) => ({ cat, meters: Math.round(distanceMeters(me, cat)) })).sort((a, b) => a.meters - b.meters);
+    return [...cats].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((cat) => ({ cat, meters: undefined as number | undefined }));
+  }, [cats, me]);
+  const spots = useMemo(() => spotsNear(me, distanceMeters), [me]);
   const done = tasks.filter((x) => x.done).length;
   const next = tasks.find((x) => !x.done);
   const name = session.username ? `@${session.username}` : session.nickname;
@@ -217,26 +320,52 @@ function ExploreHome() {
   return (
     <div className="page page-home">
       <Header />
-      <section className="home-hero">
-        <Bosphorus label={lang === 'tr' ? 'Boğaz’da gün batımı: Galata Kulesi, Sultanahmet, Ayasofya, Topkapı Sarayı ve Kız Kulesi' : 'Sunset on the Bosphorus: Galata Tower, the Blue Mosque, Hagia Sophia, Topkapı Palace and the Maiden’s Tower'} />
-        <div className="home-hero-text">
-          <span className="kicker kicker-light">{t('explore.kicker')}</span>
-          <h1 className="display">{t(greetingKey(hour))}{name ? `, ${name}` : ''}</h1>
-          <p>{t('home.sub')}</p>
-        </div>
-      </section>
-      <div className="glass-stats" role="list">
-        <a role="listitem" href="#/collection"><strong>{mineIds.size}</strong><span>{t('home.statCats')}</span></a>
-        <a role="listitem" href="#/tasks"><strong>{streak}</strong><span>{t('home.statStreak')}</span></a>
-        <a role="listitem" href="#/tasks"><strong>{stamps}<small>/9</small></strong><span>{t('home.statStamps')}</span></a>
+      <div className="home-greet">
+        <h1 className="display">{t(greetingKey(hour))}{name ? `, ${name}` : ''}</h1>
+        <p>{me ? t('home.subNear') : t('home.sub')}</p>
       </div>
+      <MapHero me={me} cats={cats} focus={nearCats.slice(0, 4).map((n) => n.cat)} />
+
+      <section className="section section-tight">
+        <div className="section-head">
+          <h2>{me ? t('home.nearCats') : t('home.newCats')}</h2>
+          {!me && (
+            <button className="linkbtn" onClick={ask} disabled={busy}>
+              {busy ? <span className="spinner" aria-hidden="true" /> : <PinIcon size={16} />} {t('home.useLocation')}
+            </button>
+          )}
+        </div>
+        {err && <p className="hint bad" role="alert">{t(`loc.${err as 'denied'}`)}</p>}
+        {nearCats.length ? (
+          <div className="hscroll">
+            {nearCats.slice(0, 10).map(({ cat, meters }) => (
+              <CatThumb key={cat.id} cat={cat} when={meters !== undefined ? fmtAway(meters, lang) : ago(cat.createdAt)} href={mineIds.has(cat.id) ? undefined : '#/map'} />
+            ))}
+          </div>
+        ) : (
+          <a className="empty-cta" href="#/catch">
+            <CatSilhouette size={54} />
+            <span>{t('home.recentEmpty')}</span>
+          </a>
+        )}
+      </section>
 
       <nav className="quick" aria-label="Keddy">
         <a href="#/catch" className="quick-catch"><span><CameraIcon size={22} /></span>{t('home.qCatch')}</a>
-        <a href="#/map"><span><PinIcon size={22} /></span>{t('home.qMap')}</a>
+        <button type="button" onClick={() => document.getElementById('spots')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><CameraIcon size={22} /></span>{t('home.qSpots')}</button>
         <button type="button" onClick={() => document.getElementById('routes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><RouteIcon size={22} /></span>{t('home.qRoutes')}</button>
         <a href="#/help"><span><HeartPlusIcon size={22} /></span>{t('home.qHelp')}</a>
       </nav>
+
+      <section className="section" id="spots">
+        <div className="section-head">
+          <h2>{t('spots.title')}</h2>
+        </div>
+        <p className="section-sub">{t('spots.sub')}</p>
+        <div className="hscroll">
+          {spots.map(({ spot, meters }) => <SpotCard key={spot.id} spot={spot} meters={meters} />)}
+        </div>
+      </section>
 
       <a className="quest-card" href="#/tasks">
         <div className="quest-ring" style={{ ['--p' as string]: `${(done / Math.max(1, tasks.length)) * 100}%` }}>
@@ -250,20 +379,7 @@ function ExploreHome() {
       </a>
 
       <section className="section">
-        <div className="section-head">
-          <h2>{t('home.recentTitle')}</h2>
-          {recent.length > 0 && <a className="linkbtn" href="#/collection">{t('home.seeAll')}</a>}
-        </div>
-        {recent.length ? (
-          <div className="hscroll">
-            {recent.map(({ cat, at }) => <CatThumb key={cat.id} cat={cat} when={ago(at)} />)}
-          </div>
-        ) : (
-          <a className="empty-cta" href="#/catch">
-            <CatSilhouette size={54} />
-            <span>{t('home.recentEmpty')}</span>
-          </a>
-        )}
+        <StoryCard />
       </section>
 
       <section className="section" id="routes">
@@ -287,15 +403,6 @@ function ExploreHome() {
       <section className="section">
         <div className="section-head"><h2>{t('explore.day')}</h2></div>
         <HoodCard hood={today} cats={catsIn(today.id)} />
-      </section>
-
-      <section className="section">
-        <div className="section-head"><h2>{t('home.feedTitle')}</h2></div>
-        {feed.length ? (
-          <div className="feed">{feed.map((c) => <FeedRow key={c.id} cat={c} mine={mineIds.has(c.id)} />)}</div>
-        ) : (
-          <p className="muted small">{t('home.feedEmpty')}</p>
-        )}
       </section>
 
       <section className="section">
@@ -356,7 +463,7 @@ function HoodPage({ id }: { id: string }) {
     <div className="page page-detail">
       <BackBar />
       <section className="detail-hero">
-        <Scene variant="dusk" tint={hood.hue} seed={HOODS.indexOf(hood) + 1} />
+        <Scene variant="dusk" tint={hood.hue} seed={HOODS.indexOf(hood) + 1} tower={GALATA_SIDE.has(hood.id)} />
         <div className="detail-hero-text">
           <span className="kicker kicker-light">{hood.side === 'asia' ? t('explore.asia') : t('explore.europe')}</span>
           <h1 className="display">{hood.name}</h1>

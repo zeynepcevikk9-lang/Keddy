@@ -78,7 +78,7 @@ const COBALT = '#7A2E3A'; // İznik kobaltı
 const MIST = '#EDECE0';
 const PAPER = '#F7F3EA';
 const MUTED = '#7A7068';
-const SERIF = '"Cormorant Garamond", Georgia, serif';
+const SERIF = '"Fredoka", "DM Sans", system-ui, sans-serif';
 const SANS = '"DM Sans", system-ui, sans-serif';
 
 /** Tuvale yazmadan önce sayfanın yazı tiplerinin yüklenmesini bekle (yoksa yedek yazı tipiyle çizilir). */
@@ -373,7 +373,7 @@ export async function renderPostcard(opts: {
   // yazılar
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.font = '600 76px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '600 76px "Fredoka", "DM Sans", system-ui, sans-serif';
   const gl = wrapLines(ctx, opts.greeting, W - rx - 90);
   gl.slice(0, 2).forEach((l, i) => ctx.fillText(l, rx, 400 + i * 80));
   let y = 400 + Math.min(gl.length, 2) * 80 + 20;

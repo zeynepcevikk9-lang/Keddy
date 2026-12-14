@@ -10,7 +10,7 @@ const COBALT = '#7A2E3A'; // İznik kobaltı
 const LINE = '#E7DFD0';
 const MIST = '#EDECE0';
 const SANS = "'DM Sans', system-ui, sans-serif";
-const SERIF = "'Cormorant Garamond', Georgia, serif";
+const SERIF = "'Fredoka', 'DM Sans', system-ui, sans-serif";
 
 export type WrappedCardData = {
   kicker: string; // "Keddy özeti"
@@ -83,7 +83,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, font: (px: number) => 
 
 export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   try {
-    await Promise.all([document.fonts.load(`600 64px 'DM Sans'`), document.fonts.load(`600 64px 'Cormorant Garamond'`)]);
+    await Promise.all([document.fonts.load(`600 64px 'DM Sans'`), document.fonts.load(`600 64px 'Fredoka'`)]);
   } catch {
     // Yazı tipleri yüklenemezse sistem yazı tipiyle devam edilir.
   }
