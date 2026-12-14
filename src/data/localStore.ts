@@ -1,6 +1,7 @@
 // Sunucu ayarlanmadığında kullanılan yerel deneme deposu.
 // Veriler yalnızca bu cihazda (localStorage + IndexedDB) saklanır; ortak kedi kimliği bu modda yoktur.
 import { get as idbGet, set as idbSet } from 'idb-keyval';
+import { LIMITS, overLimit } from '../lib/comments';
 import { snapToCell } from '../lib/geo';
 import type { Cat, Comment, Session, Sighting, StatusTag, Store } from './types';
 
@@ -9,7 +10,13 @@ const K = {
   cats: 'catstanbul.local.cats',
   sightings: 'catstanbul.local.sightings',
   nicknames: 'catstanbul.local.nicknames',
+  comments: 'catstanbul.local.comments',
+  commentLikes: 'catstanbul.local.commentLikes',
 };
+
+type LocalComment = Omit<Comment, 'likeCount' | 'likedByMe'>;
+type LocalLike = { commentId: string; at: number };
+const MIN = 60_000;
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -109,21 +116,77 @@ export class LocalStore implements Store {
   async setCatNickname(catId: string, nickname: string) {
     write(K.nicknames, { ...(await this.myNicknames()), [catId]: nickname.trim() });
   }
+  // Deneme modunda yorumlar yalnızca bu cihazda durur (kimse görmez); yine de yalnızca gördüğün kediye yazılır.
   canComment() {
-    return false;
+    return true;
   }
-  async listComments(): Promise<Comment[]> {
-    return [];
+  private comments() {
+    return read<LocalComment[]>(K.comments, []);
   }
-  async addComment(_catId: string, _body: string, _tags: StatusTag[], _photo?: Blob | null): Promise<void> {
-    throw new Error('Yorumlar yerel modda kapalı / Comments are off in local mode');
+  private likes() {
+    return read<LocalLike[]>(K.commentLikes, []);
   }
-  async deleteComment(): Promise<void> {}
+  async listComments(catId: string): Promise<Comment[]> {
+    const liked = new Set(this.likes().map((l) => l.commentId));
+    return this.comments()
+      .filter((c) => c.catId === catId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((c) => ({ ...c, likedByMe: liked.has(c.id), likeCount: liked.has(c.id) ? 1 : 0 }));
+  }
+  async addComment(catId: string, body: string, tags: StatusTag[], photo?: Blob | null, parentId?: string | null): Promise<void> {
+    const all = this.comments();
+    const text = body.trim().slice(0, LIMITS.bodyMax);
+    if (!text && tags.length === 0 && !photo) throw new Error('empty');
+    if (!read<Sighting[]>(K.sightings, []).some((s) => s.catId === catId)) throw new Error('not_seen');
+    const mine = all.filter((c) => c.userId === this.session.userId).map((c) => new Date(c.createdAt).getTime());
+    if (overLimit(mine, Date.now(), [[10 * MIN, LIMITS.commentsPer10Min], [24 * 60 * MIN, LIMITS.commentsPerDay]])) throw new Error('rate_limited');
+    if (parentId) {
+      const parent = all.find((c) => c.id === parentId);
+      if (!parent || parent.catId !== catId) throw new Error('parent_not_found');
+      if (parent.parentId) throw new Error('reply_depth');
+    }
+    let photoPath: string | null = null;
+    if (photo) {
+      photoPath = `local/cphoto/${uid()}.${photo.type === 'image/webp' ? 'webp' : 'jpg'}`;
+      await idbSet(photoPath, photo);
+    }
+    const c: LocalComment = {
+      id: uid(),
+      catId,
+      userId: this.session.userId,
+      authorNickname: this.session.nickname,
+      body: text,
+      tags,
+      createdAt: new Date().toISOString(),
+      photoPath,
+      parentId: parentId ?? null,
+    };
+    write(K.comments, [...all, c]);
+  }
+  async deleteComment(comment: Comment): Promise<void> {
+    if (comment.userId !== this.session.userId) return;
+    const all = this.comments();
+    const gone = new Set(all.filter((c) => c.id === comment.id || c.parentId === comment.id).map((c) => c.id));
+    write(K.comments, all.filter((c) => !gone.has(c.id)));
+    write(K.commentLikes, this.likes().filter((l) => !gone.has(l.commentId)));
+  }
+  async setCommentLike(commentId: string, liked: boolean): Promise<void> {
+    const likes = this.likes();
+    const has = likes.some((l) => l.commentId === commentId);
+    if (liked === has) return; // tek beğeni
+    if (!liked) return write(K.commentLikes, likes.filter((l) => l.commentId !== commentId));
+    if (!this.comments().some((c) => c.id === commentId)) throw new Error('not_found');
+    if (overLimit(likes.map((l) => l.at), Date.now(), [[10 * MIN, LIMITS.likesPer10Min]])) throw new Error('rate_limited');
+    write(K.commentLikes, [...likes, { commentId, at: Date.now() }]);
+  }
+  async commentSocialEnabled() {
+    return true;
+  }
   async commentPhotosEnabled() {
-    return false;
+    return true;
   }
-  async commentPhotoUrl() {
-    return '';
+  async commentPhotoUrl(path: string) {
+    return this.photoUrl(path);
   }
   async photoUrl(path: string) {
     const hit = this.urlCache.get(path);

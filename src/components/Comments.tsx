@@ -1,23 +1,65 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../AppContext';
 import { store } from '../data/store';
 import { type Comment, STATUS_TAGS, type StatusTag } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
 import { ACCEPTED_TYPES, CommentPhotoError, prepareCommentPhoto } from '../lib/commentPhoto';
+import {
+  LIMITS,
+  applyLike,
+  avatarIndex,
+  buildThreads,
+  type CommentSort,
+  initialOf,
+  relativeTime,
+  replyPrefix,
+  splitMentions,
+  visibleCount,
+} from '../lib/comments';
 import { CameraIcon } from './Icons';
 import './comments.css';
+
+type T = ReturnType<typeof useT>;
 
 function useRelativeTime() {
   const t = useT();
   const { lang } = useContext(LangContext);
   return (iso: string) => {
-    const diff = (Date.now() - new Date(iso).getTime()) / 60_000;
-    if (diff < 1) return t('comments.justNow');
-    if (diff < 60) return t('comments.minAgo', { n: Math.floor(diff) });
-    if (diff < 24 * 60) return t('comments.hourAgo', { n: Math.floor(diff / 60) });
-    return new Date(iso).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', year: diff > 300 * 24 * 60 ? 'numeric' : undefined });
+    const r = relativeTime(iso);
+    if (r.unit === 'date') return r.date.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    if (r.unit === 'now') return t('ig.now');
+    return t(`ig.${r.unit}` as TKey, { n: r.n });
   };
+}
+
+const errText = (t: T, e: unknown) => {
+  const msg = (e as Error).message;
+  return msg === 'rate_limited' ? t('ig.rateLimited') : t('common.error', { msg });
+};
+
+export function HeartIcon({ filled, size = 16 }: { filled: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
+      <path d="M12 20.5s-7.6-4.6-9.3-9.4C1.4 7.4 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.9C13.2 5.1 14.8 4 16.8 4c3.4 0 5.8 3.4 4.5 7.1-1.7 4.8-9.3 9.4-9.3 9.4z" />
+    </svg>
+  );
+}
+
+function Avatar({ id, name, size = 32 }: { id: string; name: string | null; size?: number }) {
+  return (
+    <span className={`ig-avatar av-${avatarIndex(id)}`} style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">
+      {initialOf(name)}
+    </span>
+  );
+}
+
+function Body({ text }: { text: string }) {
+  return (
+    <>
+      {splitMentions(text).map((p, i) => (p.mention ? <span key={i} className="ig-mention">{p.text}</span> : <span key={i}>{p.text}</span>))}
+    </>
+  );
 }
 
 function Lightbox({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
@@ -72,80 +114,176 @@ function CommentPhoto({ path, who }: { path: string; who: string }) {
   );
 }
 
-function CommentItem({ c, mine, onDelete }: { c: Comment; mine: boolean; onDelete: () => Promise<void> }) {
+type RowProps = {
+  c: Comment;
+  mine: boolean;
+  reply: boolean;
+  social: boolean;
+  canWrite: boolean;
+  onLike: (c: Comment, liked: boolean) => void;
+  onReply: (c: Comment) => void;
+  onDelete: (c: Comment) => Promise<void>;
+  hasReplies: boolean;
+};
+
+function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelete, hasReplies }: RowProps) {
   const t = useT();
   const rel = useRelativeTime();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  const who = mine ? t('comments.you') : c.authorNickname ?? '—';
+  const [pop, setPop] = useState(0);
+  const lastTap = useRef(0);
+  const who = c.authorNickname ?? (mine ? t('comments.you') : t('ig.someone'));
+  const canLike = social && canWrite;
+
+  // Instagram gibi: yoruma iki kez dokununca beğenir (geri almaz).
+  const onTap = (e: React.MouseEvent) => {
+    if (!canLike || (e.target as HTMLElement).closest('button, a, input, textarea')) return;
+    const now = Date.now();
+    if (now - lastTap.current < 320) {
+      lastTap.current = 0;
+      setPop((n) => n + 1);
+      if (!c.likedByMe) onLike(c, true);
+    } else lastTap.current = now;
+  };
+
   return (
-    <li>
-      <div className="comment-head">
-        <strong>{who}</strong>
-        <time className="muted small" dateTime={c.createdAt} title={new Date(c.createdAt).toLocaleString()}>
-          {rel(c.createdAt)}
-        </time>
-      </div>
-      {c.tags.length > 0 && (
-        <div className="tagrow">
-          {c.tags.map((tag) => (
-            <span key={tag} className="chip chip-static">{t(`tag.${tag}` as TKey)}</span>
-          ))}
-        </div>
-      )}
-      {c.body && <p>{c.body}</p>}
-      {c.photoPath && <CommentPhoto path={c.photoPath} who={who} />}
-      {mine && (
-        <div className="comment-actions">
-          {confirm ? (
-            <>
-              <span className="small">{t('comments.deleteConfirm')}</span>
-              <button
-                className="linklike danger"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  await onDelete().finally(() => setBusy(false));
-                }}
-              >
-                {t('comments.deleteYes')}
-              </button>
-              <button className="linklike" onClick={() => setConfirm(false)}>{t('comments.cancel')}</button>
-            </>
-          ) : (
-            <button className="linklike muted-link" onClick={() => setConfirm(true)}>{t('comments.delete')}</button>
+    <div
+      className={`ig-row${reply ? ' ig-reply' : ''}`}
+      onClick={onTap}
+      // Çift tıklama beğenir; kelime seçmesin.
+      onMouseDown={(e) => canLike && e.detail > 1 && e.preventDefault()}
+      data-testid="comment"
+    >
+      <Avatar id={c.userId} name={who} size={reply ? 26 : 34} />
+      <div className="ig-main">
+        <p className="ig-text">
+          <strong className="ig-author">{who}</strong> <Body text={c.body} />
+        </p>
+        {c.tags.length > 0 && (
+          <div className="ig-tags">
+            {c.tags.map((tag) => (
+              <span key={tag} className="ig-tag">{t(`tag.${tag}` as TKey)}</span>
+            ))}
+          </div>
+        )}
+        {c.photoPath && <CommentPhoto path={c.photoPath} who={who} />}
+        <div className="ig-meta">
+          <time dateTime={c.createdAt} title={new Date(c.createdAt).toLocaleString()}>{rel(c.createdAt)}</time>
+          {social && c.likeCount > 0 && <span className="ig-likes">{c.likeCount === 1 ? t('ig.likes1') : t('ig.likes', { n: c.likeCount })}</span>}
+          {social && canWrite && (
+            <button type="button" className="ig-link" onClick={() => onReply(c)}>{t('ig.reply')}</button>
           )}
+          {mine &&
+            (confirm ? (
+              <span className="ig-confirm">
+                <span>{hasReplies ? t('ig.deleteThread') : t('comments.deleteConfirm')}</span>
+                <button
+                  type="button"
+                  className="ig-link danger"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    await onDelete(c).finally(() => setBusy(false));
+                  }}
+                >
+                  {t('comments.deleteYes')}
+                </button>
+                <button type="button" className="ig-link" onClick={() => setConfirm(false)}>{t('comments.cancel')}</button>
+              </span>
+            ) : (
+              <button type="button" className="ig-link" onClick={() => setConfirm(true)}>{t('comments.delete')}</button>
+            ))}
         </div>
+      </div>
+      {social && (
+        <button
+          type="button"
+          className={`ig-heart${c.likedByMe ? ' on' : ''}`}
+          aria-pressed={c.likedByMe}
+          aria-label={c.likedByMe ? t('ig.unlike') : t('ig.like', { who })}
+          title={canLike ? t('ig.doubleTap') : undefined}
+          disabled={!canLike}
+          onClick={() => onLike(c, !c.likedByMe)}
+        >
+          <HeartIcon filled={c.likedByMe} size={reply ? 13 : 15} />
+        </button>
       )}
-    </li>
+      {pop > 0 && (
+        <span key={pop} className="ig-pop" aria-hidden="true" onAnimationEnd={() => setPop(0)}>
+          <HeartIcon filled size={56} />
+        </span>
+      )}
+    </div>
   );
 }
 
-/** Kedi kartındaki yorumlar: durum etiketleri, kısa metin ve isteğe bağlı fotoğraf. */
+function Skeleton() {
+  const t = useT();
+  return (
+    <ul className="ig-list" aria-busy="true" aria-label={t('ig.loading')}>
+      {[72, 54, 86].map((w) => (
+        <li key={w} className="ig-row ig-skel">
+          <span className="ig-avatar shimmer" style={{ width: 34, height: 34 }} />
+          <div className="ig-main">
+            <span className="skel-line shimmer" style={{ width: `${w}%` }} />
+            <span className="skel-line shimmer" style={{ width: '30%' }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Kedi kartındaki yorumlar (Instagram tarzı): avatar, @ad + metin, kalp, yanıtlar, altta sabit yazma çubuğu. */
 export function Comments({ catId }: { catId: string }) {
   const t = useT();
   const { session } = useApp();
-  const [items, setItems] = useState<Comment[]>([]);
+  const [items, setItems] = useState<Comment[] | null>(null);
+  const [sort, setSort] = useState<CommentSort>('newest');
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const [replyTo, setReplyTo] = useState<{ parentId: string; who: string } | null>(null);
   const [body, setBody] = useState('');
   const [tags, setTags] = useState<StatusTag[]>([]);
+  const [showTags, setShowTags] = useState(false);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState('');
   const [photoState, setPhotoState] = useState<'idle' | 'preparing'>('idle');
   const [photosOn, setPhotosOn] = useState(false);
+  const [social, setSocial] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const can = store.canComment();
+  const me = session.nickname ?? t('comments.you');
+
+  const reload = useCallback(() => store.listComments(catId).then(setItems), [catId]);
 
   useEffect(() => {
-    if (store.mode !== 'supabase') return;
-    store.listComments(catId).then(setItems).catch((e: Error) => setErr(e.message));
+    setItems(null);
+    reload().catch((e: Error) => {
+      setItems([]);
+      setErr(e.message);
+    });
     store.commentPhotosEnabled().then(setPhotosOn);
-  }, [catId]);
+    store.commentSocialEnabled().then(setSocial);
+  }, [reload]);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
   }, [preview]);
+
+  // Yazdıkça büyüyen tek satırlık giriş (en çok 5 satır).
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [body, replyTo, preview]);
+
+  const threads = useMemo(() => buildThreads(items ?? [], sort), [items, sort]);
+  const total = visibleCount(threads);
 
   const clearPhoto = () => {
     setPhoto(null);
@@ -168,6 +306,22 @@ export function Comments({ catId }: { catId: string }) {
     setPhotoState('idle');
   };
 
+  const startReply = (c: Comment) => {
+    const parentId = c.parentId ?? c.id;
+    const who = c.authorNickname ?? t('ig.someone');
+    setReplyTo({ parentId, who });
+    const prefix = c.userId === session.userId ? '' : replyPrefix(c.authorNickname);
+    setBody((cur) => (cur.trim() && !cur.startsWith('@') ? cur : prefix));
+    setOpen((cur) => new Set(cur).add(parentId));
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(el.value.length, el.value.length);
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  };
+
   const toggle = (tag: StatusTag) => setTags((cur) => (cur.includes(tag) ? cur.filter((x) => x !== tag) : [...cur, tag]));
   const empty = !body.trim() && tags.length === 0 && !photo;
   const submit = async (e: React.FormEvent) => {
@@ -176,115 +330,215 @@ export function Comments({ catId }: { catId: string }) {
     setBusy(true);
     setErr('');
     try {
-      await store.addComment(catId, body, tags, photo);
+      await store.addComment(catId, body, tags, photo, replyTo?.parentId ?? null);
       setBody('');
       setTags([]);
+      setShowTags(false);
       clearPhoto();
-      setItems(await store.listComments(catId));
+      setReplyTo(null);
+      await reload();
     } catch (e2) {
-      setErr(t('common.error', { msg: (e2 as Error).message }));
+      setErr(errText(t, e2));
     }
     setBusy(false);
+  };
+
+  const like = async (c: Comment, liked: boolean) => {
+    setItems((cur) => cur && applyLike(cur, c.id, liked));
+    try {
+      await store.setCommentLike(c.id, liked);
+    } catch (e) {
+      setItems((cur) => cur && applyLike(cur, c.id, !liked));
+      setErr(errText(t, e));
+    }
   };
 
   const remove = async (c: Comment) => {
     try {
       await store.deleteComment(c);
-      setItems((cur) => cur.filter((x) => x.id !== c.id));
+      setItems((cur) => cur && cur.filter((x) => x.id !== c.id && x.parentId !== c.id));
+      if (replyTo?.parentId === c.id) setReplyTo(null);
     } catch (e) {
-      setErr(t('common.error', { msg: (e as Error).message }));
+      setErr(errText(t, e));
     }
   };
 
+  const row = (c: Comment, reply: boolean, hasReplies = false) => (
+    <CommentRow
+      c={c}
+      mine={c.userId === session.userId}
+      reply={reply}
+      social={social}
+      canWrite={can}
+      onLike={like}
+      onReply={startReply}
+      onDelete={remove}
+      hasReplies={hasReplies}
+    />
+  );
+
   return (
-    <section className="panel comments-panel" aria-labelledby="comments-title">
+    <section className="panel comments-panel ig" aria-labelledby="comments-title">
       <div className="comments-title-row">
-        <h2 id="comments-title">{t('comments.title')}</h2>
-        {items.length > 0 && <span className="muted small">{t('comments.count', { n: items.length })}</span>}
+        <h2 id="comments-title">
+          {t('comments.title')} {total > 0 && <span className="ig-count">{total}</span>}
+        </h2>
+        {social && threads.length > 1 && (
+          <div className="ig-sort" role="group" aria-label={t('ig.sortLabel')}>
+            {(['newest', 'top'] as const).map((s) => (
+              <button key={s} type="button" aria-pressed={sort === s} className={sort === s ? 'on' : ''} onClick={() => setSort(s)}>
+                {s === 'newest' ? t('ig.sortNewest') : t('ig.sortTop')}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      <p className="muted small">{t('comments.onlySeen')}</p>
-      {store.mode === 'local' ? (
-        <p className="muted">{t('comments.needBackend')}</p>
+      <p className="muted tiny">{store.mode === 'local' ? t('ig.localNote') : t('comments.onlySeen')}</p>
+
+      {items === null ? (
+        <Skeleton />
+      ) : threads.length === 0 ? (
+        <div className="ig-empty">
+          <span className="ig-empty-art" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+              <path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z" />
+            </svg>
+          </span>
+          <strong>{t('ig.emptyTitle')}</strong>
+          <span className="muted small">{t('ig.emptyBody')}</span>
+        </div>
       ) : (
-        <>
-          {can ? (
-            <form onSubmit={submit} className="comment-form">
-              <div className="tagrow">
-                {STATUS_TAGS.map((tag) => (
-                  <button
-                    type="button"
-                    key={tag}
-                    className={`chip ${tags.includes(tag) ? 'chip-amber' : ''}`}
-                    aria-pressed={tags.includes(tag)}
-                    onClick={() => toggle(tag)}
-                  >
-                    {t(`tag.${tag}` as TKey)}
-                  </button>
-                ))}
-              </div>
-              <div className="textarea-wrap">
-                <textarea
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  maxLength={280}
-                  rows={2}
-                  placeholder={t('comments.placeholder')}
-                  aria-label={t('comments.placeholder')}
-                />
-                {body.length > 200 && <span className="char-count muted tiny" aria-live="polite">{t('comments.chars', { n: body.length })}</span>}
-              </div>
-              {preview && (
-                <div className="photo-preview">
-                  <img src={preview} alt={t('cphoto.preview')} />
-                  <button type="button" className="iconbtn photo-remove" onClick={clearPhoto} aria-label={t('cphoto.remove')}>
-                    ×
-                  </button>
-                </div>
-              )}
-              {photosOn && !preview && <p className="muted tiny">{t('cphoto.rules')}</p>}
-              <div className="comment-form-actions">
-                {photosOn && !preview && (
-                  <>
-                    <input
-                      ref={fileRef}
-                      type="file"
-                      accept={ACCEPTED_TYPES.join(',')}
-                      hidden
-                      onChange={(e) => onFile(e.target.files?.[0])}
-                    />
+        <ul className="ig-list">
+          {threads.map(({ comment: c, replies }) => {
+            const isOpen = open.has(c.id);
+            return (
+              <li key={c.id} className="ig-thread">
+                {row(c, false, replies.length > 0)}
+                {replies.length > 0 && (
+                  <div className="ig-replies">
                     <button
                       type="button"
-                      className="btn btn-ghost btn-small"
-                      onClick={() => fileRef.current?.click()}
-                      disabled={photoState === 'preparing' || busy}
-                      title={t('cphoto.hint')}
+                      className="ig-toggle"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpen((cur) => {
+                        const next = new Set(cur);
+                        if (isOpen) next.delete(c.id);
+                        else next.add(c.id);
+                        return next;
+                      })}
                     >
-                      <CameraIcon size={18} /> {photoState === 'preparing' ? t('cphoto.preparing') : t('cphoto.add')}
+                      <span className="ig-dash" aria-hidden="true" />
+                      {isOpen ? t('ig.hideReplies') : t('ig.viewReplies', { n: replies.length })}
                     </button>
-                  </>
+                    {isOpen && (
+                      <ul className="ig-list">
+                        {replies.map((r) => (
+                          <li key={r.id}>{row(r, true)}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 )}
-                <button className="btn btn-primary btn-small" disabled={busy || empty || photoState === 'preparing'}>
-                  {busy ? t('cphoto.sending') : t('comments.send')}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <p className="muted">
-              <a href="#/profile">{t('comments.needAccount')}</a>
-            </p>
-          )}
-          {items.length === 0 ? (
-            <p className="muted small">{t('comments.empty')}</p>
-          ) : (
-            <ul className="comments">
-              {items.map((c) => (
-                <CommentItem key={c.id} c={c} mine={c.userId === session.userId} onDelete={() => remove(c)} />
-              ))}
-            </ul>
-          )}
-        </>
+              </li>
+            );
+          })}
+        </ul>
       )}
-      {err && <p className="error" role="alert">{err}</p>}
+
+      {err && <p className="error small" role="alert">{err}</p>}
+
+      {can ? (
+        <form onSubmit={submit} className="ig-composer">
+          {replyTo && (
+            <div className="ig-replying">
+              <span>{t('ig.replyingTo', { who: replyTo.who })}</span>
+              <button type="button" className="ig-x" aria-label={t('ig.cancelReply')} onClick={() => { setReplyTo(null); setBody(''); }}>
+                ×
+              </button>
+            </div>
+          )}
+          {showTags && (
+            <div className="ig-tagpick">
+              {STATUS_TAGS.map((tag) => (
+                <button
+                  type="button"
+                  key={tag}
+                  className={`chip${tags.includes(tag) ? ' chip-amber' : ''}`}
+                  aria-pressed={tags.includes(tag)}
+                  onClick={() => toggle(tag)}
+                >
+                  {t(`tag.${tag}` as TKey)}
+                </button>
+              ))}
+            </div>
+          )}
+          {preview && (
+            <div className="photo-preview">
+              <img src={preview} alt={t('cphoto.preview')} />
+              <button type="button" className="iconbtn photo-remove" onClick={clearPhoto} aria-label={t('cphoto.remove')}>
+                ×
+              </button>
+            </div>
+          )}
+          {photosOn && preview && <p className="muted tiny">{t('cphoto.rules')}</p>}
+          <div className="ig-bar">
+            <Avatar id={session.userId} name={me} size={32} />
+            <div className="ig-input">
+              <textarea
+                ref={inputRef}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                maxLength={LIMITS.bodyMax}
+                rows={1}
+                placeholder={replyTo ? t('ig.addReply', { who: replyTo.who }) : t('ig.addComment')}
+                aria-label={replyTo ? t('ig.addReply', { who: replyTo.who }) : t('ig.addComment')}
+              />
+              <button
+                type="button"
+                className={`ig-tool${showTags || tags.length ? ' on' : ''}`}
+                aria-pressed={showTags}
+                aria-label={t('ig.tags')}
+                title={t('ig.tags')}
+                onClick={() => setShowTags((v) => !v)}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 12V4h8l10 10-8 8z" />
+                  <circle cx="7.5" cy="8.5" r="1.3" />
+                </svg>
+              </button>
+              {photosOn && !preview && (
+                <>
+                  <input ref={fileRef} type="file" accept={ACCEPTED_TYPES.join(',')} hidden onChange={(e) => onFile(e.target.files?.[0])} />
+                  <button
+                    type="button"
+                    className="ig-tool"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={photoState === 'preparing' || busy}
+                    aria-label={photoState === 'preparing' ? t('cphoto.preparing') : t('cphoto.add')}
+                    title={t('cphoto.hint')}
+                  >
+                    <CameraIcon size={18} />
+                  </button>
+                </>
+              )}
+            </div>
+            <button className="ig-send" disabled={busy || empty || photoState === 'preparing'} aria-busy={busy} title={busy ? t('cphoto.sending') : undefined}>
+              {t('ig.post')}
+            </button>
+          </div>
+          {body.length > 200 && <span className="ig-chars muted tiny" aria-live="polite">{t('comments.chars', { n: body.length })}</span>}
+        </form>
+      ) : (
+        <div className="ig-composer ig-guest">
+          <a href="#/profile">{t('comments.needAccount')}</a>
+        </div>
+      )}
     </section>
   );
 }

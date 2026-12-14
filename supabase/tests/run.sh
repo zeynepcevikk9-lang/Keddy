@@ -8,3 +8,5 @@ psql -v ON_ERROR_STOP=1 -q -d postgres -c "drop database if exists catstanbul_te
 psql -v ON_ERROR_STOP=1 -q -d catstanbul_test -f tests/00_supabase_stub.sql
 for f in migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -d catstanbul_test -f "$f"; done
 psql -q -d catstanbul_test -f tests/10_rls_behaviour.sql
+# Beğeni ve yanıtlar (0005): kendi kendini denetler, bir beklenti tutmazsa betik hata koduyla biter.
+psql -v ON_ERROR_STOP=1 -q -d catstanbul_test -f tests/20_comment_likes_replies.sql

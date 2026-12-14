@@ -33,6 +33,9 @@ export type Comment = {
   tags: StatusTag[];
   createdAt: string;
   photoPath: string | null; // gizli depodaki yorum fotoğrafı (0004_comment_photos.sql)
+  parentId: string | null; // yanıtsa ana yorumun kimliği (0005_comment_likes_replies.sql)
+  likeCount: number;
+  likedByMe: boolean;
 };
 
 export type Session = {
@@ -62,8 +65,14 @@ export interface Store {
 
   canComment(): boolean;
   listComments(catId: string): Promise<Comment[]>;
-  addComment(catId: string, body: string, tags: StatusTag[], photo?: Blob | null): Promise<void>;
+  /** parentId verilirse yanıt olarak eklenir (tek seviye). Sınır aşılırsa Error('rate_limited'). */
+  addComment(catId: string, body: string, tags: StatusTag[], photo?: Blob | null, parentId?: string | null): Promise<void>;
+  /** Herkes yalnızca kendi yorumunu siler; ana yorum silinince yanıtları da silinir. */
   deleteComment(comment: Comment): Promise<void>;
+  /** Kalp: bir kişi bir yorumu bir kez beğenir. */
+  setCommentLike(commentId: string, liked: boolean): Promise<void>;
+  /** Sunucuda beğeni ve yanıt desteği (migration 0005) var mı? */
+  commentSocialEnabled(): Promise<boolean>;
   /** Sunucuda fotoğraflı yorum desteği (migration 0003) var mı? */
   commentPhotosEnabled(): Promise<boolean>;
   /** Yorum fotoğrafı için kısa ömürlü imzalı bağlantı. */
