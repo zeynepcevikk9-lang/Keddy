@@ -39,6 +39,25 @@ jobs:
         with:
           path: dist
 
+  # Veritabanı kuralları (RLS, görme/yorum/birleştirme kuralları): migration'lar temiz bir Postgres'te denenir.
+  db-rules:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash supabase/tests/run.sh
+
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
