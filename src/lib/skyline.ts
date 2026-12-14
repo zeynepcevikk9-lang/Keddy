@@ -10,16 +10,16 @@
 export const SKYLINE_VIEWBOX = '0 0 640 140';
 export const SKYLINE_W = 640;
 export const SKYLINE_H = 140;
-const G = 118;
+export const G = 118;
 
 const n = (v: number) => Math.round(v * 10) / 10;
-const rect = (x0: number, y0: number, x1: number, y1: number) => `M${n(x0)} ${n(y1)}V${n(y0)}H${n(x1)}V${n(y1)}Z`;
-const tri = (x0: number, base: number, apex: number, x1: number) => `M${n(x0)} ${n(base)}L${n((x0 + x1) / 2)} ${n(apex)}L${n(x1)} ${n(base)}Z`;
+export const rect = (x0: number, y0: number, x1: number, y1: number) => `M${n(x0)} ${n(y1)}V${n(y0)}H${n(x1)}V${n(y1)}Z`;
+export const tri = (x0: number, base: number, apex: number, x1: number) => `M${n(x0)} ${n(base)}L${n((x0 + x1) / 2)} ${n(apex)}L${n(x1)} ${n(base)}Z`;
 /** Taban çizgisine oturan yarım elips kubbe. */
-const dome = (cx: number, base: number, rx: number, ry: number) => `M${n(cx - rx)} ${n(base)}A${n(rx)} ${n(ry)} 0 0 1 ${n(cx + rx)} ${n(base)}Z`;
+export const dome = (cx: number, base: number, rx: number, ry: number) => `M${n(cx - rx)} ${n(base)}A${n(rx)} ${n(ry)} 0 0 1 ${n(cx + rx)} ${n(base)}Z`;
 
 /** Kalem minare: gövde, iki şerefe, külah ve alem. */
-function minaret(x: number, top: number, base = G, w = 3.6) {
+export function minaret(x: number, top: number, base = G, w = 3.6) {
   const h = base - top;
   const capBase = top + Math.min(14, h * 0.2);
   const parts = [rect(x - w / 2, capBase, x + w / 2, base), tri(x - w / 2 - 0.4, capBase, top, x + w / 2 + 0.4), rect(x - 0.3, top - 3, x + 0.3, top)];
@@ -30,7 +30,7 @@ function minaret(x: number, top: number, base = G, w = 3.6) {
   return parts.join('');
 }
 
-function galata(x: number) {
+export function galata(x: number) {
   return [
     `M${x - 11} ${G}L${x - 9} 56H${x + 9}L${x + 11} ${G}Z`, // hafif daralan gövde
     rect(x - 13, 50, x + 13, 56), // seyir terası
@@ -40,7 +40,7 @@ function galata(x: number) {
   ].join('');
 }
 
-function hagiaSophia(x: number) {
+export function hagiaSophia(x: number) {
   return [
     rect(x - 46, 92, x + 46, G),
     rect(x - 56, 99, x - 46, G), // payandalar
@@ -57,7 +57,7 @@ function hagiaSophia(x: number) {
   ].join('');
 }
 
-function blueMosque(x: number) {
+export function blueMosque(x: number) {
   return [
     rect(x - 48, 98, x + 48, G),
     dome(x - 36, 98, 10, 7),
@@ -77,7 +77,7 @@ function blueMosque(x: number) {
 }
 
 /** Yamaç ve eski İstanbul evleri (kırma çatılı küçük kutular). */
-function houses(x0: number, x1: number, seed: number) {
+export function houses(x0: number, x1: number, seed: number) {
   const out: string[] = [];
   let x = x0;
   let s = seed;

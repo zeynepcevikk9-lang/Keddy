@@ -7,7 +7,7 @@ import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
 import { AuthGate, type GateView, NewPasswordScreen } from './components/AuthGate';
-import { Skyline } from './components/Art';
+import { Bosphorus } from './components/Bosphorus';
 import { MapScreen } from './screens/MapScreen';
 import { CatchScreen } from './screens/CatchScreen';
 import { CatScreen } from './screens/CatScreen';
@@ -17,6 +17,7 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { TasksScreen } from './screens/TasksScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { WrappedScreen } from './screens/WrappedScreen';
+import { ExploreScreen } from './screens/ExploreScreen';
 import { NotifyAgent } from './components/NotifyAgent';
 import { hideIntro } from './lib/intro';
 
@@ -116,6 +117,13 @@ export default function App() {
       case 'tasks':
         screen = <TasksScreen />;
         break;
+      case 'explore':
+      case '':
+        screen = <ExploreScreen route={route} />;
+        break;
+      case 'map':
+        screen = <MapScreen focus={route[1]} />;
+        break;
       case 'help':
         screen = <HelpScreen />;
         break;
@@ -129,7 +137,7 @@ export default function App() {
         screen = <WrappedScreen initial={route[1]} />;
         break;
       default:
-        screen = <MapScreen focus={route[0] === 'map' ? route[1] : undefined} />;
+        screen = <ExploreScreen route={['explore']} />;
     }
   }
 
@@ -159,7 +167,17 @@ export default function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang }}>
-      <Skyline />
+      <aside className="desk-aside" aria-hidden="false">
+        <div className="desk-scene"><Bosphorus /></div>
+        <h1>{translate(lang, 'desk.title')}</h1>
+        <p>{translate(lang, 'desk.body')}</p>
+        <div className="desk-links">
+          <a className="chip" href="#/explore">{translate(lang, 'nav.explore')}</a>
+          <a className="chip" href="#/map">{translate(lang, 'nav.map')}</a>
+          <a className="chip" href="#/collection">{translate(lang, 'nav.collection')}</a>
+        </div>
+        <p className="small muted">{translate(lang, 'desk.phone')}</p>
+      </aside>
       <div className="app-frame">
       {overlay}
       {toastText && !overlay && (
@@ -169,10 +187,10 @@ export default function App() {
       )}
       {overlay && session === null ? null : data ? (
         <AppCtx.Provider value={data}>
-          <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
-          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'map'} />}
+          <main className={`screen screen-${route[0] || 'explore'}`}>{screen}</main>
+          {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'explore'} />}
           {!overlay && <Welcome />}
-          <NotifyAgent route={route[0] || 'map'} />
+          <NotifyAgent route={route[0] || 'explore'} />
         </AppCtx.Provider>
       ) : (
         <div className="splash">

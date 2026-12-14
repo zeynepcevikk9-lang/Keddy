@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useApp, usePhoto } from '../AppContext';
-import { CatSilhouette, SkylineLine } from '../components/Art';
+import { CatSilhouette } from '../components/Art';
+import { PageHero } from '../components/Scene';
 import { SimitIcon } from '../components/Icons';
 import { Header, useXp } from '../components/Header';
 import type { Cat, Sighting } from '../data/types';
@@ -28,8 +29,8 @@ function Tile({ cat, sightings, nickname }: { cat: Cat; sightings: Sighting[]; n
   const lvl = bondLevel(sightings);
   return (
     <a className={`tile ${lvl >= 6 ? 'gold' : ''}`} href={`#/cat/${cat.id}`}>
-      <div className="tile-photo" style={url ? { backgroundImage: `url(${url})` } : undefined}>
-        {!url && <CatSilhouette size={30} />}
+      <div className={`tile-photo ${!url && (sightings[0]?.photoPath ?? cat.photoPath) ? 'skeleton' : ''}`} style={url ? { backgroundImage: `url(${url})` } : undefined}>
+        {!url && !(sightings[0]?.photoPath ?? cat.photoPath) && <CatSilhouette size={30} />}
       </div>
       <div className="tile-name">{(lvl >= 2 && nickname) || cat.name}</div>
       <div className="tile-sub">{lvl > 0 ? t(`bond.${BOND_KEYS[lvl - 1]}` as TKey) : ''}</div>
@@ -63,8 +64,7 @@ export function CollectionScreen() {
   return (
     <div className="page collection">
       <Header />
-      <SkylineLine />
-      <h1>{t('collection.title')}</h1>
+      <PageHero title={t('collection.title')} seed={3} />
 
       <section className="level-card">
         <Ring mine={byCat.size} total={Math.max(byCat.size, cats.length)} />

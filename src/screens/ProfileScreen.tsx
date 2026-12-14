@@ -1,3 +1,4 @@
+import { PageHero } from '../components/Scene';
 import { useContext, useState } from 'react';
 import { useApp } from '../AppContext';
 import { AccountPanel } from '../components/Account';
@@ -30,7 +31,7 @@ export function ProfileScreen() {
   return (
     <div className="page profile">
       <Header />
-      <h1>{t('profile.title')}</h1>
+      <PageHero title={t('profile.title')} seed={7} tint="#6E2A5C" />
 
       <section className="panel stat">
         <div className="big">{t(`title.${userTitle(xp)}` as TKey)}</div>

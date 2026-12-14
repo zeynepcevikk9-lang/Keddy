@@ -1,7 +1,7 @@
 import { useContext, useMemo, useState } from 'react';
 import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
-import { SkylineLine } from '../components/Art';
+import { PageHero } from '../components/Scene';
 import { SimitIcon, TeaIcon } from '../components/Icons';
 import { NotifyPrompt } from '../components/NotifyPrompt';
 import { PARTNER_REWARDS } from '../data/rewards';
@@ -161,8 +161,7 @@ export function TasksScreen() {
   return (
     <div className="page tasks">
       <Header />
-      <SkylineLine />
-      <h1>{t('tasks.title')}</h1>
+      <PageHero title={t('tasks.title')} seed={5} tint="#2C5D86" />
       <p className="muted small intro">{t('tasks.intro')}</p>
 
       <section className="tasks-card">
