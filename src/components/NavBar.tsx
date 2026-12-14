@@ -10,7 +10,7 @@ export function NavBar({ active }: { active: string }) {
     { id: 'help', label: t('nav.help'), Icon: HelpIcon },
     { id: 'profile', label: t('nav.profile'), Icon: UserIcon },
   ];
-  const current = active === 'cat' ? 'collection' : active;
+  const current = active === 'cat' ? 'collection' : active === 'notifications' ? 'profile' : active;
   return (
     <nav className="navbar" aria-label="Catstanbul">
       {items.map(({ id, label, Icon }) => (

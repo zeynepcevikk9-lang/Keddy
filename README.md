@@ -18,8 +18,9 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Misafir mod, e-posta bağlantısıyla giriş, Google ile giriş | ✓ (sunucu gerekli) |
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
+| Bildirimler: yakındaki kedi, seri hatırlatması, sessiz saatler (Profil → Bildirim ayarları) | ✓ (cihazda üretilir, sunucu gerekmez) |
 
-Sonraya bırakılanlar: kedi saati, bildirimler, Wrapped, takımlar, fotoğraflı yorum, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
+Sonraya bırakılanlar: kedi saati, Wrapped, takımlar, fotoğraflı yorum, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
 
 ## Çalıştırma
 
