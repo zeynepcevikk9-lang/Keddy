@@ -3,6 +3,8 @@
 import { get as idbGet, set as idbSet } from 'idb-keyval';
 import { LIMITS, overLimit } from '../lib/comments';
 import { snapToCell } from '../lib/geo';
+import { normalizeUsername, usernameProblem } from '../lib/username';
+import { UserError } from './errors';
 import type { Cat, Comment, Session, Sighting, StatusTag, Store } from './types';
 
 const K = {
@@ -12,11 +14,19 @@ const K = {
   nicknames: 'catstanbul.local.nicknames',
   comments: 'catstanbul.local.comments',
   commentLikes: 'catstanbul.local.commentLikes',
+  password: 'catstanbul.local.password',
 };
 
 type LocalComment = Omit<Comment, 'likeCount' | 'likedByMe'>;
 type LocalLike = { commentId: string; at: number };
 const MIN = 60_000;
+
+// Deneme modunda şifre yalnızca bu cihazda, özetlenmiş olarak saklanır (gerçek güvenlik sunucu modundadır).
+async function hashPassword(userId: string, password: string): Promise<string> {
+  const bytes = new TextEncoder().encode(`${userId}:${password}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -42,9 +52,10 @@ export class LocalStore implements Store {
   async init(): Promise<Session> {
     let s = read<Session | null>(K.user, null);
     if (!s) {
-      s = { userId: uid(), isGuest: true, email: null, nickname: null };
+      s = { userId: uid(), isGuest: true, email: null, username: null, nickname: null, googleLinked: false };
       write(K.user, s);
     }
+    s = { ...s, username: s.username ?? null, googleLinked: false }; // eski kayıtlarda alan yok
     this.session = s;
     return s;
   }
@@ -55,6 +66,24 @@ export class LocalStore implements Store {
   private emit() {
     write(K.user, this.session);
     this.listeners.forEach((l) => l(this.session));
+  }
+  // Deneme modunda tek bir cihaz hesabı vardır: kullanıcı adı bu cihaza ayrılır.
+  async usernameAvailable(raw: string) {
+    return !usernameProblem(normalizeUsername(raw));
+  }
+  async registerWithUsername(raw: string, password: string) {
+    const name = normalizeUsername(raw);
+    if (usernameProblem(name)) throw new UserError('invalid');
+    if (!this.session.isGuest) throw new UserError('notGuest');
+    write(K.password, await hashPassword(this.session.userId, password));
+    this.session = { ...this.session, isGuest: false, username: name };
+    this.emit();
+  }
+  async signInWithUsername(raw: string, password: string) {
+    const name = normalizeUsername(raw);
+    const saved = read<string | null>(K.password, null);
+    const ok = saved && name === this.session.username && saved === (await hashPassword(this.session.userId, password));
+    if (!ok) throw new UserError('wrongLogin');
   }
   async signInWithEmail(): Promise<void> {
     throw new Error('Yerel modda giriş yok / No sign-in in local mode');
@@ -91,7 +120,7 @@ export class LocalStore implements Store {
       lng: p.lng,
       photoPath,
       firstDiscovererId: this.session.userId,
-      firstDiscovererNickname: this.session.nickname,
+      firstDiscovererNickname: this.session.username ? `@${this.session.username}` : this.session.nickname,
       sighterCount: 1,
       createdAt: now,
     };
@@ -154,7 +183,7 @@ export class LocalStore implements Store {
       id: uid(),
       catId,
       userId: this.session.userId,
-      authorNickname: this.session.nickname,
+      authorNickname: this.session.username ? `@${this.session.username}` : this.session.nickname,
       body: text,
       tags,
       createdAt: new Date().toISOString(),

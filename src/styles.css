@@ -340,3 +340,20 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .stamp-note { display: flex; flex-direction: column; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
 .stamp-note p { margin: 0; font-size: 14px; }
 .stamp-note-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+
+/* Hesap: kullanıcı adı + şifre */
+.account .seg { display: flex; gap: 8px; }
+.account .seg .chip { flex: 1; justify-content: center; }
+.account-form { display: flex; flex-direction: column; gap: 12px; }
+.handle-input { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; padding-left: 12px; }
+.handle-input:focus-within { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-glow); }
+.handle-input > span { color: var(--accent-text); font-weight: 600; font-size: 16px; }
+.handle-input input { border: 0; box-shadow: none; padding-left: 4px; background: transparent; }
+.handle-input input:focus { box-shadow: none; }
+.hint { font-size: 12px; color: var(--muted); }
+.hint.good { color: #2e7d5b; }
+.hint.bad { color: #b3261e; }
+.handle-big { font-size: 22px; font-weight: 600; color: var(--accent-text); letter-spacing: -0.01em; }
+.other-ways { border-top: 1px solid var(--line); padding-top: 10px; }
+.other-ways summary { cursor: pointer; font-size: 13px; color: var(--soft); min-height: 32px; display: flex; align-items: center; }
+.other-ways[open] { display: flex; flex-direction: column; gap: 10px; }

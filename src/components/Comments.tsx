@@ -256,7 +256,7 @@ export function Comments({ catId }: { catId: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const can = store.canComment();
-  const me = session.nickname ?? t('comments.you');
+  const me = session.username ? `@${session.username}` : session.nickname ?? t('comments.you');
 
   const reload = useCallback(() => store.listComments(catId).then(setItems), [catId]);
 
