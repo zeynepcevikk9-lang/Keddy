@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { snapToCell } from '../lib/geo';
+import { normalizeUsername, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
+import { UserError } from './errors';
 import type { Cat, Comment, Session, Sighting, StatusTag, Store } from './types';
 
 const BUCKET = 'cat-photos';
@@ -40,6 +42,28 @@ const toSighting = (r: SightingRow): Sighting => ({
   createdAt: r.created_at,
 });
 
+function authError(e: { message: string; code?: string; status?: number }): Error {
+  switch (e.code) {
+    case 'email_exists':
+    case 'user_already_exists':
+      return new UserError('taken');
+    case 'invalid_credentials':
+      return new UserError('wrongLogin');
+    case 'weak_password':
+      return new UserError('weakPassword');
+    case 'email_address_invalid':
+    case 'email_not_confirmed':
+    case 'over_email_send_rate_limit':
+    case 'email_provider_disabled':
+    case 'email_address_not_authorized':
+      // Supabase bu iç adrese e-posta göndermeye çalıştı: panelde "Confirm email" açık kalmış.
+      return new UserError('confirmOn');
+    case 'over_request_rate_limit':
+      return new UserError('rateLimit');
+  }
+  return new Error(e.message);
+}
+
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
   return res.data;
@@ -56,13 +80,21 @@ export class SupabaseStore implements Store {
   }
 
   private async toSession(user: User): Promise<Session> {
-    const { data } = await this.sb.from('profiles').select('nickname').eq('id', user.id).maybeSingle();
+    const { data } = await this.sb.from('profiles').select('nickname, username').eq('id', user.id).maybeSingle();
+    const p = data as { nickname: string | null; username: string | null } | null;
+    const fromEmail = usernameFromEmail(user.email);
     return {
       userId: user.id,
       isGuest: user.is_anonymous ?? false,
-      email: user.email ?? null,
-      nickname: (data as { nickname: string | null } | null)?.nickname ?? null,
+      // Kullanıcı adıyla açılan hesapların iç adresi gerçek bir e-posta değildir, gösterilmez.
+      email: fromEmail ? null : user.email ?? null,
+      username: p?.username ?? fromEmail,
+      nickname: p?.nickname ?? null,
+      googleLinked: (user.identities ?? []).some((i) => i.provider === 'google'),
     };
+  }
+  private emit() {
+    this.listeners.forEach((l) => l(this.session!));
   }
 
   async init(): Promise<Session> {
@@ -96,6 +128,34 @@ export class SupabaseStore implements Store {
     return window.location.origin + import.meta.env.BASE_URL;
   }
 
+  async usernameAvailable(raw: string) {
+    const name = normalizeUsername(raw);
+    if (usernameProblem(name)) return false;
+    const { data, error } = await this.sb.rpc('username_available', { name });
+    if (error) throw new Error(error.message);
+    return data === true;
+  }
+  async registerWithUsername(raw: string, password: string) {
+    const name = normalizeUsername(raw);
+    if (usernameProblem(name)) throw new UserError('invalid');
+    if (!this.session?.isGuest) throw new UserError('notGuest');
+    // Misafir (anonim) hesap aynı kimlikle kalıcı hesaba döner; toplanan kartlar ve keşifler korunur.
+    // "Confirm email" kapalıysa Supabase adresi e-posta göndermeden hemen onaylar.
+    const { data, error } = await this.sb.auth.updateUser({ email: usernameToEmail(name), password });
+    if (error) throw authError(error);
+    if (usernameFromEmail(data.user?.email) !== name) throw new UserError('confirmOn');
+    this.session = await this.toSession(data.user);
+    this.emit();
+  }
+  async signInWithUsername(raw: string, password: string) {
+    const name = normalizeUsername(raw);
+    if (usernameProblem(name)) throw new UserError('wrongLogin');
+    const { data, error } = await this.sb.auth.signInWithPassword({ email: usernameToEmail(name), password });
+    if (error) throw authError(error);
+    this.session = await this.toSession(data.user);
+    this.emit();
+  }
+
   async signInWithEmail(email: string) {
     if (this.session?.isGuest) {
       // Misafir hesabı e-postaya bağlanır, toplanan kartlar korunur.
@@ -107,9 +167,15 @@ export class SupabaseStore implements Store {
     }
   }
   async signInWithGoogle() {
-    if (this.session?.isGuest) {
+    if (this.session) {
+      // Misafirse kartlar korunarak Google'a bağlanır; kullanıcı adı hesabında ise Google,
+      // şifre unutulursa girilebilecek ikinci bir yol olur.
       const { error } = await this.sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: this.redirectTo() } });
-      if (error) throw new Error(error.message);
+      if (!error) return;
+      if (!this.session.isGuest || error.code !== 'identity_already_exists') throw new Error(error.message);
+      // Bu Google hesabı zaten başka bir Catstanbul hesabına bağlı: o hesaba giriş yap.
+      const res = await this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.redirectTo() } });
+      if (res.error) throw new Error(res.error.message);
     } else {
       const { error } = await this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.redirectTo() } });
       if (error) throw new Error(error.message);
@@ -122,7 +188,7 @@ export class SupabaseStore implements Store {
   async setNickname(nickname: string) {
     check(await this.sb.from('profiles').upsert({ id: this.uid, nickname: nickname.trim() }));
     this.session = { ...this.session!, nickname: nickname.trim() };
-    this.listeners.forEach((l) => l(this.session!));
+    this.emit();
   }
 
   async listCats(): Promise<Cat[]> {

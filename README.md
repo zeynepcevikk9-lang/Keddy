@@ -15,7 +15,7 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Bağ seviyesi (Tanıştık → Efsane), kullanıcı seviyesi ve puan | ✓ |
 | Takma ad (bağ seviyesi 2'de açılır, yalnızca kullanıcıda görünür) | ✓ |
 | Yorum + hızlı durum etiketleri (yalnızca metin; yalnızca kediyi görenler okur/yazar) | ✓ (sunucu gerekli) |
-| Misafir mod, e-posta bağlantısıyla giriş, Google ile giriş | ✓ (sunucu gerekli) |
+| Misafir mod, kullanıcı adı + şifreyle hesap (e-posta istemez), Google ile giriş | ✓ (sunucu gerekli) |
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
 
@@ -35,14 +35,24 @@ npm run build    # dist/ klasörüne üretim derlemesi
 ## Sunucu (Supabase) kurulumu
 
 1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
-2. **SQL Editor**'e `supabase/migrations/0001_init.sql` dosyasını yapıştırıp çalıştırın.
+2. **SQL Editor**'e sırayla `supabase/migrations/0001_init.sql` ve `0002_usernames.sql` dosyalarını yapıştırıp çalıştırın.
 3. **Authentication** ayarlarında:
    - Anonim girişi açın (misafir mod bununla çalışır).
-   - E-posta sağlayıcısını açın.
+   - E-posta sağlayıcısını açık bırakın ve **"Confirm email" seçeneğini kapatın** (kullanıcı adıyla giriş bunu gerektirir, aşağıya bakın).
    - Google sağlayıcısını açın (Google Cloud'da OAuth istemcisi gerekir).
    - "Manual linking" seçeneğini açın: misafir hesabını Google hesabına bağlarken kartlar korunur.
    - Site URL ve yönlendirme adreslerine yayın adresini ekleyin (ör. `https://zeynepcevikk9-lang.github.io/Keddy/`).
 4. `.env.example` dosyasını `.env` olarak kopyalayın, `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` değerlerini girin.
+
+### Kullanıcı adıyla giriş
+
+Herkes misafir başlar. Profil ekranından Twitter gibi benzersiz bir kullanıcı adı (`@kedisever_34`: 3-20 karakter, küçük harf, rakam, alt çizgi) ve şifre seçince misafir hesap aynı kimlikle kalıcı hesaba döner; toplanan kartlar ve keşifler korunur. Kartlarda ve yorumlarda `@kullaniciadi` görünür.
+
+- E-posta istenmez. Supabase Auth e-postayla çalıştığı için uygulama kullanıcı adından teslim edilemeyen bir iç adres türetir (`kedisever_34@users.catstanbul.invalid`). Bu adrese hiçbir zaman e-posta gitmez.
+- Bu yüzden **"Confirm email" kapalı olmalı**. Açık kalırsa Supabase bu adrese onay e-postası göndermeye çalışır ve uygulama "Sunucu ayarı eksik" hatası gösterir.
+- Şifre sıfırlama yoktur: şifresini unutan hesabını kaybeder. Uygulama bunu kayıt sırasında açıkça söyler ve hesaplı kullanıcılara Google hesabını yedek giriş olarak bağlamayı önerir.
+- Kullanıcı adı yalnızca giriş adresinden bir veritabanı tetikleyicisiyle yazılır; istemci elle değiştiremez, kullanıcı adı sonradan değiştirilemez.
+- "Password Changed" / "Email Changed" bildirim e-postalarını açmayın (bu adreslere gidemezler).
 
 Şemada neler var:
 - Konumlar sunucuda da ~150 m'lik hücre merkezine yuvarlanır; tam nokta hiçbir yerde saklanmaz.

@@ -37,15 +37,22 @@ export type Comment = {
 export type Session = {
   userId: string;
   isGuest: boolean; // hesap açmamış (anonim) kullanıcı
-  email: string | null;
+  email: string | null; // gerçek e-posta (kullanıcı adıyla açılan hesaplarda null)
+  username: string | null; // benzersiz kullanıcı adı (@ olmadan)
   nickname: string | null;
+  googleLinked: boolean; // şifre unutulursa yedek giriş yolu
 };
 
 export interface Store {
   readonly mode: 'local' | 'supabase';
   init(): Promise<Session>;
   onSessionChange(cb: (s: Session) => void): () => void;
+  usernameAvailable(username: string): Promise<boolean>;
+  /** Misafir hesabı kullanıcı adı + şifreyle kalıcı hesaba çevirir (toplanan kartlar korunur). */
+  registerWithUsername(username: string, password: string): Promise<void>;
+  signInWithUsername(username: string, password: string): Promise<void>;
   signInWithEmail(email: string): Promise<void>;
+  /** Misafirse Google'la giriş yapar; hesabı varsa Google'ı kurtarma yolu olarak bağlar. */
   signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
   setNickname(nickname: string): Promise<void>;

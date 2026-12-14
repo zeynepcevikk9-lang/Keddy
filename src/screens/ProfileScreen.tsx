@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react';
 import { useApp } from '../AppContext';
+import { AccountPanel } from '../components/Account';
 import { Header, useXp } from '../components/Header';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
@@ -11,7 +12,6 @@ export function ProfileScreen() {
   const { session } = useApp();
   const xp = useXp();
   const [nick, setNick] = useState(session.nickname ?? '');
-  const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
@@ -22,7 +22,7 @@ export function ProfileScreen() {
       await fn();
       if (ok) setMsg(ok);
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(t('common.error', { msg: (e as Error).message }));
     }
   };
 
@@ -36,50 +36,26 @@ export function ProfileScreen() {
         <div className="muted">{t('level.short', { n: userLevelNumber(xp) })} · {t('profile.xp', { xp })}</div>
       </section>
 
-      <section className="panel">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (nick.trim().length >= 2) run(() => store.setNickname(nick), '✓');
-          }}
-        >
-          <label className="field">
-            <span>{t('profile.nickname')}</span>
-            <div className="inline">
-              <input value={nick} onChange={(e) => setNick(e.target.value)} minLength={2} maxLength={24} />
-              <button className="btn btn-small btn-ghost">{t('profile.save')}</button>
-            </div>
-          </label>
-        </form>
-      </section>
+      <AccountPanel onDone={setMsg} onError={setErr} />
 
-      <section className="panel">
-        {store.mode === 'local' ? (
-          <p className="muted">{t('profile.localMode')}</p>
-        ) : session.isGuest ? (
-          <>
-            <p>{t('profile.guest')}</p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                run(() => store.signInWithEmail(email), t('profile.emailSent'));
-              }}
-            >
-              <label className="field">
-                <span>{t('profile.email')}</span>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-              </label>
-              <button className="btn btn-primary">{t('profile.emailSend')}</button>
-            </form>
-            <button className="btn btn-ghost" onClick={() => run(() => store.signInWithGoogle())}>{t('profile.google')}</button>
-          </>
-        ) : (
-          <>
-            <p>{t('profile.signedInAs', { email: session.email ?? '' })}</p>
-            <button className="btn btn-ghost" onClick={() => run(() => store.signOut())}>{t('profile.signOut')}</button>
-          </>
-        )}
-      </section>
+      {!session.username && (
+        <section className="panel">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (nick.trim().length >= 2) run(() => store.setNickname(nick), '✓');
+            }}
+          >
+            <label className="field">
+              <span>{t('profile.nickname')}</span>
+              <div className="inline">
+                <input value={nick} onChange={(e) => setNick(e.target.value)} minLength={2} maxLength={24} />
+                <button className="btn btn-small btn-ghost">{t('profile.save')}</button>
+              </div>
+            </label>
+          </form>
+        </section>
+      )}
 
       <section className="panel">
         <span className="field-label">{t('profile.language')}</span>
@@ -91,7 +67,7 @@ export function ProfileScreen() {
 
       <p className="muted small">{t('profile.safety')}</p>
       {msg && <p className="toast" role="status">{msg}</p>}
-      {err && <p className="error">{t('common.error', { msg: err })}</p>}
+      {err && <p className="error" role="alert">{err}</p>}
     </div>
   );
 }
