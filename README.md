@@ -18,9 +18,10 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Misafir mod, e-posta bağlantısıyla giriş, Google ile giriş | ✓ (sunucu gerekli) |
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
+| Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0002_cat_clock.sql`) |
 | Bildirimler: yakındaki kedi, seri hatırlatması, sessiz saatler (Profil → Bildirim ayarları) | ✓ (cihazda üretilir, sunucu gerekmez) |
 
-Sonraya bırakılanlar: kedi saati, Wrapped, takımlar, fotoğraflı yorum, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
+Sonraya bırakılanlar: Wrapped, takımlar, fotoğraflı yorum, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
 
 ## Çalıştırma
 
@@ -36,7 +37,7 @@ npm run build    # dist/ klasörüne üretim derlemesi
 ## Sunucu (Supabase) kurulumu
 
 1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
-2. **SQL Editor**'e `supabase/migrations/0001_init.sql` dosyasını yapıştırıp çalıştırın.
+2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_…`, …) yapıştırıp çalıştırın.
 3. **Authentication** ayarlarında:
    - Anonim girişi açın (misafir mod bununla çalışır).
    - E-posta sağlayıcısını açın.

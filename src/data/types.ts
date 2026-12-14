@@ -64,4 +64,7 @@ export interface Store {
   addComment(catId: string, body: string, tags: StatusTag[]): Promise<void>;
 
   photoUrl(path: string): Promise<string>;
+
+  /** Kedi saati: kedi → 24 saatlik görme sayıları (İstanbul saati). Sunucu desteklemiyorsa boş döner. */
+  catHours(): Promise<Record<string, number[]>>;
 }

@@ -127,4 +127,8 @@ export class LocalStore implements Store {
     this.urlCache.set(path, url);
     return url;
   }
+  async catHours(): Promise<Record<string, number[]>> {
+    // Yerel modda ortak veri yok; ekranlar kullanıcının kendi görmelerini kullanır.
+    return {};
+  }
 }

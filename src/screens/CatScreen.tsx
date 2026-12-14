@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
+import { CatClockPanel } from '../components/CatClock';
 import { IznikBand } from '../components/Art';
 import { AccessoryLayer, AccessoryPanel } from '../components/Accessories';
 import { loadWorn, moveWorn, resizeWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
@@ -251,6 +252,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
           </div>
         </section>
       )}
+
+      <CatClockPanel catId={id} name={displayName} />
 
       <AccessoryPanel
         level={level}

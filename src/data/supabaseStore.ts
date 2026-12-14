@@ -196,4 +196,14 @@ export class SupabaseStore implements Store {
   async photoUrl(path: string) {
     return this.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
+  async catHours(): Promise<Record<string, number[]>> {
+    // 0002_cat_clock.sql çalıştırılmadıysa sessizce boş döner (kendi görmeler kullanılır).
+    const { data, error } = await this.sb.rpc('cat_hours');
+    if (error || !data) return {};
+    const out: Record<string, number[]> = {};
+    for (const r of data as { cat_id: string; hour: number; n: number }[]) {
+      (out[r.cat_id] ??= Array.from({ length: 24 }, () => 0))[r.hour] = r.n;
+    }
+    return out;
+  }
 }
