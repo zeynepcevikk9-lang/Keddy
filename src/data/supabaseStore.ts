@@ -206,7 +206,7 @@ export class SupabaseStore implements Store {
       const { error } = await this.sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: this.redirectTo() } });
       if (!error) return;
       if (!this.session.isGuest || error.code !== 'identity_already_exists') throw new Error(error.message);
-      // Bu Google hesabı zaten başka bir Catstanbul hesabına bağlı: o hesaba giriş yap.
+      // Bu Google hesabı zaten başka bir Keddy hesabına bağlı: o hesaba giriş yap.
       const res = await this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.redirectTo() } });
       if (res.error) throw new Error(res.error.message);
     } else {

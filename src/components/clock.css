@@ -2,9 +2,9 @@
 .clock-body { display: flex; align-items: center; gap: 14px; }
 .clock-dial { width: 156px; height: 156px; flex: none; overflow: visible; }
 .clock-ring { fill: none; stroke: var(--line); stroke-width: 1; }
-.clock-night { fill: none; stroke: #e3eaf3; stroke-width: 7; stroke-linecap: round; }
+.clock-night { fill: none; stroke: #ece9df; stroke-width: 7; stroke-linecap: round; }
 .clock-core { fill: var(--mist); }
-.clock-bar { stroke: #b9c8db; stroke-width: 6.5; stroke-linecap: round; }
+.clock-bar { stroke: #bdb59f; stroke-width: 6.5; stroke-linecap: round; }
 .clock-bar.peak { stroke: var(--amber); }
 .clock-bar.zero { stroke: var(--line-2); stroke-width: 3; }
 .clock-label { font: 600 13px var(--sans); fill: var(--muted); text-anchor: middle; }
@@ -15,11 +15,11 @@
 .clock-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .clock-text p { margin: 0; }
 .clock-usually { font-weight: 600; font-size: 16px; }
-.clock-now-chip { align-self: flex-start; background: var(--mint); border-color: #cfe5e1; color: #23706c; min-height: 28px; padding: 4px 10px; font-size: 12px; margin: 2px 0; }
+.clock-now-chip { align-self: flex-start; background: var(--mint); border-color: #dde0cc; color: #4a5a35; min-height: 28px; padding: 4px 10px; font-size: 12px; margin: 2px 0; }
 @media (max-width: 360px) { .clock-body { flex-direction: column; align-items: flex-start; } }
 
 .clock-strip { display: flex; align-items: flex-end; gap: 2px; height: 22px; }
-.clock-strip span { flex: 1; background: #c5d3e4; border-radius: 2px; min-height: 2px; }
+.clock-strip span { flex: 1; background: #cfcab8; border-radius: 2px; min-height: 2px; }
 .clock-strip span.now { background: var(--pink); }
 .sheet-clock { display: flex; flex-direction: column; gap: 4px; }
 .sheet-clock-text { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--soft); }

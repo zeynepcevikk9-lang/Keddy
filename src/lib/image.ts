@@ -1,4 +1,5 @@
 import { accessoryById, svgDataUrl, type Worn } from './accessories';
+import { logoSvg } from './logo';
 import { drawSkyline, SKYLINE_H, SKYLINE_W } from './skyline';
 
 // Fotoğraf tarayıcıda küçültülür ve yeniden kodlanır: bu EXIF (GPS dahil) bilgisini de siler.
@@ -52,6 +53,12 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: numb
   ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
 }
 
+/** Keddy logosunu (kedi başı) tuvale çizer; sol üst köşe (x, y). */
+export async function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  const im = await loadImage(svgDataUrl(logoSvg()));
+  ctx.drawImage(im, x, y, size, size);
+}
+
 /** Aksesuarları fotoğraf karesine çizer (konumlar karenin yüzdesi, merkez noktası). */
 async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: number, y: number, side: number) {
   for (const w of worn) {
@@ -65,19 +72,19 @@ async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: n
 }
 
 // Açık İstanbul teması (styles.css ile aynı): gece mavisi metin, Boğaz mavisi, turkuaz, Boğaz sisi.
-const INK = '#2B3A4E';
-const BLUE = '#3D73B5';
-const TEAL = '#2E8C88';
-const MIST = '#EAF1F6';
-const PAPER = '#FBFAF7';
-const MUTED = '#6E7983';
-const SERIF = '"Instrument Serif", Georgia, serif';
+const INK = '#2B2622';
+const PRIMARY = '#4F5D3A'; // İznik turkuazı
+const COBALT = '#7A2E3A'; // İznik kobaltı
+const MIST = '#EDECE0';
+const PAPER = '#F7F3EA';
+const MUTED = '#7A7068';
+const SERIF = '"Cormorant Garamond", Georgia, serif';
 const SANS = '"DM Sans", system-ui, sans-serif';
 
 /** Tuvale yazmadan önce sayfanın yazı tiplerinin yüklenmesini bekle (yoksa yedek yazı tipiyle çizilir). */
 async function ensureFonts() {
   try {
-    await Promise.all([document.fonts.load(`400 40px ${SERIF}`), document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]);
+    await Promise.all([document.fonts.load(`600 40px ${SERIF}`), document.fonts.load(`500 40px ${SANS}`), document.fonts.load(`700 40px ${SANS}`)]);
   } catch {
     /* çevrimdışı: yedek yazı tipi */
   }
@@ -85,7 +92,7 @@ async function ensureFonts() {
 
 /**
  * Çıkartma: 512×512 WebP, şeffaf arka plan, beyaz kenarlıklı yuvarlak kesilmiş kedi,
- * replik balonu ve küçük Catstanbul işareti.
+ * replik balonu ve küçük Keddy işareti.
  * Not: WhatsApp çıkartma kuralları (boyut, dosya sınırı, paket) yayından önce güncel belgeden doğrulanmalı.
  */
 export async function renderSticker(photoUrl: string, quote: string): Promise<Blob> {
@@ -121,7 +128,7 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   const bh = 24 + lines.length * 28;
   const bx = 40, by = 12, bw = 432;
   ctx.fillStyle = '#fff';
-  ctx.strokeStyle = BLUE;
+  ctx.strokeStyle = PRIMARY;
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.roundRect(bx, by, bw, bh, 22);
@@ -137,15 +144,19 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
   lines.forEach((l, i) => ctx.fillText(l, 256, by + 38 + i * 28));
 
   // küçük işaret
-  ctx.font = `400 22px ${SERIF}`;
-  const tag = 'Catstanbul';
-  const tw = ctx.measureText(tag).width + 28;
-  ctx.fillStyle = BLUE;
+  ctx.font = `600 22px ${SERIF}`;
+  const tag = 'Keddy';
+  const tw = ctx.measureText(tag).width + 28 + 26;
+  ctx.fillStyle = PAPER;
+  ctx.strokeStyle = PRIMARY;
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(S - tw - 16, S - 44, tw, 32, 16);
   ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.fillText(tag, S - 16 - tw / 2, S - 21);
+  ctx.stroke();
+  await drawLogo(ctx, S - tw - 6, S - 42, 26);
+  ctx.fillStyle = PRIMARY;
+  ctx.fillText(tag, S - 16 - (tw - 26) / 2, S - 21);
 
   // WhatsApp için küçük dosya: kaliteyi düşürerek ~100 KB altına in
   let q = 0.9;
@@ -182,11 +193,11 @@ export async function renderShareCard(opts: {
 
   // altta İstanbul silueti (kartın arkasında, kenarlardan görünür)
   const skyW = W + 40;
-  drawSkyline(ctx, -20, H - (skyW * SKYLINE_H) / SKYLINE_W, skyW, { land: '#C9D8E6', water: '#B7CADB', stroke: '#B7CADB' });
+  drawSkyline(ctx, -20, H - (skyW * SKYLINE_H) / SKYLINE_W, skyW, { land: '#D6D2C2', water: '#CFC8B6', stroke: '#CFC8B6' });
 
   const cardX = 140, cardY = 64, cardW = 800, cardH = 1036;
   ctx.save();
-  ctx.shadowColor = 'rgba(23,38,58,.14)';
+  ctx.shadowColor = 'rgba(43,38,34,.14)';
   ctx.shadowBlur = 40;
   ctx.shadowOffsetY = 12;
   ctx.fillStyle = '#fff';
@@ -205,7 +216,7 @@ export async function renderShareCard(opts: {
   if (opts.badge) {
     ctx.font = `500 30px ${SANS}`;
     const bw = ctx.measureText(opts.badge).width + 44;
-    ctx.fillStyle = BLUE;
+    ctx.fillStyle = PRIMARY;
     ctx.beginPath();
     ctx.roundRect(cardX + 28, cardY + 28, bw, 54, 27);
     ctx.fill();
@@ -216,10 +227,10 @@ export async function renderShareCard(opts: {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.font = `400 80px ${SERIF}`;
+  ctx.font = `600 80px ${SERIF}`;
   ctx.fillText(opts.name, cardX + 44, cardY + cardW + 92, cardW - 300);
   ctx.font = `500 30px ${SANS}`;
-  ctx.fillStyle = BLUE;
+  ctx.fillStyle = PRIMARY;
   ctx.textAlign = 'right';
   ctx.fillText(opts.area, cardX + cardW - 44, cardY + cardW + 88, 260);
   ctx.textAlign = 'left';
@@ -229,11 +240,13 @@ export async function renderShareCard(opts: {
     .slice(0, 2)
     .forEach((l, i) => ctx.fillText(l, cardX + 44, cardY + cardW + 146 + i * 42));
 
-  // marka: kartın sağ altında küçük turkuaz yazı
-  ctx.fillStyle = TEAL;
-  ctx.font = `400 34px ${SERIF}`;
+  // marka: kartın sağ altında küçük turkuaz yazı ve logo
+  ctx.fillStyle = PRIMARY;
+  ctx.font = `600 34px ${SERIF}`;
   ctx.textAlign = 'right';
   ctx.fillText(opts.footer, cardX + cardW - 40, cardY + cardH - 28);
+  const fw = ctx.measureText(opts.footer).width;
+  await drawLogo(ctx, cardX + cardW - 40 - fw - 52, cardY + cardH - 70, 46);
   return canvasToBlob(c, 'image/png');
 }
 
@@ -270,7 +283,7 @@ export async function renderPostcard(opts: {
 }): Promise<Blob> {
   const img = await loadImage(opts.photoUrl);
   const W = 1600, H = 1040;
-  const LINE = '#D6DBDC';
+  const LINE = '#D6CCB8';
   await ensureFonts();
   const c = document.createElement('canvas');
   c.width = W;
@@ -279,7 +292,7 @@ export async function renderPostcard(opts: {
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, W, H);
   // ince Boğaz mavisi çerçeve
-  ctx.strokeStyle = BLUE;
+  ctx.strokeStyle = PRIMARY;
   ctx.lineWidth = 6;
   ctx.strokeRect(28, 28, W - 56, H - 56);
 
@@ -304,7 +317,7 @@ export async function renderPostcard(opts: {
 
   // pul: tırtıklı kenar + İznik yıldızı
   const sw = 150, sh = 180, sx = W - 70 - sw - 10, sy = 80;
-  ctx.fillStyle = '#EAF1F6';
+  ctx.fillStyle = '#EDECE0';
   ctx.fillRect(sx, sy, sw, sh);
   ctx.fillStyle = PAPER;
   for (let x = sx; x <= sx + sw; x += 15) {
@@ -321,7 +334,7 @@ export async function renderPostcard(opts: {
       ctx.fill();
     }
   }
-  ctx.strokeStyle = BLUE;
+  ctx.strokeStyle = PRIMARY;
   ctx.lineWidth = 3;
   const cx = sx + sw / 2, cy = sy + 74, r = 30;
   ctx.strokeRect(cx - r, cy - r, r * 2, r * 2);
@@ -333,14 +346,14 @@ export async function renderPostcard(opts: {
   ctx.beginPath();
   ctx.arc(cx, cy, 7, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = BLUE;
+  ctx.fillStyle = PRIMARY;
   ctx.textAlign = 'center';
   ctx.font = '600 22px "DM Sans", system-ui, sans-serif';
   ctx.fillText(opts.area || 'İstanbul', cx, sy + sh - 30, sw - 24);
 
   // damga: pulun üstüne binen turkuaz yuvarlak
   ctx.save();
-  ctx.strokeStyle = TEAL;
+  ctx.strokeStyle = COBALT;
   ctx.globalAlpha = 0.75;
   ctx.lineWidth = 3;
   const dx = sx - 100, dy = sy + 96;
@@ -350,7 +363,7 @@ export async function renderPostcard(opts: {
   ctx.beginPath();
   ctx.arc(dx, dy, 52, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = TEAL;
+  ctx.fillStyle = COBALT;
   ctx.font = '700 18px "DM Sans", system-ui, sans-serif';
   ctx.fillText('İSTANBUL', dx, dy - 4);
   ctx.font = '500 16px "DM Sans", system-ui, sans-serif';
@@ -360,11 +373,11 @@ export async function renderPostcard(opts: {
   // yazılar
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.font = '400 76px "Instrument Serif", Georgia, serif';
+  ctx.font = '600 76px "Cormorant Garamond", Georgia, serif';
   const gl = wrapLines(ctx, opts.greeting, W - rx - 90);
   gl.slice(0, 2).forEach((l, i) => ctx.fillText(l, rx, 400 + i * 80));
   let y = 400 + Math.min(gl.length, 2) * 80 + 20;
-  ctx.fillStyle = BLUE;
+  ctx.fillStyle = PRIMARY;
   ctx.font = '500 40px "DM Sans", system-ui, sans-serif';
   wrapLines(ctx, opts.line, W - rx - 90)
     .slice(0, 2)
@@ -374,7 +387,7 @@ export async function renderPostcard(opts: {
     });
 
   // selamın altında küçük İstanbul silueti
-  drawSkyline(ctx, rx - 6, H - 420, W - rx - 84, { land: '#C9D8E6', water: '#B7CADB', stroke: '#B7CADB' });
+  drawSkyline(ctx, rx - 6, H - 420, W - rx - 84, { land: '#D6D2C2', water: '#CFC8B6', stroke: '#CFC8B6' });
 
   // adres satırları gibi ince çizgiler
   ctx.strokeStyle = LINE;
@@ -386,8 +399,9 @@ export async function renderPostcard(opts: {
     ctx.lineTo(W - 100, ly);
     ctx.stroke();
   }
-  ctx.fillStyle = MUTED;
-  ctx.font = `500 30px ${SANS}`;
-  ctx.fillText('Catstanbul', rx, H - 104);
+  ctx.fillStyle = INK;
+  ctx.font = `600 38px ${SERIF}`;
+  await drawLogo(ctx, rx - 4, H - 146, 52);
+  ctx.fillText('Keddy', rx + 56, H - 104);
   return canvasToBlob(c, 'image/png');
 }

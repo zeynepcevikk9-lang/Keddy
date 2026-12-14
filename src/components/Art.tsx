@@ -1,19 +1,18 @@
 // Dekoratif çizimler (yer tutucu kedi silüetleri, İstanbul silueti).
+import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import { SKYLINE_LAND, SKYLINE_STROKES, SKYLINE_VIEWBOX, SKYLINE_WATER } from '../lib/skyline';
 
-export function CatSilhouette({ size = 120, eyes = '#FFFFFF', body = '#7FA3CC' }: { size?: number; eyes?: string; body?: string }) {
+/** Oturan sokak kedisi silüeti (logodaki kediyle aynı çizim). bg: arka bacak çizgisi için zemin rengi. */
+export function CatSilhouette({ size = 120, body = '#A39A88', bg = '#F7F3EA' }: { size?: number; body?: string; bg?: string; eyes?: string }) {
   return (
-    <svg width={size} height={size * 1.2} viewBox="0 0 100 120" aria-hidden="true">
-      <path d="M74 100 C98 104 100 76 88 66" fill="none" stroke={body} strokeWidth="7" strokeLinecap="round" />
-      <ellipse cx="50" cy="88" rx="28" ry="30" fill={body} />
-      <polygon points="32,32 33,6 50,22" fill={body} />
-      <polygon points="68,32 67,6 50,22" fill={body} />
-      <circle cx="50" cy="42" r="22" fill={body} />
-      <ellipse className="eye" cx="42" cy="42" rx="4.2" ry="3.6" fill={eyes} />
-      <ellipse className="eye" cx="58" cy="42" rx="4.2" ry="3.6" fill={eyes} />
-      <rect x="41.3" y="38.8" width="1.5" height="6.4" rx=".7" fill={body} />
-      <rect x="57.3" y="38.8" width="1.5" height="6.4" rx=".7" fill={body} />
-    </svg>
+    <svg
+      width={size}
+      height={size * 1.2}
+      viewBox={CAT_VIEWBOX}
+      aria-hidden="true"
+      // statik, kendi ürettiğimiz SVG içeriği
+      dangerouslySetInnerHTML={{ __html: catShape(body, bg) }}
+    />
   );
 }
 
@@ -21,9 +20,9 @@ export function CatSilhouette({ size = 120, eyes = '#FFFFFF', body = '#7FA3CC' }
 export function Skyline() {
   return (
     <svg className="skyline" viewBox={SKYLINE_VIEWBOX} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <path fill="#DCE5EB" d={SKYLINE_LAND} />
-      <path fill="#CFDCE6" d={SKYLINE_WATER} />
-      <path fill="none" stroke="#C3D2DE" strokeWidth="1.4" strokeLinecap="round" d={SKYLINE_STROKES} />
+      <path fill="#E4E0D3" d={SKYLINE_LAND} />
+      <path fill="#DCD8CA" d={SKYLINE_WATER} />
+      <path fill="none" stroke="#CEC8B8" strokeWidth="1.4" strokeLinecap="round" d={SKYLINE_STROKES} />
     </svg>
   );
 }
@@ -44,7 +43,7 @@ export function SkylineLine() {
   );
 }
 
-export function PawIcon({ size = 40, color = '#2F5D9E' }: { size?: number; color?: string }) {
+export function PawIcon({ size = 40, color = '#3F4B2E' }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ flex: 'none' }}>
       <ellipse cx="20" cy="27" rx="9" ry="7.5" fill={color} />

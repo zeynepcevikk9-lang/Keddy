@@ -1,4 +1,4 @@
-/* Catstanbul bildirimleri: Workbox service worker'ına importScripts ile eklenir.
+/* Keddy bildirimleri: Workbox service worker'ına importScripts ile eklenir.
  * Bildirime dokununca uygulamayı ilgili ekranda açar; ana ekrana eklenmiş Chrome'da
  * arka planda (periodic background sync) seri hatırlatmasını kontrol eder.
  * Karar mantığı src/lib/notify.ts içindeki reminderDue ile aynıdır. */
@@ -51,8 +51,8 @@ async function csCheckReminder() {
   const text = s.day === today ? s.today : s.next;
   await self.registration.showNotification(text.title, {
     body: text.body,
-    icon: 'icon.svg',
-    badge: 'icon.svg',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
     tag: 'streak',
     data: { url: '#/tasks' },
   });

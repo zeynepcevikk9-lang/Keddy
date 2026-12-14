@@ -82,10 +82,10 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         area: cat.area,
         quote,
         badge: bondLabel,
-        footer: 'Catstanbul',
+        footer: 'Keddy',
         accessories: worn,
       });
-      await shareOrDownload(blob, `catstanbul-${cat.name}.png`, `${displayName} · Catstanbul`);
+      await shareOrDownload(blob, `keddy-${cat.name}.png`, `${displayName} · Keddy`);
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -102,7 +102,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         date: new Date().toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
         accessories: worn,
       });
-      await shareOrDownload(blob, `catstanbul-kartpostal-${cat.name}.png`, `${greeting} · ${displayName} · Catstanbul`);
+      await shareOrDownload(blob, `keddy-kartpostal-${cat.name}.png`, `${greeting} · ${displayName} · Keddy`);
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -175,7 +175,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
           <div className="checker"><img src={stickerUrl} alt={t('sticker.title')} width={256} height={256} /></div>
           <p className="muted small">{t('sticker.note')}</p>
           <div className="actions">
-            <button className="btn btn-primary btn-small" onClick={() => stickerBlob && shareOrDownload(stickerBlob, `catstanbul-${cat.name}.webp`)}>
+            <button className="btn btn-primary btn-small" onClick={() => stickerBlob && shareOrDownload(stickerBlob, `keddy-${cat.name}.webp`)}>
               {t('sticker.share')}
             </button>
             <button className="btn btn-ghost btn-small" onClick={() => setStickerUrl('')}>{t('common.close')}</button>

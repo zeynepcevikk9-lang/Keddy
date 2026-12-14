@@ -21,9 +21,11 @@ export function Welcome() {
       <section className="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div className="welcome-art" aria-hidden="true">
           <SkylineLine />
-          <CatSilhouette size={48} body="#3D73B5" />
+          <CatSilhouette size={46} body="#4F5D3A" bg="#EDECE0" />
         </div>
-        <div className="welcome-hello">Merhaba · Hello</div>
+        <div className="welcome-hello">
+          <span className="welcome-brand">Keddy</span> Merhaba · Hello
+        </div>
         <div className="welcome-langs" role="group" aria-label={t('profile.language')}>
           <button className={`chip ${lang === 'tr' ? 'chip-amber' : ''}`} aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>
             Türkçe
