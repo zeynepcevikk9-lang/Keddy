@@ -4,17 +4,28 @@ import { CatSilhouette, PawIcon } from '../components/Art';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { useT } from '../i18n';
-import { distanceMeters, getCurrentPosition, type LatLng, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
+import { getCurrentPosition, type LatLng, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
 import { resizePhoto } from '../lib/image';
+import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
+import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
 
-function Candidate({ cat, onPick, label }: { cat: Cat; onPick: () => void; label: string }) {
+const SHOW_FIRST = 5;
+const SHOW_MAX = 20;
+
+function Candidate({ c, onPick, label }: { c: Cand<Cat>; onPick: () => void; label: string }) {
+  const t = useT();
+  const { cat } = c;
   const url = usePhoto(cat.photoPath);
   return (
     <li className="candidate">
       <div className="candidate-photo" style={url ? { backgroundImage: `url(${url})` } : undefined} />
       <div className="grow">
         <div className="cat-title small-title">{cat.name}</div>
-        <div className="muted small">{cat.area}</div>
+        <div className="muted small">{[cat.area, t('match.dist', { m: Math.round(c.distance / 10) * 10 })].filter(Boolean).join(' · ')}</div>
+        <div className="candidate-tags">
+          {cat.coat && <CoatBadge coat={cat.coat} />}
+          {c.mine && <span className="mini-tag">{t('match.yours')}</span>}
+        </div>
       </div>
       <button className="btn btn-small btn-primary" onClick={onPick}>
         {label}
@@ -37,6 +48,11 @@ export function CatchScreen() {
   const [area, setArea] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [coat, setCoat] = useState<Coat | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [showOther, setShowOther] = useState(false);
+  const [cooldown, setCooldown] = useState<{ cat: Cat; min: number } | null>(null);
+  const ruleMsg = useRuleMessage();
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -65,20 +81,35 @@ export function CatchScreen() {
     }
   };
 
-  const nearby = useMemo(() => {
-    if (!pos) return [];
-    const p = snapToCell(pos);
-    return cats
-      .map((c) => ({ c, d: distanceMeters(p, c) }))
-      .filter((x) => x.d <= MATCH_RADIUS_M)
-      .sort((a, b) => a.d - b.d)
-      .slice(0, 5)
-      .map((x) => x.c);
-  }, [cats, pos]);
+  const seen = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
+  // Uygulamadaki liste son 2000 kediyle sınırlı; yakındaki bütün kediler ayrıca sunucudan alınır.
+  const [around, setAround] = useState<Cat[]>([]);
+  useEffect(() => {
+    if (!pos) return;
+    let alive = true;
+    store.nearbyCats(snapToCell(pos), MATCH_RADIUS_M).then((r) => alive && setAround(r), () => {});
+    return () => {
+      alive = false;
+    };
+  }, [pos]);
+  const pool = useMemo(() => {
+    const byId = new Map(cats.map((c) => [c.id, c]));
+    for (const c of around) if (!byId.has(c.id)) byId.set(c.id, c);
+    return [...byId.values()];
+  }, [cats, around]);
+  // Yakındaki bütün kediler (renkten bağımsız): hiç yoksa doğrudan "yeni kedi" formu açılır.
+  const anyNearby = useMemo(() => (pos ? rankCandidates(pool, pos, { seen }) : []), [pool, pos, seen]);
+  const ranked = useMemo(
+    () => (pos ? rankCandidates(pool, pos, { coat, seen, includeDifferent: showOther }) : []),
+    [pool, pos, coat, seen, showOther],
+  );
+  const shown = ranked.slice(0, showAll ? SHOW_MAX : SHOW_FIRST);
+  const hiddenByCoat = coat ? anyNearby.filter((x) => x.cat.coat && x.cat.coat !== coat).length : 0;
+  const nearby = anyNearby.map((x) => x.cat);
 
   useEffect(() => {
-    if (pos && nearby.length === 0) setMode('new');
-  }, [pos, nearby.length]);
+    if (pos && anyNearby.length === 0) setMode('new');
+  }, [pos, anyNearby.length]);
 
   // Fotoğraf ve konum hazır olunca isim/eşleştirme paneline kaydır.
   useEffect(() => {
@@ -93,15 +124,21 @@ export function CatchScreen() {
 
   const pick = async (cat: Cat) => {
     if (!photo || !pos) return;
-    setBusy(true);
     setErr('');
+    // Aynı kediyi 30 dakika içinde tekrar saymak seviye/görev puanı getirmez (sunucu da reddeder).
+    const left = cooldownLeft(sightings, cat.id);
+    if (left > 0) {
+      setCooldown({ cat, min: Math.ceil(left / 60000) });
+      return;
+    }
+    setBusy(true);
     try {
       const already = sightings.some((s) => s.catId === cat.id);
       await store.addSighting({ catId: cat.id, lat: pos.lat, lng: pos.lng, photo });
       await refresh();
       navigate(`/cat/${cat.id}/${already ? 'again' : 'new'}`);
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(ruleMsg(e));
       setBusy(false);
     }
   };
@@ -112,11 +149,11 @@ export function CatchScreen() {
     setBusy(true);
     setErr('');
     try {
-      const { cat } = await store.createCat({ name, area, lat: pos.lat, lng: pos.lng, photo });
+      const { cat } = await store.createCat({ name, area, lat: pos.lat, lng: pos.lng, photo, coat });
       await refresh();
       navigate(`/cat/${cat.id}/new`);
     } catch (e2) {
-      setErr((e2 as Error).message);
+      setErr(ruleMsg(e2));
       setBusy(false);
     }
   };
@@ -166,15 +203,41 @@ export function CatchScreen() {
         </div>
       )}
 
-      {photo && pos && mode === 'match' && nearby.length > 0 && (
+      {photo && pos && mode === 'match' && anyNearby.length > 0 && (
         <div className="panel">
           <h2>{t('catch.isThis')}</h2>
           <p className="muted small">{t('catch.isThisHint')}</p>
+          <div className="field">
+            <span>{t('match.coatQ')}</span>
+            <p className="muted tiny">{t('match.coatHint')}</p>
+            <CoatPicker
+              value={coat}
+              onChange={(c) => {
+                setCoat(c);
+                setShowAll(false);
+                setShowOther(false);
+              }}
+            />
+          </div>
+          <p className="muted tiny">{t('match.compareHint')}</p>
+          {cooldown && (
+            <div className="cooldown-box" role="status">
+              <p className="small">{t('match.cooldown', { n: cooldown.min })}</p>
+              <button className="btn btn-small btn-ghost" onClick={() => navigate(`/cat/${cooldown.cat.id}`)}>{t('match.goToCat')}</button>
+            </div>
+          )}
+          {shown.length === 0 && <p className="muted small">{t('match.none')}</p>}
           <ul className="candidates">
-            {nearby.map((c) => (
-              <Candidate key={c.id} cat={c} onPick={() => !busy && pick(c)} label={t('catch.thisOne')} />
+            {shown.map((c) => (
+              <Candidate key={c.cat.id} c={c} onPick={() => !busy && pick(c.cat)} label={t('catch.thisOne')} />
             ))}
           </ul>
+          {!showAll && ranked.length > SHOW_FIRST && (
+            <button className="linkbtn small" onClick={() => setShowAll(true)}>{t('match.more')}</button>
+          )}
+          {coat && !showOther && hiddenByCoat > 0 && (
+            <button className="linkbtn small" onClick={() => setShowOther(true)}>{t('match.showOther')}</button>
+          )}
           <button className="btn btn-ghost" onClick={() => setMode('new')} disabled={busy}>
             {t('catch.newCat')}
           </button>
@@ -194,6 +257,10 @@ export function CatchScreen() {
             <span>{t('catch.name')}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catch.namePh')} maxLength={40} required />
           </label>
+          <div className="field">
+            <span>{t('match.coatQ')}</span>
+            <CoatPicker value={coat} onChange={setCoat} />
+          </div>
           <label className="field">
             <span>{t('catch.area')}</span>
             <input value={area} onChange={(e) => setArea(e.target.value)} placeholder={t('catch.areaPh')} maxLength={40} required />

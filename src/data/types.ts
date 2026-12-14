@@ -1,3 +1,5 @@
+import type { Coat } from '../lib/matching';
+
 export type Cat = {
   id: string;
   name: string;
@@ -9,7 +11,11 @@ export type Cat = {
   firstDiscovererNickname: string | null;
   sighterCount: number; // >= 2 ise "doğrulandı"
   createdAt: string;
+  coat?: Coat | null; // renk/desen etiketi (0005_cat_matching.sql); bilinmiyorsa null
 };
+
+export type ReportKind = 'duplicate' | 'not_a_cat' | 'inappropriate';
+export type ReportResult = 'recorded' | 'merged' | 'hidden';
 
 export type Sighting = {
   id: string;
@@ -63,9 +69,19 @@ export interface Store {
 
   listCats(): Promise<Cat[]>;
   getCat(id: string): Promise<Cat | null>;
-  createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob }): Promise<{ cat: Cat; sighting: Sighting }>;
+  /** Bir noktanın çevresindeki bütün kediler (listCats sınırından bağımsız; "Bu kedi mi?" için). */
+  nearbyCats(p: { lat: number; lng: number }, radiusM: number): Promise<Cat[]>;
+  createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null }): Promise<{ cat: Cat; sighting: Sighting }>;
   addSighting(input: { catId: string; lat: number; lng: number; photo: Blob }): Promise<Sighting>;
   mySightings(): Promise<Sighting[]>;
+
+  /** Renk etiketi ve "yanlış / çift kayıt" bildirimi sunucuda var mı? (migration 0005) */
+  matchingEnabled(): Promise<boolean>;
+  setCatCoat(catId: string, coat: Coat): Promise<void>;
+  /** Bildirim. Çift kayıtta yeni kayıt her zaman eskisine katılır. */
+  reportCat(catId: string, kind: ReportKind, duplicateOf?: string): Promise<ReportResult>;
+  /** Birleşmiş bir kedinin güncel kimliği; kedi yoksa ya da gizlendiyse null. */
+  resolveCatId(id: string): Promise<string | null>;
 
   myNicknames(): Promise<Record<string, string>>;
   setCatNickname(catId: string, nickname: string): Promise<void>;

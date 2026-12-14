@@ -5,7 +5,10 @@ insert into auth.users values ('aaaaaaaa-0000-0000-0000-000000000001'),('bbbbbbb
 set role authenticated;
 select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false), set_config('request.jwt.claims','{"is_anonymous":false}',false);
 insert into cats (id,name,area,lat,lng) values ('cccccccc-0000-0000-0000-00000000000c','Pamuk','Galata',41.02,28.97);
-insert into sightings (cat_id,lat,lng,created_at) values ('cccccccc-0000-0000-0000-00000000000c',41.02,28.97,'2026-12-01 05:30+00');
+-- Geçmiş tarihli görmeler yalnızca yönetici olarak eklenebilir (0005: istemcide saat sunucudan gelir).
+reset role;
+insert into sightings (cat_id,user_id,lat,lng,created_at) values ('cccccccc-0000-0000-0000-00000000000c','aaaaaaaa-0000-0000-0000-000000000001',41.02,28.97,'2026-12-01 05:30+00');
+set role authenticated;
 select 'cat_hours tek kişi (0 beklenir)', count(*) from cat_hours();
 -- A: fotoğraflı yorum (geçerli yol)
 insert into comments (cat_id, body, photo_path) values ('cccccccc-0000-0000-0000-00000000000c','', 'aaaaaaaa-0000-0000-0000-000000000001/cccccccc-0000-0000-0000-00000000000c/11111111-2222-3333-4444-555555555555.jpg');
@@ -24,8 +27,10 @@ select 'B yorum okuma (0 beklenir)', count(*) from comments;
 select 'B depo okuma (0 beklenir)', count(*) from storage.objects where bucket_id='comment-photos';
 insert into storage.objects (bucket_id,name) values ('comment-photos','bbbbbbbb-0000-0000-0000-000000000002/cccccccc-0000-0000-0000-00000000000c/y.jpg');
 -- B görür → doğrulandı → saat paylaşılır
-insert into sightings (cat_id,lat,lng,created_at) values ('cccccccc-0000-0000-0000-00000000000c',41.02,28.97,'2026-12-02 05:10+00');
-insert into sightings (cat_id,lat,lng,created_at) values ('cccccccc-0000-0000-0000-00000000000c',41.02,28.97,'2026-12-02 05:50+00');
+reset role;
+insert into sightings (cat_id,user_id,lat,lng,created_at) values ('cccccccc-0000-0000-0000-00000000000c','bbbbbbbb-0000-0000-0000-000000000002',41.02,28.97,'2026-12-02 05:10+00');
+insert into sightings (cat_id,user_id,lat,lng,created_at) values ('cccccccc-0000-0000-0000-00000000000c','bbbbbbbb-0000-0000-0000-000000000002',41.02,28.97,'2026-12-02 05:50+00');
+set role authenticated;
 select 'B görünce depo okuma (1 beklenir)', count(*) from storage.objects where bucket_id='comment-photos';
 select 'cat_hours (hour 8 → 2 beklenir)', hour, n from cat_hours();
 -- Misafir G

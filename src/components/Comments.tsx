@@ -236,7 +236,7 @@ function Skeleton() {
 }
 
 /** Kedi kartındaki yorumlar (Instagram tarzı): avatar, @ad + metin, kalp, yanıtlar, altta sabit yazma çubuğu. */
-export function Comments({ catId }: { catId: string }) {
+export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: boolean }) {
   const t = useT();
   const { session } = useApp();
   const [items, setItems] = useState<Comment[] | null>(null);
@@ -261,6 +261,7 @@ export function Comments({ catId }: { catId: string }) {
   const reload = useCallback(() => store.listComments(catId).then(setItems), [catId]);
 
   useEffect(() => {
+    if (!hasSeen) return; // gizlilik: kediyi görmeyen yorumları istemez bile
     setItems(null);
     reload().catch((e: Error) => {
       setItems([]);
@@ -268,7 +269,7 @@ export function Comments({ catId }: { catId: string }) {
     });
     store.commentPhotosEnabled().then(setPhotosOn);
     store.commentSocialEnabled().then(setSocial);
-  }, [reload]);
+  }, [reload, hasSeen]);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -395,7 +396,9 @@ export function Comments({ catId }: { catId: string }) {
       </div>
       <p className="muted tiny">{store.mode === 'local' ? t('ig.localNote') : t('comments.onlySeen')}</p>
 
-      {items === null ? (
+      {!hasSeen ? (
+        <p className="muted">{t('comments.seeFirst')}</p>
+      ) : items === null ? (
         <Skeleton />
       ) : threads.length === 0 ? (
         <div className="ig-empty">
@@ -447,7 +450,7 @@ export function Comments({ catId }: { catId: string }) {
 
       {err && <p className="error small" role="alert">{err}</p>}
 
-      {can ? (
+      {!hasSeen ? null : can ? (
         <form onSubmit={submit} className="ig-composer">
           {replyTo && (
             <div className="ig-replying">
