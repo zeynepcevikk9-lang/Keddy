@@ -6,7 +6,7 @@ import type { Cat, Session, Sighting } from './data/types';
 import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
-import { Skyline } from './components/Art';
+import { Scene } from './components/Scene';
 import { MapScreen } from './screens/MapScreen';
 import { CatchScreen } from './screens/CatchScreen';
 import { CatScreen } from './screens/CatScreen';
@@ -16,6 +16,7 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { TasksScreen } from './screens/TasksScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { WrappedScreen } from './screens/WrappedScreen';
+import { ExploreScreen } from './screens/ExploreScreen';
 import { NotifyAgent } from './components/NotifyAgent';
 import { hideIntro } from './lib/intro';
 
@@ -84,6 +85,9 @@ export default function App() {
       case 'tasks':
         screen = <TasksScreen />;
         break;
+      case 'explore':
+        screen = <ExploreScreen route={route} />;
+        break;
       case 'help':
         screen = <HelpScreen />;
         break;
@@ -103,7 +107,17 @@ export default function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang }}>
-      <Skyline />
+      <aside className="desk-aside" aria-hidden="false">
+        <div className="desk-scene"><Scene variant="dusk" label="İstanbul" /></div>
+        <h1>{translate(lang, 'desk.title')}</h1>
+        <p>{translate(lang, 'desk.body')}</p>
+        <div className="desk-links">
+          <a className="chip" href="#/explore">{translate(lang, 'nav.explore')}</a>
+          <a className="chip" href="#/map">{translate(lang, 'nav.map')}</a>
+          <a className="chip" href="#/collection">{translate(lang, 'nav.collection')}</a>
+        </div>
+        <p className="small muted">{translate(lang, 'desk.phone')}</p>
+      </aside>
       <div className="app-frame">
       {data ? (
         <AppCtx.Provider value={data}>

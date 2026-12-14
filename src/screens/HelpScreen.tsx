@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react';
 import { HELP_ENTRIES } from '../data/help';
 import { LangContext, useT } from '../i18n';
+import { Header } from '../components/Header';
 import { getCurrentPosition, type LatLng, locationErrorKind } from '../lib/geo';
 
 export function HelpScreen() {
@@ -43,6 +44,7 @@ export function HelpScreen() {
 
   return (
     <div className="page help">
+      <Header />
       <h1>{t('help.title')}</h1>
       <p>{t('help.intro')}</p>
       <p className="warning" role="note">{t('help.noMedical')}</p>

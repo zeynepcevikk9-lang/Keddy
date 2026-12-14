@@ -4,7 +4,7 @@ import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
 import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
 import { Header } from '../components/Header';
-import { CameraIcon, PawIcon } from '../components/Icons';
+import { CameraIcon, PawIcon, RouteIcon } from '../components/Icons';
 import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
@@ -61,8 +61,8 @@ function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean
   return (
     <div className="sheet-cat">
       <div className="sheet-cat-row">
-        <div className="avatar" style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
-          {!photo && <CatSilhouette size={34} />}
+        <div className={`avatar ${!photo && cat.photoPath ? 'skeleton' : ''}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
+          {!photo && !cat.photoPath && <CatSilhouette size={34} />}
         </div>
         <div className="grow">
           <div className="cat-title">
@@ -221,6 +221,9 @@ export function MapScreen({ focus }: { focus?: string }) {
         <div className="chips">
           <a className="chip chip-tasks" href="#/tasks">
             <PawIcon size={16} /> {t('tasks.mapChip', { done: tasks.filter((x) => x.done).length, total: tasks.length })}
+          </a>
+          <a className="chip chip-routes" href="#/explore">
+            <RouteIcon size={16} /> {t('explore.mapChip')}
           </a>
           {cats.length > 0 && (
             <button className={`chip chip-now ${nowOnly ? 'chip-amber' : ''}`} aria-pressed={nowOnly} onClick={() => setNowOnly((v) => !v)}>

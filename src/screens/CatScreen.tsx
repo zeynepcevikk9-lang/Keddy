@@ -135,7 +135,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
       <article className={`catcard ${unlocks.goldFrame ? 'gold' : ''}`}>
         <div
-          className={`catcard-photo ${activeAcc ? 'placing' : ''}`}
+          className={`catcard-photo ${activeAcc ? 'placing' : ''} ${!myPhoto && (mine[0]?.photoPath ?? cat.photoPath) ? 'skeleton' : ''}`}
           style={myPhoto ? { backgroundImage: `url(${myPhoto})` } : undefined}
           role="img"
           aria-label={cat.name}

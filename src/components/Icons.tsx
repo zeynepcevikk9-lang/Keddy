@@ -45,3 +45,24 @@ export const BellIcon = ({ size = 24, color = 'currentColor' }: P) => (
 export const SparkIcon = ({ size = 24, color = 'currentColor' }: P) => (
   <svg {...base(size, color)}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></svg>
 );
+export const CompassIcon = ({ size = 24, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg>
+);
+export const RouteIcon = ({ size = 20, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16" /></svg>
+);
+export const ClockIcon = ({ size = 18, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+);
+export const FerryIcon = ({ size = 18, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><path d="M3 17h18l-2 3H5z" /><path d="M6 17v-4h12v4M9 13V9h6v4M12 9V6" /><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1" opacity=".6" /></svg>
+);
+export const BulbIcon = ({ size = 18, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" /></svg>
+);
+export const ChevronIcon = ({ size = 18, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><path d="m9 6 6 6-6 6" /></svg>
+);
+export const HeartPlusIcon = ({ size = 20, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /><path d="M12 9.5v4M10 11.5h4" /></svg>
+);
