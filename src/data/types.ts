@@ -33,7 +33,7 @@ export type Comment = {
   tags: StatusTag[];
   createdAt: string;
   photoPath: string | null; // gizli depodaki yorum fotoğrafı (0004_comment_photos.sql)
-  parentId: string | null; // yanıtsa ana yorumun kimliği (0005_comment_likes_replies.sql)
+  parentId: string | null; // yanıtsa ana yorumun kimliği (0006_comment_likes_replies.sql)
   likeCount: number;
   likedByMe: boolean;
 };
@@ -78,7 +78,7 @@ export interface Store {
   deleteComment(comment: Comment): Promise<void>;
   /** Kalp: bir kişi bir yorumu bir kez beğenir. */
   setCommentLike(commentId: string, liked: boolean): Promise<void>;
-  /** Sunucuda beğeni ve yanıt desteği (migration 0005) var mı? */
+  /** Sunucuda beğeni ve yanıt desteği (migration 0006) var mı? */
   commentSocialEnabled(): Promise<boolean>;
   /** Sunucuda fotoğraflı yorum desteği (migration 0003) var mı? */
   commentPhotosEnabled(): Promise<boolean>;

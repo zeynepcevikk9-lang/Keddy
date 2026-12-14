@@ -1,4 +1,4 @@
--- Beğeni ve yanıt kuralları (0005). Bu dosya kendi kendini denetler: bir beklenti tutmazsa
+-- Beğeni ve yanıt kuralları (0006). Bu dosya kendi kendini denetler: bir beklenti tutmazsa
 -- "BEKLENTI TUTMADI" hatasıyla durur; sonunda "tamam" yazar.
 -- A: kediyi görmüş hesaplı, B: görmemiş hesaplı (sonra görür), G: misafir, Z: sınır denemesi için hesaplı.
 \set ON_ERROR_STOP 1
@@ -105,6 +105,24 @@ delete from comments where id = '11111111-0000-0000-0000-000000000001';
 reset role;
 select pg_temp.expect('yanıt da silindi', (select count(*) from comments where id = '11111111-0000-0000-0000-000000000002'), 0);
 select pg_temp.expect('beğeniler de silindi', (select count(*) from comment_likes), 0);
+
+-- Kedi birleştirme (0005_cat_matching.sql kuruluysa): yorum ve yanıtları birlikte taşınır, bağ korunur
+do $$
+declare survivor uuid := 'e0000000-0000-0000-0000-00000000000e'; dup uuid := 'f0000000-0000-0000-0000-00000000000f';
+begin
+  if to_regprocedure('public.merge_cats(uuid,uuid)') is null then
+    raise notice 'atlandı: merge_cats yok';
+    return;
+  end if;
+  insert into cats (id, name, area, lat, lng) values (survivor, 'Asıl', 'Moda', 40.98, 29.03), (dup, 'Kopya', 'Moda', 40.98, 29.03);
+  insert into sightings (cat_id, user_id, lat, lng) values (dup, 'a0000000-0000-0000-0000-000000000001', 40.98, 29.03);
+  insert into comments (id, cat_id, user_id, body) values ('22222222-0000-0000-0000-000000000001', dup, 'a0000000-0000-0000-0000-000000000001', 'ana');
+  insert into comments (id, cat_id, user_id, body, parent_id) values ('22222222-0000-0000-0000-000000000002', dup, 'a0000000-0000-0000-0000-000000000001', 'yanıt', '22222222-0000-0000-0000-000000000001');
+  insert into comment_likes (comment_id, user_id) values ('22222222-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001');
+  perform public.merge_cats(dup, survivor);
+  perform pg_temp.expect('birleştirmede yorum ve yanıt taşındı', (select count(*) from comments where cat_id = survivor), 2);
+  perform pg_temp.expect('birleştirmede beğeni korundu', (select count(*) from comment_likes where comment_id = '22222222-0000-0000-0000-000000000001'), 1);
+end $$;
 
 -- Oturumsuz (anon) hiçbir şey göremez
 set role anon;

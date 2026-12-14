@@ -1,7 +1,7 @@
 // Instagram tarzı yorumların saf yardımcıları: sıralama, yanıt ağacı, göreli zaman, @ad ayrıştırma, avatar.
 import type { Comment } from '../data/types';
 
-/** Kötüye kullanım sınırları; sunucudaki 0005_comment_likes_replies.sql ile aynı sayılar. */
+/** Kötüye kullanım sınırları; sunucudaki 0006_comment_likes_replies.sql ile aynı sayılar. */
 export const LIMITS = {
   commentsPer10Min: 15,
   commentsPerDay: 100,

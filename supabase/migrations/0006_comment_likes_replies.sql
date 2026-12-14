@@ -1,5 +1,5 @@
 -- Instagram tarzı yorumlar: beğeni (kalp) ve yanıtlar.
--- 0004_comment_photos.sql'den SONRA çalıştırın (dosyalar numara sırasıyla çalıştırılır).
+-- 0004_comment_photos.sql ve 0005_cat_matching.sql'den SONRA çalıştırın (dosyalar numara sırasıyla çalıştırılır).
 -- Supabase panelinde SQL Editor'e yapıştırıp çalıştırın. Çalıştırılmazsa yorumlar beğenisiz ve yanıtsız çalışır.
 --
 -- Gizlilik kuralları (0001) aynen geçerlidir ve beğenilere de uygulanır:
@@ -27,7 +27,9 @@ begin
   return new;
 end $$;
 drop trigger if exists comments_parent on public.comments;
-create trigger comments_parent before insert or update of parent_id, cat_id on public.comments
+-- Yalnızca yazarken ve parent_id değişirse denetlenir: kedi birleştirmede (0005 merge_cats) yorumlar
+-- ve yanıtları birlikte yeni kediye taşınır, satır satır denetim bunu bozardı.
+create trigger comments_parent before insert or update of parent_id on public.comments
   for each row execute function public.comments_check_parent();
 
 -- ---------------------------------------------------------------

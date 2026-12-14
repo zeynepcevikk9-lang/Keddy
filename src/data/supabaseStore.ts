@@ -313,7 +313,7 @@ export class SupabaseStore implements Store {
   }
   private socialEnabled: Promise<boolean> | null = null;
   commentSocialEnabled() {
-    // 0005 çalıştırılmadıysa kalp ve "Yanıtla" gizlenir; yorumlar eskisi gibi çalışır.
+    // 0006 çalıştırılmadıysa kalp ve "Yanıtla" gizlenir; yorumlar eskisi gibi çalışır.
     this.socialEnabled ??= Promise.resolve(this.sb.from('comments_public').select('parent_id,like_count,liked_by_me').limit(0)).then(
       (r) => !r.error,
       () => false,
