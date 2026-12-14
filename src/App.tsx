@@ -16,6 +16,7 @@ import { TasksScreen } from './screens/TasksScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { WrappedScreen } from './screens/WrappedScreen';
 import { NotifyAgent } from './components/NotifyAgent';
+import { hideIntro } from './lib/intro';
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(detectLang);
@@ -54,6 +55,12 @@ export default function App() {
       refresh();
     });
   }, [refresh]);
+
+  // Uygulama hazır (ya da hata) olunca açılış animasyonu kalkar.
+  const ready = session !== null || error !== null;
+  useEffect(() => {
+    if (ready) hideIntro();
+  }, [ready]);
 
   const route = useRoute();
   const data = useMemo<AppData | null>(

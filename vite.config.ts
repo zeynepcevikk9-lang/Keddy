@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { skylineSvg } from './src/lib/skyline';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -9,8 +10,15 @@ export default defineConfig(({ mode }) => {
     base,
     plugins: [
       react(),
+      {
+        // Açılış animasyonundaki İstanbul siluetini src/lib/skyline.ts'ten basar (tek kaynak).
+        name: 'catstanbul-intro-skyline',
+        transformIndexHtml: (html) => html.replace('<!--SKYLINE-->', skylineSvg('class="intro-sky"')),
+      },
       VitePWA({
         registerType: 'autoUpdate',
+        // Kayıt src/main.tsx içinde (yeni sürümü düzenli kontrol edip sayfayı yeniler).
+        injectRegister: false,
         includeAssets: ['icon.svg'],
         manifest: {
           name: 'Catstanbul',
@@ -28,6 +36,11 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
+          // Yeni sürüm gelince hemen devreye girsin, eski önbellekler silinsin:
+          // telefonda eski (turuncu) sürümün takılı kalmaması için.
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
           navigateFallback: 'index.html',
           // Bildirime dokunma ve arka plan hatırlatması (public/notify-sw.js).
           importScripts: ['notify-sw.js'],

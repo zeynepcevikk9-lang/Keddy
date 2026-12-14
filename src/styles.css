@@ -61,10 +61,10 @@ button { font: inherit; color: inherit; }
 
 /* İznik yıldız dokusu ve çizgi silüet */
 .iznik-band { position: absolute; inset: 0 0 auto 0; height: 300px; z-index: 0; pointer-events: none; background: linear-gradient(rgba(229,237,243,.35), rgba(229,237,243,.9) 60%, var(--bg)), var(--iznik) 0 0 / 40px 40px, var(--mist); }
-.skyline-line { display: block; width: 100%; height: auto; color: var(--amber); opacity: .55; margin-bottom: 4px; }
+.skyline-line { display: block; width: 100%; height: auto; color: var(--amber); opacity: .32; margin-bottom: 4px; }
 
 /* Masaüstünde telefon genişliğinde çerçeve; arkada İstanbul silueti */
-.skyline { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; z-index: 0; pointer-events: none; }
+.skyline { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 30vh; z-index: 0; pointer-events: none; }
 .app-frame {
   position: relative;
   z-index: 1;
@@ -315,7 +315,9 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .welcome { position: relative; width: 100%; max-width: var(--frame); background: var(--surface); border-radius: 24px 24px 0 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -12px 40px rgba(23,38,58,.14); animation: welcome-up .28s ease-out; }
 .welcome h1 { margin: 0; font-size: 24px; }
 .welcome p { margin: 0; }
-.welcome-art { width: 76px; height: 76px; border-radius: 20px; background: var(--iznik) 0 0 / 32px 32px, var(--mist); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.welcome-art { position: relative; width: 100%; height: 96px; border-radius: 16px; background: linear-gradient(rgba(234,241,246,.4), rgba(234,241,246,.95)), var(--iznik) 0 0 / 32px 32px, var(--mist); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.welcome-art .skyline-line { position: absolute; left: 0; right: 0; bottom: -4px; margin: 0; opacity: .45; }
+.welcome-art svg:last-child { position: relative; margin-bottom: 2px; filter: drop-shadow(0 -2px 0 var(--mist)) drop-shadow(2px 0 0 var(--mist)) drop-shadow(-2px 0 0 var(--mist)); }
 .welcome-hello { font-family: var(--serif); font-size: 22px; color: var(--accent-text); }
 .welcome-langs { display: flex; gap: 8px; }
 .welcome-rules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--soft); }
