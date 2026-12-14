@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react';
 import { LangContext, useT } from '../i18n';
-import { CatSilhouette, SkylineLine } from './Art';
+import { SkylineLine } from './Art';
+import { LogoMark } from './Logo';
 
 const KEY = 'catstanbul.welcomed';
 
@@ -21,9 +22,11 @@ export function Welcome() {
       <section className="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div className="welcome-art" aria-hidden="true">
           <SkylineLine />
-          <CatSilhouette size={48} body="#3D73B5" />
+          <LogoMark size={76} className="welcome-mark" />
         </div>
-        <div className="welcome-hello">Merhaba · Hello</div>
+        <div className="welcome-hello">
+          <span className="welcome-brand">Keddy</span> Merhaba · Hello
+        </div>
         <div className="welcome-langs" role="group" aria-label={t('profile.language')}>
           <button className={`chip ${lang === 'tr' ? 'chip-amber' : ''}`} aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>
             Türkçe

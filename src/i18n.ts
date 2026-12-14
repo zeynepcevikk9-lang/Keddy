@@ -5,7 +5,7 @@ export type Lang = 'tr' | 'en';
 
 const tr = {
   ...featureTr,
-  appName: 'Catstanbul',
+  appName: 'Keddy',
   'nav.map': 'Harita',
   'nav.collection': 'Koleksiyon',
   'nav.help': 'Yardım',
@@ -144,7 +144,7 @@ const tr = {
   'profile.xp': '{xp} puan',
   'profile.safety': 'Kedinin rahatı önce gelir: dokunma, yemekle çağırma, flaş kullanma.',
   'help.title': 'Yardıma ihtiyacı olan bir kedi mi gördün?',
-  'help.intro': 'Catstanbul bildirimi kendisi yapmaz ve kurtarma sözü vermez. Aşağıdaki yerlere ulaşmana yardım eder.',
+  'help.intro': 'Keddy bildirimi kendisi yapmaz ve kurtarma sözü vermez. Aşağıdaki yerlere ulaşmana yardım eder.',
   'help.noMedical': 'Tıbbi tavsiye vermiyoruz. Ne yapılacağını uzmana sor.',
   'help.unverified': 'Doğrulanmadı: yayından önce resmî kaynaktan kontrol edilecek.',
   'help.call': 'Ara',
@@ -186,7 +186,7 @@ type Dict = Record<keyof typeof tr, string>;
 
 const en: Dict = {
   ...featureEn,
-  appName: 'Catstanbul',
+  appName: 'Keddy',
   'nav.map': 'Map',
   'nav.collection': 'Collection',
   'nav.help': 'Help',
@@ -325,7 +325,7 @@ const en: Dict = {
   'profile.xp': '{xp} points',
   'profile.safety': 'The cat’s comfort comes first: no touching, no luring with food, no flash.',
   'help.title': 'Seen a cat that needs help?',
-  'help.intro': 'Catstanbul doesn’t file reports itself and can’t promise a rescue. It helps you reach the right people.',
+  'help.intro': 'Keddy doesn’t file reports itself and can’t promise a rescue. It helps you reach the right people.',
   'help.noMedical': 'We don’t give medical advice. Ask a professional what to do.',
   'help.unverified': 'Not verified: to be checked against an official source before launch.',
   'help.call': 'Call',

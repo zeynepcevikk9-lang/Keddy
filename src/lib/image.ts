@@ -85,7 +85,7 @@ async function ensureFonts() {
 
 /**
  * Çıkartma: 512×512 WebP, şeffaf arka plan, beyaz kenarlıklı yuvarlak kesilmiş kedi,
- * replik balonu ve küçük Catstanbul işareti.
+ * replik balonu ve küçük Keddy işareti.
  * Not: WhatsApp çıkartma kuralları (boyut, dosya sınırı, paket) yayından önce güncel belgeden doğrulanmalı.
  */
 export async function renderSticker(photoUrl: string, quote: string): Promise<Blob> {
@@ -138,7 +138,7 @@ export async function renderSticker(photoUrl: string, quote: string): Promise<Bl
 
   // küçük işaret
   ctx.font = `400 22px ${SERIF}`;
-  const tag = 'Catstanbul';
+  const tag = 'Keddy';
   const tw = ctx.measureText(tag).width + 28;
   ctx.fillStyle = BLUE;
   ctx.beginPath();
@@ -388,6 +388,6 @@ export async function renderPostcard(opts: {
   }
   ctx.fillStyle = MUTED;
   ctx.font = `500 30px ${SANS}`;
-  ctx.fillText('Catstanbul', rx, H - 104);
+  ctx.fillText('Keddy', rx, H - 104);
   return canvasToBlob(c, 'image/png');
 }

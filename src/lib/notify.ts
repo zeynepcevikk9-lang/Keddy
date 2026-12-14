@@ -180,7 +180,7 @@ export async function enableNotifications(prefs: NotifyPrefs): Promise<Permissio
 /** Bildirimi service worker üzerinden gösterir (Android Chrome'da `new Notification` çalışmaz). */
 export async function showNotification(title: string, body: string, url: string, tag: string): Promise<boolean> {
   if (permissionView() !== 'granted') return false;
-  const icon = `${import.meta.env.BASE_URL}icon.svg`;
+  const icon = `${import.meta.env.BASE_URL}icon-192.png`;
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) {

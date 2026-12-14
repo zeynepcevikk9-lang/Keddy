@@ -1,4 +1,4 @@
--- Catstanbul ilk şema (Supabase / Postgres)
+-- Keddy ilk şema (Supabase / Postgres)
 -- Supabase panelinde SQL Editor'e yapıştırıp çalıştırın ya da `supabase db push` kullanın.
 -- Gerekli panel ayarları README'de: Anonim giriş, E-posta, Google sağlayıcısı, "Manual linking".
 

@@ -13,7 +13,7 @@ const SANS = "'DM Sans', system-ui, sans-serif";
 const SERIF = "'Instrument Serif', Georgia, serif";
 
 export type WrappedCardData = {
-  kicker: string; // "Catstanbul özeti"
+  kicker: string; // "Keddy özeti"
   period: string; // "Kasım 2026"
   persona: string; // "Boğaz Akşamcısı"
   personaLine: string;

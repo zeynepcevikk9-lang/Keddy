@@ -1,3 +1,4 @@
+import { LogoMark } from './components/Logo';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppCtx, type AppData, useRoute } from './AppContext';
 import { store } from './data/store';
@@ -113,8 +114,8 @@ export default function App() {
         </AppCtx.Provider>
       ) : (
         <div className="splash">
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={72} height={72} />
-          <div className="brand">Catstanbul</div>
+          <LogoMark size={88} className="splash-mark" />
+          <div className="brand">Keddy</div>
           {error && <p className="error">{translate(lang, 'common.error', { msg: error })}</p>}
         </div>
       )}

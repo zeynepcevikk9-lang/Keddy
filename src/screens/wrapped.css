@@ -1,4 +1,4 @@
-/* Catstanbul özeti (Wrapped): hikâye biçiminde sayfalar */
+/* Keddy özeti (Wrapped): hikâye biçiminde sayfalar */
 .wrapped { position: relative; min-height: 100%; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); transition: background .35s; }
 .screen-wrapped { padding-bottom: 0; height: 100%; }
 .screen-wrapped > .page { min-height: 100%; }

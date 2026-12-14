@@ -1,6 +1,7 @@
 import { useContext, useMemo } from 'react';
 import { useApp } from '../AppContext';
 import { LangContext, useT } from '../i18n';
+import { Wordmark } from './Logo';
 import { totalXp, userLevelNumber } from '../lib/levels';
 
 export function useXp() {
@@ -18,7 +19,7 @@ export function Header() {
   return (
     <header className="topbar">
       <a href="#/map" className="brandrow">
-        <span className="brand">Catstanbul</span>
+        <Wordmark size={30} />
       </a>
       <div className="topbar-end">
         <button

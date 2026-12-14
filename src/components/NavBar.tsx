@@ -12,7 +12,7 @@ export function NavBar({ active }: { active: string }) {
   ];
   const current = active === 'cat' ? 'collection' : active === 'notifications' || active === 'wrapped' ? 'profile' : active;
   return (
-    <nav className="navbar" aria-label="Catstanbul">
+    <nav className="navbar" aria-label="Keddy">
       {items.map(({ id, label, Icon }) => (
         <a key={id} href={`#/${id}`} className={current === id ? 'active' : ''} aria-current={current === id ? 'page' : undefined}>
           <Icon />

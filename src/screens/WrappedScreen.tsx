@@ -217,7 +217,7 @@ export function WrappedScreen({ initial }: { initial?: string }) {
         footer: t('wrapped.cardFooter'),
       });
       const slug = label(period).toLocaleLowerCase('tr').replace(/\s+/g, '-');
-      await shareOrDownload(blob, `catstanbul-ozet-${slug}.png`, `${t('wrapped.title')} · ${label(period)}`);
+      await shareOrDownload(blob, `keddy-ozet-${slug}.png`, `${t('wrapped.title')} · ${label(period)}`);
     } catch (e) {
       setErr(t('common.error', { msg: (e as Error).message }));
     }

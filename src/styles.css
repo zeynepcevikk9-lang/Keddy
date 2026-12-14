@@ -82,6 +82,11 @@ button { font: inherit; color: inherit; }
 }
 .splash { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .brand { font-size: 26px; color: var(--text); }
+.splash .brand { font-size: 40px; }
+.splash-mark { animation: splash-breathe 1.8s ease-in-out infinite alternate; }
+@keyframes splash-breathe { to { transform: translateY(-4px) rotate(-3deg); } }
+.wordmark { display: inline-flex; align-items: center; gap: 7px; }
+.wordmark svg { flex: none; margin-top: -3px; }
 
 .screen { min-height: 100%; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
 .screen-catch { padding-bottom: 0; }
@@ -317,8 +322,10 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .welcome p { margin: 0; }
 .welcome-art { position: relative; width: 100%; height: 96px; border-radius: 16px; background: linear-gradient(rgba(234,241,246,.4), rgba(234,241,246,.95)), var(--iznik) 0 0 / 32px 32px, var(--mist); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
 .welcome-art .skyline-line { position: absolute; left: 0; right: 0; bottom: -4px; margin: 0; opacity: .45; }
-.welcome-art svg:last-child { position: relative; margin-bottom: 2px; filter: drop-shadow(0 -2px 0 var(--mist)) drop-shadow(2px 0 0 var(--mist)) drop-shadow(-2px 0 0 var(--mist)); }
+.welcome-art .welcome-mark { position: relative; margin-bottom: -6px; }
 .welcome-hello { font-family: var(--serif); font-size: 22px; color: var(--accent-text); }
+.welcome-brand { color: var(--text); margin-right: 6px; }
+.welcome-brand::after { content: '·'; margin-left: 8px; color: var(--accent-text); }
 .welcome-langs { display: flex; gap: 8px; }
 .welcome-rules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--soft); }
 .welcome-rules li { position: relative; padding-left: 20px; }

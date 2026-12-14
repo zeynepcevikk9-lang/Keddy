@@ -1,4 +1,4 @@
-// Catstanbul özeti ("Wrapped"): bir dönemin kedi istatistikleri.
+// Keddy özeti ("Wrapped"): bir dönemin kedi istatistikleri.
 // Her şey kullanıcının kendi görmelerinden cihazda hesaplanır; sunucuya ek sorgu gerekmez.
 import { type Daypart, emptyHistogram, favoriteDaypart, type Histogram, istanbulHour, peakWindow } from './catClock';
 import { passport } from './passport';

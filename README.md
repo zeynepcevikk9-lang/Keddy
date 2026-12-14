@@ -1,4 +1,6 @@
-# Catstanbul
+# Keddy
+
+<img src="public/icon-512.png" alt="Keddy logosu" width="96" />
 
 İstanbul sokak kedilerini bul, fotoğrafla, kedinin repliğini oku, kartını koleksiyonuna ekle, arkadaşına gönder.
 Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (PWA). Türkçe ve İngilizce.
@@ -19,7 +21,7 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
 | Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0003_cat_clock.sql`) |
-| Catstanbul özeti (Wrapped): bu ay / geçen ay / bu yıl, hikâye sayfaları, 1080×1920 paylaşım kartı, ay başında hatırlatma | ✓ (cihazda hesaplanır) |
+| Keddy özeti (Wrapped): bu ay / geçen ay / bu yıl, hikâye sayfaları, 1080×1920 paylaşım kartı, ay başında hatırlatma | ✓ (cihazda hesaplanır) |
 | Bildirimler: yakındaki kedi, seri hatırlatması, sessiz saatler (Profil → Bildirim ayarları) | ✓ (cihazda üretilir, sunucu gerekmez) |
 
 Sonraya bırakılanlar: takımlar, yapay zekâ replikleri, aksesuar görselleri, isim oylaması, esnaf paneli.
@@ -34,6 +36,17 @@ npm run build    # dist/ klasörüne üretim derlemesi
 ```
 
 `.env` dosyası yoksa uygulama **yerel deneme modunda** çalışır: her şey yalnızca o cihazda saklanır, ortak kedi kimliği ve yorumlar kapalıdır. Tasarımı ve akışı denemek için yeterlidir.
+
+## Logo ve ikonlar
+
+Logo (alnında İznik yıldızı olan kedi başı) `src/lib/logo.ts` içinde tek kaynaktan çizilir; başlık, açılış animasyonu ve karşılama ekranı oradan alır.
+Logoyu değiştirdikten sonra `public/` altındaki ikonları (PWA 192/512, maskable, apple-touch-icon, favicon) yeniden üretin:
+
+```bash
+node --experimental-strip-types scripts/icons.mjs   # PNG için Playwright Chromium gerekir
+```
+
+Not: tarayıcıda saklanan ayar anahtarları (`catstanbul.*`) eski kullanıcıların verisi kaybolmasın diye aynı bırakıldı.
 
 ## Sunucu (Supabase) kurulumu
 
