@@ -757,3 +757,7 @@ input:focus, textarea:focus, .handle-input:focus-within { border-color: var(--tu
 @media (min-width: 600px) { .home-hero { height: 400px; } }
 .home-hero { height: 330px; }
 @media (min-width: 600px) { .home-hero { height: 350px; } }
+.bosphorus { background: #0f2f72; }
+@media (min-width: 600px) {
+  body { background: linear-gradient(rgba(236,230,218,.95), rgba(236,230,218,.95)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60' fill='none' stroke='%231F4E9C' stroke-width='1.1'%3E%3Crect x='17' y='17' width='26' height='26'/%3E%3Crect x='17' y='17' width='26' height='26' transform='rotate(45 30 30)'/%3E%3Ccircle cx='30' cy='30' r='4' stroke='%2312807E'/%3E%3C/svg%3E") 0 0 / 60px 60px, var(--deep); }
+}
