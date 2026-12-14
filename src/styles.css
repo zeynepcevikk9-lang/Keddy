@@ -357,7 +357,7 @@ input:focus-visible, textarea:focus-visible, .btn:focus-visible, .chip:focus-vis
 .handle-input input { border: 0; box-shadow: none; padding-left: 4px; background: transparent; }
 .handle-input input:focus { box-shadow: none; }
 .hint { font-size: 12px; color: var(--muted); }
-.hint.good { color: #2e7d5b; }
+.hint.good { color: #4a5a35; }
 .hint.bad { color: #b3261e; }
 .handle-big { font-size: 22px; font-weight: 600; color: var(--accent-text); letter-spacing: -0.01em; }
 .other-ways { border-top: 1px solid var(--line); padding-top: 10px; }
