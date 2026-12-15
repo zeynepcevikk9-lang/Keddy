@@ -35,7 +35,7 @@ export function ProfileScreen() {
   return (
     <div className="page profile">
       <Header />
-      <PageHero title={t('profile.title')} seed={7} tint="#6E2A5C" />
+      <PageHero title={t('profile.title')} seed={7} tint="#b49ae6" />
 
       <a className="panel stat profile-stat" href="#/levels">
         <span className={`lv-ring ${pf ? `pf-${pf}` : ''}`} style={{ ['--p' as string]: `${Math.round(lp.frac * 100)}%` }}>

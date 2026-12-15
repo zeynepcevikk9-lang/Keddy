@@ -67,7 +67,11 @@ async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: n
     const im = await loadImage(svgDataUrl(def.svg));
     const aw = (w.size / 100) * side;
     const ah = aw * def.aspect;
-    ctx.drawImage(im, x + (w.x / 100) * side - aw / 2, y + (w.y / 100) * side - ah / 2, aw, ah);
+    ctx.save();
+    ctx.translate(x + (w.x / 100) * side, y + (w.y / 100) * side);
+    ctx.rotate(((w.rot ?? 0) * Math.PI) / 180);
+    ctx.drawImage(im, -aw / 2, -ah / 2, aw, ah);
+    ctx.restore();
   }
 }
 

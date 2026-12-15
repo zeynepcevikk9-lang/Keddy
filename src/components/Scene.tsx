@@ -37,13 +37,42 @@ export function Scene({ tint, className, label }: { variant?: 'dusk'; tint?: str
   );
 }
 
-/** Sayfa başı: iOS tarzı büyük başlık, üstünde küçük üst yazı, altında ince çini şeridi. */
-export function PageHero({ title, kicker }: { title: string; kicker?: string; seed?: number; tint?: string }) {
+/** Kartpostal pul damgası: dairesel "İSTANBUL" damgası ve dalgalı iptal çizgileri. */
+export function Postmark({ className }: { className?: string }) {
   return (
-    <section className="page-hero">
-      {kicker && <span className="kicker">{kicker}</span>}
-      <h1 className="display">{title}</h1>
-      <span className="cini-strip" aria-hidden="true" />
+    <svg className={`postmark ${className ?? ''}`} viewBox="0 0 150 80" aria-hidden="true">
+      <defs>
+        <path id="pm-arc" d="M48 40m-27 0a27 27 0 1 1 54 0a27 27 0 1 1-54 0" />
+      </defs>
+      <g fill="none" stroke="currentColor">
+        <circle cx="48" cy="40" r="34" strokeWidth="2" />
+        <circle cx="48" cy="40" r="20" strokeWidth="1.2" />
+        <path d="M84 24q8-6 16 0t16 0 16 0 16 0M84 34q8-6 16 0t16 0 16 0 16 0M84 44q8-6 16 0t16 0 16 0 16 0M84 54q8-6 16 0t16 0 16 0 16 0" strokeWidth="2" />
+      </g>
+      <text fontSize="8.4" fontWeight="700" letterSpacing="2.2" fill="currentColor">
+        <textPath href="#pm-arc">İSTANBUL • KEDDY • 2026 •</textPath>
+      </text>
+      <text x="48" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">
+        34
+      </text>
+    </svg>
+  );
+}
+
+/**
+ * Sayfa başı: İstanbul kartpostalı. Pastel gün batımı, Galata, köprü, Kız Kulesi ve vapur silüeti;
+ * üstünde sayfa başlığı, köşede pul damgası, altta çini şeridi.
+ */
+export function PageHero({ title, kicker, tint }: { title: string; kicker?: string; seed?: number; tint?: string }) {
+  return (
+    <section className="page-hero postcard-hero">
+      <Scene tint={tint ?? '#7f9fe6'} className="scene-pastel" />
+      <div className="ph-text">
+        {kicker && <span className="kicker kicker-light">{kicker}</span>}
+        <h1 className="display">{title}</h1>
+      </div>
+      <Postmark className="ph-postmark" />
+      <span className="cini-strip ph-strip" aria-hidden="true" />
     </section>
   );
 }
