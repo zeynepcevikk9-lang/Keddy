@@ -432,8 +432,20 @@ export class SupabaseStore implements Store {
     }
   }
   async deleteComment(comment: Comment) {
+    // Ana yorum silinince yanıtları da veritabanında birlikte silinir; kendi yanıtlarımın fotoğrafları
+    // depoda sahipsiz kalmasın diye önce yolları alınır. (Başkasının fotoğrafını depo kuralı gereği silemeyiz.)
+    const photos = comment.photoPath ? [comment.photoPath] : [];
+    if (!comment.parentId) {
+      const { data } = await this.sb
+        .from('comments')
+        .select('photo_path')
+        .eq('parent_id', comment.id)
+        .eq('user_id', this.uid)
+        .not('photo_path', 'is', null);
+      for (const r of (data ?? []) as { photo_path: string }[]) photos.push(r.photo_path);
+    }
     check(await this.sb.from('comments').delete().eq('id', comment.id).eq('user_id', this.uid));
-    if (comment.photoPath) await this.sb.storage.from(COMMENT_BUCKET).remove([comment.photoPath]);
+    if (photos.length) await this.sb.storage.from(COMMENT_BUCKET).remove(photos);
   }
   async setCommentLike(commentId: string, liked: boolean) {
     const q = this.sb.from('comment_likes');
