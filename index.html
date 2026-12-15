@@ -12,12 +12,12 @@
     <title>Keddy</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
     <style>
       /* Açılış animasyonu: JS yüklenmeden görünür, uygulama hazır olunca src/lib/intro.ts kaldırır. */
       #intro { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 6px; overflow: hidden;
         background: linear-gradient(170deg,#7fb6ff 0%,#b9a5f2 40%,#ff9f8a 78%,#ffd27a 100%); color: #fff;
-        font-family: 'Lora', Georgia, serif; transition: opacity .5s ease, transform .5s ease; cursor: pointer; }
+        font-family: 'Playfair Display', Georgia, serif; transition: opacity .5s ease, transform .5s ease; cursor: pointer; }
       #intro.intro-out { opacity: 0; transform: scale(1.03); pointer-events: none; }
       #intro .intro-text { position: relative; z-index: 1; margin-top: 24vh; text-align: center; }
       #intro .intro-sky { position: absolute; inset: 0 0 auto 0; height: 60vh; pointer-events: none; }
@@ -25,7 +25,7 @@
       #intro .intro-sky circle:nth-child(2n) { animation-delay: -1.2s; }
       @keyframes intro-twinkle { from { opacity: .35; } to { opacity: 1; } }
       #intro .intro-brand { font-size: 68px; font-weight: 400; letter-spacing: .01em; line-height: 1; text-shadow: 0 4px 30px rgba(0,0,0,.35); animation: intro-up .7s .2s ease-out both; }
-      #intro .intro-tag { margin-top: 10px; font-family: 'Nunito', system-ui, sans-serif; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #ffe3a3; letter-spacing: .24em; animation: intro-up .7s .4s ease-out both; }
+      #intro .intro-tag { margin-top: 10px; font-family: 'DM Sans', system-ui, sans-serif; font-size: 12px; font-weight: 500; text-transform: uppercase; color: #ffe3a3; letter-spacing: .24em; animation: intro-up .7s .4s ease-out both; }
       #intro .intro-scene { position: absolute; left: 0; right: 0; bottom: 0; height: min(40vh, 34vw); display: flex; align-items: flex-end; animation: intro-rise 1.2s ease-out both; }
       #intro .intro-scene svg { width: 100%; height: 100%; -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%); }
       @media (max-aspect-ratio: 1/1) { #intro .intro-scene { height: 46vw; } #intro .intro-text { margin-top: 32vh; } }

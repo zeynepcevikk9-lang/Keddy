@@ -19,9 +19,9 @@ function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: 
   const frac = total ? mine / total : 0;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={`${mine}/${total}`}>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(255,255,255,.35)" strokeWidth="5" />
-      <circle cx="32" cy="32" r={r} fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} transform="rotate(-90 32 32)" />
-      <text x="32" y="37" textAnchor="middle" fontSize="14" fill="#fff" fontFamily="Lora, Georgia, serif" fontWeight="800">{mine}/{total}</text>
+      <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="3" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} transform="rotate(-90 32 32)" />
+      <text x="32" y="37" textAnchor="middle" fontSize="14" fill="currentColor" fontFamily="Playfair Display, Georgia, serif" fontWeight="600">{mine}/{total}</text>
     </svg>
   );
 }

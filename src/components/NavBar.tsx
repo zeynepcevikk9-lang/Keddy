@@ -5,7 +5,7 @@ import { CameraIcon, CardsIcon, CompassIcon, PawIcon, PinIcon } from './Icons';
 /** Alt menü: Konsta UI iOS "cam" sekme çubuğu + sağda yuvarlak yakala düğmesi. */
 export function NavBar({ active }: { active: string }) {
   const t = useT();
-  // Pokémon GO gibi: ortada büyük yuvarlak yakala düğmesi; profil haritadaki oyuncu rozetinden ve başlıktan açılır.
+  // Ortadaki yakala sekmesi küçük, düz koyu bir daire; profil haritadaki oyuncu rozetinden ve başlıktan açılır.
   const items = [
     { id: 'map', label: t('nav.map'), Icon: PinIcon },
     { id: 'explore', label: t('nav.explore'), Icon: CompassIcon },
@@ -25,7 +25,7 @@ export function NavBar({ active }: { active: string }) {
                 className={id === 'catch' ? 'tab-catch' : undefined}
                 active={current === id}
                 linkProps={{ href: `#/${id}`, 'aria-current': current === id ? 'page' : undefined }}
-                icon={id === 'catch' ? <span className="tab-catch-btn"><Icon size={30} /></span> : <Icon size={24} />}
+                icon={id === 'catch' ? <span className="tab-catch-btn"><Icon size={22} /></span> : <Icon size={22} />}
                 label={label}
               />
             ))}

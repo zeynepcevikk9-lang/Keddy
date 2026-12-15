@@ -1,38 +1,22 @@
-import { SKYLINE_LAND, SKYLINE_VIEWBOX, SKYLINE_WATER } from '../lib/skyline';
+import { HERO_PHOTOS } from '../data/heroPhotos';
+import { useContext } from 'react';
+import { LangContext } from '../i18n';
 
 /**
- * Semt/rota kartlarının fotoğrafsız hali: düz, iki tonlu İstanbul kartpostalı.
- * Üstte semt tonu, altta gün batımı (mercan → altın), önde tek renk silüet; altta İznik çini şeridi.
+ * Semt/rota kartlarının fotoğrafsız hali: çizim yok. Semt tonunda düz, yumuşak pastel zemin
+ * ve üstünde çok soluk İznik çini deseni (dergi/seyahat rehberi sade dili).
  * Gerçek fotoğraf varsa kart onu gösterir, bu yalnızca zemin olarak kalır.
  */
 export function Scene({ tint, className, label }: { variant?: 'dusk'; tint?: string; className?: string; label?: string; seed?: number; tower?: boolean }) {
   return (
     <div
-      className={`scene ${className ?? ''}`}
+      className={`scene scene-tile ${className ?? ''}`}
       style={tint ? { ['--hue' as string]: tint } : undefined}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <span className="scene-sun" />
-      <svg className="scene-city" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        {/* uzakta, soluk: yamaç evleri ve Boğaz Köprüsü */}
-        <svg x="70" y="112" width="330" height="62" viewBox={SKYLINE_VIEWBOX} preserveAspectRatio="none" className="far">
-          <path d={SKYLINE_LAND} />
-        </svg>
-        <rect className="water" x="0" y="172" width="400" height="28" />
-        {/* yakında: Galata Kulesi ve evler */}
-        <svg x="-6" y="52" width="150" height="122" viewBox="0 0 175 140">
-          <path d={SKYLINE_LAND} />
-        </svg>
-        {/* Kız Kulesi ve vapur */}
-        <svg x="318" y="140" width="64" height="46" viewBox="572 88 64 46">
-          <path d={SKYLINE_WATER} />
-        </svg>
-        <svg x="196" y="166" width="66" height="28" viewBox="296 104 62 30">
-          <path d={SKYLINE_WATER} />
-        </svg>
-      </svg>
+      <span className="scene-pat" />
     </div>
   );
 }
@@ -60,19 +44,25 @@ export function Postmark({ className }: { className?: string }) {
 }
 
 /**
- * Sayfa başı: İstanbul kartpostalı. Pastel gün batımı, Galata, köprü, Kız Kulesi ve vapur silüeti;
- * üstünde sayfa başlığı, köşede pul damgası, altta çini şeridi.
+ * Sayfa başı: dergi/seyahat rehberi düzeni. Küçük büyük harfli üst satır, zarif serif başlık,
+ * ince çizgi ve köşede İstanbul pul damgası. Gerçek İstanbul fotoğrafı eklenmişse (heroPhotos.ts)
+ * başlığın üstünde geniş fotoğraf olarak görünür; yoksa çizim yerine sade metin başlığı kalır.
  */
-export function PageHero({ title, kicker, tint }: { title: string; kicker?: string; seed?: number; tint?: string }) {
+export function PageHero({ title, kicker }: { title: string; kicker?: string; seed?: number; tint?: string }) {
+  const { lang } = useContext(LangContext);
+  const photo = HERO_PHOTOS[0];
   return (
-    <section className="page-hero postcard-hero">
-      <Scene tint={tint ?? '#7f9fe6'} className="scene-pastel" />
-      <div className="ph-text">
-        {kicker && <span className="kicker kicker-light">{kicker}</span>}
+    <section className={`page-hero ed-hero${photo ? ' has-photo' : ''}`}>
+      {photo && (
+        <figure className="ed-hero-photo">
+          <img src={import.meta.env.BASE_URL + photo.src} alt={photo.alt[lang]} loading="lazy" />
+        </figure>
+      )}
+      <div className="ed-hero-text">
+        <span className="ed-kicker">{kicker ?? 'İstanbul · Keddy'}</span>
         <h1 className="display">{title}</h1>
       </div>
-      <Postmark className="ph-postmark" />
-      <span className="cini-strip ph-strip" aria-hidden="true" />
+      <Postmark className="ed-postmark" />
     </section>
   );
 }
