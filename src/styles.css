@@ -1245,3 +1245,13 @@ b, strong { font-weight: 600; }
 .home-postcard .kicker { color: rgba(255,255,255,.82) !important; }
 .home-postcard .display { color: #fff; text-shadow: 0 1px 12px rgba(10,16,34,.35); }
 .home-postcard p { color: rgba(255,255,255,.9) !important; max-width: 26ch; }
+
+/* ---- Masaüstü: telefon çerçevesi ve yan tanıtım yok (Aralık 15) ----
+   Uygulama tam yükseklikte, ortada sade bir sütun; giriş ekranı tüm pencereyi kaplar. */
+@media (min-width: 600px) {
+  .k-app { display: block !important; }
+  .app-frame { height: 100vh; height: 100dvh; margin: 0 auto !important; width: 100%; max-width: 560px; border-radius: 0; box-shadow: 0 0 0 1px var(--hair), 0 0 80px rgba(36,48,79,.08); }
+  .app-frame.gate-open { max-width: none; box-shadow: none; }
+}
+.k-app { background: var(--paper, #faf7f2); }
+.desk-aside { display: none !important; }

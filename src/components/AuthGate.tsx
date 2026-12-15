@@ -4,6 +4,8 @@ import { LangContext, useT } from '../i18n';
 import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameProblem } from '../lib/username';
 import { Bosphorus } from './Bosphorus';
 import { Postmark } from './Scene';
+import { GATE_PHOTOS } from '../data/heroPhotos';
+import { PinIcon } from './Icons';
 import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText, useGoogleEnabled } from './AuthFields';
 import { LogoMark } from './Logo';
 import './auth.css';
@@ -107,10 +109,15 @@ export function AuthGate({
   if (view === 'home') {
     return (
       <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+        <GateSide />
+        <div className="gate-main">
         {top}
         <div className="gate-art" aria-hidden="true">
-          <Bosphorus />
+          <Bosphorus scene={GATE_PHOTOS[0]} />
           <Postmark className="gate-stamp" />
+          <figure className="polaroid gate-mini-polaroid">
+            <img src={import.meta.env.BASE_URL + GATE_PHOTOS[1].src} alt="" style={{ objectPosition: GATE_PHOTOS[1].focus }} />
+          </figure>
         </div>
         <div className="gate-hero">
           <div className="gate-brand"><LogoMark size={40} className="gate-mark" />Keddy</div>
@@ -132,6 +139,7 @@ export function AuthGate({
           )}
           {messages}
         </div>
+        </div>
       </div>
     );
   }
@@ -139,6 +147,8 @@ export function AuthGate({
   if (view === 'register') {
     return (
       <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+        <GateSide />
+        <div className="gate-main">
         {top}
         <form
           className="gate-form"
@@ -172,6 +182,7 @@ export function AuthGate({
             {t('gate.toLogin')}
           </button>
         </form>
+        </div>
       </div>
     );
   }
@@ -179,6 +190,8 @@ export function AuthGate({
   if (view === 'login') {
     return (
       <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+        <GateSide />
+        <div className="gate-main">
         {top}
         <form
           className="gate-form"
@@ -223,6 +236,7 @@ export function AuthGate({
             {t('gate.toRegister')}
           </button>
         </form>
+        </div>
       </div>
     );
   }
@@ -230,6 +244,8 @@ export function AuthGate({
   // Şifremi unuttum
   return (
     <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <GateSide />
+      <div className="gate-main">
       {top}
       <form
         className="gate-form"
@@ -251,6 +267,7 @@ export function AuthGate({
         </button>
         <p className="hint">{t('reset.noEmail')}</p>
       </form>
+      </div>
     </div>
   );
 }
@@ -264,6 +281,8 @@ export function NewPasswordScreen({ onDone }: { onDone: (msg: string) => void })
   const [err, setErr] = useState('');
   return (
     <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <GateSide />
+      <div className="gate-main">
       <div className="gate-top">
         <span />
       </div>
@@ -297,6 +316,34 @@ export function NewPasswordScreen({ onDone }: { onDone: (msg: string) => void })
           {t('reset.save')}
         </button>
       </form>
+      </div>
     </div>
+  );
+}
+
+/**
+ * Geniş ekranda giriş ekranının sol yarısı: sahilde güneşlenen gerçek bir İstanbul kedisi,
+ * yanında iki küçük kartpostal (kırmızı kapının önündeki kedi, Kız Kulesi). Telefonda gizli.
+ */
+function GateSide() {
+  const { lang } = useContext(LangContext);
+  const L = lang === 'tr' ? 'tr' : 'en';
+  const [main, ...cards] = GATE_PHOTOS;
+  const base = import.meta.env.BASE_URL;
+  return (
+    <aside className="gate-side" aria-hidden="true">
+      <img className="gate-side-photo" src={base + main.src} alt="" style={main.focus ? { objectPosition: main.focus } : undefined} />
+      <span className="bz-place"><PinIcon size={13} />{main.place[L]}</span>
+      <Postmark className="gate-side-stamp" />
+      <div className="gate-polaroids">
+        {cards.map((c) => (
+          <figure key={c.src} className="polaroid">
+            <img src={base + c.src} alt="" style={c.focus ? { objectPosition: c.focus } : undefined} />
+            <figcaption>{c.place[L]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="gate-side-credit">{GATE_PHOTOS.map((c) => c.credit.replace(/^Foto: /, '')).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}</p>
+    </aside>
   );
 }
