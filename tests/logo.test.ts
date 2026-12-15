@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BRAND, CAT_BODY, iconSvg, logoMark, logoSvg } from '../src/lib/logo';
+import { PALETTE, CAT_BODY, LOGO_INK, iconSvg, logoMark, logoSvg } from '../src/lib/logo';
 
 const pub = (f: string) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -11,19 +11,23 @@ describe('Keddy logosu', () => {
     expect(pub('logo.svg')).toBe(logoSvg() + '\n');
   });
 
-  it('logo tek renk damga: zeytin yeşili, eski turkuaz/mavi yok', () => {
+  it('logo: tek renk sade kedi silüeti (çizgi film yüz yok)', () => {
     const mark = logoMark();
-    expect(mark).toContain(BRAND.olive);
-    for (const old of ['#1E7C78', '#3D73B5', '#2F5597']) expect(mark).not.toContain(old);
     expect(mark).toContain(CAT_BODY);
+    expect(mark).toContain(LOGO_INK);
+    expect(mark).not.toContain('<ellipse');
+    expect(mark).not.toContain('gradient');
   });
 
   it('palet CSS değişkenleriyle aynı', () => {
     const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').toLowerCase();
-    expect(css).toContain(`--amber: ${BRAND.olive.toLowerCase()}`);
-    expect(css).toContain(`--bg: ${BRAND.bone.toLowerCase()}`);
-    expect(css).toContain(`--text: ${BRAND.ink.toLowerCase()}`);
-    expect(css).toContain(`--pink: ${BRAND.wine.toLowerCase()}`);
+    expect(css).toContain(`--sea: ${PALETTE.sea}`);
+    expect(css).toContain(`--sand: ${PALETTE.sand}`);
+    expect(css).toContain(`--ink: ${PALETTE.ink}`);
+    expect(css).toContain(`--coral: ${PALETTE.coral}`);
+    expect(css).toContain(`--gold: ${PALETTE.gold}`);
+    const theme = readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8').toLowerCase();
+    expect(theme).toContain(`--color-brand-primary: ${PALETTE.sea}`);
   });
 
   it('favicon halkasız, yalnızca kedi', () => {

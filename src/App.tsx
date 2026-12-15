@@ -1,12 +1,14 @@
+import { App as KonstaApp } from 'konsta/react';
 import { LogoMark } from './components/Logo';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppCtx, type AppData, useRoute } from './AppContext';
+import { AppCtx, type AppData, navigate, useRoute } from './AppContext';
 import { store } from './data/store';
 import type { Cat, Session, Sighting } from './data/types';
 import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
-import { Skyline } from './components/Art';
+import { Bosphorus } from './components/Bosphorus';
+import { AuthGate, type GateView, NewPasswordScreen } from './components/AuthGate';
 import { MapScreen } from './screens/MapScreen';
 import { CatchScreen } from './screens/CatchScreen';
 import { CatScreen } from './screens/CatScreen';
@@ -16,8 +18,14 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { TasksScreen } from './screens/TasksScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { WrappedScreen } from './screens/WrappedScreen';
+import { ExploreScreen } from './screens/ExploreScreen';
+import { LevelsScreen } from './screens/LevelsScreen';
+import { LevelUp } from './components/LevelUp';
 import { NotifyAgent } from './components/NotifyAgent';
 import { hideIntro } from './lib/intro';
+
+const GUEST_KEY = 'keddy.guestOk';
+const LOGIN_TOAST = '__login';
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(detectLang);
@@ -30,17 +38,26 @@ export default function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const [session, setSession] = useState<Session | null>(null);
+  // undefined: yükleniyor, null: oturum yok (giriş/kayıt ekranı)
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [cats, setCats] = useState<Cat[]>([]);
   const [sightings, setSightings] = useState<Sighting[]>([]);
   const [nicknames, setNicknames] = useState<Record<string, string>>({});
+  // İlk veri yüklemesi bitti mi (seviye kutlaması boş veriyle yanlış seviye görmesin)
+  const [loaded, setLoaded] = useState(false);
+  // Misafir "Hesap açmadan göz at" dediyse bu açılışta giriş ekranı bir daha çıkmaz.
+  const [guestOk, setGuestOk] = useState(() => sessionStorage.getItem(GUEST_KEY) === '1');
+  const [recovering, setRecovering] = useState(store.authRedirect === 'recovery');
+  // Süresi dolmuş sıfırlama bağlantısı: giriş ekranı açılmıyorsa (zaten giriş yapılmışsa) kısa bir notla söyle.
+  const [toast, setToast] = useState<string | null>(() => (store.authRedirect === 'expired' ? translate(lang, 'reset.expired') : null));
 
   const refresh = useCallback(async () => {
     const [c, s, n] = await Promise.all([store.listCats(), store.mySightings(), store.myNicknames()]);
     setCats(c);
     setSightings(s);
     setNicknames(n);
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
@@ -48,7 +65,7 @@ export default function App() {
       .init()
       .then(async (s) => {
         setSession(s);
-        await refresh();
+        if (s) await refresh();
       })
       .catch((e: Error) => setError(e.message));
     return store.onSessionChange((s) => {
@@ -57,8 +74,14 @@ export default function App() {
     });
   }, [refresh]);
 
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(id);
+  }, [toast]);
+
   // Uygulama hazır (ya da hata) olunca açılış animasyonu kalkar.
-  const ready = session !== null || error !== null;
+  const ready = session !== undefined || error !== null;
   useEffect(() => {
     if (ready) hideIntro();
   }, [ready]);
@@ -68,6 +91,22 @@ export default function App() {
     () => (session ? { session, cats, sightings, nicknames, refresh } : null),
     [session, cats, sightings, nicknames, refresh],
   );
+
+  // Twitter/X gibi: giriş yapmamış kişi uygulamadan önce "Hesap oluştur / Giriş yap" ekranını görür.
+  // Giriş yapmış kullanıcı (oturum kalıcıdır) doğrudan uygulamaya geçer. Yerel deneme modunda hesap yoktur.
+  const gateAtLaunch = store.mode !== 'local' && ready && !error && (session === null || (!!session?.isGuest && !guestOk));
+  const gateFromRoute = route[0] === 'auth' && !!session?.isGuest && store.mode !== 'local';
+  const finishAuth = (msg: string | null) => {
+    setToast(msg ?? LOGIN_TOAST);
+    if (route[0] === 'auth') navigate('/profile');
+  };
+  const continueAsGuest = async () => {
+    await store.continueAsGuest();
+    sessionStorage.setItem(GUEST_KEY, '1');
+    setGuestOk(true);
+  };
+  const toastText =
+    toast === LOGIN_TOAST ? translate(lang, 'auth.loggedIn', { name: session?.username ?? '' }) : toast;
 
   let screen = null;
   if (data) {
@@ -84,6 +123,16 @@ export default function App() {
       case 'tasks':
         screen = <TasksScreen />;
         break;
+      case 'explore':
+        screen = <ExploreScreen route={route} />;
+        break;
+      case 'map':
+      case '':
+        screen = <MapScreen focus={route[1]} />;
+        break;
+      case 'levels':
+        screen = <LevelsScreen />;
+        break;
       case 'help':
         screen = <HelpScreen />;
         break;
@@ -97,19 +146,61 @@ export default function App() {
         screen = <WrappedScreen initial={route[1]} />;
         break;
       default:
-        screen = <MapScreen focus={route[0] === 'map' ? route[1] : undefined} />;
+        screen = <ExploreScreen route={['explore']} />;
     }
+  }
+
+  let overlay = null;
+  if (recovering && session && !session.isGuest) {
+    overlay = (
+      <NewPasswordScreen
+        onDone={(msg) => {
+          setRecovering(false);
+          setToast(msg);
+        }}
+      />
+    );
+  } else if (gateAtLaunch) {
+    overlay = <AuthGate key="launch" isGuest={!!session?.isGuest} onGuest={continueAsGuest} onDone={finishAuth} />;
+  } else if (gateFromRoute) {
+    overlay = (
+      <AuthGate
+        key={route[1]}
+        initial={(['register', 'login', 'forgot'].includes(route[1]) ? route[1] : 'home') as GateView}
+        isGuest
+        onClose={() => (history.length > 1 ? history.back() : navigate('/profile'))}
+        onDone={finishAuth}
+      />
+    );
   }
 
   return (
     <LangContext.Provider value={{ lang, setLang }}>
-      <Skyline />
+      <KonstaApp theme="ios" dark={false} safeAreas>
+      <aside className="desk-aside" aria-hidden="false">
+        <div className="desk-scene"><Bosphorus tint="#1B2F5B" /></div>
+        <h1>{translate(lang, 'desk.title')}</h1>
+        <p>{translate(lang, 'desk.body')}</p>
+        <div className="desk-links">
+          <a className="chip chip-amber" href="#/explore">{translate(lang, 'nav.explore')}</a>
+          <a className="chip" href="#/map">{translate(lang, 'nav.map')}</a>
+          <a className="chip" href="#/collection">{translate(lang, 'nav.collection')}</a>
+        </div>
+        <p className="small muted">{translate(lang, 'desk.phone')}</p>
+      </aside>
       <div className="app-frame">
-      {data ? (
+      {overlay}
+      {toastText && !overlay && (
+        <p className="toast" role="status" onClick={() => setToast(null)}>
+          {toastText}
+        </p>
+      )}
+      {overlay && session === null ? null : data ? (
         <AppCtx.Provider value={data}>
           <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
           {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'map'} />}
-          <Welcome />
+          {!overlay && <Welcome />}
+          {!overlay && localStorage.getItem('catstanbul.welcomed') && <LevelUp paused={!loaded || route[0] === 'catch'} />}
           <NotifyAgent route={route[0] || 'map'} />
         </AppCtx.Provider>
       ) : (
@@ -120,6 +211,7 @@ export default function App() {
         </div>
       )}
       </div>
+      </KonstaApp>
     </LangContext.Provider>
   );
 }

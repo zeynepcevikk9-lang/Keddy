@@ -1,0 +1,26 @@
+/*
+ * Keddy görünüm katmanı: Konsta UI (MIT, https://konstaui.com) + Tailwind CSS v4 (MIT).
+ * Konsta'nın iOS bileşenleri (cam alt menü, büyük başlıklı üst çubuk, listeler, alt sayfalar, bildirim balonu)
+ * İstanbul renkleriyle giydirilir: gün batımı (mercan, altın) + deniz (turkuaz, lacivert), İznik çini şeritleri.
+ * Uygulamaya özel bileşenler src/styles.css içinde.
+ */
+@import 'tailwindcss';
+@import 'konsta/react/theme.css';
+
+@theme {
+  /* Konsta ana rengi: Boğaz turkuazı (düğmeler, bağlantılar, etkin sekme) */
+  --color-brand-primary: #6b8af2;
+  --color-ios-light-surface: #fff7ee;
+  --font-ios: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-material: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+
+  --color-ink: #13233f;
+  --color-sea: #0b7a86;
+  --color-sea-deep: #0e4c6b;
+  --color-navy: #1b2f5b;
+  --color-coral: #e46a4e;
+  --color-gold: #e3a538;
+  --color-sand: #fbf6ef;
+  --color-cobalt: #1f4e9c;
+}

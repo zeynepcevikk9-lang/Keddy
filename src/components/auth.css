@@ -1,0 +1,45 @@
+/* Açılıştaki giriş/kayıt ekranı (AuthGate) ve yeni şifre ekranı. */
+.gate {
+  position: absolute; inset: 0; z-index: 2500;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  padding: calc(10px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+  overflow-y: auto; overscroll-behavior: contain;
+  animation: gate-in .3s var(--ease, ease-out);
+}
+@keyframes gate-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.gate h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 30px; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; }
+.gate p { margin: 0; }
+
+.gate-top { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.gate-back { background: rgba(255,255,255,.75); backdrop-filter: blur(12px); border: 0; border-radius: 999px; padding: 8px 14px 8px 10px; font: inherit; font-size: 15px; font-weight: 700; color: var(--text); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.gate-back span { font-size: 20px; line-height: 1; }
+.gate-langs { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.7); backdrop-filter: blur(12px); margin-left: auto; }
+.gate-langs button { background: transparent; border: 0; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 800; color: var(--soft); cursor: pointer; min-height: 30px; }
+.gate-langs button.on { background: #fff; color: var(--text); box-shadow: var(--sh-1); }
+
+/* Karşılama: üstte tam genişlik kartpostal (gün batımı + silüet), altında çini şeridi */
+.gate-art { position: absolute; left: 0; right: 0; top: 0; height: 46%; min-height: 300px; overflow: hidden; border-radius: 0 0 36px 36px; }
+.gate-art::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--cini) 0 0 / 38px 12px repeat-x; }
+.gate-hero { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 24px 0 18px; margin-top: max(270px, 42%); }
+.gate-mark { flex: none; }
+.gate-brand { font-family: var(--serif); font-weight: 700; font-size: 24px; display: flex; align-items: center; gap: 10px; color: var(--text); }
+.gate-hero h1 { font-size: 36px; }
+.gate-hero p { font-size: 16px; max-width: 32ch; }
+
+.gate-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+.gate-or { text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px !important; }
+.gate-guest { align-self: center; background: none; border: 0; padding: 10px 8px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--accent-text); cursor: pointer; }
+
+.gate-form { display: flex; flex-direction: column; gap: 14px; padding-top: 12px; }
+.gate-form h1 { margin-bottom: 4px; }
+.gate-form input { width: 100%; }
+.gate-link { align-self: center; background: none; border: 0; padding: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--accent-text); cursor: pointer; }
+.gate-forgot { align-self: flex-end; margin-top: -8px; padding: 4px 0; font-size: 13px; }
+.gate .error.small, .gate .warning.small { font-size: 13px; }
+
+/* Profil: hesap bölümü */
+.account-email { display: flex; flex-direction: column; gap: 8px; }
+.account-email .addr { font-weight: 600; word-break: break-all; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-actions .btn { flex: 1; }

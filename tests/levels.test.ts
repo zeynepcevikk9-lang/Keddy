@@ -31,8 +31,9 @@ describe('xp', () => {
     expect(xp).toBe(POINTS.firstDiscovery + 2 * POINTS.newDay + POINTS.newPlace);
   });
   it('titles', () => {
-    expect(userTitle(0)).toBe('explorer');
-    expect(userTitle(300)).toBe('detective');
-    expect(userTitle(5000)).toBe('legend');
+    expect(userTitle(0)).toBe('kitten');
+    expect(userTitle(180)).toBe('street');
+    expect(userTitle(1700)).toBe('detective');
+    expect(userTitle(6000)).toBe('sultan');
   });
 });

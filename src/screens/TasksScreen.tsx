@@ -1,7 +1,7 @@
 import { useContext, useMemo, useState } from 'react';
 import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
-import { SkylineLine } from '../components/Art';
+import { PageHero } from '../components/Scene';
 import { SimitIcon, TeaIcon } from '../components/Icons';
 import { NotifyPrompt } from '../components/NotifyPrompt';
 import { PARTNER_REWARDS } from '../data/rewards';
@@ -38,7 +38,7 @@ export function Medal({ tier, size = 40 }: { tier: string | null; size?: number 
 
 /** Pasaport pulu: tırtıklı kenar, ortada İznik yıldızı, altta semt adı. */
 function StampArt({ on, name }: { on: boolean; name: string }) {
-  const tone = on ? '#3F4B2E' : '#B9B29C';
+  const tone = on ? '#2D334C' : '#B9B29C';
   return (
     <svg viewBox="0 0 80 96" className={`stamp-art ${on ? 'on' : ''}`} aria-hidden="true">
       <path
@@ -161,8 +161,7 @@ export function TasksScreen() {
   return (
     <div className="page tasks">
       <Header />
-      <SkylineLine />
-      <h1>{t('tasks.title')}</h1>
+      <PageHero title={t('tasks.title')} seed={5} tint="#86a8e8" />
       <p className="muted small intro">{t('tasks.intro')}</p>
 
       <section className="tasks-card">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCESSORIES, accessoryById, isUnlocked, moveWorn, resizeWorn, toggleWorn, visibleWorn } from '../src/lib/accessories';
+import { ACCESSORIES, accessoryById, isUnlocked, moveWorn, resizeWorn, rotateWorn, toggleWorn, visibleWorn } from '../src/lib/accessories';
 import { BOND_DAY_THRESHOLDS } from '../src/lib/levels';
 
 describe('accessories', () => {
@@ -21,7 +21,14 @@ describe('accessories', () => {
     let w = toggleWorn([], 'simit');
     w = moveWorn(w, 'simit', 120, -5);
     expect(w[0]).toMatchObject({ x: 100, y: 0 });
-    expect(resizeWorn(w, 'simit', 500)[0].size).toBe(70);
+    expect(resizeWorn(w, 'simit', 500)[0].size).toBe(90);
+    expect(resizeWorn(w, 'simit', 1)[0].size).toBe(8);
+  });
+  it('rotation wraps to -180..180 and is optional', () => {
+    const w = toggleWorn([], 'fez');
+    expect(w[0].rot).toBeUndefined();
+    expect(rotateWorn(w, 'fez', 190)[0].rot).toBe(-170);
+    expect(rotateWorn(w, 'fez', -45)[0].rot).toBe(-45);
   });
   it('hides items above the current level', () => {
     const w = toggleWorn(toggleWorn([], 'beret'), 'fez');

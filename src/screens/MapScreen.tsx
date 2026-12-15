@@ -1,40 +1,38 @@
 import L from 'leaflet';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
 import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
-import { Header } from '../components/Header';
-import { CameraIcon, PawIcon } from '../components/Icons';
+import { useXp } from '../components/Header';
+import { store } from '../data/store';
+import { levelProgress, profileFrame } from '../lib/levels';
+import { CameraIcon, HeartPlusIcon, PawIcon, RouteIcon } from '../components/Icons';
 import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
-import { useT } from '../i18n';
+import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { addBaseLayer } from '../lib/baseMap';
+import { addBaseLayer, addPlaceLabels } from '../lib/baseMap';
 import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, type LatLng, type LocationErrorKind, locationErrorKind, locationPermission } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
 
-// Haritadaki kedi işaretleri: yuvarlak içinde oturan kedi silüeti (logodaki kediyle aynı çizim).
-const catIn = (x: number, y: number, w: number, color: string, bg: string) =>
-  `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.2}" viewBox="${CAT_VIEWBOX}">${catShape(color, bg)}</svg>`;
-const EYES_KNOWN = `<span class="pulse"></span><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="#EDECE0" stroke="#FFFFFF" stroke-width="3"/>${catIn(12.5, 10, 19, '#4F5D3A', '#EDECE0')}</svg>`;
-const EYES_UNKNOWN = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="#FFFFFF" stroke="#B9B29C" stroke-width="1.5" stroke-dasharray="3 3"/><text x="22" y="28" text-anchor="middle" font-size="17" fill="#3F4B2E" font-family="Cormorant Garamond, Georgia, serif">?</text></svg>`;
-const EYES_BIG = `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#7A2E3A" fill-opacity=".08" stroke="#7A2E3A" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="3 5"/><circle cx="48" cy="48" r="26" fill="#4F5D3A" stroke="#FFFFFF" stroke-width="3"/>${catIn(34, 30, 28, '#F7F3EA', '#4F5D3A')}</svg>`;
-
-function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null = null) {
-  if (selected)
-    return L.divIcon({ className: 'cat-marker selected', html: EYES_BIG, iconSize: [96, 96], iconAnchor: [48, 48] });
+// Haritadaki kedi işaretleri (oyun haritası): kedinin gerçek fotoğrafı yuvarlak bir baloncukta, hafifçe zıplar.
+// Henüz görmediğin kediler bulanık ve "?" rozetli (sürpriz); seçilen kedi büyür, etrafında halka döner.
+const esc = (u: string) => u.replace(/"/g, '');
+function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null = null, photo = '', delay = 0) {
+  const size = selected ? 78 : 58;
+  const img = photo ? `<img src="${esc(photo)}" alt="" />` : `<svg viewBox="${CAT_VIEWBOX}" width="60%" height="60%">${catShape('#8C93A8', '#FFFFFF')}</svg>`;
   return L.divIcon({
-    className: `cat-marker${known ? ' known' : ''}${now ? ` ${now}` : ''}`,
-    html: known ? EYES_KNOWN : EYES_UNKNOWN,
-    iconSize: [44, 44],
-    iconAnchor: [22, 22],
+    className: `cat-bubble${known ? ' known' : ' mystery'}${selected ? ' selected' : ''}${now ? ` ${now}` : ''}`,
+    html: `<div class="cb-body" style="animation-delay:${delay}ms"><span class="cb-ring"></span><span class="cb-photo">${img}</span>${known ? '' : '<span class="cb-q">?</span>'}</div><span class="cb-shadow"></span>`,
+    iconSize: [size, size + 14],
+    iconAnchor: [size / 2, size + 8],
   });
 }
-const youIcon = L.divIcon({ className: 'you-marker', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
+const youIcon = L.divIcon({ className: 'you-marker', html: '<span class="radar"></span><span class="radar r2"></span><span class="you-dot"></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
 
 function formatDistance(m: number) {
   return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
@@ -61,8 +59,8 @@ function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean
   return (
     <div className="sheet-cat">
       <div className="sheet-cat-row">
-        <div className="avatar" style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
-          {!photo && <CatSilhouette size={34} />}
+        <div className={`avatar ${!photo && cat.photoPath ? 'skeleton' : ''}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
+          {!photo && !cat.photoPath && <CatSilhouette size={34} />}
         </div>
         <div className="grow">
           <div className="cat-title">
@@ -92,6 +90,7 @@ function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean
 
 export function MapScreen({ focus }: { focus?: string }) {
   const t = useT();
+  const { lang } = useContext(LangContext);
   const { cats, sightings } = useApp();
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -101,6 +100,11 @@ export function MapScreen({ focus }: { focus?: string }) {
   const [me, setMe] = useState<LatLng | null>(null);
   const [activeArea, setActiveArea] = useState('Galata');
   const { tasks } = useDailyTasks();
+  const { session } = useApp();
+  const { setLang } = useContext(LangContext);
+  const xp = useXp();
+  const { level: lvl, frac: lvlFrac } = levelProgress(xp);
+  const frame = profileFrame(lvl);
   const { get: clockOf, hour } = useCatClocks();
   const [nowOnly, setNowOnly] = useState(false);
   const around = useMemo(() => {
@@ -113,6 +117,18 @@ export function MapScreen({ focus }: { focus?: string }) {
   }, [cats, clockOf, hour]);
 
   const mine = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
+  // Baloncuklardaki fotoğraflar
+  const [photos, setPhotos] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let alive = true;
+    Promise.all(cats.filter((c) => c.photoPath).map(async (c) => [c.id, await store.photoUrl(c.photoPath!)] as const)).then(
+      (list) => alive && setPhotos(Object.fromEntries(list)),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, [cats]);
 
   const areas = useMemo(() => {
     const counts = new Map<string, { total: number; mine: number }>();
@@ -145,6 +161,7 @@ export function MapScreen({ focus }: { focus?: string }) {
       16,
     );
     addBaseLayer(map, () => mapRef.current === map);
+    addPlaceLabels(map, lang);
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
@@ -169,18 +186,18 @@ export function MapScreen({ focus }: { focus?: string }) {
     const layer = layerRef.current;
     if (!layer) return;
     layer.clearLayers();
-    for (const c of cats) {
+    cats.forEach((c, i) => {
       const isSel = selected?.id === c.id;
-      if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#7A2E3A', weight: 1, opacity: 0.45, fillOpacity: 0.1, dashArray: '3 5' }).addTo(layer);
+      if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#FF8B6E', weight: 2, opacity: 0.6, fillColor: '#FFC44D', fillOpacity: 0.12, dashArray: '2 8' }).addTo(layer);
       const now = nowOnly ? (around.has(c.id) ? 'around' : 'dim') : null;
-      L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel, now), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : now === 'around' ? 500 : 0 })
+      L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel, now, photos[c.id] ?? '', (i % 5) * 180), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : now === 'around' ? 500 : 0 })
         .on('click', (e) => {
           L.DomEvent.stopPropagation(e);
           setSelected(c);
         })
         .addTo(layer);
-    }
-  }, [cats, mine, selected, nowOnly, around]);
+    });
+  }, [cats, mine, selected, nowOnly, around, photos]);
 
   // Pasaporttan gelince (#/map/<durak>) o semte uç.
   useEffect(() => {
@@ -191,6 +208,10 @@ export function MapScreen({ focus }: { focus?: string }) {
     mapRef.current.setView([stop.lat, stop.lng], 16);
   }, [focus]);
 
+  const nearby = useMemo(() => {
+    const list = (nowOnly ? cats.filter((c) => around.has(c.id)) : cats).map((cat) => ({ cat, m: me ? distanceMeters(me, cat) : null }));
+    return me ? list.sort((a, b) => (a.m ?? 0) - (b.m ?? 0)) : list.sort((a, b) => b.cat.createdAt.localeCompare(a.cat.createdAt));
+  }, [cats, me, nowOnly, around]);
   const [locating, setLocating] = useState(false);
   const [locErr, setLocErr] = useState<LocationErrorKind | 'outside' | null>(null);
   useEffect(() => {
@@ -216,11 +237,32 @@ export function MapScreen({ focus }: { focus?: string }) {
     <div className="map-screen">
       <div ref={mapEl} className="map" role="application" aria-label={t('nav.map')} />
       <div className="map-vignette" aria-hidden="true" />
+      <div className="map-ground" aria-hidden="true" />
       <div className="map-overlay-top">
-        <Header />
+        <div className="hud">
+          <a className="hud-player" href="#/levels" aria-label={t('levels.title')}>
+            <span className={`hud-ring ${frame ? `pf-${frame}` : ''}`} style={{ ['--p' as string]: `${Math.round(lvlFrac * 100)}%` }}>
+              <span>{lvl}</span>
+            </span>
+            <span className="hud-name">
+              <strong>{session.username ? `@${session.username}` : t('level.short', { n: lvl })}</strong>
+              <span className="hud-xp"><span style={{ width: `${Math.max(6, lvlFrac * 100)}%` }} /></span>
+            </span>
+          </a>
+          <div className="hud-end">
+            <button className="hud-btn hud-lang" onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')} aria-label={t('lang.switch')}>
+              {lang === 'tr' ? 'TR' : 'EN'}
+            </button>
+            <a className="hud-btn" href="#/help" aria-label={t('help.short')}><HeartPlusIcon size={20} /></a>
+            <a className="hud-btn hud-tasks" href="#/tasks" aria-label={t('nav.tasks')}>
+              <PawIcon size={20} />
+              <span className="hud-badge">{tasks.filter((x) => x.done).length}/{tasks.length}</span>
+            </a>
+          </div>
+        </div>
         <div className="chips">
-          <a className="chip chip-tasks" href="#/tasks">
-            <PawIcon size={16} /> {t('tasks.mapChip', { done: tasks.filter((x) => x.done).length, total: tasks.length })}
+          <a className="chip chip-routes" href="#/explore">
+            <RouteIcon size={16} /> {t('explore.mapChip')}
           </a>
           {cats.length > 0 && (
             <button className={`chip chip-now ${nowOnly ? 'chip-amber' : ''}`} aria-pressed={nowOnly} onClick={() => setNowOnly((v) => !v)}>
@@ -259,13 +301,16 @@ export function MapScreen({ focus }: { focus?: string }) {
           <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
         </svg>
       </button>
-      <section className="sheet" aria-live="polite">
-        <div className="sheet-handle" />
-        {selected ? (
+      {selected ? (
+        <section className="sheet" aria-live="polite">
+          <div className="sheet-handle" />
           <SelectedCat cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} />
-        ) : nowOnly && around.size === 0 ? (
-          <p className="muted small">{t('clock.mapNone')}</p>
-        ) : cats.length === 0 ? (
+          <button className="btn btn-primary" onClick={() => navigate('/catch')}>
+            <CameraIcon /> {t('map.catch')}
+          </button>
+        </section>
+      ) : cats.length === 0 ? (
+        <section className="sheet" aria-live="polite">
           <div className="sheet-empty">
             <div className="sheet-empty-art">
               <CatSilhouette size={56} />
@@ -275,11 +320,30 @@ export function MapScreen({ focus }: { focus?: string }) {
               <p className="muted small">{t('map.emptyBody')}</p>
             </div>
           </div>
-        ) : null}
-        <button className="btn btn-primary" onClick={() => navigate('/catch')}>
-          <CameraIcon /> {t('map.catch')}
-        </button>
-      </section>
+        </section>
+      ) : (
+        <section className="nearby-tray" aria-label={t('home.nearCats')}>
+          <div className="nearby-title">
+            {nowOnly && around.size === 0 ? t('clock.mapNone') : t('home.nearCats')}
+          </div>
+          <div className="nearby-list">
+            {nearby.slice(0, 6).map(({ cat, m }) => (
+              <button
+                key={cat.id}
+                className={`nearby-cat ${mine.has(cat.id) ? '' : 'mystery'}`}
+                onClick={() => {
+                  setSelected(cat);
+                  mapRef.current?.flyTo([cat.lat, cat.lng], 17);
+                }}
+              >
+                <span className="nearby-photo" style={photos[cat.id] ? { backgroundImage: `url(${photos[cat.id]})` } : undefined} />
+                <span className="nearby-name">{mine.has(cat.id) ? cat.name : '?'}</span>
+                {m !== null && <span className="nearby-dist">{formatDistance(m)}</span>}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

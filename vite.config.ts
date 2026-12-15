@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { logoSvg } from './src/lib/logo';
+import { SKYLINE_LAND, SKYLINE_VIEWBOX, SKYLINE_WATER } from './src/lib/skyline';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -10,12 +11,13 @@ export default defineConfig(({ mode }) => {
     base,
     plugins: [
       react(),
+      tailwindcss(),
       {
-        // Açılış animasyonundaki Keddy damgasını src/lib/logo.ts'ten basar (tek kaynak).
+        // Açılıştaki düz İstanbul silüetini src/lib/skyline.ts'ten basar (tek kaynak).
         name: 'keddy-intro-art',
         transformIndexHtml: (html) =>
           html
-            .replace('<!--LOGO-->', logoSvg('class="intro-logo" aria-hidden="true"')),
+            .replace('<!--SCENE-->', `<svg viewBox="${SKYLINE_VIEWBOX}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="420" cy="92" r="34" fill="#FFF1C2" opacity=".95"/><path fill="#6B5FA8" d="${SKYLINE_LAND}"/><path fill="#6B5FA8" opacity=".55" d="${SKYLINE_WATER}"/></svg>`),
       },
       VitePWA({
         registerType: 'autoUpdate',
@@ -27,8 +29,8 @@ export default defineConfig(({ mode }) => {
           short_name: 'Keddy',
           description: 'İstanbul sokak kedilerini bul, fotoğrafla, koleksiyonuna ekle.',
           lang: 'tr',
-          theme_color: '#F7F3EA',
-          background_color: '#F7F3EA',
+          theme_color: '#FFF7EE',
+          background_color: '#FFF7EE',
           display: 'standalone',
           start_url: base,
           scope: base,

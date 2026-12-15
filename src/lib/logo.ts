@@ -1,20 +1,27 @@
-// Keddy logosu: kendi çizdiğimiz damga (lisans sorunu yok).
-// Çift halkalı yuvarlak bir mühür; içinde rıhtımda oturan gerçekçi bir sokak kedisi silüeti,
-// arkasında ince İstanbul silueti, altında Boğaz'ın gravür çizgileri. Tek renk (derin zeytin).
+// Keddy logosu: kendi çizimimiz (lisans sorunu yok). Tek renk (Boğaz laciverdi), sade, gerçekçi
+// oranlı oturan sokak kedisi silüeti; harita işaretleri ve başlıktaki işaret de aynı silüeti kullanır.
 // Tek kaynak: React bileşenleri (components/Logo.tsx, Art.tsx), açılış animasyonu (vite.config.ts
 // index.html'e basar), tuval çizimleri (image.ts) ve public/ altındaki ikonlar (scripts/icons.mjs).
-import { SKYLINE_LAND, SKYLINE_W } from './skyline';
 
 /** Uygulama paletiyle aynı renkler (src/styles.css :root). */
 export const BRAND = {
-  olive: '#4F5D3A', // derin zeytin: ana renk
-  oliveDeep: '#3F4B2E',
+  olive: '#39405E', // derin zeytin: ana renk
+  oliveDeep: '#2D334C',
   bone: '#F7F3EA', // kemik beyazı zemin
   stone: '#EDECE0',
   ink: '#2B2622', // sıcak antrasit metin
   wine: '#7A2E3A', // şarap: ikincil vurgu
   gold: '#B0823A', // simit altını: ödüller
   sea: '#6C7F8E', // Boğaz mavisi: yalnızca küçük işaretler
+} as const;
+
+/** Arayüz paleti (src/styles.css :root, Konsta UI görünümü): deniz turkuazı, kum, gece laciverdi, gün batımı mercanı. */
+export const PALETTE = {
+  sea: '#6b8af2',
+  sand: '#fff7ee',
+  ink: '#2e3a5c',
+  coral: '#ff8b6e',
+  gold: '#ffc44d',
 } as const;
 
 // ---- Oturan kedi (yandan, sağa bakıyor). Görünüm kutusu 0 0 512 512, taban y = 420. ----
@@ -41,33 +48,19 @@ export function catShape(color: string, bg: string): string {
   );
 }
 
-/** Damga logosunun SVG içeriği (dış <svg> etiketi olmadan), 0 0 512 512. */
-export function logoMark(color: string = BRAND.olive, bg: string = BRAND.bone): string {
-  const ground = 360;
-  const s = 0.72; // kedi ölçeği
-  const tx = 256 - 236 * s; // kedi ortanın biraz solunda
-  const ty = ground - 420 * s;
-  const sk = 440 / SKYLINE_W; // siluet genişliği 440
-  const water = [384, 404, 422, 438]
-    .map((y, i) => {
-      const half = Math.round(Math.sqrt(212 * 212 - (y - 256) ** 2) - 26 - i * 6);
-      const gap = i % 2 ? 0 : 40;
-      return gap
-        ? `<path d="M${256 - half} ${y}H${256 - gap}M${256 + gap} ${y}H${256 + half}"/>`
-        : `<path d="M${256 - half} ${y}H${256 + half}"/>`;
-    })
-    .join('');
-  return (
-    `<defs><clipPath id="keddy-seal"><circle cx="256" cy="256" r="214"/></clipPath></defs>` +
-    `<circle class="seal-ring" pathLength="100" cx="256" cy="256" r="236" fill="none" stroke="${color}" stroke-width="10"/>` +
-    `<circle class="seal-ring" pathLength="100" cx="256" cy="256" r="218" fill="none" stroke="${color}" stroke-width="2.5"/>` +
-    `<g class="seal-scene" clip-path="url(#keddy-seal)">` +
-    `<g transform="translate(${256 - 220} ${ground - 118 * sk}) scale(${sk})" fill="${color}" opacity=".3"><path d="${SKYLINE_LAND}"/></g>` +
-    `<path d="M40 ${ground}H472" stroke="${color}" stroke-width="3"/>` +
-    `<g stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity=".55">${water}</g>` +
-    `<g transform="translate(${tx} ${ty}) scale(${s})">${catShape(color, bg)}</g>` +
-    `</g>`
-  );
+/** Logonun tek rengi: Boğaz lacivert. */
+export const LOGO_INK = '#24304F';
+
+/**
+ * Logo: tek renk, sade bir sokak kedisi silüeti (yandan oturan, kuyruğu öne dolanmış). Dış <svg>
+ * etiketi olmadan, 0 0 512 512. color: silüet rengi, bg: arka bacak çizgisinin rengi (zemin).
+ */
+export function logoMark(color: string = LOGO_INK, bg: string = BRAND.bone): string {
+  // kedi 312x376'lık kutuda; 512'lik karenin ortasına
+  const s = 1.12;
+  const tx = 256 - (96 + 156) * s;
+  const ty = 256 - (60 + 188) * s;
+  return `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s})">${catShape(color, bg)}</g>`;
 }
 
 /** Bağımsız logo SVG'si (şeffaf zemin). */
@@ -82,11 +75,11 @@ export function logoSvg(attrs = '', color?: string, bg?: string): string {
 export function iconSvg(opts: { maskable?: boolean; small?: boolean } = {}): string {
   const rx = opts.maskable ? 0 : 116;
   if (opts.small) {
-    // favicon: halkasız, yalnızca kedi (16-32 px'te okunur kalsın)
+    // favicon: yalnızca kedi, kenara yakın (16-32 px'te okunur kalsın)
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CAT_VIEWBOX}">` +
       `<rect x="96" y="60" width="312" height="376" rx="60" fill="${BRAND.bone}"/>` +
-      `<g transform="translate(26 22) scale(.9)">${catShape(BRAND.olive, BRAND.bone)}</g></svg>`
+      `<g transform="translate(26 22) scale(.9)">${catShape(LOGO_INK, BRAND.bone)}</g></svg>`
     );
   }
   const scale = opts.maskable ? 0.78 : 0.86;

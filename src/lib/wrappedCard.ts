@@ -4,13 +4,13 @@ import { canvasToBlob, drawLogo, loadImage } from './image';
 const BG = '#F7F3EA';
 const TEXT = '#2B2622';
 const MUTED = '#7A7068';
-const PRIMARY = '#4F5D3A'; // İznik turkuazı
-const PRIMARY_DARK = '#3F4B2E';
+const PRIMARY = '#39405E'; // İznik turkuazı
+const PRIMARY_DARK = '#2D334C';
 const COBALT = '#7A2E3A'; // İznik kobaltı
 const LINE = '#E7DFD0';
 const MIST = '#EDECE0';
 const SANS = "'DM Sans', system-ui, sans-serif";
-const SERIF = "'Cormorant Garamond', Georgia, serif";
+const SERIF = "'DM Serif Display', Georgia, serif";
 
 export type WrappedCardData = {
   kicker: string; // "Keddy özeti"
@@ -36,7 +36,7 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
   ctx.stroke();
 }
 
-/** Alt kenarda ince çizgiyle tarihî yarımada silüeti. */
+/** Alt kenarda ince çizgiyle yamaç evleri ve Galata silüeti. */
 function skyline(ctx: CanvasRenderingContext2D, y: number, w: number) {
   ctx.save();
   ctx.strokeStyle = PRIMARY_DARK;
@@ -44,29 +44,27 @@ function skyline(ctx: CanvasRenderingContext2D, y: number, w: number) {
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(0, y);
-  const dome = (cx: number, r: number) => {
-    ctx.lineTo(cx - r, y);
-    ctx.arc(cx, y, r, Math.PI, 0);
+  // Kırma çatılı evler ve Galata Kulesi (cami yok)
+  const house = (x: number, wd: number, h: number) => {
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y - h);
+    ctx.lineTo(x + wd / 2, y - h - wd * 0.35);
+    ctx.lineTo(x + wd, y - h);
+    ctx.lineTo(x + wd, y);
   };
-  const minaret = (x: number, h: number) => {
-    ctx.lineTo(x - 6, y);
-    ctx.lineTo(x - 6, y - h);
-    ctx.lineTo(x, y - h - 26);
-    ctx.lineTo(x + 6, y - h);
-    ctx.lineTo(x + 6, y);
-  };
-  minaret(120, 100);
-  dome(260, 60);
-  dome(370, 32);
-  minaret(460, 120);
-  dome(620, 78);
-  minaret(780, 110);
+  house(60, 70, 50);
+  house(150, 90, 80);
+  house(260, 60, 40);
+  house(340, 100, 70);
+  house(470, 70, 55);
+  house(560, 90, 90);
+  house(680, 80, 45);
   ctx.lineTo(860, y);
   ctx.lineTo(860, y - 95);
   ctx.lineTo(880, y - 125);
   ctx.lineTo(900, y - 95);
   ctx.lineTo(900, y);
-  dome(980, 36);
+  house(940, 80, 60);
   ctx.lineTo(w, y);
   ctx.stroke();
   ctx.restore();
@@ -83,7 +81,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, font: (px: number) => 
 
 export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   try {
-    await Promise.all([document.fonts.load(`600 64px 'DM Sans'`), document.fonts.load(`600 64px 'Cormorant Garamond'`)]);
+    await Promise.all([document.fonts.load(`600 64px 'DM Sans'`), document.fonts.load(`400 64px 'DM Serif Display'`)]);
   } catch {
     // Yazı tipleri yüklenemezse sistem yazı tipiyle devam edilir.
   }
@@ -112,7 +110,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   ctx.font = `600 34px ${SANS}`;
   ctx.fillText(d.kicker.toLocaleUpperCase(), X, 470);
   ctx.fillStyle = TEXT;
-  fit(ctx, d.period, (px) => `600 ${px}px ${SERIF}`, 150, W - 2 * X);
+  fit(ctx, d.period, (px) => `400 ${px}px ${SERIF}`, 150, W - 2 * X);
   ctx.fillText(d.period, X, 610);
 
   // Kişilik
@@ -187,7 +185,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
     ctx.font = `600 30px ${SANS}`;
     ctx.fillText(d.topLabel.toLocaleUpperCase(), tx, cy - 50);
     ctx.fillStyle = TEXT;
-    fit(ctx, d.topCat.name, (px) => `600 ${px}px ${SERIF}`, 96, W - tx - X);
+    fit(ctx, d.topCat.name, (px) => `400 ${px}px ${SERIF}`, 96, W - tx - X);
     ctx.fillText(d.topCat.name, tx, cy + 30);
     ctx.fillStyle = MUTED;
     fit(ctx, d.topCat.line, (px) => `400 ${px}px ${SANS}`, 30, W - tx - X);
@@ -197,7 +195,7 @@ export async function renderWrappedCard(d: WrappedCardData): Promise<Blob> {
   skyline(ctx, 1806, W);
   ctx.fillStyle = TEXT;
   ctx.textAlign = 'center';
-  ctx.font = `600 40px ${SERIF}`;
+  ctx.font = `400 40px ${SERIF}`;
   const fw = ctx.measureText(d.footer).width;
   ctx.fillText(d.footer, W / 2 + 30, 1866);
   await drawLogo(ctx, W / 2 + 30 - fw / 2 - 66, 1818, 56);

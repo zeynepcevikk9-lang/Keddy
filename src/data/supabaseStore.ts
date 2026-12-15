@@ -1,9 +1,9 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, isCoat } from '../lib/matching';
-import { normalizeUsername, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
+import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
 import { UserError } from './errors';
-import type { Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
+import type { AuthRedirect, Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
 const BUCKET = 'cat-photos';
 const COMMENT_BUCKET = 'comment-photos';
@@ -79,21 +79,25 @@ function authError(e: { message: string; code?: string; status?: number }): Erro
   switch (e.code) {
     case 'email_exists':
     case 'user_already_exists':
-      return new UserError('taken');
+      return new UserError('emailTaken');
     case 'invalid_credentials':
       return new UserError('wrongLogin');
     case 'weak_password':
       return new UserError('weakPassword');
+    case 'same_password':
+      return new UserError('samePassword');
     case 'email_address_invalid':
-    case 'email_not_confirmed':
-    case 'over_email_send_rate_limit':
-    case 'email_provider_disabled':
-    case 'email_address_not_authorized':
-      // Supabase bu iç adrese e-posta göndermeye çalıştı: panelde "Confirm email" açık kalmış.
-      return new UserError('confirmOn');
+    case 'validation_failed':
+      return new UserError('badEmail');
     case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
       return new UserError('rateLimit');
+    case 'unexpected_failure':
+      // Kayıt tetikleyicisi kullanıcı adını yazamadı: ad bu arada başkası tarafından alınmış.
+      if (/database error/i.test(e.message)) return new UserError('taken');
   }
+  if (/database error/i.test(e.message)) return new UserError('taken');
+  if (/rate limit/i.test(e.message)) return new UserError('rateLimit');
   return new Error(e.message);
 }
 
@@ -108,7 +112,15 @@ export class SupabaseStore implements Store {
   private session: Session | null = null;
   private listeners = new Set<(s: Session) => void>();
 
+  readonly authRedirect: AuthRedirect;
+
   constructor(url: string, anonKey: string) {
+    // Sıfırlama bağlantısıyla gelindiyse Supabase adres çubuğunu temizlemeden önce bunu not al.
+    this.authRedirect = readAuthRedirect(window.location.hash);
+    if (this.authRedirect === 'expired') {
+      // Süresi dolmuş/kullanılmış bağlantı: hata parçasını adres çubuğundan kaldır (yönlendirme bozulmasın).
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + '#/');
+    }
     this.sb = createClient(url, anonKey);
   }
 
@@ -119,7 +131,7 @@ export class SupabaseStore implements Store {
     return {
       userId: user.id,
       isGuest: user.is_anonymous ?? false,
-      // Kullanıcı adıyla açılan hesapların iç adresi gerçek bir e-posta değildir, gösterilmez.
+      // Eski kullanıcı adı hesaplarının iç adresi gerçek bir e-posta değildir, gösterilmez.
       email: fromEmail ? null : user.email ?? null,
       username: p?.username ?? fromEmail,
       nickname: p?.nickname ?? null,
@@ -129,24 +141,20 @@ export class SupabaseStore implements Store {
   private emit() {
     this.listeners.forEach((l) => l(this.session!));
   }
+  private async setUser(user: User) {
+    this.session = await this.toSession(user);
+    this.emit();
+  }
 
-  async init(): Promise<Session> {
-    let { data } = await this.sb.auth.getSession();
-    if (!data.session) {
-      // Misafir mod: hesap açmadan kedi toplanabilir (Supabase anonim giriş).
-      const res = await this.sb.auth.signInAnonymously();
-      if (res.error) throw new Error(res.error.message);
-      data = { session: res.data.session };
-    }
-    this.session = await this.toSession(data.session!.user);
+  async init(): Promise<Session | null> {
+    const { data } = await this.sb.auth.getSession();
     this.sb.auth.onAuthStateChange((_event, s) => {
       if (!s) return;
       // Supabase, onAuthStateChange içinde başka bir Supabase çağrısını beklemeyi önermez.
-      setTimeout(async () => {
-        this.session = await this.toSession(s.user);
-        this.listeners.forEach((l) => l(this.session!));
-      }, 0);
+      setTimeout(() => void this.setUser(s.user), 0);
     });
+    if (!data.session) return null; // açılışta giriş/kayıt ekranı
+    this.session = await this.toSession(data.session.user);
     return this.session;
   }
   onSessionChange(cb: (s: Session) => void) {
@@ -161,6 +169,14 @@ export class SupabaseStore implements Store {
     return window.location.origin + import.meta.env.BASE_URL;
   }
 
+  async continueAsGuest() {
+    if (this.session) return;
+    // Misafir mod: hesap açmadan kedi toplanabilir (Supabase anonim giriş).
+    const res = await this.sb.auth.signInAnonymously();
+    if (res.error) throw authError(res.error);
+    await this.setUser(res.data.user!);
+  }
+
   async usernameAvailable(raw: string) {
     const name = normalizeUsername(raw);
     if (usernameProblem(name)) return false;
@@ -168,36 +184,73 @@ export class SupabaseStore implements Store {
     if (error) throw new Error(error.message);
     return data === true;
   }
-  async registerWithUsername(raw: string, password: string) {
+  async register(raw: string, rawEmail: string, password: string): Promise<'ok' | 'checkEmail'> {
     const name = normalizeUsername(raw);
+    const email = rawEmail.trim().toLowerCase();
     if (usernameProblem(name)) throw new UserError('invalid');
-    if (!this.session?.isGuest) throw new UserError('notGuest');
-    // Misafir (anonim) hesap aynı kimlikle kalıcı hesaba döner; toplanan kartlar ve keşifler korunur.
-    // "Confirm email" kapalıysa Supabase adresi e-posta göndermeden hemen onaylar.
-    const { data, error } = await this.sb.auth.updateUser({ email: usernameToEmail(name), password });
-    if (error) throw authError(error);
-    if (usernameFromEmail(data.user?.email) !== name) throw new UserError('confirmOn');
-    this.session = await this.toSession(data.user);
-    this.emit();
-  }
-  async signInWithUsername(raw: string, password: string) {
-    const name = normalizeUsername(raw);
-    if (usernameProblem(name)) throw new UserError('wrongLogin');
-    const { data, error } = await this.sb.auth.signInWithPassword({ email: usernameToEmail(name), password });
-    if (error) throw authError(error);
-    this.session = await this.toSession(data.user);
-    this.emit();
-  }
-
-  async signInWithEmail(email: string) {
+    if (!isValidEmail(email)) throw new UserError('badEmail');
+    if (this.session && !this.session.isGuest) throw new UserError('notGuest');
+    if (!(await this.usernameAvailable(name))) throw new UserError('taken');
+    // Kullanıcı adı kayıt bilgisiyle gider; sunucudaki tetikleyici onu profile yazar (0008_email_recovery.sql).
     if (this.session?.isGuest) {
-      // Misafir hesabı e-postaya bağlanır, toplanan kartlar korunur.
-      const { error } = await this.sb.auth.updateUser({ email }, { emailRedirectTo: this.redirectTo() });
-      if (error) throw new Error(error.message);
-    } else {
-      const { error } = await this.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: this.redirectTo() } });
-      if (error) throw new Error(error.message);
+      // Misafir (anonim) hesap aynı kimlikle kalıcı hesaba döner; toplanan kartlar ve keşifler korunur.
+      const { data, error } = await this.sb.auth.updateUser({ email, password, data: { username: name } }, { emailRedirectTo: this.redirectTo() });
+      if (error) throw authError(error);
+      await this.setUser(data.user);
+      return data.user.email?.toLowerCase() === email ? 'ok' : 'checkEmail';
     }
+    const { data, error } = await this.sb.auth.signUp({
+      email,
+      password,
+      options: { data: { username: name }, emailRedirectTo: this.redirectTo() },
+    });
+    if (error) throw authError(error);
+    if (!data.session || !data.user) return 'checkEmail'; // panelde "Confirm email" açık
+    await this.setUser(data.user);
+    return 'ok';
+  }
+  async signIn(rawLogin: string, password: string) {
+    let email: string;
+    if (isEmailLogin(rawLogin)) {
+      email = rawLogin.trim().toLowerCase();
+    } else {
+      const name = normalizeUsername(rawLogin);
+      if (usernameProblem(name)) throw new UserError('wrongLogin');
+      // Sunucu e-postayı yalnızca şifre doğruysa söyler; yanlış denemeler sınırlıdır.
+      const { data, error } = await this.sb.rpc('login_email', { login: name, password });
+      if (error) {
+        if (error.message.includes('rate_limited')) throw new UserError('rateLimit');
+        // 0008 henüz çalıştırılmadıysa eski yol: kullanıcı adının iç adresi.
+        if (error.code === 'PGRST202' || /login_email/.test(error.message)) email = usernameToEmail(name);
+        else throw new Error(error.message);
+      } else if (typeof data === 'string' && data) {
+        email = data;
+      } else {
+        throw new UserError('wrongLogin');
+      }
+    }
+    const { data, error } = await this.sb.auth.signInWithPassword({ email, password });
+    if (error) throw authError(error);
+    await this.setUser(data.user);
+  }
+  async requestPasswordReset(rawEmail: string) {
+    const email = rawEmail.trim().toLowerCase();
+    if (!isValidEmail(email)) throw new UserError('badEmail');
+    const { error } = await this.sb.auth.resetPasswordForEmail(email, { redirectTo: this.redirectTo() });
+    if (error) throw authError(error);
+  }
+  async updatePassword(password: string) {
+    const { data, error } = await this.sb.auth.updateUser({ password });
+    if (error) throw authError(error);
+    await this.setUser(data.user);
+  }
+  async setEmail(rawEmail: string): Promise<'ok' | 'checkEmail'> {
+    const email = rawEmail.trim().toLowerCase();
+    if (!isValidEmail(email)) throw new UserError('badEmail');
+    const { data, error } = await this.sb.auth.updateUser({ email }, { emailRedirectTo: this.redirectTo() });
+    if (error) throw authError(error);
+    await this.setUser(data.user);
+    return data.user.email?.toLowerCase() === email ? 'ok' : 'checkEmail';
   }
   async signInWithGoogle() {
     if (this.session) {
@@ -206,13 +259,10 @@ export class SupabaseStore implements Store {
       const { error } = await this.sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: this.redirectTo() } });
       if (!error) return;
       if (!this.session.isGuest || error.code !== 'identity_already_exists') throw new Error(error.message);
-      // Bu Google hesabı zaten başka bir Keddy hesabına bağlı: o hesaba giriş yap.
-      const res = await this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.redirectTo() } });
-      if (res.error) throw new Error(res.error.message);
-    } else {
-      const { error } = await this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.redirectTo() } });
-      if (error) throw new Error(error.message);
     }
+    // Oturum yok ya da bu Google hesabı zaten başka bir Keddy hesabına bağlı: o hesaba giriş yap.
+    const res = await this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.redirectTo() } });
+    if (res.error) throw new Error(res.error.message);
   }
   async signOut() {
     await this.sb.auth.signOut();

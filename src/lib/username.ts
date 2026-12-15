@@ -38,3 +38,22 @@ export function usernameFromEmail(email: string | null | undefined): string | nu
   const [local, domain] = email.toLowerCase().split('@');
   return domain === USERNAME_EMAIL_DOMAIN && local ? local : null;
 }
+
+/** Giriş kutusuna yazılan e-posta mı, kullanıcı adı mı? (@ ile başlayan "@pamuk" kullanıcı adıdır.) */
+export function isEmailLogin(raw: string): boolean {
+  return /^[^@\s]+@[^@\s]+$/.test(raw.trim());
+}
+
+/** Basit e-posta biçim kontrolü (asıl doğrulamayı sunucu ve gelen bağlantı yapar). */
+export function isValidEmail(raw: string): boolean {
+  const e = raw.trim();
+  return e.length <= 254 && /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(e) && !e.toLowerCase().endsWith(`@${USERNAME_EMAIL_DOMAIN}`);
+}
+
+/** Şifre sıfırlama bağlantısından dönüşte adres çubuğundaki parçayı okur. */
+export function readAuthRedirect(hash: string): 'none' | 'recovery' | 'expired' {
+  const h = hash.replace(/^#\/?/, '');
+  if (/(^|&)error(_code)?=/.test(h)) return 'expired';
+  if (/(^|&)type=recovery(&|$)/.test(h) && /(^|&)access_token=/.test(h)) return 'recovery';
+  return 'none';
+}
