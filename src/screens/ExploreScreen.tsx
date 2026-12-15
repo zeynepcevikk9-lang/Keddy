@@ -12,7 +12,7 @@ import { Bosphorus } from '../components/Bosphorus';
 import { HOODS, type Hood, hoodById, routeById, routeMeters, routeMinutes, ROUTES, routesNear, type WalkRoute } from '../data/guide';
 import { LangContext, type TKey, useT } from '../i18n';
 import { addBaseLayer } from '../lib/baseMap';
-import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, locationPermission } from '../lib/geo';
+import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, shouldAutoLocate } from '../lib/geo';
 import { PASSPORT_STOPS, STOP_RADIUS_M } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
 import { type PhotoSpot, spotsNear } from '../data/photoSpots';
@@ -69,8 +69,9 @@ function useMyPosition() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
-    locationPermission().then((s) => {
-      if (s === 'granted') getCurrentPosition().then((p) => inIstanbul(p) && setMe(p)).catch(() => {});
+    // İzin verilmişse ya da daha önce konum alınmışsa (Safari izni her seferinde sorabilir) tazele.
+    shouldAutoLocate(false).then((ok) => {
+      if (ok) getCurrentPosition().then((p) => inIstanbul(p) && setMe(p)).catch(() => {});
     });
   }, []);
   const ask = () => {

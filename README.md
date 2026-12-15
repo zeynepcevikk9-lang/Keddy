@@ -21,7 +21,10 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Benzer kediler: renk/desen etiketi, yakındaki adaylar "Bu kedi mi?" listesinde (aynı renk önce), çift kayıt / "kedi değil" bildirimi ve birleştirme, aynı kediyi 30 dk'da bir sayma | ✓ (sunucu kuralları için `0005_cat_matching.sql`; yerel modda bildirim hemen uygulanır) |
 | Misafir mod, kullanıcı adı + şifreyle hesap (e-posta istemez), Google ile giriş | ✓ (sunucu gerekli) |
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
-| Yardım ekranı (sabit liste) | ✓ (numaralar doğrulanmadı) |
+| Yardım ekranı: Alo 153, 112 / HAYDİ, Vetbüs, yakın veterinerler (numaralar resmî kaynaktan, 15.12.2026) | ✓ |
+| Gizlilik politikası (`#/privacy`) ve kullanım koşulları / topluluk kuralları (`#/terms`), TR/EN; kayıt ekranından ve Profil'den bağlantı | ✓ |
+| Hesabımı sil (Profil'in en altı): hesap, görmeler, fotoğraflar, yorumlar silinir | ✓ (`0009_delete_account.sql`) |
+| Keşfet: 9 semt, 15 kedili yürüyüş rotası (turist rotaları dahil) | ✓ |
 | Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0003_cat_clock.sql`) |
 | Keddy özeti (Wrapped): bu ay / geçen ay / bu yıl, hikâye sayfaları, 1080×1920 paylaşım kartı, ay başında hatırlatma | ✓ (cihazda hesaplanır) |
 | Bildirimler: yakındaki kedi, seri hatırlatması, sessiz saatler (Profil → Bildirim ayarları) | ✓ (cihazda üretilir, sunucu gerekmez) |
@@ -53,7 +56,7 @@ Not: tarayıcıda saklanan ayar anahtarları (`catstanbul.*`) eski kullanıcıla
 ## Sunucu (Supabase) kurulumu
 
 1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
-2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
+2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`, `0009_delete_account.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
 3. **Authentication** ayarlarında:
    - Anonim girişi açın (misafir mod bununla çalışır).
    - E-posta sağlayıcısını açık bırakın; **"Confirm email" KAPALI**, **"Secure email change" KAPALI** olsun (gerekçesi aşağıda).
@@ -86,7 +89,7 @@ Supabase ayarları ve nedenleri:
 - Görmeleri yalnızca sahibi görür. Yorumları yalnızca o kediyi görmüş kişiler okur; yazmak için misafir değil, hesaplı olmak gerekir.
 - Fotoğraflar tarayıcıda küçültülüp yeniden kodlanır (EXIF/GPS bilgisi silinir), en çok 2 MB.
 
-Veritabanı kurallarını yerelde denemek için (Postgres gerekir): `supabase/tests/run.sh`. `40_email_login.sql` kullanıcı adı tetikleyicisini, `login_email()` e-posta çözümlemesini ve deneme sınırını denetler. Supabase'in auth/storage şemalarının küçük bir taklidini kurar, bütün migration'ları sırayla çalıştırır ve yorum/fotoğraf/kedi saati kurallarını üç örnek kullanıcıyla sınar. Beğeni ve yanıt kuralları (`30_comment_likes_replies.sql`) kendi kendini denetler: bir beklenti tutmazsa betik hata koduyla biter.
+Veritabanı kurallarını yerelde denemek için (Postgres gerekir): `supabase/tests/run.sh`. `40_email_login.sql` kullanıcı adı tetikleyicisini, `login_email()` e-posta çözümlemesini ve deneme sınırını, `50_delete_account.sql` hesap silmeyi denetler. Supabase'in auth/storage şemalarının küçük bir taklidini kurar, bütün migration'ları sırayla çalıştırır ve yorum/fotoğraf/kedi saati kurallarını üç örnek kullanıcıyla sınar. Beğeni ve yanıt kuralları (`30_comment_likes_replies.sql`) kendi kendini denetler: bir beklenti tutmazsa betik hata koduyla biter.
 
 ### Benzer kediler nasıl ayırt edilir?
 Fotoğraftan kedi tanımak güvenilir değil (binlerce tekir birbirine benzer). Keddy üç ipucu kullanır ve son kararı insan verir: (1) yalnızca ~350 m içindeki kediler aday olur, (2) renk/desen etiketi aynı renkteki kedileri öne çıkarır, (3) kullanıcı adayların fotoğraflarına bakıp "Bu o" der ya da yeni kedi ekler. Yanlışlıkla açılan çift kayıtları, iki kediyi de görmüş 3 hesaplı kullanıcı bildirince yeni kayıt eskisine katılır (görmeler, yorumlar, takma adlar taşınır; eski bağlantılar yeni karta yönlenir). Kaydı açan kişi kendi kaydını bildirirse hemen düzelir. Puan şişirmeye karşı sunucu: görme saatini kendisi yazar, aynı kediyi 30 dk'da bir sayar, kediden ~1 km uzaktaki görmeyi reddeder, günde en çok 100 görme / 30 yeni kedi / 10 bildirim kabul eder.
@@ -100,13 +103,33 @@ Fotoğraftan kedi tanımak güvenilir değil (binlerce tekir birbirine benzer). 
 
 Adres: `https://zeynepcevikk9-lang.github.io/Keddy/`
 
-## Yayından önce yapılacaklar
+## Yayın kontrol listesi
 
-- **Yardım ekranı:** `src/data/help.ts` içindeki hiçbir numara/saat doğrulanmadı. Her giriş resmî kaynaktan kontrol edilip `verified: true`, `source`, `checkedAt` eklenmeden "Ara" düğmesi görünmez.
+Kodda hazır olanlar:
+
+- [x] Gizlilik politikası ve kullanım koşulları / topluluk kuralları (TR/EN), metinler `src/data/legal.ts`. Uygulamanın davranışı değişirse (yeni hizmet, analiz aracı, konum kullanımı) bu dosya ve `LEGAL_UPDATED` güncellenmeli.
+- [x] Hesap silme (Profil › Hesabımı sil). Önce kullanıcının fotoğraflarını Storage API ile siler, sonra `delete_my_account()` hesabı ve bağlı bütün satırları siler. Sunucuda `0009` yoksa hiçbir şey silmeden "henüz açılmadı" der.
+- [x] Yardım numaraları resmî kaynaklardan doğrulandı (`src/data/help.ts`, kaynak bağlantıları ekranda görünür). `tests/help.test.ts` kaynaksız numarayı reddeder.
+- [x] Konum: harita açılışta konumu kendisi ister (izin reddedilmediyse; ilk açılışta karşılama kapanınca), yürüdükçe nokta güncellenir, harita son bilinen konumdan açılır.
+- [x] 404: uygulama içinde (`#/olmayan-sayfa`) ve GitHub Pages için `404.html` (derlemede üretilir).
+- [x] Çevrimdışı: uygulama kabuğu ve yazı tipleri önbellekte; bağlantı yokken üstte uyarı şeridi.
+- [x] Paylaşım önizlemesi: açıklama, Open Graph ve Twitter etiketleri, `public/og.png` (yeniden üretmek için `node scripts/og.mjs`). Site adresi farklıysa derlemede `VITE_SITE_URL` verin.
+- [x] PWA manifest: ad, açıklama, ikonlar (maskable dahil), `id`, dikey yön, "Kedi yakala" ve "Keşfet" kısayolları.
+- [x] Yazı tipleri uygulamayla geliyor (Google Fonts'a istek yok).
+
+Supabase panelinde yapılacaklar (kod dışı):
+
+- [ ] `0009_delete_account.sql` dosyasını SQL Editor'de çalıştırın (öncekiler zaten çalıştıysa yalnızca bu).
+- [ ] Authentication: Confirm email KAPALI, Secure email change KAPALI, Custom SMTP, Site URL ve Redirect URLs (yukarıda).
+- [ ] İletişim e-postası: `src/data/legal.ts` içindeki `CONTACT.email` boş; doldurulursa gizlilik sayfasında görünür. Boşken yalnızca GitHub "Issues" bağlantısı gösterilir.
+
+Sonra bakılacaklar:
+
+- **İstanbul fotoğrafları:** sayfa başlıklarındaki fotoğraf yerleri boş; `public/photos/` + `src/data/heroPhotos.ts` + `CREDITS.md` (lisansıyla birlikte).
+- **İlçe belediyesi numaraları:** sık değiştiği için listelenmiyor; eklenirse her birine kaynak ve tarih gerekir.
 - **WhatsApp çıkartma biçimi:** 512×512 WebP, 100 KB altı olarak üretiliyor; güncel kuralı resmî belgeden doğrulayın.
-- **Arka plan silme:** şimdilik fotoğraf yuvarlak kesiliyor. Tarayıcıda çalışan arka plan silme kütüphanelerinin ve modellerinin lisansı ticari kullanıma uygun mu, seçmeden önce kontrol edilmeli.
-- **KVKK:** fotoğraf saklama süresi ve aydınlatma metni.
-- **Harita karoları:** OpenFreeMap (ücretsiz, anahtarsız, ticari kullanım serbest). Stil: `src/lib/mapStyle.ts`.
+- **Arka plan silme:** şimdilik fotoğraf yuvarlak kesiliyor; kütüphane/model lisansı seçmeden önce kontrol edilmeli.
+- **Harita karoları:** OpenFreeMap (ücretsiz, anahtarsız). Stil: `src/lib/mapStyle.ts`.
 - **Apple ile giriş:** mağaza uygulaması yapılırsa gerekebilir; PWA için şimdilik yok.
 
 ## Klasörler

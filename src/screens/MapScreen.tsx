@@ -14,7 +14,8 @@ import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
 import { addBaseLayer, addPlaceLabels } from '../lib/baseMap';
-import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, type LatLng, type LocationErrorKind, locationErrorKind, locationPermission } from '../lib/geo';
+import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, shouldAutoLocate, watchMyPosition } from '../lib/geo';
+import { WELCOMED_KEY } from '../components/Welcome';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
@@ -98,6 +99,25 @@ export function MapScreen({ focus }: { focus?: string }) {
   const youRef = useRef<L.Marker | null>(null);
   const [selected, setSelected] = useState<Cat | null>(null);
   const [me, setMe] = useState<LatLng | null>(null);
+  const stopWatchRef = useRef<(() => void) | null>(null);
+  // Haritaya yalnızca ilk konumda bir kez uç; sonra kullanıcı haritayı serbestçe gezsin.
+  const flownRef = useRef(!!focus);
+  const startWatch = (loud: boolean) => {
+    if (stopWatchRef.current) return;
+    stopWatchRef.current = watchMyPosition(
+      (p) => {
+        setMe(p);
+        if (!flownRef.current && inIstanbul(p)) {
+          flownRef.current = true;
+          mapRef.current?.flyTo([p.lat, p.lng], 17);
+        }
+      },
+      (k) => {
+        if (k === 'denied') stopWatchRef.current = null;
+        if (loud) setLocErr(k);
+      },
+    );
+  };
   const [activeArea, setActiveArea] = useState('Galata');
   const { tasks } = useDailyTasks();
   const { session } = useApp();
@@ -156,20 +176,28 @@ export function MapScreen({ focus }: { focus?: string }) {
 
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
-    const map = L.map(mapEl.current, { zoomControl: false, attributionControl: true }).setView(
-      [ISTANBUL_CENTER.lat, ISTANBUL_CENTER.lng],
-      16,
-    );
+    // Son bilinen konum İstanbul'daysa harita oradan açılır (konum gelene kadar Galata'da beklemesin).
+    const last = lastKnownPosition();
+    const start = last && inIstanbul(last) ? last : ISTANBUL_CENTER;
+    const map = L.map(mapEl.current, { zoomControl: false, attributionControl: true }).setView([start.lat, start.lng], 16);
     addBaseLayer(map, () => mapRef.current === map);
     addPlaceLabels(map, lang);
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
-    // Konum izni daha önce verildiyse sessizce konumu göster (izin sormaz).
-    locationPermission().then((state) => {
-      if (state === 'granted') getCurrentPosition().then(setMe).catch(() => {});
-    });
+    // Konumu açılışta kendiliğinden izle (reddedilmediyse). İlk açılışta karşılama kapanınca başlar.
+    let alive = true;
+    const auto = () =>
+      shouldAutoLocate(!!localStorage.getItem(WELCOMED_KEY)).then((ok) => {
+        if (ok && alive) startWatch(false);
+      });
+    auto();
+    window.addEventListener('keddy:welcomed', auto);
     return () => {
+      alive = false;
+      window.removeEventListener('keddy:welcomed', auto);
+      stopWatchRef.current?.();
+      stopWatchRef.current = null;
       map.remove();
       mapRef.current = null;
     };
@@ -203,6 +231,7 @@ export function MapScreen({ focus }: { focus?: string }) {
   useEffect(() => {
     const stop = focus ? stopById(focus) : undefined;
     if (!stop || !mapRef.current) return;
+    flownRef.current = true;
     setActiveArea(stop.name);
     setSelected(null);
     mapRef.current.setView([stop.lat, stop.lng], 16);
@@ -221,13 +250,22 @@ export function MapScreen({ focus }: { focus?: string }) {
   }, [locErr]);
   const locate = () => {
     if (locating) return;
-    setLocating(true);
     setLocErr(null);
+    // Konum zaten biliniyorsa hemen oraya dön; izleme sürdükçe nokta güncel kalır.
+    if (me && stopWatchRef.current) {
+      flownRef.current = true;
+      if (!inIstanbul(me)) setLocErr('outside');
+      else mapRef.current?.flyTo([me.lat, me.lng], 17);
+      return;
+    }
+    setLocating(true);
     getCurrentPosition()
       .then((p) => {
         setMe(p);
+        flownRef.current = true;
         if (!inIstanbul(p)) setLocErr('outside');
         else mapRef.current?.flyTo([p.lat, p.lng], 17);
+        startWatch(false);
       })
       .catch((e) => setLocErr(locationErrorKind(e)))
       .finally(() => setLocating(false));

@@ -2,7 +2,8 @@ import { useContext, useState } from 'react';
 import { LangContext, useT } from '../i18n';
 import { Bosphorus } from './Bosphorus';
 
-const KEY = 'catstanbul.welcomed';
+export const WELCOMED_KEY = 'catstanbul.welcomed';
+const KEY = WELCOMED_KEY;
 
 /** İlk açılışta bir kez görünen kısa karşılama: dil seçimi ve üç sokak kuralı. */
 export function Welcome() {
@@ -15,6 +16,8 @@ export function Welcome() {
     // seçilen dil kalıcı olsun (ilk açılışta tarayıcı dilinden tahmin edilmişti)
     setLang(lang);
     setOpen(false);
+    // Harita, karşılama kapanınca konumu ister (izin penceresi karşılamanın üstüne düşmesin).
+    window.dispatchEvent(new Event('keddy:welcomed'));
   };
   return (
     <div className="welcome-backdrop">

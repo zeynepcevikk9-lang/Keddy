@@ -1,5 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+// Yazı tipleri uygulamayla birlikte gelir (Google Fonts'a istek yok: gizlilik ve çevrimdışı kullanım).
+import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource/playfair-display/500.css';
+import '@fontsource/playfair-display/600.css';
+import '@fontsource/playfair-display/700.css';
+import '@fontsource/playfair-display/500-italic.css';
 import 'leaflet/dist/leaflet.css';
 import './theme.css';
 import './styles.css';

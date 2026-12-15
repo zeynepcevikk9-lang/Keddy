@@ -7,6 +7,8 @@ import type { Cat, Session, Sighting } from './data/types';
 import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
+import { OfflineBanner } from './components/OfflineBanner';
+import { LegalScreen, NotFound } from './screens/LegalScreen';
 import { Bosphorus } from './components/Bosphorus';
 import { AuthGate, type GateView, NewPasswordScreen } from './components/AuthGate';
 import { MapScreen } from './screens/MapScreen';
@@ -145,13 +147,20 @@ export default function App() {
       case 'wrapped':
         screen = <WrappedScreen initial={route[1]} />;
         break;
-      default:
+      case 'auth':
         screen = <ExploreScreen route={['explore']} />;
+        break;
+      default:
+        // Giriş dönüşlerindeki "#access_token=..." gibi adresler sayfa değil: haritayı aç.
+        screen = /^[a-z-]+$/.test(route[0]) ? <NotFound /> : <MapScreen />;
     }
   }
 
   let overlay = null;
-  if (recovering && session && !session.isGuest) {
+  // Gizlilik ve koşullar giriş ekranının da üstünde açılır (kayıt olmadan okunabilmeli).
+  if (route[0] === 'privacy' || route[0] === 'terms') {
+    overlay = <LegalScreen doc={route[0]} />;
+  } else if (recovering && session && !session.isGuest) {
     overlay = (
       <NewPasswordScreen
         onDone={(msg) => {
@@ -189,6 +198,7 @@ export default function App() {
         <p className="small muted">{translate(lang, 'desk.phone')}</p>
       </aside>
       <div className="app-frame">
+      <OfflineBanner />
       {overlay}
       {toastText && !overlay && (
         <p className="toast" role="status" onClick={() => setToast(null)}>

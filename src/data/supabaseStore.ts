@@ -1,3 +1,4 @@
+import { clearDeviceData } from './deviceData';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, isCoat } from '../lib/matching';
@@ -267,6 +268,31 @@ export class SupabaseStore implements Store {
   async signOut() {
     await this.sb.auth.signOut();
     window.location.reload();
+  }
+  async deleteAccount() {
+    // 1) Sunucuda silme fonksiyonu kurulu mu? (hiçbir şey silmez)
+    const probe = await this.sb.rpc('delete_my_account', { really: false });
+    if (probe.error) throw new UserError('notReady');
+    // 2) Kendi klasöründeki fotoğraflar (Storage tabloları SQL'den silinemez, API'yle silinir).
+    for (const bucket of [BUCKET, COMMENT_BUCKET]) await this.removeFolder(bucket, this.uid);
+    // 3) Hesap ve ona bağlı bütün satırlar.
+    const { error } = await this.sb.rpc('delete_my_account', { really: true });
+    if (error) throw new Error(error.message);
+    await this.sb.auth.signOut({ scope: 'local' }).catch(() => {});
+    await clearDeviceData();
+    window.location.replace(window.location.pathname);
+  }
+  private async removeFolder(bucket: string, prefix: string): Promise<void> {
+    for (;;) {
+      const { data, error } = await this.sb.storage.from(bucket).list(prefix, { limit: 100 });
+      if (error || !data?.length) return;
+      const files = data.filter((f) => f.id).map((f) => `${prefix}/${f.name}`);
+      for (const dir of data.filter((f) => !f.id)) await this.removeFolder(bucket, `${prefix}/${dir.name}`);
+      if (!files.length) return;
+      const rm = await this.sb.storage.from(bucket).remove(files);
+      if (rm.error) throw new Error(rm.error.message);
+      if (data.length < 100) return;
+    }
   }
   async setNickname(nickname: string) {
     check(await this.sb.from('profiles').upsert({ id: this.uid, nickname: nickname.trim() }));

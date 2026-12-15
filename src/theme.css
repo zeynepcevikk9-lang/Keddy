@@ -11,8 +11,8 @@
   /* Konsta ana rengi: Boğaz turkuazı (düğmeler, bağlantılar, etkin sekme) */
   --color-brand-primary: #6b8af2;
   --color-ios-light-surface: #fff7ee;
-  --font-ios: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-material: 'DM Sans', system-ui, sans-serif;
+  --font-ios: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-material: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
   --font-display: 'Playfair Display', Georgia, serif;
 
   --color-ink: #13233f;

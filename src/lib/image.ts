@@ -83,7 +83,7 @@ const MIST = '#E3E6F2';
 const PAPER = '#FBF6EF';
 const MUTED = '#7A8499';
 const SERIF = '"DM Serif Display", Georgia, serif';
-const SANS = '"DM Sans", system-ui, sans-serif';
+const SANS = '"DM Sans Variable", "DM Sans", system-ui, sans-serif';
 
 /** Tuvale yazmadan önce sayfanın yazı tiplerinin yüklenmesini bekle (yoksa yedek yazı tipiyle çizilir). */
 async function ensureFonts() {
@@ -352,7 +352,7 @@ export async function renderPostcard(opts: {
   ctx.stroke();
   ctx.fillStyle = PRIMARY;
   ctx.textAlign = 'center';
-  ctx.font = '600 22px "DM Sans", system-ui, sans-serif';
+  ctx.font = '600 22px "DM Sans Variable", "DM Sans", system-ui, sans-serif';
   ctx.fillText(opts.area || 'İstanbul', cx, sy + sh - 30, sw - 24);
 
   // damga: pulun üstüne binen turkuaz yuvarlak
@@ -368,9 +368,9 @@ export async function renderPostcard(opts: {
   ctx.arc(dx, dy, 52, 0, Math.PI * 2);
   ctx.stroke();
   ctx.fillStyle = COBALT;
-  ctx.font = '700 18px "DM Sans", system-ui, sans-serif';
+  ctx.font = '700 18px "DM Sans Variable", "DM Sans", system-ui, sans-serif';
   ctx.fillText('İSTANBUL', dx, dy - 4);
-  ctx.font = '500 16px "DM Sans", system-ui, sans-serif';
+  ctx.font = '500 16px "DM Sans Variable", "DM Sans", system-ui, sans-serif';
   ctx.fillText(opts.date, dx, dy + 20);
   ctx.restore();
 
@@ -382,7 +382,7 @@ export async function renderPostcard(opts: {
   gl.slice(0, 2).forEach((l, i) => ctx.fillText(l, rx, 400 + i * 80));
   let y = 400 + Math.min(gl.length, 2) * 80 + 20;
   ctx.fillStyle = PRIMARY;
-  ctx.font = '500 40px "DM Sans", system-ui, sans-serif';
+  ctx.font = '500 40px "DM Sans Variable", "DM Sans", system-ui, sans-serif';
   wrapLines(ctx, opts.line, W - rx - 90)
     .slice(0, 2)
     .forEach((l) => {

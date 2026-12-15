@@ -7,6 +7,8 @@ import { SKYLINE_LAND, SKYLINE_VIEWBOX, SKYLINE_WATER } from './src/lib/skyline'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const base = env.VITE_BASE || '/';
+  // Paylaşım önizlemeleri (og:image) tam adres ister.
+  const site = (env.VITE_SITE_URL || `https://zeynepcevikk9-lang.github.io${base}`).replace(/\/?$/, '/');
   return {
     base,
     plugins: [
@@ -17,7 +19,16 @@ export default defineConfig(({ mode }) => {
         name: 'keddy-intro-art',
         transformIndexHtml: (html) =>
           html
+            .replaceAll('%KEDDY_SITE%', site)
             .replace('<!--SCENE-->', `<svg viewBox="${SKYLINE_VIEWBOX}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="420" cy="92" r="34" fill="#FFF1C2" opacity=".95"/><path fill="#6B5FA8" d="${SKYLINE_LAND}"/><path fill="#6B5FA8" opacity=".55" d="${SKYLINE_WATER}"/></svg>`),
+      },
+      {
+        // GitHub Pages bilinmeyen adreslerde 404.html'i gösterir: Keddy'ye yönlendiren küçük bir sayfa.
+        name: 'keddy-404',
+        apply: 'build',
+        generateBundle() {
+          this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundHtml(base) });
+        },
       },
       VitePWA({
         registerType: 'autoUpdate',
@@ -32,8 +43,15 @@ export default defineConfig(({ mode }) => {
           theme_color: '#FFF7EE',
           background_color: '#FFF7EE',
           display: 'standalone',
+          orientation: 'portrait',
+          id: base,
           start_url: base,
           scope: base,
+          categories: ['travel', 'lifestyle', 'photo'],
+          shortcuts: [
+            { name: 'Kedi yakala', short_name: 'Yakala', url: `${base}#/catch`, icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+            { name: 'Keşfet: semtler ve rotalar', short_name: 'Keşfet', url: `${base}#/explore`, icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          ],
           // İkonlar src/lib/logo.ts'ten üretilir: node scripts/icons.mjs
           icons: [
             { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -52,10 +70,42 @@ export default defineConfig(({ mode }) => {
           // Bildirime dokunma ve arka plan hatırlatması (public/notify-sw.js).
           importScripts: ['notify-sw.js'],
           // Harita karoları önbelleğe alınmaz (OSM kullanım kuralı ve depolama).
-          globPatterns: ['**/*.{js,css,html,svg,webp,png}'],
+          globPatterns: ['**/*.{js,css,html,svg,webp,png,woff2}'],
+          // Yazı tiplerinin yalnızca Türkçe/İngilizce alt kümeleri önbelleğe girer.
+          globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html'],
         },
       }),
     ],
     test: { environment: 'node' },
   };
 });
+
+function notFoundHtml(base: string) {
+  return `<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Sayfa bulunamadı · Keddy</title>
+<link rel="icon" href="${base}favicon.svg" type="image/svg+xml" />
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #2e3a5c; background: #fff7ee; }
+  h1 { font-family: Georgia, serif; font-size: 28px; margin: 12px 0 6px; }
+  p { color: #5b6684; margin: 4px 0; }
+  a { display: inline-block; margin-top: 18px; padding: 12px 22px; border-radius: 999px; background: #2e3a5c; color: #fff; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <img src="${base}favicon.svg" width="64" height="64" alt="" />
+  <h1>Bu sokak çıkmaz</h1>
+  <p>Aradığın sayfa yok ya da taşınmış.</p>
+  <p lang="en">This page doesn’t exist or has moved.</p>
+  <a href="${base}">Keddy’ye dön · Back to Keddy</a>
+</main>
+</body>
+</html>
+`;
+}

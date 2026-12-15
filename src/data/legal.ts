@@ -1,0 +1,194 @@
+// Gizlilik politikası ve kullanım koşulları / topluluk kuralları (TR + EN).
+// Metin uygulamanın GERÇEKTE yaptığını anlatır; davranış değişirse (yeni bir hizmet, analiz aracı,
+// konum kullanımı) bu dosya da güncellenmeli ve LEGAL_UPDATED değişmeli.
+
+type L10n = { tr: string; en: string };
+export type LegalSection = { title: L10n; body: L10n[] };
+export type LegalDoc = { title: L10n; intro: L10n; sections: LegalSection[] };
+
+export const LEGAL_UPDATED = '2026-12-15';
+
+/** İletişim. E-posta boşsa yalnızca GitHub bağlantısı gösterilir (yayından önce bir adres eklenmesi önerilir). */
+export const CONTACT = {
+  email: '',
+  issues: 'https://github.com/zeynepcevikk9-lang/Keddy/issues',
+};
+
+export const PRIVACY: LegalDoc = {
+  title: { tr: 'Gizlilik politikası', en: 'Privacy policy' },
+  intro: {
+    tr: 'Keddy, İstanbul’un sokak kedilerini fotoğraflayıp koleksiyon yaptığın, gönüllü olarak geliştirilen ve kâr amacı gütmeyen bir uygulamadır. Reklam yok, analiz/izleme aracı yok, verin satılmaz. Bu sayfa hangi bilgiyi neden tuttuğumuzu ve nasıl silebileceğini anlatır.',
+    en: 'Keddy is a free, volunteer-built, non-profit app for photographing and collecting Istanbul’s street cats. There are no ads, no analytics or tracking tools, and your data is never sold. This page explains what we keep, why, and how you can delete it.',
+  },
+  sections: [
+    {
+      title: { tr: 'Tuttuğumuz bilgiler', en: 'What we keep' },
+      body: [
+        {
+          tr: 'Hesap: kullanıcı adın, e-posta adresin (şifre sıfırlama için) ve şifren (yalnızca şifrelenmiş özeti). Google ile bağlanırsan Google’ın paylaştığı e-posta adresi. Misafir olarak girersen yalnızca rastgele bir kimlik oluşur.',
+          en: 'Account: your username, your email address (for password resets) and your password (stored only as a hash). If you link Google, the email address Google shares. As a guest, only a random ID is created.',
+        },
+        {
+          tr: 'Kedi kayıtları: çektiğin kedi fotoğrafları, kediye verdiğin ad, semt, tarih ve yaklaşık konum. Yorumların, yorum fotoğrafların, beğenilerin ve hatalı/çift kayıt bildirimlerin.',
+          en: 'Cat records: the cat photos you take, the names you give, the neighbourhood, the date and an approximate location. Your comments, comment photos, likes and wrong/duplicate reports.',
+        },
+        {
+          tr: 'Güvenlik: yanlış şifre denemelerini sınırlamak için kullanıcı adı ve IP adresi en fazla bir gün tutulur.',
+          en: 'Security: to limit wrong password attempts, the username and IP address are kept for at most one day.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Konum', en: 'Location' },
+      body: [
+        {
+          tr: 'Konumun yalnızca sen izin verirsen ve uygulama açıkken kullanılır: haritada yerini göstermek, yakındaki kedileri ve rotaları sıralamak ve fotoğrafın çekildiği yeri kaydetmek için.',
+          en: 'Your location is used only if you allow it and while the app is open: to show where you are on the map, sort nearby cats and routes, and record where a photo was taken.',
+        },
+        {
+          tr: 'Sunucuya hiçbir zaman tam konumun gitmez. Bir kedi kaydedilirken konum önce telefonunda, sonra sunucuda yaklaşık 150 metrelik bir kareye yuvarlanır; haritada kediler bu yaklaşık alanda görünür.',
+          en: 'Your exact location is never sent to our server. When a cat is saved, the position is rounded to a roughly 150-metre square, first on your phone and again on the server; cats appear on the map within that approximate area.',
+        },
+        {
+          tr: 'Haritanın son konumdan açılması için son konumun yalnızca bu cihazda saklanır. Bildirim hatırlatmaları da konumu yalnızca cihazında kullanır.',
+          en: 'Your last position is kept on this device only, so the map can open there. Notification reminders also use your location on the device only.',
+        },
+        {
+          tr: 'Yardım ekranında “yakındaki veterinerler” düğmesine basarsan konumun, açılan OpenStreetMap haritasına gider. Konum iznini istediğin an telefonunun ayarlarından kapatabilirsin.',
+          en: 'If you tap “nearby vets” on the Help screen, your location is sent to the OpenStreetMap page that opens. You can turn location access off at any time in your phone’s settings.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Kimler neyi görür', en: 'Who sees what' },
+      body: [
+        {
+          tr: 'Herkes: kedinin adı, kapak fotoğrafı, yaklaşık konumu, kaç kişinin gördüğü ve onu ilk bulanın kullanıcı adı.',
+          en: 'Everyone: a cat’s name, cover photo, approximate location, how many people have seen it and the username of whoever found it first.',
+        },
+        {
+          tr: 'Yalnızca o kediyi görmüş olanlar: o kedinin altındaki yorumlar, yorum fotoğrafları ve beğeniler (kullanıcı adınla).',
+          en: 'Only people who have seen that cat: the comments, comment photos and likes under it (with your username).',
+        },
+        {
+          tr: 'Yalnızca sen: kendi görmelerin, koleksiyonun, e-posta adresin.',
+          en: 'Only you: your own sightings, your collection and your email address.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Kullandığımız hizmetler', en: 'Services we use' },
+      body: [
+        {
+          tr: 'Supabase: hesaplar, veritabanı ve fotoğraf depolama. GitHub Pages: uygulamanın kendisini sunar. OpenFreeMap ve OpenStreetMap: harita görüntüleri. Şifre sıfırlama e-postaları bir e-posta gönderim hizmetiyle iletilir.',
+          en: 'Supabase: accounts, database and photo storage. GitHub Pages: serves the app itself. OpenFreeMap and OpenStreetMap: map images. Password reset emails go through an email delivery service.',
+        },
+        {
+          tr: 'Bu hizmetler, isteği karşılamak için cihazının IP adresini ve harita için baktığın bölgeyi görebilir; sunucuları Türkiye dışında olabilir. Yazı tipleri uygulamayla birlikte gelir, başka bir siteden yüklenmez.',
+          en: 'To answer requests these services can see your device’s IP address and, for maps, the area you are looking at; their servers may be outside Türkiye. Fonts ship with the app and are not loaded from another site.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Bu cihazda tutulanlar', en: 'Stored on this device' },
+      body: [
+        {
+          tr: 'Dil, tema, aksesuarlar, bildirim tercihleri, son konum ve çevrimdışı kullanım için uygulama dosyaları tarayıcının deposunda tutulur. Reklam ya da takip çerezi kullanmayız.',
+          en: 'Language, theme, accessories, notification settings, last position and app files for offline use are kept in your browser’s storage. We use no advertising or tracking cookies.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Saklama ve silme', en: 'Keeping and deleting' },
+      body: [
+        {
+          tr: 'Bilgilerin hesabın durduğu sürece tutulur. Profil › “Hesabımı sil” ile hesabını istediğin an silebilirsin: hesabın, görmelerin, fotoğrafların, yorumların ve beğenilerin kalıcı olarak silinir, bu cihazdaki Keddy verisi de temizlenir.',
+          en: 'Your data is kept for as long as your account exists. You can delete your account at any time from Profile › “Delete my account”: your account, sightings, photos, comments and likes are deleted permanently, and Keddy data on this device is cleared.',
+        },
+        {
+          tr: 'İlk bulduğun kediler başkaları da onları topladığı için haritada kalır; adın kaldırılır ve kapak fotoğrafı başka birinin fotoğrafına geçer, yoksa boş kalır. Yedeklerden silinmesi birkaç hafta sürebilir.',
+          en: 'Cats you found first stay on the map because others collect them too; your name is removed and the cover photo switches to someone else’s photo, or stays empty. Removal from backups can take a few weeks.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Hakların', en: 'Your rights' },
+      body: [
+        {
+          tr: '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve bulunduğun yere göre GDPR kapsamında bilgilerine erişme, düzeltme, silme ve işlenmesine itiraz etme hakkın var. Çoğunu uygulamanın içinden yapabilirsin; diğer istekler için bize yaz.',
+          en: 'Under Türkiye’s data protection law (KVKK, Law No. 6698) and, depending on where you live, the GDPR, you can access, correct and delete your data and object to its use. You can do most of this in the app; write to us for anything else.',
+        },
+        {
+          tr: 'Keddy 13 yaşından küçük çocuklar için tasarlanmadı; 13 yaşından küçüksen bir yetişkinle birlikte kullan.',
+          en: 'Keddy isn’t designed for children under 13; if you are under 13, use it together with an adult.',
+        },
+      ],
+    },
+  ],
+};
+
+export const TERMS: LegalDoc = {
+  title: { tr: 'Kullanım koşulları ve topluluk kuralları', en: 'Terms of use and community rules' },
+  intro: {
+    tr: 'Keddy’yi kullanarak bu kurallara uymayı kabul edersin. Amaç basit: kedilere ve insanlara saygı.',
+    en: 'By using Keddy you agree to these rules. The idea is simple: respect cats and people.',
+  },
+  sections: [
+    {
+      title: { tr: 'Kedilere saygı', en: 'Respect the cats' },
+      body: [
+        {
+          tr: 'Kediye dokunma, kovalama, yemle kandırma; flaş kullanma. Fotoğraf için kediyi yerinden oynatma, yavrularını rahatsız etme. Yol ve trafikte önce kendi güvenliğine dikkat et.',
+          en: 'Don’t touch, chase or lure cats with food, and don’t use flash. Never move a cat or disturb kittens for a photo. On roads, watch out for your own safety first.',
+        },
+        {
+          tr: 'Keddy’yi kedilere zarar vermek, onları toplamak ya da yerlerini kötü niyetli kişilere göstermek için kullanma.',
+          en: 'Don’t use Keddy to harm or round up cats, or to point people with bad intentions to them.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Fotoğraflar', en: 'Photos' },
+      body: [
+        {
+          tr: 'Yalnızca kediyi çek. Fotoğrafta insan yüzü, tanınabilir kişi, araç plakası, kapı numarası ya da evlerin içi olmasın. Bunları içeren fotoğraflar silinir.',
+          en: 'Photograph the cat only. No faces or recognisable people, licence plates, door numbers or the inside of homes. Photos showing these are removed.',
+        },
+        {
+          tr: 'Fotoğraflar uygulamanın kamerasıyla o an çekilir; başkasının fotoğrafını kullanma. Fotoğrafının hakları sende kalır; paylaştığında Keddy’nin onu uygulamada göstermesine izin vermiş olursun.',
+          en: 'Photos are taken live with the app’s camera; don’t use other people’s pictures. You keep the rights to your photo; by sharing it you let Keddy show it in the app.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Yorumlar ve adlar', en: 'Comments and names' },
+      body: [
+        {
+          tr: 'Nazik ol. Hakaret, taciz, nefret söylemi, kişisel bilgi paylaşımı, reklam ve spam yasak. Kedilere verdiğin adlar ve kullanıcı adın da bu kurallara uymalı.',
+          en: 'Be kind. Insults, harassment, hate speech, sharing personal information, ads and spam are not allowed. Cat names and your username must follow these rules too.',
+        },
+        {
+          tr: 'Uygulamada gördüğün yanlış ya da çift kayıtları bildir. Kurallara uymayan içerikleri ve hesapları haber vermeden kaldırabiliriz.',
+          en: 'Report wrong or duplicate records you see in the app. We may remove content and accounts that break the rules without notice.',
+        },
+      ],
+    },
+    {
+      title: { tr: 'Yardım bilgisi ve sorumluluk', en: 'Help information and liability' },
+      body: [
+        {
+          tr: 'Keddy veteriner tavsiyesi vermez ve kurtarma sözü vermez. Yardım ekranındaki numaralar resmî kaynaklardan derlenmiştir ama değişebilir; acil durumda 112’yi, yaralı sokak hayvanı için İBB Alo 153’ü ara.',
+          en: 'Keddy doesn’t give veterinary advice or promise rescues. Numbers on the Help screen come from official sources but may change; in an emergency call 112, and for an injured street animal call İBB Alo 153.',
+        },
+        {
+          tr: 'Rotalar ve semt bilgileri genel bilgidir; saat, ücret ve yol durumunu gitmeden kontrol et. Keddy ücretsiz ve gönüllü bir hizmettir; olduğu gibi sunulur, kesintisiz çalışacağı garanti edilmez, değişebilir ya da kapanabilir.',
+          en: 'Routes and neighbourhood notes are general information; check hours, prices and conditions before you go. Keddy is a free, volunteer service provided as is, with no guarantee it will always work; it may change or close.',
+        },
+        {
+          tr: 'Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Koşullar değişirse bu sayfanın tarihi güncellenir.',
+          en: 'These terms are governed by the laws of the Republic of Türkiye. If they change, the date on this page is updated.',
+        },
+      ],
+    },
+  ],
+};

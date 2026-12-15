@@ -257,6 +257,108 @@ export const ROUTES: WalkRoute[] = [
       { name: 'Ortaköy Meydanı', lat: 41.0476, lng: 29.0262, note: { tr: 'Kumpir sırasını izleyen kediler.', en: 'Cats watching the kumpir queue.' } },
     ],
   },
+  // Turistler için ek rotalar (2026-12-15): ilk kez gelenlerin en çok yürüdüğü yollar, kedili duraklarla.
+  {
+    id: 'bazaars',
+    hood: 'sultanahmet',
+    title: { tr: 'Kapalıçarşı’dan Mısır Çarşısı’na', en: 'From the Grand Bazaar to the Spice Bazaar' },
+    summary: { tr: 'Dünyanın en eski kapalı çarşılarından birinden baharat kokulu yokuşlarla Haliç kıyısına.', en: 'From one of the oldest covered markets in the world down spice-scented lanes to the Golden Horn.' },
+    stops: [
+      { name: 'Kapalıçarşı', lat: 41.0107, lng: 28.968, note: { tr: 'Yüzyıllardır açık bir çarşı; dükkân kedileri kapı önlerinde uyur.', en: 'A market open for centuries; shop cats nap in the doorways.' } },
+      { name: 'Çemberlitaş', lat: 41.0086, lng: 28.9713, note: { tr: 'Konstantin’in 4. yüzyıldan kalma porfir sütunu.', en: 'Constantine’s 4th-century porphyry column.' } },
+      { name: 'Mahmutpaşa Yokuşu', lat: 41.0143, lng: 28.9712, note: { tr: 'Kalabalık, kokulu, gürültülü: şehrin en canlı yokuşu.', en: 'Crowded, fragrant and loud: the city’s liveliest slope.' } },
+      { name: 'Mısır Çarşısı', lat: 41.0165, lng: 28.9706, note: { tr: 'Baharat, lokum ve kuru meyve tezgâhları.', en: 'Stalls of spices, Turkish delight and dried fruit.' } },
+      { name: 'Eminönü İskelesi', lat: 41.0172, lng: 28.974, note: { tr: 'Balık ekmek ve martılar; vapurla Boğaz’a açılabilirsin.', en: 'Fish sandwiches and gulls; hop on a ferry to the Bosphorus.' } },
+    ],
+  },
+  {
+    id: 'topkapi-gulhane',
+    hood: 'sultanahmet',
+    title: { tr: 'Topkapı Sarayı ve Sarayburnu', en: 'Topkapı Palace and Seraglio Point' },
+    summary: { tr: 'Saray avlularından gölgeli parka, oradan iki denizin buluştuğu burna.', en: 'From the palace courtyards to a shady park and the point where two seas meet.' },
+    stops: [
+      { name: 'Ayasofya Meydanı', lat: 41.0081, lng: 28.9785, note: { tr: 'Gli’nin yıllarca ziyaretçi karşıladığı meydan.', en: 'The square where Gli greeted visitors for years.' } },
+      { name: 'Topkapı Sarayı (Bab-ı Hümayun)', lat: 41.0093, lng: 28.9814, note: { tr: 'Osmanlı sultanlarının sarayına giriş kapısı.', en: 'The gate into the palace of the Ottoman sultans.' } },
+      { name: 'Arkeoloji Müzeleri', lat: 41.0117, lng: 28.9813, note: { tr: 'Bahçesi sakin; kediler antik taşların arasında.', en: 'A calm garden; cats among ancient stones.' } },
+      { name: 'Gülhane Parkı', lat: 41.0135, lng: 28.9815, note: { tr: 'Çınarların altında mola.', en: 'A break under the plane trees.' } },
+      { name: 'Sarayburnu', lat: 41.0163, lng: 28.9858, note: { tr: 'Haliç, Boğaz ve Marmara’nın buluştuğu kıyı.', en: 'Where the Golden Horn, Bosphorus and Marmara meet.' } },
+    ],
+  },
+  {
+    id: 'istiklal',
+    hood: 'galata',
+    title: { tr: 'İstiklal Caddesi: Taksim’den Tünel’e', en: 'İstiklal Avenue: Taksim to Tünel' },
+    summary: { tr: 'Kırmızı nostaljik tramvayın yolu; pasajlar, kitapçılar ve kapı önü kedileri.', en: 'Along the red heritage tram line: arcades, bookshops and doorstep cats.' },
+    stops: [
+      { name: 'Taksim Meydanı', lat: 41.0369, lng: 28.985, note: { tr: 'Nostaljik tramvayın başladığı yer.', en: 'Where the heritage tram starts.' } },
+      { name: 'Çiçek Pasajı', lat: 41.0343, lng: 28.9786, note: { tr: '19. yüzyıldan kalma tarihî pasaj.', en: 'A historic 19th-century arcade.' } },
+      { name: 'Galatasaray Meydanı', lat: 41.0333, lng: 28.9776, note: { tr: 'Caddenin ortası; yan sokaklara sap.', en: 'The middle of the avenue; dip into the side streets.' } },
+      { name: 'Asmalımescit', lat: 41.0306, lng: 28.9748, note: { tr: 'Meyhaneler ve dar sokaklar; kediler masaların altında.', en: 'Taverns and narrow lanes; cats under the tables.' } },
+      { name: 'Tünel Meydanı', lat: 41.0283, lng: 28.9739, note: { tr: '1875’ten beri çalışan Tünel füniküleri burada.', en: 'Home of the Tünel funicular, running since 1875.' } },
+    ],
+  },
+  {
+    id: 'karakoy-galataport',
+    hood: 'karakoy',
+    title: { tr: 'Karaköy’den Galataport’a sanat yürüyüşü', en: 'Karaköy to Galataport art walk' },
+    summary: { tr: 'Bankalar Caddesi’nin taş binalarından deniz kıyısındaki müzeye.', en: 'From the stone banks of Bankalar Caddesi to the museum on the water.' },
+    stops: [
+      { name: 'Karaköy İskelesi', lat: 41.0221, lng: 28.9768, note: { tr: 'Vapurdan in, balıkçıların önünden geç.', en: 'Step off the ferry and pass the fishmongers.' } },
+      { name: 'Bankalar Caddesi (SALT Galata)', lat: 41.0238, lng: 28.9737, note: { tr: 'Eski Osmanlı Bankası binası; ücretsiz sergiler.', en: 'The former Ottoman Bank building; free exhibitions.' } },
+      { name: 'Karaköy ara sokakları', lat: 41.0246, lng: 28.978, note: { tr: 'Kafeler ve duvar resimleri; kedi kapları kapı önlerinde.', en: 'Cafés and murals; cat bowls at the doorsteps.' } },
+      { name: 'Galataport sahili', lat: 41.0258, lng: 28.981, note: { tr: 'Denize açılan geniş yürüyüş yolu.', en: 'A wide promenade along the water.' } },
+      { name: 'İstanbul Modern', lat: 41.0263, lng: 28.9838, note: { tr: 'Çağdaş sanat müzesi, deniz kıyısında.', en: 'The contemporary art museum by the sea.' } },
+    ],
+  },
+  {
+    id: 'moda-bahariye',
+    hood: 'moda',
+    title: { tr: 'Altıyol’dan Moda Burnu’na', en: 'From Altıyol to Moda Point' },
+    summary: { tr: 'Kadıköy’ün boğa heykelinden opera sokağına, oradan gün batımı kıyısına.', en: 'From Kadıköy’s bull statue past the opera house to the sunset shore.' },
+    stops: [
+      { name: 'Altıyol (Boğa heykeli)', lat: 40.9903, lng: 29.0292, note: { tr: 'Kadıköy’ün herkesin bildiği buluşma noktası.', en: 'Kadıköy’s best-known meeting point.' } },
+      { name: 'Bahariye Caddesi', lat: 40.9873, lng: 29.0298, note: { tr: 'Tarihî Süreyya Operası bu caddede.', en: 'The historic Süreyya Opera House is on this street.' } },
+      { name: 'Kadife Sokak', lat: 40.9862, lng: 29.0275, note: { tr: 'Renkli evler ve sokak kedileri.', en: 'Colourful houses and street cats.' } },
+      { name: 'Moda İskelesi', lat: 40.9836, lng: 29.0226, note: { tr: 'Küçük, eski bir iskele; deniz kenarında çay.', en: 'A small old pier; tea by the sea.' } },
+      { name: 'Moda Burnu', lat: 40.9794, lng: 29.0247, note: { tr: 'Tarihî yarımadaya karşı gün batımı.', en: 'Sunset facing the historic peninsula.' } },
+    ],
+  },
+  {
+    id: 'yeldegirmeni',
+    hood: 'kadikoy',
+    title: { tr: 'Haydarpaşa ve Yeldeğirmeni duvar resimleri', en: 'Haydarpaşa and the Yeldeğirmeni murals' },
+    summary: { tr: 'Tarihî tren garından duvar resimleriyle dolu sakin mahalleye.', en: 'From the historic train station to a quiet neighbourhood full of murals.' },
+    stops: [
+      { name: 'Kadıköy İskelesi', lat: 40.992, lng: 29.0232, note: { tr: 'Sahil boyunca kuzeye yürü.', en: 'Walk north along the shore.' } },
+      { name: 'Haydarpaşa Garı', lat: 40.9969, lng: 29.0192, note: { tr: '1909’da açılan, denizin üstündeki tren garı.', en: 'The station on the water, opened in 1909.' } },
+      { name: 'Yeldeğirmeni', lat: 40.9952, lng: 29.0285, note: { tr: 'Kocaman duvar resimleri ve mahalle kedileri.', en: 'Giant murals and neighbourhood cats.' } },
+      { name: 'Kadıköy Çarşısı', lat: 40.9897, lng: 29.0255, note: { tr: 'Yürüyüşü bir simit ve çayla bitir.', en: 'Finish with a simit and tea.' } },
+    ],
+  },
+  {
+    id: 'kuzguncuk',
+    hood: 'uskudar',
+    title: { tr: 'Kuzguncuk’un renkli sokakları', en: 'The colourful streets of Kuzguncuk' },
+    summary: { tr: 'Üsküdar’dan Boğaz kıyısıyla dizilerde görülen ahşap evlerin köyüne.', en: 'From Üsküdar along the Bosphorus to a village of wooden houses seen in TV series.' },
+    stops: [
+      { name: 'Üsküdar İskelesi', lat: 41.0268, lng: 29.0146, note: { tr: 'Kıyı yolunu kuzeye doğru izle.', en: 'Follow the shore road north.' } },
+      { name: 'Paşalimanı sahili', lat: 41.0318, lng: 29.0218, note: { tr: 'Balıkçılar ve köprü manzarası.', en: 'Anglers and a view of the bridge.' } },
+      { name: 'Kuzguncuk İskelesi', lat: 41.0358, lng: 29.0297, note: { tr: 'Mahalleye buradan gir.', en: 'Enter the village here.' } },
+      { name: 'İcadiye Caddesi', lat: 41.0368, lng: 29.0322, note: { tr: 'Renkli ahşap evler, bostan ve kapı önü kedileri.', en: 'Colourful wooden houses, a garden and doorstep cats.' } },
+    ],
+  },
+  {
+    id: 'yildiz-park',
+    hood: 'ortakoy',
+    title: { tr: 'Yıldız Parkı’ndan Ortaköy’e', en: 'Yıldız Park down to Ortaköy' },
+    summary: { tr: 'Beşiktaş çarşısından korulu tepeye, oradan Boğaz kıyısına iniş.', en: 'From Beşiktaş market up a wooded hill, then down to the Bosphorus.' },
+    stops: [
+      { name: 'Beşiktaş Çarşısı', lat: 41.0433, lng: 29.0052, note: { tr: 'Kahvaltıcılar ve balıkçılar; kediler tezgâh altında.', en: 'Breakfast cafés and fishmongers; cats under the stalls.' } },
+      { name: 'Yıldız Parkı girişi', lat: 41.0466, lng: 29.0127, note: { tr: 'Eski saray korusu; serin ve yeşil.', en: 'A former palace grove; cool and shady.' } },
+      { name: 'Malta Köşkü', lat: 41.0493, lng: 29.0144, note: { tr: 'Tepede çay molası.', en: 'A tea break on the hill.' } },
+      { name: 'Ortaköy Meydanı', lat: 41.0476, lng: 29.0262, note: { tr: 'Köprünün altında kumpir ve kediler.', en: 'Kumpir and cats below the bridge.' } },
+    ],
+  },
 ];
 
 /** Yürüyüş mesafesi: duraklar arası kuş uçuşu toplamı × 1,3 (sokaklar düz gitmez). */

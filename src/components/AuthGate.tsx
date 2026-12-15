@@ -155,6 +155,13 @@ export function AuthGate({
           <PasswordField value={password} onChange={setPassword} isNew />
           {isGuest && <p className="hint">{t('gate.guestCards')}</p>}
           {messages}
+          <p className="hint legal-note">
+            {t('legal.signupNote', { terms: '\u0001', privacy: '\u0002' })
+              .split(/(\u0001|\u0002)/)
+              .map((part, i) =>
+                part === '\u0001' ? <a key={i} href="#/terms">{t('legal.termsShort')}</a> : part === '\u0002' ? <a key={i} href="#/privacy">{t('legal.privacyShort')}</a> : part,
+              )}
+          </p>
           <button className="btn btn-primary" disabled={busy || !canRegister}>
             {t('auth.register')}
           </button>

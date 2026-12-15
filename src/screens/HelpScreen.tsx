@@ -65,7 +65,16 @@ export function HelpScreen() {
             <h2>{h.title[lang]}</h2>
             <p>{h.body[lang]}</p>
             {!h.verified && <p className="unverified">{t('help.unverified')}</p>}
-            {h.source && <p className="muted small">{t('help.source', { src: `${h.source}${h.checkedAt ? ` · ${h.checkedAt}` : ''}` })}</p>}
+            {h.source && (
+              <p className="muted small">
+                {h.sourceUrl ? (
+                  <a href={h.sourceUrl} target="_blank" rel="noopener noreferrer">{t('help.source', { src: h.source })}</a>
+                ) : (
+                  t('help.source', { src: h.source })
+                )}
+                {h.checkedAt ? ` · ${h.checkedAt}` : ''}
+              </p>
+            )}
             <div className="actions">
               {h.action === 'copyInfo' && (
                 <button className="btn btn-ghost btn-small" onClick={copy}>{t('help.copyInfo')}</button>

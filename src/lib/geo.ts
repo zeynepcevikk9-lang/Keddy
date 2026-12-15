@@ -115,3 +115,61 @@ export async function locationPermission(): Promise<'granted' | 'denied' | 'prom
     return 'unknown';
   }
 }
+
+/**
+ * Konumu canlı izler (yürüdükçe haritadaki nokta da yürür). Hemen bir kaba konum da ister ki
+ * GPS kapalı alanda geç bulsa bile nokta çabuk görünsün. İzin reddedilirse izleme durur.
+ * Dönen fonksiyon izlemeyi kapatır.
+ */
+export function watchMyPosition(onPos: (p: LatLng) => void, onErr?: (k: LocationErrorKind) => void): () => void {
+  if (typeof window !== 'undefined' && window.isSecureContext === false) {
+    onErr?.('insecure');
+    return () => {};
+  }
+  if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+    onErr?.('unsupported');
+    return () => {};
+  }
+  let stopped = false;
+  let gotFine = false;
+  const accept = (p: LatLng) => {
+    if (stopped) return;
+    remember(p);
+    onPos(p);
+  };
+  const id = navigator.geolocation.watchPosition(
+    (pos) => {
+      gotFine = true;
+      accept({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    },
+    (err) => {
+      const kind = locationErrorKind(err);
+      if (kind === 'denied') stop();
+      // zaman aşımında izleme sürer; ilk konum hiç gelmediyse sebebi bildir
+      if (!gotFine || kind === 'denied') onErr?.(kind);
+    },
+    { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 },
+  );
+  once({ enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60000 })
+    .then((p) => {
+      if (!gotFine) accept(p);
+    })
+    .catch(() => {});
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    navigator.geolocation.clearWatch(id);
+  }
+  return stop;
+}
+
+/**
+ * Açılışta konumu kendiliğinden istemek uygun mu? İzin verilmişse evet. Safari izni çoğu zaman
+ * kalıcı tutmaz ("prompt" döner): daha önce konum alınmışsa yine iste. Reddedildiyse asla.
+ */
+export async function shouldAutoLocate(welcomed: boolean): Promise<boolean> {
+  const s = await locationPermission();
+  if (s === 'denied') return false;
+  if (s === 'granted') return true;
+  return welcomed || lastKnownPosition() !== null;
+}
