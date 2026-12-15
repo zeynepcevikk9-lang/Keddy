@@ -1131,3 +1131,16 @@ b, strong { font-weight: 600; }
 .catch-screen .shutter span { background: var(--ink) !important; width: 60px; height: 60px; }
 .catch-top .roundbtn, .catch-top .chip { box-shadow: inset 0 0 0 1px var(--hair) !important; }
 .viewfinder, .vf-video { border-radius: 12px !important; }
+
+/* Rota temaları ve zorluk etiketleri */
+.route-filter { padding-top: 2px; padding-bottom: 10px; }
+.route-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.route-tags span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
+.route-theme { background: var(--sea-bg); color: var(--accent-text); }
+.route-level-easy { background: #EEF1F6; color: #3A4A6B; }
+.route-level-moderate { background: var(--gold-bg); color: #8a5d0c; }
+.route-level-hard { background: var(--coral-bg); color: #A2412F; }
+.route-body .route-tags { margin: 10px 0 4px; }
+.route-filter .chip.on { background: var(--ink) !important; color: #fff; box-shadow: none !important; }
+.route-filter .chip.on .chip-count { color: rgba(255,255,255,.72); }
+.timeline-ferry { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 4px; padding: 2px 9px; border-radius: 999px; background: var(--sea-bg); color: var(--accent-text); font-size: 11.5px; font-weight: 800; }
