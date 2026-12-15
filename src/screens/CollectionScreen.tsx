@@ -121,7 +121,7 @@ export function CollectionScreen() {
   return (
     <div className="page collection">
       <Header />
-      <PageHero title={t('collection.title')} seed={3} />
+      <PageHero title={t('collection.title')} seed={1} />
 
       <a className="level-card" href="#/levels">
         <Ring mine={byCat.size} total={Math.max(byCat.size, cats.length)} />

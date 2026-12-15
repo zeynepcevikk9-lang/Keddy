@@ -187,7 +187,7 @@ export default function App() {
     <LangContext.Provider value={{ lang, setLang }}>
       <KonstaApp theme="ios" dark={false} safeAreas>
       <aside className="desk-aside" aria-hidden="false">
-        <div className="desk-scene"><Bosphorus tint="#1B2F5B" /></div>
+        <div className="desk-scene"><Bosphorus tint="#1B2F5B" backdrop={1} /></div>
         <h1>{translate(lang, 'desk.title')}</h1>
         <p>{translate(lang, 'desk.body')}</p>
         <div className="desk-links">

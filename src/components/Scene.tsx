@@ -1,4 +1,5 @@
-import { HERO_PHOTOS } from '../data/heroPhotos';
+import { heroPhoto } from '../data/heroPhotos';
+import { PinIcon } from './Icons';
 import { useContext } from 'react';
 import { LangContext } from '../i18n';
 
@@ -48,21 +49,27 @@ export function Postmark({ className }: { className?: string }) {
  * ince çizgi ve köşede İstanbul pul damgası. Gerçek İstanbul fotoğrafı eklenmişse (heroPhotos.ts)
  * başlığın üstünde geniş fotoğraf olarak görünür; yoksa çizim yerine sade metin başlığı kalır.
  */
-export function PageHero({ title, kicker }: { title: string; kicker?: string; seed?: number; tint?: string }) {
+export function PageHero({ title, kicker, seed = 0 }: { title: string; kicker?: string; seed?: number; tint?: string }) {
   const { lang } = useContext(LangContext);
-  const photo = HERO_PHOTOS[0];
+  const L = lang === 'tr' ? 'tr' : 'en';
+  const photo = heroPhoto(seed);
   return (
     <section className={`page-hero ed-hero${photo ? ' has-photo' : ''}`}>
       {photo && (
         <figure className="ed-hero-photo">
-          <img src={import.meta.env.BASE_URL + photo.src} alt={photo.alt[lang]} loading="lazy" />
+          <img src={import.meta.env.BASE_URL + photo.src} alt={photo.alt[L]} loading="lazy" style={photo.focus ? { objectPosition: photo.focus } : undefined} />
+          <figcaption>
+            <span className="bz-place"><PinIcon size={13} />{photo.place[L]}</span>
+            <span className="bz-credit">{photo.credit}</span>
+          </figcaption>
+          <Postmark className="ed-postmark" />
         </figure>
       )}
       <div className="ed-hero-text">
         <span className="ed-kicker">{kicker ?? 'İstanbul · Keddy'}</span>
         <h1 className="display">{title}</h1>
       </div>
-      <Postmark className="ed-postmark" />
+      {!photo && <Postmark className="ed-postmark" />}
     </section>
   );
 }
