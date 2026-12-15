@@ -43,3 +43,33 @@
 .account-email .addr { font-weight: 600; word-break: break-all; }
 .account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .account-actions .btn { flex: 1; }
+
+/* ---- Kedili giriş ekranı ---- */
+.gate-main { display: flex; flex-direction: column; flex: 1 0 auto; }
+.gate-side { display: none; }
+.polaroid { margin: 0; background: #fff; padding: 6px 6px 22px; border-radius: 4px; box-shadow: 0 10px 28px rgba(20,28,52,.28); }
+.polaroid img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; }
+.polaroid figcaption { font: 500 12px/1.2 var(--serif); font-style: italic; color: var(--ink-2); text-align: center; padding-top: 6px; }
+.gate-mini-polaroid { position: absolute; z-index: 3; right: 16px; bottom: 58px; width: 92px; transform: rotate(6deg); padding-bottom: 14px; }
+.gate-art .bosphorus .bz-credit { right: auto; left: 18px; bottom: 12px; font-size: 9px; }
+.gate-art .bz-place { bottom: 34px !important; }
+
+@media (min-width: 900px) {
+  .gate { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(400px, 1fr); padding: 0; }
+  .gate-side { display: block; position: relative; overflow: hidden; min-height: 100%; }
+  .gate-side-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gate-side::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(20,28,52,.18), rgba(20,28,52,0) 30%, rgba(20,28,52,0) 60%, rgba(20,28,52,.45)); }
+  .gate-side .bz-place { left: 36px; bottom: 40px; font-size: 13px; padding: 7px 13px 7px 9px; }
+  .gate-side-stamp { position: absolute; z-index: 2; top: 32px; left: 32px; width: 130px; color: rgba(255,255,255,.9); transform: rotate(-8deg); }
+  .gate-polaroids { position: absolute; z-index: 2; right: 52px; bottom: 56px; display: flex; gap: 0; align-items: flex-end; }
+  .gate-polaroids .polaroid { width: 168px; }
+  .gate-polaroids .polaroid:nth-child(1) { transform: rotate(-5deg) translateY(-14px); z-index: 1; }
+  .gate-polaroids .polaroid:nth-child(2) { transform: rotate(6deg); margin-left: -26px; }
+  .gate-side-credit { position: absolute; z-index: 2; left: 36px; bottom: 14px; margin: 0; font-size: 10px; color: rgba(255,255,255,.8); text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .gate-main { overflow-y: auto; padding: 28px 56px 36px; justify-content: center; max-width: 560px; width: 100%; justify-self: center; }
+  .gate-main .gate-top { margin-bottom: 28px; }
+  .gate-main .gate-art { display: none; }
+  .gate-main .gate-hero { margin-top: 0; flex: 0 0 auto; }
+  .gate-main .gate-hero h1 { font-size: 46px; }
+  .gate-main .gate-form { padding-top: 0; }
+}

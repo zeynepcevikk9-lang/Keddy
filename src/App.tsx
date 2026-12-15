@@ -9,7 +9,6 @@ import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
 import { OfflineBanner } from './components/OfflineBanner';
 import { LegalScreen, NotFound } from './screens/LegalScreen';
-import { Bosphorus } from './components/Bosphorus';
 import { AuthGate, type GateView, NewPasswordScreen } from './components/AuthGate';
 import { MapScreen } from './screens/MapScreen';
 import { CatchScreen } from './screens/CatchScreen';
@@ -186,18 +185,7 @@ export default function App() {
   return (
     <LangContext.Provider value={{ lang, setLang }}>
       <KonstaApp theme="ios" dark={false} safeAreas>
-      <aside className="desk-aside" aria-hidden="false">
-        <div className="desk-scene"><Bosphorus tint="#1B2F5B" backdrop={1} /></div>
-        <h1>{translate(lang, 'desk.title')}</h1>
-        <p>{translate(lang, 'desk.body')}</p>
-        <div className="desk-links">
-          <a className="chip chip-amber" href="#/explore">{translate(lang, 'nav.explore')}</a>
-          <a className="chip" href="#/map">{translate(lang, 'nav.map')}</a>
-          <a className="chip" href="#/collection">{translate(lang, 'nav.collection')}</a>
-        </div>
-        <p className="small muted">{translate(lang, 'desk.phone')}</p>
-      </aside>
-      <div className="app-frame">
+      <div className={`app-frame${overlay && (overlay.type === AuthGate || overlay.type === NewPasswordScreen) ? ' gate-open' : ''}`}>
       <OfflineBanner />
       {overlay}
       {toastText && !overlay && (

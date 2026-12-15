@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { heroPhoto } from '../data/heroPhotos';
+import { heroPhoto, type HeroPhoto } from '../data/heroPhotos';
 import { LangContext } from '../i18n';
 import { Scene } from './Scene';
 import { PinIcon } from './Icons';
@@ -9,10 +9,10 @@ import { PinIcon } from './Icons';
  * public/photos/), o da yoksa düz İstanbul kartpostalı (Scene). İstanbul fotoğrafında altta yer adı
  * etiketi (kartpostal gibi) ve köşede lisans künyesi görünür.
  */
-export function Bosphorus({ className, label, photo, backdrop = 0, tint, caption = true }: { className?: string; label?: string; photo?: string | null; backdrop?: number; tint?: string; caption?: boolean }) {
+export function Bosphorus({ className, label, photo, backdrop = 0, tint, caption = true, scene }: { className?: string; label?: string; photo?: string | null; backdrop?: number; tint?: string; caption?: boolean; scene?: HeroPhoto }) {
   const { lang } = useContext(LangContext);
   const L = lang === 'tr' ? 'tr' : 'en';
-  const bg = heroPhoto(backdrop);
+  const bg = scene ?? heroPhoto(backdrop);
   return (
     <div className={`bosphorus ${photo ? 'has-cat' : ''} ${!photo && bg ? 'has-photo' : ''} ${className ?? ''}`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {!photo && !bg && <Scene tint={tint} />}

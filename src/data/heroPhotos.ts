@@ -39,6 +39,37 @@ export const HERO_PHOTOS: HeroPhoto[] = [
   },
 ];
 
+/**
+ * Giriş ekranı fotoğrafları: ilki ana kapak (telefonda üstte, masaüstünde sol yarı),
+ * diğerleri masaüstünde küçük kartpostallar.
+ */
+export const GATE_PHOTOS: HeroPhoto[] = [
+  {
+    src: 'photos/kedi-sahil.webp',
+    alt: {
+      tr: 'Marmara kıyısında taşların üstünde gözlerini kısıp güneşlenen siyah beyaz bir sokak kedisi',
+      en: 'A black-and-white street cat sunbathing with half-closed eyes on the rocks by the Sea of Marmara',
+    },
+    place: { tr: 'Marmara kıyısı · İstanbul', en: 'Sea of Marmara shore · Istanbul' },
+    credit: 'Foto: Cbogsin · CC BY-SA 4.0',
+    focus: '32% 60%',
+  },
+  {
+    src: 'photos/kedi-kirmizi-kapi.webp',
+    alt: { tr: 'Kırmızı bir kapının önünde basamakta uzanan üç renkli kedi', en: 'A calico cat lying on a step in front of a red door' },
+    place: { tr: 'Kırmızı kapı', en: 'The red door' },
+    credit: 'Foto: SAEEDALZBAIDI · CC BY-SA 4.0',
+    focus: '50% 80%',
+  },
+  {
+    src: 'photos/kiz-kulesi.webp',
+    alt: { tr: 'Boğaz’da Kız Kulesi', en: 'The Maiden’s Tower on the Bosphorus' },
+    place: { tr: 'Kız Kulesi', en: 'Maiden’s Tower' },
+    credit: 'Foto: Arild Vågen · CC BY-SA 3.0',
+    focus: '52% 50%',
+  },
+];
+
 /** Sayfaya göre sabit bir fotoğraf seçer (her sayfa hep aynı manzarayı gösterir). */
 export function heroPhoto(index = 0): HeroPhoto | null {
   return HERO_PHOTOS.length ? HERO_PHOTOS[Math.abs(index) % HERO_PHOTOS.length] : null;

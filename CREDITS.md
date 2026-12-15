@@ -9,4 +9,8 @@
     https://commons.wikimedia.org/wiki/File:K%C4%B1z_Kulesi_Mars_2013.jpg
   - `galata-karakoy.webp`: "Karaköy Mars 2013", Arild Vågen, CC BY-SA 3.0,
     https://commons.wikimedia.org/wiki/File:Karak%C3%B6y_Mars_2013.jpg
-  - Lisans: https://creativecommons.org/licenses/by-sa/3.0/
+  - `kedi-sahil.webp`: "Cat sunbathing by the water in Istanbul", Cbogsin, CC BY-SA 4.0,
+    https://commons.wikimedia.org/wiki/File:Cat_sunbathing_by_the_water_in_Istanbul.jpg
+  - `kedi-kirmizi-kapi.webp`: "A Calico Cat Resting Beside a Red Door in Istanbul, Türkiye", SAEEDALZBAIDI, CC BY-SA 4.0,
+    https://commons.wikimedia.org/wiki/File:A_Calico_Cat_Resting_Beside_a_Red_Door_in_Istanbul,_T%C3%BCrkiye.jpg
+  - Lisanslar: https://creativecommons.org/licenses/by-sa/3.0/ ve https://creativecommons.org/licenses/by-sa/4.0/
