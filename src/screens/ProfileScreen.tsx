@@ -4,7 +4,7 @@ import { useContext, useState } from 'react';
 import { useApp } from '../AppContext';
 import { AccountPanel } from '../components/Account';
 import { Header, useXp } from '../components/Header';
-import { BellIcon, HeartPlusIcon, SparkIcon } from '../components/Icons';
+import { BellIcon, HeartPlusIcon, PawIcon, SparkIcon } from '../components/Icons';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
 import { levelProgress, profileFrame, userTitle } from '../lib/levels';
@@ -46,6 +46,12 @@ export function ProfileScreen() {
           <span className="muted">{t('level.short', { n: lp.level })} · {t('profile.xp', { xp })}</span>
         </span>
         <span className="chip chip-static">{t('levels.see')}</span>
+      </a>
+
+      <a className="panel profile-link" href="#/tasks">
+        <PawIcon size={22} />
+        <span className="grow">{t('nav.tasks')}</span>
+        <span aria-hidden="true">›</span>
       </a>
 
       <AccessoryCloset userLevel={lp.level} />
