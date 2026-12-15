@@ -4,7 +4,7 @@ import { CatSilhouette, PawIcon } from '../components/Art';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { useT } from '../i18n';
-import { getCurrentPosition, type LatLng, type LocationErrorKind, locationErrorKind, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
+import { getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
 import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
@@ -49,9 +49,10 @@ export function CatchScreen() {
   const [preview, setPreview] = useState('');
   const [pos, setPos] = useState<LatLng | null>(null);
   const [locState, setLocState] = useState<'idle' | 'loading' | 'error'>('idle');
-  const [locErr, setLocErr] = useState<LocationErrorKind>('unavailable');
+  const [locErr, setLocErr] = useState<LocationErrorKind | 'outside'>('unavailable');
   const [manual, setManual] = useState(false);
   const [picking, setPicking] = useState(false);
+  const manualRef = useRef(false);
   const [mode, setMode] = useState<'match' | 'new'>('match');
   const [name, setName] = useState('');
   const [area, setArea] = useState('');
@@ -74,11 +75,21 @@ export function CatchScreen() {
     setLocState('loading');
     getCurrentPosition()
       .then((p) => {
+        // Kullanıcı bu arada yeri haritada işaretlediyse geç gelen GPS onu ezmesin.
+        if (manualRef.current) return;
+        // Sunucu İstanbul dışı konumu reddeder: kaydederken anlamsız bir hata yerine şimdi söyleyip
+        // haritada işaretlemeyi önerelim.
+        if (!inIstanbul(p)) {
+          setLocErr('outside');
+          setLocState('error');
+          return;
+        }
         setPos(p);
         setManual(false);
         setLocState('idle');
       })
       .catch((e) => {
+        if (manualRef.current) return;
         setLocErr(locationErrorKind(e));
         setLocState('error');
       });
@@ -283,7 +294,10 @@ export function CatchScreen() {
       <p className="muted tiny center">{t('catch.ownPhoto')}</p>
 
       {photo && !pos && locState === 'loading' && (
-        <p className="loc-status" role="status"><span className="spinner" aria-hidden="true" /> {t('catch.locating')}</p>
+        <p className="loc-status" role="status">
+          <span className="spinner" aria-hidden="true" /> {t('catch.locating')}
+          <button className="linkbtn" onClick={() => setPicking(true)}>{t('loc.pickOnMap')}</button>
+        </p>
       )}
       {photo && !pos && locState === 'error' && (
         <div className="panel panel-warn" role="alert">
@@ -306,6 +320,7 @@ export function CatchScreen() {
           start={pos}
           onClose={() => setPicking(false)}
           onPick={(p) => {
+            manualRef.current = true;
             setPos(p);
             setManual(true);
             setLocState('idle');

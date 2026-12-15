@@ -14,7 +14,7 @@ import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
 import { addBaseLayer, addPlaceLabels } from '../lib/baseMap';
-import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, type LatLng, type LocationErrorKind, locationErrorKind, locationPermission } from '../lib/geo';
+import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationPermission, shouldAutoLocate } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
@@ -154,20 +154,32 @@ export function MapScreen({ focus }: { focus?: string }) {
     return [...known, ...extra];
   }, [cats, mine]);
 
+  const movedRef = useRef(false);
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
-    const map = L.map(mapEl.current, { zoomControl: false, attributionControl: true }).setView(
-      [ISTANBUL_CENTER.lat, ISTANBUL_CENTER.lng],
-      16,
-    );
+    // Son bilinen konum İstanbul içindeyse harita oradan açılır (Galata yerine).
+    const last = lastKnownPosition();
+    const startAt = last && inIstanbul(last) ? last : ISTANBUL_CENTER;
+    const map = L.map(mapEl.current, { zoomControl: false, attributionControl: true }).setView([startAt.lat, startAt.lng], 16);
     addBaseLayer(map, () => mapRef.current === map);
     addPlaceLabels(map, lang);
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
-    // Konum izni daha önce verildiyse sessizce konumu göster (izin sormaz).
+    // Kullanıcı haritayı kendisi kaydırdıysa konum gelince haritayı oradan koparmayız.
+    map.on('dragstart', () => (movedRef.current = true));
+    // İzin verildiyse (ya da kullanıcı daha önce konumunu paylaştıysa) konumu kendiliğinden bul ve oraya git.
     locationPermission().then((state) => {
-      if (state === 'granted') getCurrentPosition().then(setMe).catch(() => {});
+      if (!shouldAutoLocate(state, !!last)) return;
+      getCurrentPosition()
+        .then((p) => {
+          if (mapRef.current !== map) return;
+          setMe(p);
+          if (!movedRef.current && !focusRef.current && inIstanbul(p)) map.setView([p.lat, p.lng], 17);
+        })
+        .catch(() => {});
     });
     return () => {
       map.remove();
@@ -278,6 +290,7 @@ export function MapScreen({ focus }: { focus?: string }) {
               onClick={() => {
                 setActiveArea(a.name);
                 setSelected(null);
+                movedRef.current = true;
                 mapRef.current?.flyTo([a.lat, a.lng], 16);
               }}
             >

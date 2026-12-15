@@ -70,40 +70,104 @@ function remember(p: LatLng) {
   }
 }
 
-function once(opts: PositionOptions): Promise<LatLng> {
+type Geo = Pick<Geolocation, 'getCurrentPosition'>;
+
+function once(geo: Geo, opts: PositionOptions, guardMs: number): Promise<LatLng> {
   return new Promise((resolve, reject) => {
     // Bazı tarayıcılar (özellikle kurulu PWA'larda) hiç yanıt vermeyebiliyor: kendi zaman aşımımız da var.
-    const guard = setTimeout(() => reject(new LocationError('timeout')), (opts.timeout ?? 10000) + 2000);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        clearTimeout(guard);
-        resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-      },
-      (err) => {
-        clearTimeout(guard);
-        reject(new LocationError(locationErrorKind(err)));
-      },
-      opts,
-    );
+    const guard = setTimeout(() => reject(new LocationError('timeout')), guardMs);
+    try {
+      geo.getCurrentPosition(
+        (pos) => {
+          clearTimeout(guard);
+          resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        },
+        (err) => {
+          clearTimeout(guard);
+          reject(new LocationError(locationErrorKind(err)));
+        },
+        opts,
+      );
+    } catch {
+      clearTimeout(guard);
+      reject(new LocationError('unavailable'));
+    }
   });
 }
 
+/** Hassas (GPS) istek bu kadar sürede yanıt vermezse paralel olarak kaba (Wi-Fi / baz) konum da istenir. */
+export const COARSE_AFTER_MS = 3000;
+
 /**
- * Konumu alır. Önce hassas (GPS) dener; kapalı alanda zaman aşımı olursa ya da GPS yoksa
- * daha kaba (Wi-Fi / baz istasyonu) konuma düşer. Hata her zaman LocationError'dır.
+ * Konumu alır. Önce hassas (GPS) ister; birkaç saniyede gelmezse aynı anda kaba (Wi-Fi / baz istasyonu)
+ * konumu da ister ve hangisi önce gelirse onu kullanır. Eskiden ikisi sırayla deneniyordu ve kapalı
+ * alanda ~30 sn dönüp duruyordu. İzin reddi hemen bildirilir. Hata her zaman LocationError'dır.
+ * İzin penceresi açıkken geçen süre zaman aşımına sayılmasın diye kendi bekçimiz cömerttir.
  */
-export async function getCurrentPosition(timeoutMs = 10000): Promise<LatLng> {
-  if (typeof window !== 'undefined' && window.isSecureContext === false) throw new LocationError('insecure');
-  if (typeof navigator === 'undefined' || !('geolocation' in navigator)) throw new LocationError('unsupported');
-  let p: LatLng;
-  try {
-    p = await once({ enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 30000 });
-  } catch (e) {
-    if (locationErrorKind(e) === 'denied') throw e;
-    p = await once({ enableHighAccuracy: false, timeout: timeoutMs + 5000, maximumAge: 5 * 60000 });
+export async function getCurrentPosition(timeoutMs = 12000, geo?: Geo): Promise<LatLng> {
+  if (!geo) {
+    if (typeof window !== 'undefined' && window.isSecureContext === false) throw new LocationError('insecure');
+    if (typeof navigator === 'undefined' || !navigator.geolocation) throw new LocationError('unsupported');
+    geo = navigator.geolocation;
   }
+  const g = geo;
+  const p = await new Promise<LatLng>((resolve, reject) => {
+    let done = false;
+    let failures = 0;
+    let coarseStarted = false;
+    let lastErr: LocationError = new LocationError('timeout');
+    const fail = (e: unknown) => {
+      if (done) return;
+      const err = e instanceof LocationError ? e : new LocationError(locationErrorKind(e));
+      if (err.kind === 'denied') {
+        done = true;
+        clearTimeout(timer);
+        return reject(err);
+      }
+      // 'unavailable' bilgisi 'timeout'tan daha açıklayıcıdır
+      if (err.kind !== 'timeout' || lastErr.kind === 'timeout') lastErr = err;
+      failures++;
+      if (!coarseStarted) startCoarse();
+      else if (failures >= 2) {
+        done = true;
+        reject(lastErr);
+      }
+    };
+    const win = (pos: LatLng) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve(pos);
+    };
+    const startCoarse = () => {
+      if (coarseStarted || done) return;
+      coarseStarted = true;
+      clearTimeout(timer);
+      once(g, { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 5 * 60000 }, timeoutMs + 15000).then(win, fail);
+    };
+    const timer = setTimeout(startCoarse, COARSE_AFTER_MS);
+    once(g, { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 30000 }, timeoutMs + 15000).then(win, fail);
+  });
   remember(p);
   return p;
+}
+
+/**
+ * Sayfa açılınca konum kendiliğinden istensin mi? İzin verilmişse evet. iOS Safari "Sor" ayarında
+ * izni her seferinde 'prompt' diye bildirir; kullanıcı daha önce konumunu paylaştıysa (son konum kayıtlı)
+ * yine isteriz, yoksa harita hep Galata'da açılıyor ve "konum çalışmıyor" gibi görünüyordu.
+ */
+export function shouldAutoLocate(state: 'granted' | 'denied' | 'prompt' | 'unknown', hasLast: boolean): boolean {
+  if (state === 'granted') return true;
+  if (state === 'denied') return false;
+  return hasLast;
+}
+
+/** Elle seçme haritasının başlangıç noktası: İstanbul dışındaysa merkeze döner. */
+export function pickerStart(start: LatLng | null | undefined, last: LatLng | null): LatLng {
+  if (start && inIstanbul(start)) return start;
+  if (last && inIstanbul(last)) return last;
+  return ISTANBUL_CENTER;
 }
 
 /** Konum izninin durumu; tarayıcı söylemiyorsa 'unknown'. */
