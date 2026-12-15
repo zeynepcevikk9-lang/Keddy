@@ -115,7 +115,11 @@ export class SupabaseStore implements Store {
 
   readonly authRedirect: AuthRedirect;
 
+  private readonly url: string;
+  private readonly key: string;
   constructor(url: string, anonKey: string) {
+    this.url = url.replace(/\/$/, '');
+    this.key = anonKey;
     // Sıfırlama bağlantısıyla gelindiyse Supabase adres çubuğunu temizlemeden önce bunu not al.
     this.authRedirect = readAuthRedirect(window.location.hash);
     if (this.authRedirect === 'expired') {
@@ -264,6 +268,15 @@ export class SupabaseStore implements Store {
     // Oturum yok ya da bu Google hesabı zaten başka bir Keddy hesabına bağlı: o hesaba giriş yap.
     const res = await this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.redirectTo() } });
     if (res.error) throw new Error(res.error.message);
+  }
+  private googleCheck?: Promise<boolean>;
+  googleEnabled(): Promise<boolean> {
+    // /auth/v1/settings herkese açık: hangi giriş yöntemlerinin açık olduğunu söyler.
+    this.googleCheck ??= fetch(`${this.url}/auth/v1/settings`, { headers: { apikey: this.key } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s: { external?: { google?: boolean } } | null) => !!s?.external?.google)
+      .catch(() => false);
+    return this.googleCheck;
   }
   async signOut() {
     await this.sb.auth.signOut();

@@ -3,13 +3,14 @@ import { navigate, useApp } from '../AppContext';
 import { store } from '../data/store';
 import { useT } from '../i18n';
 import { isValidEmail, PASSWORD_MIN } from '../lib/username';
-import { EmailField, PasswordField, useErrorText } from './AuthFields';
+import { EmailField, PasswordField, useErrorText, useGoogleEnabled } from './AuthFields';
 import './auth.css';
 
 // Profil ekranındaki hesap bölümü. Misafire hesap açma/giriş, hesaplıya kurtarma e-postası ve şifre değişikliği.
 export function AccountPanel({ onDone, onError }: { onDone: (msg: string) => void; onError: (msg: string) => void }) {
   const t = useT();
   const errText = useErrorText();
+  const google = useGoogleEnabled();
   const { session } = useApp();
   const [editing, setEditing] = useState<'none' | 'email' | 'password'>('none');
   const [email, setEmail] = useState('');
@@ -124,7 +125,7 @@ export function AccountPanel({ onDone, onError }: { onDone: (msg: string) => voi
               {t('account.passwordChange')}
             </button>
           )}
-          {!session.googleLinked && !session.email && (
+          {google && !session.googleLinked && !session.email && (
             <>
               <p className="small muted">{t('auth.recoveryHint')}</p>
               <button className="btn btn-ghost btn-small" onClick={() => run(async () => (await store.signInWithGoogle(), ''))} disabled={busy}>

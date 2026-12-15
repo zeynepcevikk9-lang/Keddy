@@ -112,6 +112,9 @@ export class LocalStore implements Store {
     throw new Error('Yerel modda giriş yok / No sign-in in local mode');
   }
   async signOut() {}
+  async googleEnabled() {
+    return false;
+  }
   async deleteAccount() {
     await clearDeviceData();
     window.location.replace(window.location.pathname);

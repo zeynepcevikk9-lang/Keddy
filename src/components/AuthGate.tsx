@@ -3,7 +3,7 @@ import { store } from '../data/store';
 import { LangContext, useT } from '../i18n';
 import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameProblem } from '../lib/username';
 import { Bosphorus } from './Bosphorus';
-import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText } from './AuthFields';
+import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText, useGoogleEnabled } from './AuthFields';
 import { LogoMark } from './Logo';
 import './auth.css';
 
@@ -27,6 +27,7 @@ export function AuthGate({
   onDone: (msg: string | null) => void;
 }) {
   const t = useT();
+  const google = useGoogleEnabled();
   const errText = useErrorText();
   const { lang, setLang } = useContext(LangContext);
   const [view, setView] = useState<GateView>(store.authRedirect === 'expired' ? 'forgot' : initial);
@@ -211,9 +212,11 @@ export function AuthGate({
           <button className="btn btn-primary" disabled={busy || !canLogin}>
             {t('auth.login')}
           </button>
-          <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => run(() => store.signInWithGoogle())}>
-            {t('profile.google')}
-          </button>
+          {google && (
+            <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => run(() => store.signInWithGoogle())}>
+              {t('profile.google')}
+            </button>
+          )}
           <button type="button" className="gate-link" onClick={() => go('register')}>
             {t('gate.toRegister')}
           </button>

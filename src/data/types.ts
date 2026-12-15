@@ -78,6 +78,8 @@ export interface Store {
   setEmail(email: string): Promise<'ok' | 'checkEmail'>;
   /** Misafirse Google'la giriş yapar; hesabı varsa Google'ı kurtarma yolu olarak bağlar. */
   signInWithGoogle(): Promise<void>;
+  /** Google girişi sunucuda açık mı? (Supabase Authentication › Providers › Google). Kapalıysa düğme gizlenir. */
+  googleEnabled(): Promise<boolean>;
   signOut(): Promise<void>;
   /** Hesabı ve bu kişinin bütün verisini (görmeler, fotoğraflar, yorumlar) kalıcı olarak siler, sonra sayfayı yeniler.
    *  Sunucuda migration 0009 yoksa 'notReady' kodlu UserError verir ve hiçbir şey silmez. */
