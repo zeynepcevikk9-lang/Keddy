@@ -4,8 +4,8 @@ import { canvasToBlob, drawLogo, loadImage } from './image';
 const BG = '#F7F3EA';
 const TEXT = '#2B2622';
 const MUTED = '#7A7068';
-const PRIMARY = '#4F5D3A'; // İznik turkuazı
-const PRIMARY_DARK = '#3F4B2E';
+const PRIMARY = '#39405E'; // İznik turkuazı
+const PRIMARY_DARK = '#2D334C';
 const COBALT = '#7A2E3A'; // İznik kobaltı
 const LINE = '#E7DFD0';
 const MIST = '#EDECE0';

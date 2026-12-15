@@ -10,6 +10,8 @@ import { Medal } from './TasksScreen';
 import { areaCollections, normalizeArea } from '../lib/tasks';
 import { BOND_KEYS, bondLevel, LEVEL_REWARDS, levelProgress } from '../lib/levels';
 import { useCardTheme } from '../lib/cardTheme';
+import { loadWorn, visibleWorn } from '../lib/accessories';
+import { AccessoryLayer } from '../components/Accessories';
 
 function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: number }) {
   const r = 26;
@@ -25,11 +27,13 @@ function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: 
 }
 
 /** Koleksiyon kartı: oyun kartı gibi; çerçeve rengi seçilen temadan, alt şerit bağ seviyesinden. */
-function Tile({ cat, sightings, nickname, no }: { cat: Cat; sightings: Sighting[]; nickname?: string; no: number }) {
+function Tile({ cat, sightings, nickname, no, userLevel }: { cat: Cat; sightings: Sighting[]; nickname?: string; no: number; userLevel: number }) {
   const t = useT();
   const path = sightings[0]?.photoPath ?? cat.photoPath;
   const url = usePhoto(path);
   const lvl = bondLevel(sightings);
+  // kedinin kartına takılmış süsler koleksiyonda da görünür
+  const worn = useMemo(() => visibleWorn(loadWorn(cat.id), lvl, userLevel), [cat.id, lvl, userLevel]);
   return (
     <a className={`tile ccard ${lvl >= 6 ? 'gold' : ''}`} href={`#/cat/${cat.id}`}>
       <div className="ccard-top">
@@ -42,6 +46,7 @@ function Tile({ cat, sightings, nickname, no }: { cat: Cat; sightings: Sighting[
       </div>
       <div className={`tile-photo ${!url && path ? 'skeleton' : ''}`} style={url ? { backgroundImage: `url(${url})` } : undefined}>
         {!url && !path && <CatSilhouette size={30} />}
+        {url && <AccessoryLayer worn={worn} />}
       </div>
       <div className="tile-name">{(lvl >= 2 && nickname) || cat.name}</div>
       <div className="tile-sub">{lvl > 0 ? t(`bond.${BOND_KEYS[lvl - 1]}` as TKey) : cat.area}</div>
@@ -149,7 +154,7 @@ export function CollectionScreen() {
           </div>
           <div className="grid">
             {mine.map((c) => (
-              <Tile key={c.id} cat={c} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} />
+              <Tile key={c.id} cat={c} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} />
             ))}
             {locked.slice(0, 9).map((c) => (
               <div key={c.id} className="tile locked">

@@ -75,7 +75,7 @@ async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: n
 const INK = '#13233F';
 const PRIMARY = '#0B7A86'; // Boğaz turkuazı
 const COBALT = '#E46A4E'; // gün batımı mercanı
-const MIST = '#E3F2F1';
+const MIST = '#E3E6F2';
 const PAPER = '#FBF6EF';
 const MUTED = '#7A8499';
 const SERIF = '"DM Serif Display", Georgia, serif';
@@ -317,7 +317,7 @@ export async function renderPostcard(opts: {
 
   // pul: tırtıklı kenar + İznik yıldızı
   const sw = 150, sh = 180, sx = W - 70 - sw - 10, sy = 80;
-  ctx.fillStyle = '#E3F2F1';
+  ctx.fillStyle = '#E3E6F2';
   ctx.fillRect(sx, sy, sw, sh);
   ctx.fillStyle = PAPER;
   for (let x = sx; x <= sx + sw; x += 15) {

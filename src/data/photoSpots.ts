@@ -77,7 +77,7 @@ export const PHOTO_SPOTS: PhotoSpot[] = [
     lng: 29.0253,
     frame: { tr: 'Çimlerde ve kayalıklarda kediler, arkada denizin üstünde gün batımı.', en: 'Cats on the lawns and rocks, with the sunset over the sea behind.' },
     light: 'sunset',
-    hue: '#2C8C8F',
+    hue: '#2A3E91',
   },
   {
     id: 'kadikoy-pier',

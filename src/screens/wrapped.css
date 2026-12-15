@@ -6,7 +6,7 @@
 .wrapped.tone-tile::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(247,243,234,.82), rgba(247,243,234,.95) 55%); pointer-events: none; }
 .wrapped.tone-blue { background: #edece0; }
 .wrapped.tone-mist { background: #efe9dc; }
-.wrapped.tone-turq { background: #eceee2; }
+.wrapped.tone-turq { background: #e2e4ee; }
 .wrapped > * { position: relative; }
 .wr-progress { display: flex; gap: 4px; }
 .wr-progress span { flex: 1; height: 3px; border-radius: 2px; background: rgba(43,38,34,.14); }

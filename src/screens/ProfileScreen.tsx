@@ -8,6 +8,7 @@ import { BellIcon, HeartPlusIcon, SparkIcon } from '../components/Icons';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
 import { levelProgress, profileFrame, userTitle } from '../lib/levels';
+import { AccessoryCloset } from '../components/Accessories';
 
 export function ProfileScreen() {
   const t = useT();
@@ -46,6 +47,8 @@ export function ProfileScreen() {
         </span>
         <span className="chip chip-static">{t('levels.see')}</span>
       </a>
+
+      <AccessoryCloset userLevel={lp.level} />
 
       <AccountPanel onDone={setMsg} onError={setErr} />
 

@@ -34,7 +34,7 @@ describe('kaşif seviyeleri', () => {
     }
     // eski bağ aksesuarları kaşif seviyesinden etkilenmez
     expect(isUnlocked(accessoryById('beret')!, 3, 1)).toBe(true);
-    expect(ACCESSORIES.filter((a) => a.minUserLevel).length).toBe(5);
+    expect(ACCESSORIES.filter((a) => a.minUserLevel).length).toBe(10);
   });
   it('kilidi açılmamış ödül aksesuarı kartta görünmez', () => {
     const worn = [{ id: 'crown', x: 50, y: 10, size: 30 }, { id: 'nazar', x: 50, y: 60, size: 16 }];

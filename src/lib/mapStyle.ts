@@ -7,10 +7,10 @@ import type { StyleSpecification } from 'maplibre-gl';
 
 const C = {
   // oyun haritası gibi pastel: nane kara, gök mavisi deniz, canlı yeşil parklar, beyaz yollar
-  land: '#dff3e4',
+  land: '#f6efe8',
   water: '#a9dcf5',
-  park: '#bfe8b5',
-  building: '#d2ecd9',
+  park: '#fde2ea',
+  building: '#ece6fb',
   roadMinor: '#ffffff',
   roadMajor: '#fff8e8',
   roadMotorway: '#ffe9b8',

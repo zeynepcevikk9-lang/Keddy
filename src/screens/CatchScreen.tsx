@@ -38,8 +38,13 @@ function Candidate({ c, onPick, label }: { c: Cand<Cat>; onPick: () => void; lab
 export function CatchScreen() {
   const t = useT();
   const { cats, refresh, sightings } = useApp();
+  // Fotoğraf yalnızca kameradan: canlı vizör (getUserMedia). Galeriden seçme yok (başkasının
+  // fotoğrafıyla kart toplanmasın). Tarayıcı canlı kamerayı desteklemiyorsa telefonun kamera
+  // uygulaması açılır (capture), o da galeri sunmaz.
   const fileRef = useRef<HTMLInputElement>(null);
-  const galleryRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [cam, setCam] = useState<'starting' | 'live' | 'denied' | 'nocam' | 'native'>('starting');
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState('');
   const [pos, setPos] = useState<LatLng | null>(null);
@@ -80,6 +85,63 @@ export function CatchScreen() {
   };
   const ensureLocation = () => {
     if (!pos && locState !== 'loading') locate();
+  };
+
+  const stopCamera = () => {
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+  };
+  const startCamera = async () => {
+    stopCamera();
+    if (!navigator.mediaDevices?.getUserMedia) {
+      // eski tarayıcı: dokunmatik cihazda telefonun kamera uygulaması, yoksa açıklama
+      setCam(matchMedia('(pointer: coarse)').matches ? 'native' : 'nocam');
+      return;
+    }
+    setCam('starting');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 } }, audio: false });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => {});
+      }
+      setCam('live');
+    } catch (e) {
+      const n = (e as DOMException).name;
+      setCam(n === 'NotAllowedError' || n === 'SecurityError' ? 'denied' : 'nocam');
+    }
+  };
+  useEffect(() => {
+    startCamera();
+    return stopCamera;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Vizördeki kareyi fotoğraf yapar. */
+  const snap = () => {
+    const v = videoRef.current;
+    if (!v || !v.videoWidth) return;
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext('2d')!.drawImage(v, 0, 0);
+    c.toBlob((b) => {
+      if (!b) return;
+      stopCamera();
+      onFile(new File([b], 'keddy.jpg', { type: 'image/jpeg' }));
+    }, 'image/jpeg', 0.92);
+  };
+  const shutter = () => {
+    ensureLocation();
+    if (photo) {
+      // yeniden çek
+      setPhoto(null);
+      setPreview('');
+      startCamera();
+    } else if (cam === 'live') snap();
+    else if (cam === 'native') fileRef.current?.click();
+    else startCamera();
   };
 
   const onFile = async (f: File | undefined) => {
@@ -193,24 +255,30 @@ export function CatchScreen() {
         <span className="corner tr" />
         <span className="corner bl" />
         <span className="corner br" />
-        {!preview && (
-          <div className="vf-cat">
-            <CatSilhouette size={150} />
-          </div>
+        <video ref={videoRef} className="vf-video" playsInline muted autoPlay hidden={!!preview || cam !== 'live'} />
+        {!preview && cam !== 'live' && (
+          <>
+            {cam === 'starting' || cam === 'native' ? (
+              <div className="vf-cat">
+                <CatSilhouette size={150} />
+              </div>
+            ) : (
+              <div className="vf-msg" role="alert">
+                <strong>{t(cam === 'denied' ? 'cam.deniedTitle' : 'cam.noneTitle')}</strong>
+                <p className="small">{t(cam === 'denied' ? 'cam.denied' : 'cam.none')}</p>
+                <button className="btn btn-primary btn-small" onClick={startCamera}>{t('cam.retry')}</button>
+              </div>
+            )}
+          </>
         )}
       </div>
       {!photo && <p className="catch-hint">{t('catch.hint')}</p>}
 
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-      <input ref={galleryRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       <div className="shutter-row">
-        <button className="sidebtn" onClick={() => { ensureLocation(); galleryRef.current?.click(); }} aria-label={t('catch.gallery')} title={t('catch.gallery')}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="M4 17l5-4 4 3 3-2 4 3" /></svg>
-        </button>
-        <button className="shutter" onClick={() => { ensureLocation(); fileRef.current?.click(); }} aria-label={photo ? t('catch.retake') : t('catch.shutter')}>
+        <button className="shutter" onClick={shutter} disabled={!photo && (cam === 'denied' || cam === 'nocam')} aria-label={photo ? t('catch.retake') : t('catch.shutter')}>
           <span />
         </button>
-        <span className="sidebtn ghost" aria-hidden="true" />
       </div>
       <p className="muted tiny center">{t('catch.ownPhoto')}</p>
 

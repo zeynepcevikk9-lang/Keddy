@@ -5,8 +5,8 @@
 
 /** Uygulama paletiyle aynı renkler (src/styles.css :root). */
 export const BRAND = {
-  olive: '#4F5D3A', // derin zeytin: ana renk
-  oliveDeep: '#3F4B2E',
+  olive: '#39405E', // derin zeytin: ana renk
+  oliveDeep: '#2D334C',
   bone: '#F7F3EA', // kemik beyazı zemin
   stone: '#EDECE0',
   ink: '#2B2622', // sıcak antrasit metin
@@ -17,7 +17,7 @@ export const BRAND = {
 
 /** Arayüz paleti (src/styles.css :root, Konsta UI görünümü): deniz turkuazı, kum, gece laciverdi, gün batımı mercanı. */
 export const PALETTE = {
-  sea: '#1fa89b',
+  sea: '#6b8af2',
   sand: '#fff7ee',
   ink: '#2e3a5c',
   coral: '#ff8b6e',

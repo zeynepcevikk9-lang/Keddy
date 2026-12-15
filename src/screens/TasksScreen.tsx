@@ -38,7 +38,7 @@ export function Medal({ tier, size = 40 }: { tier: string | null; size?: number 
 
 /** Pasaport pulu: tırtıklı kenar, ortada İznik yıldızı, altta semt adı. */
 function StampArt({ on, name }: { on: boolean; name: string }) {
-  const tone = on ? '#3F4B2E' : '#B9B29C';
+  const tone = on ? '#2D334C' : '#B9B29C';
   return (
     <svg viewBox="0 0 80 96" className={`stamp-art ${on ? 'on' : ''}`} aria-hidden="true">
       <path

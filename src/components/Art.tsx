@@ -43,7 +43,7 @@ export function SkylineLine() {
   );
 }
 
-export function PawIcon({ size = 40, color = '#3F4B2E' }: { size?: number; color?: string }) {
+export function PawIcon({ size = 40, color = '#2D334C' }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ flex: 'none' }}>
       <ellipse cx="20" cy="27" rx="9" ry="7.5" fill={color} />

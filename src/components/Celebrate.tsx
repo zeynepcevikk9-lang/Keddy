@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-const COLORS = ['#FF8B6E', '#FFC44D', '#1FA89B', '#8ED3F5', '#B9A5F2', '#F2707F'];
+const COLORS = ['#FF8B6E', '#FFC44D', '#6B8AF2', '#8ED3F5', '#B9A5F2', '#F2707F'];
 
 /** Yakalama anı: kartın arkasından fışkıran konfeti ve yıldızlar (yalnızca bir kez oynar; hareket azaltmada görünmez). */
 export function Celebrate({ seed = 1 }: { seed?: number }) {
