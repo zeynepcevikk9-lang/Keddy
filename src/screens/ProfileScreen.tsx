@@ -7,13 +7,15 @@ import { Header, useXp } from '../components/Header';
 import { BellIcon, HeartPlusIcon, SparkIcon } from '../components/Icons';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
-import { userLevelNumber, userTitle } from '../lib/levels';
+import { levelProgress, profileFrame, userTitle } from '../lib/levels';
 
 export function ProfileScreen() {
   const t = useT();
   const { lang, setLang } = useContext(LangContext);
   const { session } = useApp();
   const xp = useXp();
+  const lp = levelProgress(xp);
+  const pf = profileFrame(lp.level);
   const [nick, setNick] = useState(session.nickname ?? '');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
@@ -34,10 +36,16 @@ export function ProfileScreen() {
       <Header />
       <PageHero title={t('profile.title')} seed={7} tint="#6E2A5C" />
 
-      <section className="panel stat">
-        <div className="big">{t(`title.${userTitle(xp)}` as TKey)}</div>
-        <div className="muted">{t('level.short', { n: userLevelNumber(xp) })} · {t('profile.xp', { xp })}</div>
-      </section>
+      <a className="panel stat profile-stat" href="#/levels">
+        <span className={`lv-ring ${pf ? `pf-${pf}` : ''}`} style={{ ['--p' as string]: `${Math.round(lp.frac * 100)}%` }}>
+          <b>{lp.level}</b>
+        </span>
+        <span className="grow">
+          <span className="big">{t(`lvtitle.${userTitle(xp)}` as TKey)}</span>
+          <span className="muted">{t('level.short', { n: lp.level })} · {t('profile.xp', { xp })}</span>
+        </span>
+        <span className="chip chip-static">{t('levels.see')}</span>
+      </a>
 
       <AccountPanel onDone={setMsg} onError={setErr} />
 

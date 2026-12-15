@@ -232,7 +232,7 @@ const en: Dict = {
   'tasks.collections': 'Neighborhood collections',
   'tasks.collectionsIntro': 'The more different cats you spot in a neighborhood, the shinier your badge. The gold badge unlocks a real-world reward.',
   'tasks.collectionsEmpty': 'Catch a cat and its neighborhood collection starts here.',
-  'tasks.nextTier': '{n} more cats to the {tier} badge',
+  'tasks.nextTier': '{n} more for the {tier} badge',
   'tasks.maxTier': 'You have every badge in this neighborhood',
   'tier.bronze': 'Bronze',
   'tier.silver': 'Silver',

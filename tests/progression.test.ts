@@ -66,8 +66,8 @@ describe('açılan şeyler', () => {
     const lvl = Object.fromEntries(ACCESSORIES.map((a) => [a.id, a.minLevel]));
     expect(lvl).toMatchObject({ beret: 3, scarf: 4, simit: 5, tea: 5, fez: 6 });
     for (const a of ACCESSORIES) {
-      expect(isUnlocked(a, a.minLevel)).toBe(true);
-      expect(isUnlocked(a, a.minLevel - 1)).toBe(false);
+      expect(isUnlocked(a, a.minLevel, 20)).toBe(true);
+      expect(isUnlocked(a, a.minLevel - 1, 20)).toBe(false);
     }
     expect(unlocksFor(3).hat && unlocksFor(4).scarf && unlocksFor(5).istanbulItems && unlocksFor(6).goldFrame).toBe(true);
     expect(unlocksFor(2).hat || unlocksFor(3).scarf || unlocksFor(4).istanbulItems || unlocksFor(5).goldFrame).toBe(false);
@@ -91,12 +91,13 @@ describe('puan ve kullanıcı seviyesi', () => {
     const s = [at('a', 3, 12, 41.02), at('b', 1), at('a', 1), at('a', 2, 12, 41.01), at('b', 1, 18, 41.01)];
     expect(totalXp([...s].reverse(), new Set(['a']))).toBe(totalXp(s, new Set(['a'])));
   });
-  it('seviye eşikleri ve seviye numarası birbirinin tersi (1..200)', () => {
-    for (let n = 1; n <= 200; n++) {
+  it('seviye eşikleri ve seviye numarası birbirinin tersi (1..20), 20 en üst seviye', () => {
+    for (let n = 1; n <= 20; n++) {
       expect(userLevelNumber(xpForLevel(n))).toBe(n);
       if (n > 1) expect(userLevelNumber(xpForLevel(n) - 1)).toBe(n - 1);
     }
     expect(userLevelNumber(0)).toBe(1);
+    expect(userLevelNumber(1_000_000)).toBe(20);
   });
   it('unvan sınırları', () => {
     for (const u of USER_TITLES) {

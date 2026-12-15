@@ -8,11 +8,52 @@ export const BOND_DAY_THRESHOLDS = [1, 2, 4, 7, 12, 20]; // bağ seviyesi 1..6 i
 export const BOND_KEYS = ['met', 'greeted', 'friend', 'closeFriend', 'family', 'legend'] as const;
 export type BondKey = (typeof BOND_KEYS)[number];
 
-export const USER_TITLES = [
-  { minXp: 0, key: 'explorer' },
-  { minXp: 300, key: 'detective' },
-  { minXp: 1500, key: 'legend' },
-] as const;
+/**
+ * 20 kaşif seviyesi: her seviyenin başladığı toplam puan. İlk seviyeler hızlı gelir
+ * (ilk gün 2-3 seviye), sonrakiler haftalar sürer. Seviye 20 en üst seviyedir.
+ */
+export const LEVEL_XP = [0, 40, 100, 180, 280, 400, 550, 720, 920, 1150, 1400, 1700, 2050, 2450, 2900, 3400, 3950, 4550, 5200, 6000] as const;
+export const MAX_LEVEL = LEVEL_XP.length;
+
+export type RewardKind = 'title' | 'theme' | 'accessory' | 'frame';
+export type LevelReward = { level: number; kind: RewardKind; id: string };
+
+/** Her seviyede en az bir ödül. Unvan, kart teması, kart aksesuarı ya da profil çerçevesi. */
+export const LEVEL_REWARDS: LevelReward[] = [
+  { level: 1, kind: 'title', id: 'kitten' },
+  { level: 1, kind: 'theme', id: 'cream' },
+  { level: 2, kind: 'theme', id: 'cotton' },
+  { level: 3, kind: 'accessory', id: 'nazar' },
+  { level: 4, kind: 'title', id: 'street' },
+  { level: 5, kind: 'theme', id: 'sea' },
+  { level: 6, kind: 'accessory', id: 'tulip' },
+  { level: 7, kind: 'frame', id: 'bronze' },
+  { level: 8, kind: 'title', id: 'neighbour' },
+  { level: 9, kind: 'theme', id: 'lilac' },
+  { level: 10, kind: 'accessory', id: 'gull' },
+  { level: 11, kind: 'frame', id: 'silver' },
+  { level: 12, kind: 'title', id: 'detective' },
+  { level: 13, kind: 'theme', id: 'sunset' },
+  { level: 14, kind: 'accessory', id: 'coffee' },
+  { level: 15, kind: 'title', id: 'sage' },
+  { level: 16, kind: 'theme', id: 'cini' },
+  { level: 17, kind: 'frame', id: 'gold' },
+  { level: 18, kind: 'title', id: 'master' },
+  { level: 19, kind: 'accessory', id: 'crown' },
+  { level: 20, kind: 'title', id: 'sultan' },
+  { level: 20, kind: 'theme', id: 'gold' },
+];
+
+export const rewardsAt = (level: number) => LEVEL_REWARDS.filter((r) => r.level === level);
+export const unlockedRewards = (level: number, kind: RewardKind) => LEVEL_REWARDS.filter((r) => r.kind === kind && r.level <= level);
+/** Sıradaki ödüllü seviye (en üst seviyedeyse null). */
+export function nextReward(level: number): { level: number; rewards: LevelReward[] } | null {
+  if (level >= MAX_LEVEL) return null;
+  return { level: level + 1, rewards: rewardsAt(level + 1) };
+}
+
+/** Unvanlar, açıldıkları puanla (unvan ödülü veren seviyelerden türetilir). */
+export const USER_TITLES = LEVEL_REWARDS.filter((r) => r.kind === 'title').map((r) => ({ minXp: LEVEL_XP[r.level - 1] as number, key: r.id, level: r.level }));
 
 export const POINTS = {
   firstDiscovery: 25,
@@ -67,14 +108,33 @@ export function totalXp(sightings: SightingLike[], discoveredCatIds: Set<string>
 }
 
 export function userTitle(xp: number) {
-  let t: (typeof USER_TITLES)[number] = USER_TITLES[0];
+  let t = USER_TITLES[0];
   for (const u of USER_TITLES) if (xp >= u.minXp) t = u;
   return t.key;
 }
 
-/** Haritadaki "Kaşif 4" gibi sayısal seviye. */
+/** Haritadaki "Kaşif 4" gibi sayısal seviye (1..20). */
 export function userLevelNumber(xp: number): number {
-  return Math.floor(Math.sqrt(xp / 20)) + 1;
+  let lvl = 1;
+  LEVEL_XP.forEach((min, i) => {
+    if (xp >= min) lvl = i + 1;
+  });
+  return lvl;
+}
+
+/** Profil çerçevesi: açılmış en iyi çerçeve (yoksa null). */
+export function profileFrame(level: number): string | null {
+  const f = unlockedRewards(level, 'frame');
+  return f.length ? f[f.length - 1].id : null;
+}
+
+/** Seviye çubuğu için: bu seviyenin başı, sonraki seviyenin puanı ve 0..1 ilerleme. */
+export function levelProgress(xp: number) {
+  const level = userLevelNumber(xp);
+  const from = xpForLevel(level);
+  if (level >= MAX_LEVEL) return { level, from, to: from, frac: 1, left: 0, max: true };
+  const to = xpForLevel(level + 1);
+  return { level, from, to, frac: Math.min(1, (xp - from) / (to - from)), left: to - xp, max: false };
 }
 
 /** Bağ seviyesine göre açılan şeyler (yalnızca dijital kartta). */
@@ -88,7 +148,7 @@ export function unlocksFor(level: number) {
   };
 }
 
-/** Sayısal seviye n için gereken en düşük puan. */
+/** Sayısal seviye n için gereken en düşük puan (n 1..20 arasına sıkıştırılır). */
 export function xpForLevel(n: number): number {
-  return 20 * (n - 1) ** 2;
+  return LEVEL_XP[Math.min(MAX_LEVEL, Math.max(1, n)) - 1];
 }

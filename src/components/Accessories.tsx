@@ -25,6 +25,7 @@ export function AccessoryLayer({ worn, active }: { worn: Worn[]; active?: string
 
 export function AccessoryPanel({
   level,
+  userLevel = 1,
   worn,
   active,
   onToggle,
@@ -32,6 +33,7 @@ export function AccessoryPanel({
   onResize,
 }: {
   level: number;
+  userLevel?: number;
   worn: Worn[];
   active: string | null;
   onToggle: (id: string) => void;
@@ -46,7 +48,8 @@ export function AccessoryPanel({
       <p className="muted small">{t('acc.intro')}</p>
       <div className="acc-grid">
         {ACCESSORIES.map((a) => {
-          const open = isUnlocked(a, level);
+          const open = isUnlocked(a, level, userLevel);
+          const userLocked = !!a.minUserLevel && userLevel < a.minUserLevel;
           const on = worn.some((w) => w.id === a.id);
           return (
             <button
@@ -62,7 +65,7 @@ export function AccessoryPanel({
             >
               <img src={svgDataUrl(a.svg)} alt="" />
               <span className="acc-name">{t(`acc.${a.id}` as TKey)}</span>
-              <span className="acc-sub">{open ? (on ? t('acc.wearing') : t('acc.wear')) : t('acc.lockedAt', { n: a.minLevel })}</span>
+              <span className="acc-sub">{open ? (on ? t('acc.wearing') : t('acc.wear')) : userLocked ? t('acc.lockedUser', { n: a.minUserLevel! }) : t('acc.lockedAt', { n: a.minLevel })}</span>
             </button>
           );
         })}

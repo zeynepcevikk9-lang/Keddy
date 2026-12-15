@@ -7,11 +7,12 @@ import { CatFixPanel, CoatBadge } from '../components/Matching';
 import { IznikBand } from '../components/Art';
 import { Celebrate } from '../components/Celebrate';
 import { AccessoryLayer, AccessoryPanel } from '../components/Accessories';
+import { useXp } from '../components/Header';
 import { loadWorn, moveWorn, resizeWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
-import { BOND_KEYS, bondLevel, bondProgress, unlocksFor } from '../lib/levels';
+import { BOND_KEYS, bondLevel, bondProgress, unlocksFor, userLevelNumber } from '../lib/levels';
 import { quoteForCat } from '../lib/quotes';
 import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
 
@@ -43,6 +44,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   };
 
   useEffect(() => setNick(nicknames[id] ?? ''), [nicknames, id]);
+  const userLevel = userLevelNumber(useXp());
 
   // Birleşmiş bir kaydın eski bağlantısı açılırsa güncel karta geç.
   const [gone, setGone] = useState(false);
@@ -63,7 +65,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   if (!cat && gone) return <div className="page"><p className="muted">{t('rule.cat_gone')}</p><a className="btn btn-ghost" href="#/collection">{t('card.toCollection')}</a></div>;
   if (!cat) return <div className="page"><p className="muted">…</p></div>;
 
-  const worn = visibleWorn(wornAll, level);
+  const worn = visibleWorn(wornAll, level, userLevel);
   const placeAt = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!activeAcc) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -189,6 +191,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
       <AccessoryPanel
         level={level}
+        userLevel={userLevel}
         worn={worn}
         active={activeAcc}
         onToggle={(accId) => updateWorn(toggleWorn(wornAll, accId))}

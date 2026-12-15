@@ -19,6 +19,8 @@ import { TasksScreen } from './screens/TasksScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { WrappedScreen } from './screens/WrappedScreen';
 import { ExploreScreen } from './screens/ExploreScreen';
+import { LevelsScreen } from './screens/LevelsScreen';
+import { LevelUp } from './components/LevelUp';
 import { NotifyAgent } from './components/NotifyAgent';
 import { hideIntro } from './lib/intro';
 
@@ -42,6 +44,8 @@ export default function App() {
   const [cats, setCats] = useState<Cat[]>([]);
   const [sightings, setSightings] = useState<Sighting[]>([]);
   const [nicknames, setNicknames] = useState<Record<string, string>>({});
+  // İlk veri yüklemesi bitti mi (seviye kutlaması boş veriyle yanlış seviye görmesin)
+  const [loaded, setLoaded] = useState(false);
   // Misafir "Hesap açmadan göz at" dediyse bu açılışta giriş ekranı bir daha çıkmaz.
   const [guestOk, setGuestOk] = useState(() => sessionStorage.getItem(GUEST_KEY) === '1');
   const [recovering, setRecovering] = useState(store.authRedirect === 'recovery');
@@ -53,6 +57,7 @@ export default function App() {
     setCats(c);
     setSightings(s);
     setNicknames(n);
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
@@ -125,6 +130,9 @@ export default function App() {
       case '':
         screen = <MapScreen focus={route[1]} />;
         break;
+      case 'levels':
+        screen = <LevelsScreen />;
+        break;
       case 'help':
         screen = <HelpScreen />;
         break;
@@ -192,6 +200,7 @@ export default function App() {
           <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
           {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'map'} />}
           {!overlay && <Welcome />}
+          {!overlay && localStorage.getItem('catstanbul.welcomed') && <LevelUp paused={!loaded || route[0] === 'catch'} />}
           <NotifyAgent route={route[0] || 'map'} />
         </AppCtx.Provider>
       ) : (

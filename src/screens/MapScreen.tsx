@@ -5,7 +5,7 @@ import { CatSilhouette } from '../components/Art';
 import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { store } from '../data/store';
-import { userLevelNumber, xpForLevel } from '../lib/levels';
+import { levelProgress, profileFrame } from '../lib/levels';
 import { CameraIcon, HeartPlusIcon, PawIcon, RouteIcon } from '../components/Icons';
 import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import type { Cat } from '../data/types';
@@ -103,8 +103,8 @@ export function MapScreen({ focus }: { focus?: string }) {
   const { session } = useApp();
   const { setLang } = useContext(LangContext);
   const xp = useXp();
-  const lvl = userLevelNumber(xp);
-  const lvlFrac = Math.min(1, Math.max(0, (xp - xpForLevel(lvl)) / Math.max(1, xpForLevel(lvl + 1) - xpForLevel(lvl))));
+  const { level: lvl, frac: lvlFrac } = levelProgress(xp);
+  const frame = profileFrame(lvl);
   const { get: clockOf, hour } = useCatClocks();
   const [nowOnly, setNowOnly] = useState(false);
   const around = useMemo(() => {
@@ -240,8 +240,8 @@ export function MapScreen({ focus }: { focus?: string }) {
       <div className="map-ground" aria-hidden="true" />
       <div className="map-overlay-top">
         <div className="hud">
-          <a className="hud-player" href="#/profile" aria-label={t('nav.profile')}>
-            <span className="hud-ring" style={{ ['--p' as string]: `${Math.round(lvlFrac * 100)}%` }}>
+          <a className="hud-player" href="#/levels" aria-label={t('levels.title')}>
+            <span className={`hud-ring ${frame ? `pf-${frame}` : ''}`} style={{ ['--p' as string]: `${Math.round(lvlFrac * 100)}%` }}>
               <span>{lvl}</span>
             </span>
             <span className="hud-name">
