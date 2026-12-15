@@ -9,10 +9,10 @@ import { Header } from '../components/Header';
 import { BackIcon, BulbIcon, CameraIcon, ChevronIcon, ClockIcon, FerryIcon, HeartPlusIcon, PinIcon, RouteIcon, TeaIcon } from '../components/Icons';
 import { Scene } from '../components/Scene';
 import { Bosphorus } from '../components/Bosphorus';
-import { HOODS, type Hood, hoodById, routeById, routeMeters, routeMinutes, ROUTES, routesNear, type WalkRoute } from '../data/guide';
+import { HOODS, type Hood, hoodById, routeArea, routeById, routeHue, routeMeters, routeMinutes, ROUTE_THEMES, ROUTES, routesNear, routesWithTheme, type RouteTheme, type WalkRoute } from '../data/guide';
 import { LangContext, type TKey, useT } from '../i18n';
 import { addBaseLayer } from '../lib/baseMap';
-import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, shouldAutoLocate } from '../lib/geo';
+import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, locationPermission } from '../lib/geo';
 import { PASSPORT_STOPS, STOP_RADIUS_M } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
 import { type PhotoSpot, spotsNear } from '../data/photoSpots';
@@ -69,9 +69,8 @@ function useMyPosition() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
-    // İzin verilmişse ya da daha önce konum alınmışsa (Safari izni her seferinde sorabilir) tazele.
-    shouldAutoLocate(false).then((ok) => {
-      if (ok) getCurrentPosition().then((p) => inIstanbul(p) && setMe(p)).catch(() => {});
+    locationPermission().then((s) => {
+      if (s === 'granted') getCurrentPosition().then((p) => inIstanbul(p) && setMe(p)).catch(() => {});
     });
   }, []);
   const ask = () => {
@@ -89,12 +88,11 @@ function RouteCard({ route, meters }: { route: WalkRoute; meters?: number }) {
   const t = useT();
   const lang = useLangKey();
   const dur = useDuration();
-  const hood = hoodById(route.hood);
   return (
     <a className="route-card" href={`#/explore/route/${route.id}`}>
       <div className="route-card-art">
-        <Scene variant="dusk" tint={hood?.hue} seed={HOODS.findIndex((h) => h.id === route.hood) + 1} tower={GALATA_SIDE.has(route.hood)} />
-        <span className="route-card-hood">{hood?.name}</span>
+        <Scene variant="dusk" tint={routeHue(route)} seed={ROUTES.indexOf(route) + 1} tower={GALATA_SIDE.has(route.hood ?? '')} />
+        <span className="route-card-hood">{routeArea(route)}</span>
         {meters !== undefined && <span className="route-card-away">{t('explore.away', { d: fmtAway(meters, lang) })}</span>}
       </div>
       <div className="route-card-body">
@@ -104,8 +102,20 @@ function RouteCard({ route, meters }: { route: WalkRoute; meters?: number }) {
           <span><RouteIcon size={15} /> {t('explore.km', { n: fmtKm(routeMeters(route)) })}</span>
           <span>{t('explore.stops', { n: route.stops.length })}</span>
         </div>
+        <RouteTags route={route} />
       </div>
     </a>
+  );
+}
+
+function RouteTags({ route }: { route: WalkRoute }) {
+  const t = useT();
+  return (
+    <div className="route-tags">
+      <span className={`route-level route-level-${route.level}`}>{t(`explore.level.${route.level}`)}</span>
+      {route.themes.map((th) => <span key={th} className="route-theme">{t(`explore.theme.${th}`)}</span>)}
+      {route.stops.some((s) => s.by === 'ferry') && <span className="route-theme"><FerryIcon size={13} /> {t('explore.byFerry')}</span>}
+    </div>
   );
 }
 
@@ -319,10 +329,11 @@ function ExploreHome() {
   const { tasks, streak } = useDailyTasks();
   const { me, ask, busy, err } = useMyPosition();
   const [side, setSide] = useState<'all' | 'europe' | 'asia'>('all');
+  const [theme, setTheme] = useState<RouteTheme | 'all'>('all');
   const near = useMemo(() => (me ? routesNear(me) : null), [me]);
   const today = HOODS[dayIndex(HOODS.length)];
   const hoods = HOODS.filter((h) => side === 'all' || h.side === side);
-  const routes = near ? near.map((n) => n.route) : ROUTES.filter((r) => side === 'all' || hoodById(r.hood)?.side === side);
+  const routes = routesWithTheme(theme, near ? near.map((n) => n.route) : ROUTES);
   const mineIds = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
   const nearCats = useMemo(() => {
     if (me) return cats.map((cat) => ({ cat, meters: Math.round(distanceMeters(me, cat)) })).sort((a, b) => a.meters - b.meters);
@@ -411,6 +422,17 @@ function ExploreHome() {
           )}
         </div>
         {err && <p className="hint bad" role="alert">{t(`loc.${err as 'denied'}`)}</p>}
+        <div className="chips route-filter" role="group" aria-label={t('explore.routesTitle')}>
+          {(['all', ...ROUTE_THEMES] as const).map((th) => {
+            const n = routesWithTheme(th).length;
+            return (
+              <button key={th} type="button" className={`chip ${theme === th ? 'on' : ''}`} aria-pressed={theme === th} onClick={() => setTheme(th)}>
+                {t(`explore.theme.${th}`)} <span className="chip-count">{n}</span>
+              </button>
+            );
+          })}
+        </div>
+        {routes.length === 0 && <p className="hint">{t('explore.noRoutes')}</p>}
         <div className="hscroll">
           {routes.map((r) => (
             <RouteCard key={r.id} route={r} meters={me ? Math.round(distanceMeters(me, r.stops[0])) : undefined} />
@@ -548,8 +570,12 @@ function RouteMap({ route }: { route: WalkRoute }) {
     let alive = true;
     addBaseLayer(map, () => alive);
     const pts = route.stops.map((s) => L.latLng(s.lat, s.lng));
-    L.polyline(pts, { color: '#FFFFFF', weight: 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
-    L.polyline(pts, { color: '#1F4E9C', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
+    for (let i = 1; i < pts.length; i++) {
+      const leg = [pts[i - 1], pts[i]];
+      const ferry = route.stops[i].by === 'ferry';
+      L.polyline(leg, { color: '#FFFFFF', weight: 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+      L.polyline(leg, ferry ? { color: '#0B7A86', weight: 3, opacity: 0.9, dashArray: '8 8' } : { color: '#1F4E9C', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
+    }
     route.stops.forEach((s, i) => L.marker([s.lat, s.lng], { icon: stopIcon(i + 1, i === 0), title: s.name }).addTo(map));
     map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 17 });
     return () => {
@@ -566,22 +592,25 @@ function RoutePage({ id }: { id: string }) {
   const dur = useDuration();
   const route = routeById(id);
   if (!route) return <NotFound />;
-  const hood = hoodById(route.hood);
+  const hood = route.hood ? hoodById(route.hood) : undefined;
+  const ferryAt = route.stops.findIndex((s) => s.by === 'ferry');
   const a = route.stops[0];
-  const b = route.stops[route.stops.length - 1];
+  // Vapurlu rotada yürüyüş tarifi iskeleye kadar verilir.
+  const b = route.stops[ferryAt > 0 ? ferryAt - 1 : route.stops.length - 1];
   const osm = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${a.lat}%2C${a.lng}%3B${b.lat}%2C${b.lng}`;
   return (
     <div className="page page-detail">
       <BackBar href={hood ? `#/explore/hood/${hood.id}` : '#/explore'} />
       <RouteMap route={route} />
       <div className="detail-body route-body">
-        <span className="kicker">{hood?.name}</span>
+        <span className="kicker">{routeArea(route)}</span>
         <h1 className="display-sm">{route.title[lang]}</h1>
         <div className="stat-row">
           <div><strong>{dur(routeMinutes(route))}</strong><span>{lang === 'tr' ? 'süre' : 'time'}</span></div>
           <div><strong>{t('explore.km', { n: fmtKm(routeMeters(route)) })}</strong><span>{lang === 'tr' ? 'mesafe' : 'distance'}</span></div>
           <div><strong>{route.stops.length}</strong><span>{lang === 'tr' ? 'durak' : 'stops'}</span></div>
         </div>
+        <RouteTags route={route} />
         <p className="lead">{route.summary[lang]}</p>
         <h2>{t('explore.routeStops')}</h2>
         <ol className="timeline">
@@ -589,6 +618,7 @@ function RoutePage({ id }: { id: string }) {
             <li key={s.name}>
               <span className={`timeline-dot ${i === 0 ? 'first' : ''}`}>{i + 1}</span>
               <div>
+                {s.by === 'ferry' && <div className="timeline-ferry"><FerryIcon size={15} /> {t('explore.byFerry')}</div>}
                 <div className="timeline-name">{s.name}{i === 0 && <span className="badge">{t('explore.start')}</span>}</div>
                 <p>{s.note[lang]}</p>
               </div>
@@ -598,7 +628,7 @@ function RoutePage({ id }: { id: string }) {
         <a className="btn btn-primary" href={osm} target="_blank" rel="noopener noreferrer">
           <RouteIcon /> {t('explore.directions')} <ChevronIcon />
         </a>
-        <p className="tiny muted">{t('explore.approx')}</p>
+        <p className="tiny muted">{t('explore.approx')}{ferryAt > 0 ? ` ${t('explore.ferryNote')}` : ''}</p>
       </div>
     </div>
   );

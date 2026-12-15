@@ -24,7 +24,6 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Yardım ekranı: Alo 153, 112 / HAYDİ, Vetbüs, yakın veterinerler (numaralar resmî kaynaktan, 15.12.2026) | ✓ |
 | Gizlilik politikası (`#/privacy`) ve kullanım koşulları / topluluk kuralları (`#/terms`), TR/EN; kayıt ekranından ve Profil'den bağlantı | ✓ |
 | Hesabımı sil (Profil'in en altı): hesap, görmeler, fotoğraflar, yorumlar silinir | ✓ (`0009_delete_account.sql`) |
-| Keşfet: 9 semt, 15 kedili yürüyüş rotası (turist rotaları dahil) | ✓ |
 | Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0003_cat_clock.sql`) |
 | Keddy özeti (Wrapped): bu ay / geçen ay / bu yıl, hikâye sayfaları, 1080×1920 paylaşım kartı, ay başında hatırlatma | ✓ (cihazda hesaplanır) |
 | Bildirimler: yakındaki kedi, seri hatırlatması, sessiz saatler (Profil → Bildirim ayarları) | ✓ (cihazda üretilir, sunucu gerekmez) |
@@ -110,7 +109,6 @@ Kodda hazır olanlar:
 - [x] Gizlilik politikası ve kullanım koşulları / topluluk kuralları (TR/EN), metinler `src/data/legal.ts`. Uygulamanın davranışı değişirse (yeni hizmet, analiz aracı, konum kullanımı) bu dosya ve `LEGAL_UPDATED` güncellenmeli.
 - [x] Hesap silme (Profil › Hesabımı sil). Önce kullanıcının fotoğraflarını Storage API ile siler, sonra `delete_my_account()` hesabı ve bağlı bütün satırları siler. Sunucuda `0009` yoksa hiçbir şey silmeden "henüz açılmadı" der.
 - [x] Yardım numaraları resmî kaynaklardan doğrulandı (`src/data/help.ts`, kaynak bağlantıları ekranda görünür). `tests/help.test.ts` kaynaksız numarayı reddeder.
-- [x] Konum: harita açılışta konumu kendisi ister (izin reddedilmediyse; ilk açılışta karşılama kapanınca), yürüdükçe nokta güncellenir, harita son bilinen konumdan açılır.
 - [x] 404: uygulama içinde (`#/olmayan-sayfa`) ve GitHub Pages için `404.html` (derlemede üretilir).
 - [x] Çevrimdışı: uygulama kabuğu ve yazı tipleri önbellekte; bağlantı yokken üstte uyarı şeridi.
 - [x] Paylaşım önizlemesi: açıklama, Open Graph ve Twitter etiketleri, `public/og.png` (yeniden üretmek için `node scripts/og.mjs`). Site adresi farklıysa derlemede `VITE_SITE_URL` verin.
