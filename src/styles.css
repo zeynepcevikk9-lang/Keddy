@@ -1144,6 +1144,34 @@ b, strong { font-weight: 600; }
 .route-filter .chip.on { background: var(--ink) !important; color: #fff; box-shadow: none !important; }
 .route-filter .chip.on .chip-count { color: rgba(255,255,255,.72); }
 .timeline-ferry { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 4px; padding: 2px 9px; border-radius: 999px; background: var(--sea-bg); color: var(--accent-text); font-size: 11.5px; font-weight: 800; }
+
+/* Profil her zaman erişilebilir; aksesuar kilitleri açıkça görünür */
+.chip-profile { display: inline-flex; align-items: center; gap: 6px; background: #fff !important; color: var(--ink) !important; }
+.profile-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: var(--ink); text-decoration: none; }
+.profile-link .grow { display: flex; flex-direction: column; gap: 2px; }
+.profile-link strong { font-family: var(--serif); font-weight: 600; font-size: 17px; }
+.profile-link > span[aria-hidden] { font-size: 22px; color: var(--ink-3); }
+.acc-item, .closet-item { position: relative; background: #fff !important; box-shadow: inset 0 0 0 1px var(--hair) !important; border-radius: 10px !important; transform: none !important; }
+.acc-item.on { box-shadow: inset 0 0 0 1.5px var(--ink) !important; }
+.acc-item.locked, .closet-item.locked { background: #f3efe8 !important; opacity: 1; }
+.acc-item.locked img, .closet-item.locked img { filter: grayscale(1); opacity: .35; }
+.acc-item.locked .acc-name, .closet-item.locked .closet-name { color: var(--ink-3); }
+.acc-lock { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; }
+.closet-item { width: 76px; padding: 8px 4px 6px; }
+.closet-name { font-size: 11px; font-weight: 500; line-height: 1.15; text-align: center; color: var(--ink); }
+.closet-item small, .acc-sub { font-size: 10px; font-weight: 500; color: var(--ink-3); text-align: center; line-height: 1.2; }
+.acc-tab { font-family: var(--sans); font-weight: 500; border-radius: 999px; }
+.acc-tab.on { background: var(--ink) !important; color: #fff !important; }
+.panel.profile-link { flex-direction: row !important; align-items: center; text-align: left; }
+.profile-stat { background: #fff !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--hair) !important; }
+.profile-stat .big { font-family: var(--serif); font-weight: 600; color: var(--ink) !important; }
+.profile-stat .muted { color: var(--ink-3) !important; }
+.profile-stat .chip { color: var(--ink) !important; }
+.lv-ring { background: conic-gradient(var(--ink) var(--p), var(--hair) 0) !important; box-shadow: none !important; }
+.lv-ring b { background: #fff !important; color: var(--ink) !important; font-family: var(--serif); font-weight: 600; box-shadow: none !important; }
+.acc-tab { background: #fff !important; color: var(--ink-2) !important; box-shadow: inset 0 0 0 1px var(--hair) !important; }
+.acc-tab.on { background: var(--ink) !important; color: #fff !important; box-shadow: none !important; }
+
 /* ---- Yayın hazırlığı: gizlilik/koşullar, 404, hesap silme ---- */
 .legal { position: absolute; inset: 0; z-index: 3000; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(12px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom)); }
 .legal-top { position: sticky; top: calc(-12px - env(safe-area-inset-top)); z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -12px -20px 8px; padding: calc(12px + env(safe-area-inset-top)) 20px 10px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }

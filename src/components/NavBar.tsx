@@ -1,19 +1,19 @@
 import { Tabbar, TabbarLink, ToolbarPane } from 'konsta/react';
 import { useT } from '../i18n';
-import { CameraIcon, CardsIcon, CompassIcon, PawIcon, PinIcon } from './Icons';
+import { CameraIcon, CardsIcon, CompassIcon, PinIcon, UserIcon } from './Icons';
 
 /** Alt menü: Konsta UI iOS "cam" sekme çubuğu + sağda yuvarlak yakala düğmesi. */
 export function NavBar({ active }: { active: string }) {
   const t = useT();
-  // Ortadaki yakala sekmesi küçük, düz koyu bir daire; profil haritadaki oyuncu rozetinden ve başlıktan açılır.
+  // Ortadaki yakala sekmesi küçük, düz koyu bir daire. Görevler haritadaki pati düğmesinden ve profilden açılır.
   const items = [
     { id: 'map', label: t('nav.map'), Icon: PinIcon },
     { id: 'explore', label: t('nav.explore'), Icon: CompassIcon },
     { id: 'catch', label: t('nav.catch'), Icon: CameraIcon },
     { id: 'collection', label: t('nav.collection'), Icon: CardsIcon },
-    { id: 'tasks', label: t('nav.tasks'), Icon: PawIcon },
+    { id: 'profile', label: t('nav.profile'), Icon: UserIcon },
   ];
-  const current = active === 'cat' ? 'collection' : active === '' ? 'map' : active;
+  const current = active === 'cat' ? 'collection' : active === '' ? 'map' : active === 'tasks' || active === 'levels' ? 'profile' : active;
   return (
     <>
       <div className="k-tabbar-wrap">

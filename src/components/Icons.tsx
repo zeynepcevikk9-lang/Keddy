@@ -19,6 +19,9 @@ export const CardsIcon = ({ size = 24, color = 'currentColor' }: P) => (
 export const HelpIcon = ({ size = 24, color = 'currentColor' }: P) => (
   <svg {...base(size, color)}><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z" /><path d="M12 9v5M9.5 11.5h5" /></svg>
 );
+export const LockIcon = ({ size = 14, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+);
 export const UserIcon = ({ size = 24, color = 'currentColor' }: P) => (
   <svg {...base(size, color)}><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg>
 );

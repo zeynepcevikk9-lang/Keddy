@@ -172,6 +172,17 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
       {level < 3 && <p className="muted center small">{t('card.nextUnlock2')}</p>}
 
+      <AccessoryPanel
+        level={level}
+        userLevel={userLevel}
+        worn={worn}
+        active={activeAcc}
+        onToggle={(accId) => updateWorn(toggleWorn(wornAll, accId))}
+        onSelect={setActiveAcc}
+        onResize={(accId, size) => updateWorn(resizeWorn(wornAll, accId, size))}
+        onRotate={(accId, rot) => updateWorn(rotateWorn(wornAll, accId, rot))}
+      />
+
       <div className="actions stack">
         <button className="btn btn-primary" onClick={share}>{t('card.share')}</button>
         <button className="btn btn-ghost" onClick={postcard}>{t('postcard.make')}</button>
@@ -194,16 +205,6 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
       <CatClockPanel catId={id} name={displayName} />
 
-      <AccessoryPanel
-        level={level}
-        userLevel={userLevel}
-        worn={worn}
-        active={activeAcc}
-        onToggle={(accId) => updateWorn(toggleWorn(wornAll, accId))}
-        onSelect={setActiveAcc}
-        onResize={(accId, size) => updateWorn(resizeWorn(wornAll, accId, size))}
-        onRotate={(accId, rot) => updateWorn(rotateWorn(wornAll, accId, rot))}
-      />
 
       <section className="panel">
         <label className="field">
