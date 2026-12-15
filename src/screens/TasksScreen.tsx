@@ -161,7 +161,7 @@ export function TasksScreen() {
   return (
     <div className="page tasks">
       <Header />
-      <PageHero title={t('tasks.title')} seed={5} tint="#86a8e8" />
+      <PageHero title={t('tasks.title')} seed={0} tint="#86a8e8" />
       <p className="muted small intro">{t('tasks.intro')}</p>
 
       <section className="tasks-card">

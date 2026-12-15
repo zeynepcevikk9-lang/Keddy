@@ -3,6 +3,7 @@ import { store } from '../data/store';
 import { LangContext, useT } from '../i18n';
 import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameProblem } from '../lib/username';
 import { Bosphorus } from './Bosphorus';
+import { Postmark } from './Scene';
 import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText, useGoogleEnabled } from './AuthFields';
 import { LogoMark } from './Logo';
 import './auth.css';
@@ -109,6 +110,7 @@ export function AuthGate({
         {top}
         <div className="gate-art" aria-hidden="true">
           <Bosphorus />
+          <Postmark className="gate-stamp" />
         </div>
         <div className="gate-hero">
           <div className="gate-brand"><LogoMark size={40} className="gate-mark" />Keddy</div>

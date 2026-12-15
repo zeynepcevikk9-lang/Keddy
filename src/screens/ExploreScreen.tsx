@@ -348,7 +348,8 @@ function ExploreHome() {
   return (
     <div className="page page-home">
       <Header />
-      <section className="home-greet">
+      <section className="home-greet home-postcard">
+        <div className="home-postcard-art"><Bosphorus backdrop={0} /></div>
         <span className="kicker">{t('explore.kicker')}</span>
         <h1 className="display">{t(greetingKey(hour))}{name ? `, ${name}` : ''}</h1>
         <p>{me ? t('home.subNear') : t('home.sub')}</p>
