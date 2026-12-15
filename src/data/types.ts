@@ -79,6 +79,9 @@ export interface Store {
   /** Misafirse Google'la giriş yapar; hesabı varsa Google'ı kurtarma yolu olarak bağlar. */
   signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
+  /** Hesabı ve bu kişinin bütün verisini (görmeler, fotoğraflar, yorumlar) kalıcı olarak siler, sonra sayfayı yeniler.
+   *  Sunucuda migration 0009 yoksa 'notReady' kodlu UserError verir ve hiçbir şey silmez. */
+  deleteAccount(): Promise<void>;
   setNickname(nickname: string): Promise<void>;
 
   listCats(): Promise<Cat[]>;

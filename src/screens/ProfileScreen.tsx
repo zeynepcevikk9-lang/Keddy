@@ -3,6 +3,7 @@ import { PageHero } from '../components/Scene';
 import { useContext, useState } from 'react';
 import { useApp } from '../AppContext';
 import { AccountPanel } from '../components/Account';
+import { DeleteAccount } from '../components/DeleteAccount';
 import { Header, useXp } from '../components/Header';
 import { BellIcon, HeartPlusIcon, PawIcon, SparkIcon } from '../components/Icons';
 import { store } from '../data/store';
@@ -89,9 +90,12 @@ export function ProfileScreen() {
         <ListItem link href="#/wrapped" chevron media={<SparkIcon />} title={t('wrapped.profileLink')} text={t('wrapped.profileHint')} />
         <ListItem link href="#/notifications" chevron media={<BellIcon />} title={t('notify.profileLink')} text={t('notify.profileHint')} />
         <ListItem link href="#/help" chevron media={<HeartPlusIcon />} title={t('help.short')} />
+        <ListItem link href="#/privacy" chevron title={t('legal.privacy')} />
+        <ListItem link href="#/terms" chevron title={t('legal.terms')} />
       </List>
 
       <p className="muted small">{t('profile.safety')}</p>
+      <DeleteAccount />
       {msg && <p className="toast" role="status">{msg}</p>}
       {err && <p className="error" role="alert">{err}</p>}
     </div>

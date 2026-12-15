@@ -1,3 +1,4 @@
+import { clearDeviceData } from './deviceData';
 // Sunucu ayarlanmadığında kullanılan yerel deneme deposu.
 // Veriler yalnızca bu cihazda (localStorage + IndexedDB) saklanır; ortak kedi kimliği bu modda yoktur.
 import { get as idbGet, set as idbSet } from 'idb-keyval';
@@ -111,6 +112,10 @@ export class LocalStore implements Store {
     throw new Error('Yerel modda giriş yok / No sign-in in local mode');
   }
   async signOut() {}
+  async deleteAccount() {
+    await clearDeviceData();
+    window.location.replace(window.location.pathname);
+  }
   async setNickname(nickname: string) {
     this.session = { ...this.session, nickname };
     this.emit();
