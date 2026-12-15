@@ -1,5 +1,8 @@
 import { type TKey, useT } from '../i18n';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useApp } from '../AppContext';
+import { bondLevel } from '../lib/levels';
+import { LockIcon } from './Icons';
 import { ACCESSORIES, accessoryById, isUnlocked, SLOTS, type Slot, svgDataUrl, type Worn } from '../lib/accessories';
 
 /** Fotoğrafın üstündeki aksesuarlar (yalnızca dijital kart). */
@@ -82,8 +85,9 @@ export function AccessoryPanel({
               }}
             >
               <img src={svgDataUrl(a.svg)} alt="" />
+              {!open && <span className="acc-lock" aria-label={t('acc.locked')}><LockIcon size={13} /></span>}
               <span className="acc-name">{t(`acc.${a.id}` as TKey)}</span>
-              <span className="acc-sub">{open ? (on ? t('acc.wearing') : t('acc.wear')) : userLocked ? t('acc.lockedUser', { n: a.minUserLevel! }) : t('acc.lockedAt', { n: a.minLevel })}</span>
+              <span className="acc-sub">{open ? (on ? t('acc.wearing') : t('acc.wear')) : userLocked ? t('acc.opensUser', { n: a.minUserLevel! }) : t('acc.opensBond', { n: a.minLevel })}</span>
             </button>
           );
         })}
@@ -126,8 +130,17 @@ export function AccessoryPanel({
 /** Profildeki aksesuar dolabı: bütün süsler, açılanlar renkli, kilitliler hangi seviyede açılacağıyla. */
 export function AccessoryCloset({ userLevel }: { userLevel: number }) {
   const t = useT();
-  // dolapta bağ seviyesi kedi başına değiştiği için en yüksek bağ (6) varsayılır; kaşif ödülleri seviyeye bağlı
-  const open = (a: (typeof ACCESSORIES)[number]) => !a.minUserLevel || userLevel >= a.minUserLevel;
+  const { sightings } = useApp();
+  // Bağ seviyesi kedi başına: dolapta senin en yüksek bağın sayılır. Kaşif ödülleri kullanıcı seviyesine bağlı.
+  const maxBond = useMemo(() => {
+    const by = new Map<string, typeof sightings>();
+    for (const s of sightings) by.set(s.catId, [...(by.get(s.catId) ?? []), s]);
+    let m = 0;
+    for (const list of by.values()) m = Math.max(m, bondLevel(list));
+    return m;
+  }, [sightings]);
+  const userOk = (a: (typeof ACCESSORIES)[number]) => !a.minUserLevel || userLevel >= a.minUserLevel;
+  const open = (a: (typeof ACCESSORIES)[number]) => userOk(a) && maxBond >= a.minLevel;
   const openCount = ACCESSORIES.filter(open).length;
   return (
     <section className="panel closet">
@@ -140,12 +153,16 @@ export function AccessoryCloset({ userLevel }: { userLevel: number }) {
         <div key={slot} className="closet-row">
           <span className="closet-cat">{t(`acc.cat.${slot}` as TKey)}</span>
           <div className="closet-items">
-            {ACCESSORIES.filter((a) => a.slot === slot).map((a) => (
-              <span key={a.id} className={`closet-item ${open(a) ? '' : 'locked'}`} title={t(`acc.${a.id}` as TKey)}>
-                <img src={svgDataUrl(a.svg)} alt={t(`acc.${a.id}` as TKey)} />
-                <small>{open(a) ? (a.minLevel > 1 ? t('acc.lockedAt', { n: a.minLevel }) : '') : t('acc.lockedUser', { n: a.minUserLevel! })}</small>
-              </span>
-            ))}
+            {ACCESSORIES.filter((a) => a.slot === slot)
+              .sort((x, y) => Number(open(y)) - Number(open(x)))
+              .map((a) => (
+                <span key={a.id} className={`closet-item ${open(a) ? '' : 'locked'}`} title={t(`acc.${a.id}` as TKey)}>
+                  <img src={svgDataUrl(a.svg)} alt={t(`acc.${a.id}` as TKey)} />
+                  {!open(a) && <span className="acc-lock" aria-label={t('acc.locked')}><LockIcon size={12} /></span>}
+                  <span className="closet-name">{t(`acc.${a.id}` as TKey)}</span>
+                  <small>{open(a) ? t('acc.ready') : !userOk(a) ? t('acc.opensUser', { n: a.minUserLevel! }) : t('acc.opensBond', { n: a.minLevel })}</small>
+                </span>
+              ))}
           </div>
         </div>
       ))}

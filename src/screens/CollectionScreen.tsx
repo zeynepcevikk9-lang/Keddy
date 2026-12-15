@@ -11,7 +11,7 @@ import { areaCollections, normalizeArea } from '../lib/tasks';
 import { BOND_KEYS, bondLevel, LEVEL_REWARDS, levelProgress } from '../lib/levels';
 import { useCardTheme } from '../lib/cardTheme';
 import { loadWorn, visibleWorn } from '../lib/accessories';
-import { AccessoryLayer } from '../components/Accessories';
+import { AccessoryCloset, AccessoryLayer } from '../components/Accessories';
 
 function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: number }) {
   const r = 26;
@@ -143,6 +143,17 @@ export function CollectionScreen() {
           <p className="muted">{t('collection.empty')}</p>
           <a className="btn btn-primary" href="#/catch">{t('map.catch')}</a>
         </section>
+      )}
+
+      {groups.length === 0 && <AccessoryCloset userLevel={lvl} />}
+      {groups.length > 0 && (
+        <a className="panel profile-link" href="#/profile">
+          <span className="grow">
+            <strong>{t('acc.closet')}</strong>
+            <span className="muted small">{t('acc.dressHint')}</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </a>
       )}
 
       {groups.map(({ a, mine, locked }) => (
