@@ -6,6 +6,19 @@ import { normalizeUsername, PASSWORD_MIN, USERNAME_MAX, usernameProblem } from '
 
 export type NameCheck = 'idle' | 'checking' | 'free' | 'taken';
 
+/** Google girişi sunucuda açık mı? Kapalıyken düğme hiç gösterilmez (tıklayınca hata vermesin). */
+export function useGoogleEnabled(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    store.googleEnabled().then((v) => alive && setOn(v));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return on;
+}
+
 /** Hatayı kullanıcının dilinde kısa bir cümleye çevirir. */
 export function useErrorText() {
   const t = useT();

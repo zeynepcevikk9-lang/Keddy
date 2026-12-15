@@ -44,7 +44,7 @@ const tr = {
   'catch.flashOff': 'Flaş kapalı',
   'catch.hint': 'Biraz yaklaş, kedi kadrajı doldursun',
   'catch.shutter': 'Fotoğraf çek',
-  'collection.levelTo': 'Seviye {n}\u2019e {xp} puan kaldı',
+  'collection.levelTo': 'Kaşif {n} için {xp} puan kaldı',
   'collection.locked': '{area}\u2019da bir kedi',
   'collection.soon': 'Yakında',
   'collection.emptyTitle': 'Koleksiyonun boş',
