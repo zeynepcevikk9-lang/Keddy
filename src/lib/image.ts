@@ -409,3 +409,159 @@ export async function renderPostcard(opts: {
   ctx.fillText('Keddy', rx + 56, H - 104);
   return canvasToBlob(c, 'image/png');
 }
+
+/**
+ * İlçe kartpostalı (1600×1040, yatay), renderPostcard ile aynı dil: taş zemin, ince çerçeve, tırtıklı pul,
+ * üstüne binen damga. Solda ilçenin resmi (postcardArt.ts) ve adı, sağda pul ve kartpostalı açan kedi anları.
+ */
+export async function renderDistrictPostcard(opts: {
+  artSvg: string; // postcardArtSvg(..., { w: 1200, h: 800 })
+  name: string;
+  kicker: string; // ör. "AVRUPA YAKASI · İSTANBUL"
+  line: string; // ilçenin selam satırı
+  checklistTitle: string;
+  rows: { label: string; cat: string }[];
+  stampText: string; // "İSTANBUL"
+  date: string;
+  footer: string;
+  colors: { ink: string; deep: string; accent: string; sun: string; sea: string };
+}): Promise<Blob> {
+  const art = await loadImage(svgDataUrl(opts.artSvg));
+  await ensureFonts();
+  const W = 1600, H = 1040;
+  const LINE = '#DCCFBD';
+  const { ink, deep, accent, sun } = opts.colors;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = deep;
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
+  ctx.globalAlpha = 1;
+
+  // resim (3:2)
+  const ax = 70, ay = 70, aw = 900, ah = 600;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(ax, ay, aw, ah, 18);
+  ctx.clip();
+  drawCover(ctx, art, ax, ay, aw, ah);
+  ctx.restore();
+
+  // resmin altında ad ve selam
+  ctx.textAlign = 'left';
+  ctx.fillStyle = MUTED;
+  ctx.font = `700 24px ${SANS}`;
+  ctx.fillText(opts.kicker.toLocaleUpperCase('tr'), ax + 4, ay + ah + 62);
+  ctx.fillStyle = ink;
+  ctx.font = `700 104px "Playfair Display", ${SERIF}`;
+  ctx.fillText(opts.name, ax, ay + ah + 166, aw);
+  ctx.fillStyle = accent;
+  ctx.font = `italic 500 38px "Playfair Display", ${SERIF}`;
+  wrapLines(ctx, opts.line, aw)
+    .slice(0, 2)
+    .forEach((l, i) => ctx.fillText(l, ax + 2, ay + ah + 230 + i * 46));
+
+  // kartpostal arkası: orta çizgi
+  const rx = 1050;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(rx - 30, 110);
+  ctx.lineTo(rx - 30, H - 110);
+  ctx.stroke();
+
+  // pul: tırtıklı kenar, içinde resmin küçük kesiti
+  const sw = 170, sh = 206, sx = W - 70 - sw - 10, sy = 76;
+  ctx.fillStyle = sun;
+  ctx.fillRect(sx, sy, sw, sh);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(sx + 14, sy + 14, sw - 28, sh - 64);
+  ctx.clip();
+  drawCover(ctx, art, sx + 14, sy + 14, sw - 28, sh - 64);
+  ctx.restore();
+  ctx.fillStyle = PAPER;
+  for (let x = sx; x <= sx + sw; x += 15) for (const y of [sy, sy + sh]) { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+  for (let y = sy; y <= sy + sh; y += 15) for (const x of [sx, sx + sw]) { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = deep;
+  ctx.textAlign = 'center';
+  ctx.font = `700 26px "Playfair Display", ${SERIF}`;
+  ctx.fillText('34', sx + sw / 2, sy + sh - 18);
+
+  // damga: pulun soluna binen çift halka ve dalgalı çizgiler
+  ctx.save();
+  ctx.strokeStyle = accent;
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.78;
+  ctx.lineWidth = 3;
+  const dx = sx - 70, dy = sy + 150;
+  ctx.beginPath();
+  ctx.arc(dx, dy, 66, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(dx, dy, 53, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.font = `700 19px ${SANS}`;
+  ctx.fillText(opts.stampText, dx, dy - 6);
+  ctx.font = `500 17px ${SANS}`;
+  ctx.fillText(opts.date, dx, dy + 20);
+  for (let i = 0; i < 4; i++) {
+    const wy = dy - 36 + i * 22;
+    ctx.beginPath();
+    ctx.moveTo(dx - 250, wy);
+    for (let x = dx - 250; x < dx - 76; x += 24) {
+      ctx.quadraticCurveTo(x + 6, wy - 7, x + 12, wy);
+      ctx.quadraticCurveTo(x + 18, wy + 7, x + 24, wy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // kedi anları
+  ctx.textAlign = 'left';
+  ctx.fillStyle = ink;
+  ctx.font = `700 44px "Playfair Display", ${SERIF}`;
+  ctx.fillText(opts.checklistTitle, rx, 384);
+  let y = 452;
+  for (const r of opts.rows.slice(0, 6)) {
+    ctx.strokeStyle = deep;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(rx + 16, y - 10, 16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(rx + 8, y - 10);
+    ctx.lineTo(rx + 14, y - 3);
+    ctx.lineTo(rx + 25, y - 18);
+    ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.font = `500 31px ${SANS}`;
+    ctx.fillText(r.label, rx + 50, y, W - rx - 130);
+    ctx.fillStyle = accent;
+    ctx.font = `italic 500 28px "Playfair Display", ${SERIF}`;
+    ctx.fillText(r.cat, rx + 50, y + 38, W - rx - 130);
+    // adres satırı gibi ince çizgi
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(rx + 50, y + 58);
+    ctx.lineTo(W - 100, y + 58);
+    ctx.stroke();
+    y += 104;
+  }
+
+  // marka
+  ctx.fillStyle = ink;
+  ctx.font = `400 38px ${SERIF}`;
+  await drawLogo(ctx, rx - 4, H - 146, 52);
+  ctx.fillText('Keddy', rx + 56, H - 104);
+  ctx.fillStyle = MUTED;
+  ctx.font = `500 22px ${SANS}`;
+  ctx.fillText(opts.footer, rx + 4, H - 70, W - rx - 110);
+  return canvasToBlob(c, 'image/png');
+}
