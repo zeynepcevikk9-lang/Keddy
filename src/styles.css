@@ -1255,3 +1255,35 @@ b, strong { font-weight: 600; }
 }
 .k-app { background: var(--paper, #faf7f2); }
 .desk-aside { display: none !important; }
+
+/* ---- Yer fotoğrafları (semt, fotoğraf köşesi, rota kartları; data/placePhotos.ts) ---- */
+.place-img { position: absolute; inset: 0; display: block; overflow: hidden;
+  background: color-mix(in srgb, var(--hue, #8aa0e0) 22%, #f6efe6); }
+.place-img img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.9) contrast(.97) brightness(1.02); }
+/* yumuşak, sıcak pastel tül: fotoğraflar uygulamanın krem/lacivert diline otursun */
+.place-img::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,240,226,.10), rgba(255,240,226,0) 45%, rgba(20,28,52,.16) 100%); mix-blend-mode: normal; }
+.place-credit { position: absolute; z-index: 2; right: 8px; bottom: 6px; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 9px/1.1 var(--sans); letter-spacing: .02em; color: rgba(255,255,255,.88); text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+
+.spot-photo.has-photo { background: none; }
+.spot-photo.has-photo::after { display: none; }
+.spot-photo .spot-light { z-index: 3; box-shadow: 0 2px 8px rgba(20,28,52,.16); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.route-card-hood { box-shadow: 0 2px 8px rgba(20,28,52,.16); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.route-card-hood, .route-card-away { z-index: 3; }
+
+/* Semt kartı: künye sağ kenarda dikey (alt yazıyla çakışmasın) */
+.hood-card .place-credit { top: 10px; bottom: auto; right: 6px; writing-mode: vertical-rl; transform: rotate(180deg); max-height: calc(100% - 20px); max-width: none; }
+.hood-card:has(.hood-card-cats) .place-credit { top: auto; bottom: 10px; }
+.hood-card-shade { z-index: 1; background: linear-gradient(rgba(19,35,63,0) 38%, rgba(19,35,63,.74)); }
+.hood-card-text, .hood-card-cats { z-index: 2; }
+.hood-card .hood-card-text { right: 22px; }
+.hood-card-cat { position: absolute; z-index: 3; top: 10px; left: 10px; width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+  border: 2px solid #fff; box-shadow: 0 3px 10px rgba(20,28,52,.28); }
+
+/* Semt sayfası başlığı */
+.detail-hero .place-credit { top: calc(18px + env(safe-area-inset-top)); bottom: auto; right: 14px; font-size: 9.5px; }
+.detail-hero::after { z-index: 1; }
+
+/* Rota sayfası: haritanın altında geniş fotoğraf şeridi */
+.route-photo { position: relative; margin: 0; aspect-ratio: 16 / 7; border-radius: 16px; overflow: hidden; box-shadow: var(--sh-1); }

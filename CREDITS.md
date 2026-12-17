@@ -14,3 +14,8 @@
   - `kedi-kirmizi-kapi.webp`: "A Calico Cat Resting Beside a Red Door in Istanbul, Türkiye", SAEEDALZBAIDI, CC BY-SA 4.0,
     https://commons.wikimedia.org/wiki/File:A_Calico_Cat_Resting_Beside_a_Red_Door_in_Istanbul,_T%C3%BCrkiye.jpg
   - Lisanslar: https://creativecommons.org/licenses/by-sa/3.0/ ve https://creativecommons.org/licenses/by-sa/4.0/
+- Semt, fotoğraf köşesi ve rota kartlarının fotoğrafları (`src/data/placePhotos.ts`). Yeni yer fotoğrafları
+  `public/photos/places/` klasörüne girer ve her biri buraya başlık, yazar, lisans ve Commons adresiyle yazılır
+  (test: `src/data/placePhotos.test.ts`). Şimdilik yukarıdaki kapak fotoğrafları kullanılıyor:
+  - `galata-karakoy.webp`: Galata ve Karaköy semtleri, Galata Kulesi ve Kamondo köşeleri, Galata/Karaköy rotaları.
+  - `kiz-kulesi.webp`: Üsküdar semti, Salacak köşesi, Üsküdar rotaları ve Eminönü → Kadıköy vapur rotası.
