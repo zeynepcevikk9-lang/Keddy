@@ -7,19 +7,17 @@ import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
 import { Header } from '../components/Header';
 import { BackIcon, BulbIcon, CameraIcon, ChevronIcon, ClockIcon, FerryIcon, HeartPlusIcon, PinIcon, RouteIcon, TeaIcon } from '../components/Icons';
-import { Scene } from '../components/Scene';
+import { PlaceImage } from '../components/PlaceImage';
+import { hoodPhoto, routePhoto, spotPhoto } from '../data/placePhotos';
 import { Bosphorus } from '../components/Bosphorus';
 import { HOODS, type Hood, hoodById, routeArea, routeById, routeHue, routeMeters, routeMinutes, ROUTE_THEMES, ROUTES, routesNear, routesWithTheme, type RouteTheme, type WalkRoute } from '../data/guide';
 import { LangContext, type TKey, useT } from '../i18n';
 import { addBaseLayer } from '../lib/baseMap';
 import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, locationPermission } from '../lib/geo';
-import { PASSPORT_STOPS, STOP_RADIUS_M } from '../lib/passport';
+import { PASSPORT_STOPS, STOP_RADIUS_M, stopById } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
 import { type PhotoSpot, spotsNear } from '../data/photoSpots';
 import { STORY, STORY_LEAD, STORY_SOURCES, STORY_TITLE } from '../data/story';
-
-/** Galata Kulesi'nin göründüğü semtler: kart sahnelerinde kule bunlarda çizilir. */
-const GALATA_SIDE = new Set(['galata', 'karakoy', 'cihangir']);
 
 function useLangKey() {
   return useContext(LangContext).lang;
@@ -91,7 +89,7 @@ function RouteCard({ route, meters }: { route: WalkRoute; meters?: number }) {
   return (
     <a className="route-card" href={`#/explore/route/${route.id}`}>
       <div className="route-card-art">
-        <Scene variant="dusk" tint={routeHue(route)} seed={ROUTES.indexOf(route) + 1} tower={GALATA_SIDE.has(route.hood ?? '')} />
+        <PlaceImage photo={routePhoto(route)} tint={routeHue(route)} at={route.stops[0]} />
         <span className="route-card-hood">{routeArea(route)}</span>
         {meters !== undefined && <span className="route-card-away">{t('explore.away', { d: fmtAway(meters, lang) })}</span>}
       </div>
@@ -124,9 +122,9 @@ function HoodCard({ hood, cats, photoPath }: { hood: Hood; cats: number; photoPa
   const photo = usePhoto(photoPath ?? null);
   return (
     <a className="hood-card" href={`#/explore/hood/${hood.id}`}>
-      <Scene variant="dusk" tint={hood.hue} seed={HOODS.indexOf(hood) + 1} tower={GALATA_SIDE.has(hood.id)} />
-      {photo && <img className="hood-card-photo" src={photo} alt="" />}
+      <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} />
       <div className="hood-card-shade" />
+      {photo && <img className="hood-card-cat" src={photo} alt="" loading="lazy" decoding="async" />}
       <div className="hood-card-text">
         <div className="hood-card-name">{hood.name}</div>
         <div className="hood-card-tag">{hood.tagline[lang]}</div>
@@ -246,11 +244,12 @@ function SpotCard({ spot, meters }: { spot: PhotoSpot; meters?: number }) {
   const lang = useLangKey();
   const L2 = lang === 'tr' ? 'tr' : 'en';
   const hood = hoodById(spot.hood);
+  const photo = spotPhoto(spot);
   return (
     <article className="spot-card" style={{ ['--hue' as string]: spot.hue }}>
-      <div className="spot-photo">
+      <div className="spot-photo has-photo">
+        <PlaceImage photo={photo} at={spot} />
         <span className="spot-light">{t(LIGHT_KEYS[spot.light])}</span>
-        <CameraIcon size={30} />
       </div>
       <div className="spot-body">
         <h3>{spot.name[L2]}</h3>
@@ -505,7 +504,7 @@ function HoodPage({ id }: { id: string }) {
     <div className="page page-detail">
       <BackBar />
       <section className="detail-hero">
-        <Scene variant="dusk" tint={hood.hue} seed={HOODS.indexOf(hood) + 1} tower={GALATA_SIDE.has(hood.id)} />
+        <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} eager />
         <div className="detail-hero-text">
           <span className="kicker kicker-light">{hood.side === 'asia' ? t('explore.asia') : t('explore.europe')}</span>
           <h1 className="display">{hood.name}</h1>
@@ -594,6 +593,7 @@ function RoutePage({ id }: { id: string }) {
   const route = routeById(id);
   if (!route) return <NotFound />;
   const hood = route.hood ? hoodById(route.hood) : undefined;
+  const photo = routePhoto(route);
   const ferryAt = route.stops.findIndex((s) => s.by === 'ferry');
   const a = route.stops[0];
   // Vapurlu rotada yürüyüş tarifi iskeleye kadar verilir.
@@ -604,6 +604,9 @@ function RoutePage({ id }: { id: string }) {
       <BackBar href={hood ? `#/explore/hood/${hood.id}` : '#/explore'} />
       <RouteMap route={route} />
       <div className="detail-body route-body">
+        <figure className="route-photo">
+          <PlaceImage photo={photo} tint={routeHue(route)} at={route.stops[0]} eager />
+        </figure>
         <span className="kicker">{routeArea(route)}</span>
         <h1 className="display-sm">{route.title[lang]}</h1>
         <div className="stat-row">

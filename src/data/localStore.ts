@@ -5,6 +5,8 @@ import { get as idbGet, set as idbSet } from 'idb-keyval';
 import { LIMITS, overLimit } from '../lib/comments';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, cooldownLeft, mergeDirection, mergeSightings } from '../lib/matching';
+import { isMoment, type MomentId } from '../lib/moments';
+import { districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, usernameProblem } from '../lib/username';
 import { UserError } from './errors';
 import type { Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
@@ -43,6 +45,10 @@ function read<T>(key: string, fallback: T): T {
 }
 function write(key: string, value: unknown) {
   localStorage.setItem(key, JSON.stringify(value));
+}
+/** Sunucudaki sightings_district tetikleyicisinin aynısı: ilçe, hücreye yuvarlanmış konumun en yakın çapasından. */
+function momentAndDistrict(p: { lat: number; lng: number }, moment: MomentId | null | undefined) {
+  return { moment: isMoment(moment) ? moment : null, district: districtFor(p).id };
 }
 function uid() {
   return crypto.randomUUID();
@@ -188,7 +194,7 @@ export class LocalStore implements Store {
     await idbSet(path, photo);
     return path;
   }
-  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null }) {
+  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null }) {
     const p = snapToCell(input);
     const photoPath = await this.savePhoto(input.photo);
     const now = new Date().toISOString();
@@ -206,11 +212,20 @@ export class LocalStore implements Store {
       coat: input.coat ?? null,
     };
     write(K.cats, [...this.allCats(), cat]);
-    const sighting: Sighting = { id: uid(), catId: cat.id, userId: this.session.userId, lat: p.lat, lng: p.lng, photoPath, createdAt: now };
+    const sighting: Sighting = {
+      id: uid(),
+      catId: cat.id,
+      userId: this.session.userId,
+      lat: p.lat,
+      lng: p.lng,
+      photoPath,
+      createdAt: now,
+      ...momentAndDistrict(p, input.moment),
+    };
     write(K.sightings, [...read<Sighting[]>(K.sightings, []), sighting]);
     return { cat, sighting };
   }
-  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob }) {
+  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null }) {
     // Sunucudaki kuralların aynısı: birleşmiş kediye yönlendir, 30 dakikada bir say.
     const catId = await this.resolveCatId(input.catId);
     if (!catId) throw new Error('keddy:cat_gone');
@@ -218,12 +233,29 @@ export class LocalStore implements Store {
     input = { ...input, catId };
     const p = snapToCell(input);
     const photoPath = await this.savePhoto(input.photo);
-    const s: Sighting = { id: uid(), catId: input.catId, userId: this.session.userId, lat: p.lat, lng: p.lng, photoPath, createdAt: new Date().toISOString() };
+    const s: Sighting = {
+      id: uid(),
+      catId: input.catId,
+      userId: this.session.userId,
+      lat: p.lat,
+      lng: p.lng,
+      photoPath,
+      createdAt: new Date().toISOString(),
+      ...momentAndDistrict(p, input.moment),
+    };
     write(K.sightings, [...read<Sighting[]>(K.sightings, []), s]);
     return s;
   }
-  async mySightings() {
-    return read<Sighting[]>(K.sightings, []);
+  async mySightings(): Promise<Sighting[]> {
+    // Eski kayıtlarda an/ilçe alanı yok: an boş, ilçe aynı çapalardan hesaplanır.
+    return read<Sighting[]>(K.sightings, []).map((s) => ({
+      ...s,
+      moment: isMoment(s.moment) ? s.moment : null,
+      district: s.district ?? districtFor(s).id,
+    }));
+  }
+  async postcardsEnabled() {
+    return true;
   }
   async myNicknames() {
     return read<Record<string, string>>(K.nicknames, {});

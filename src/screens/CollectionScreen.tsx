@@ -12,6 +12,8 @@ import { BOND_KEYS, bondLevel, LEVEL_REWARDS, levelProgress } from '../lib/level
 import { useCardTheme } from '../lib/cardTheme';
 import { loadWorn, visibleWorn } from '../lib/accessories';
 import { AccessoryCloset, AccessoryLayer } from '../components/Accessories';
+import { PostcardAlbum, PostcardDetail } from '../components/Postcard';
+import { allPostcards } from '../lib/postcards';
 
 function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: number }) {
   const r = 26;
@@ -88,9 +90,13 @@ function ThemePicker({ level, value, onChange }: { level: number; value: string;
   );
 }
 
-export function CollectionScreen() {
+export function CollectionScreen({ route = [] }: { route?: string[] }) {
   const t = useT();
   const { cats, sightings, nicknames } = useApp();
+  // #/collection → kediler, #/collection/postcards → ilçe kartpostalları, #/collection/postcards/<ilçe> → ayrıntı
+  const tab = route[1] === 'postcards' ? 'postcards' : 'cats';
+  const postcards = useMemo(() => allPostcards(sightings), [sightings]);
+  const openCard = route[2] ? postcards.find((p) => p.district.id === route[2]) : undefined;
   const xp = useXp();
   const p = levelProgress(xp);
   const lvl = p.level;
@@ -118,10 +124,42 @@ export function CollectionScreen() {
     });
   }, [cats, byCat]);
 
+  if (tab === 'postcards' && openCard) {
+    return (
+      <div className="page collection">
+        <PostcardDetail p={openCard} />
+      </div>
+    );
+  }
+
+  const unlockedCount = postcards.filter((p) => p.unlocked).length;
+  const tabs = (
+    <div className="seg coll-tabs" role="tablist">
+      <a role="tab" aria-selected={tab === 'cats'} className={`seg-btn ${tab === 'cats' ? 'on' : ''}`} href="#/collection">
+        {t('pc.tab.cats')} <span className="seg-n">{byCat.size}</span>
+      </a>
+      <a role="tab" aria-selected={tab === 'postcards'} className={`seg-btn ${tab === 'postcards' ? 'on' : ''}`} href="#/collection/postcards">
+        {t('pc.tab.postcards')} <span className="seg-n">{unlockedCount}/{postcards.length}</span>
+      </a>
+    </div>
+  );
+
+  if (tab === 'postcards') {
+    return (
+      <div className="page collection">
+        <Header />
+        <PageHero title={t('collection.title')} seed={1} />
+        {tabs}
+        <PostcardAlbum cards={postcards} />
+      </div>
+    );
+  }
+
   return (
     <div className="page collection">
       <Header />
       <PageHero title={t('collection.title')} seed={1} />
+      {tabs}
 
       <a className="level-card" href="#/levels">
         <Ring mine={byCat.size} total={Math.max(byCat.size, cats.length)} />
