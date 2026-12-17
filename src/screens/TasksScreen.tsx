@@ -15,6 +15,7 @@ import { allPostcards, missingMoments, type PostcardProgress } from '../lib/post
 /** Kartpostal yolu: açılmaya en yakın (başlanmış, henüz açılmamış) üç ilçe ve eksik anları. */
 function PostcardTrail({ cards }: { cards: PostcardProgress[] }) {
   const t = useT();
+  const { lang } = useContext(LangContext);
   const going = cards
     .filter((c) => c.started && !c.unlocked)
     .sort((a, b) => b.done / b.total - a.done / a.total || a.district.name.localeCompare(b.district.name, 'tr'))
@@ -34,7 +35,7 @@ function PostcardTrail({ cards }: { cards: PostcardProgress[] }) {
             <span className="muted small">
               {c.needsAnotherDay
                 ? t('pc.needDay')
-                : t('pc.tasksMissing', { list: missingMoments(c).map((m) => t(momentKey(m)).toLocaleLowerCase('tr')).join(', ') })}
+                : t('pc.tasksMissing', { list: missingMoments(c).map((m) => t(momentKey(m)).toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en')).join(', ') })}
             </span>
           </span>
         </a>

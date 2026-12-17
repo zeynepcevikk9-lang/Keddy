@@ -25,7 +25,7 @@ export function Bosphorus({ className, label, photo, backdrop = 0, tint, caption
                 <PinIcon size={13} />
                 {bg.place[L]}
               </span>
-              <span className="bz-credit">{bg.credit}</span>
+              <span className="bz-credit">{L === 'tr' ? bg.credit : bg.credit.replace(/^Foto:/, 'Photo:')}</span>
             </>
           )}
         </>

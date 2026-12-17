@@ -262,7 +262,7 @@ export function MomentPicker({ pos, value, onChange }: { pos: LatLng; value: Mom
     <section className="panel moment-panel" aria-labelledby="moment-q">
       <div className="moment-head">
         <h2 id="moment-q">{t('moment.q')}</h2>
-        <span className="moment-district">{district.name} · {t('pc.progress', { n: progress.done, total: progress.total })}</span>
+        <span className="moment-district"><span lang="tr">{district.name}</span> · {t('pc.progress', { n: progress.done, total: progress.total })}</span>
       </div>
       <p className="muted small">{t('moment.hint', { district: district.name })}</p>
       <div className="moment-row" role="radiogroup" aria-labelledby="moment-q">

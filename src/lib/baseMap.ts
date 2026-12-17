@@ -29,6 +29,9 @@ export function addBaseLayer(map: L.Map, alive: () => boolean) {
 /** Harita İstanbul dışına kaymasın, tüm Marmara'yı gösterecek kadar uzaklaşmasın. */
 export const ISTANBUL_BOUNDS = L.latLngBounds([40.75, 28.2], [41.4, 29.9]);
 export const MIN_ZOOM = 11;
+const MAJOR = ['Beyoğlu', 'Fatih', 'Kadıköy', 'Üsküdar', 'Beşiktaş'];
+/** Harita ekranında üstte oyuncu+çip şeridi, altta kart/tepsi var: adlar bu alanlara yerleşmez. */
+const INSET = { top: 118, bottom: 150 };
 
 /**
  * İlçe ve büyük su adları (mahalle adı yok). Vektör ve yedek haritada aynı görünür.
@@ -55,7 +58,8 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
       const w = p.text.length * font * (p.kind === 'water' ? 0.62 : 0.58) + 12;
       const h = font + 8;
       const b = { x0: pt.x - w / 2, y0: pt.y - h / 2, x1: pt.x + w / 2, y1: pt.y + h / 2 };
-      const off = b.x0 < 4 || b.y0 < 4 || b.x1 > size.x - 4 || b.y1 > size.y - 4;
+      // üstteki oyuncu/çip şeridi ve alttaki kart/tepsi alanı adları kapatmasın
+      const off = b.x0 < 4 || b.y0 < INSET.top || b.x1 > size.x - 4 || b.y1 > size.y - INSET.bottom;
       const hit = boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
       const show = !off && !hit;
       if (show) boxes.push(b);
@@ -64,7 +68,13 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
   };
   import('../data/districts').then(({ MAP_LABELS }) => {
     // Su adları önce (az ve büyük), sonra ilçeler listedeki sırayla (merkezdekiler önde).
-    const ordered = [...MAP_LABELS.filter((l) => l.kind === 'water'), ...MAP_LABELS.filter((l) => l.kind === 'district')];
+    // Önce turistin bildiği ilçeler, sonra su adları, sonra diğer ilçeler.
+    const major = (l: (typeof MAP_LABELS)[number]) => l.kind === 'district' && MAJOR.includes(l.name);
+    const ordered = [
+      ...MAP_LABELS.filter(major),
+      ...MAP_LABELS.filter((l) => l.kind === 'water'),
+      ...MAP_LABELS.filter((l) => l.kind === 'district' && !major(l)),
+    ];
     for (const l of ordered) {
       const text = (lang === 'en' && l.en) || l.name;
       const marker = L.marker([l.lat, l.lng], {
@@ -77,6 +87,7 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
     layout();
   });
   map.on('zoomend moveend resize', layout);
+  group.on('remove', () => map.off('zoomend moveend resize', layout));
   group.addTo(map);
   layout();
   return group;

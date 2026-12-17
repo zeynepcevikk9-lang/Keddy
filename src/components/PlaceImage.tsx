@@ -31,7 +31,7 @@ export function PlaceImage({ photo, tint, at, credit = true, eager = false }: { 
         decoding="async"
         style={photo.focus ? { objectPosition: photo.focus } : undefined}
       />
-      {credit && <span className="place-credit">{photo.credit}</span>}
+      {credit && <span className="place-credit">{L === 'tr' ? photo.credit : photo.credit.replace(/^Foto:/, 'Photo:')}</span>}
     </span>
   );
 }

@@ -88,6 +88,16 @@ function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean
   );
 }
 
+const VIEW_KEY = 'keddy.mapView';
+function savedView(): { lat: number; lng: number; z: number } | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? 'null') as { lat: number; lng: number; z: number } | null;
+    return v && Number.isFinite(v.lat) && Number.isFinite(v.lng) && Number.isFinite(v.z) && inIstanbul(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 export function MapScreen({ focus }: { focus?: string }) {
   const t = useT();
   const { lang } = useContext(LangContext);
@@ -168,9 +178,23 @@ export function MapScreen({ focus }: { focus?: string }) {
       minZoom: MIN_ZOOM,
       maxBounds: ISTANBUL_BOUNDS,
       maxBoundsViscosity: 0.9,
-    }).setView([startAt.lat, startAt.lng], last && inIstanbul(last) ? 16 : 15);
+      maxZoom: 19,
+    });
+    // Aynı oturumda haritaya dönünce son bakılan yer ve zum korunur.
+    const saved = savedView();
+    if (saved && !focusRef.current) {
+      map.setView([saved.lat, saved.lng], saved.z);
+      movedRef.current = true;
+    } else map.setView([startAt.lat, startAt.lng], last && inIstanbul(last) ? 16 : 15);
+    map.on('moveend', () => {
+      const c = map.getCenter();
+      try {
+        sessionStorage.setItem(VIEW_KEY, JSON.stringify({ lat: c.lat, lng: c.lng, z: map.getZoom() }));
+      } catch {
+        /* gizli mod */
+      }
+    });
     addBaseLayer(map, () => mapRef.current === map);
-    addPlaceLabels(map, lang);
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
@@ -192,6 +216,16 @@ export function MapScreen({ focus }: { focus?: string }) {
       mapRef.current = null;
     };
   }, []);
+
+  // Yer adları seçili dilde; dil değişince yeniden basılır.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const labels = addPlaceLabels(map, lang);
+    return () => {
+      labels.remove();
+    };
+  }, [lang]);
 
   useEffect(() => {
     const map = mapRef.current;

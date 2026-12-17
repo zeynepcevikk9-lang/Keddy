@@ -1299,3 +1299,13 @@ b, strong { font-weight: 600; }
 .map-label-water span { font: italic 500 13px/1 var(--serif, Georgia, serif); letter-spacing: .08em; color: #5d7ba6; }
 .labels-far .map-label span { font-size: 11px; }
 .map-label-hidden span { opacity: 0; visibility: hidden; }
+
+/* ---- Aksesuar dolabı: kaydırma şeridi yerine sarmalanan ızgara (her süs görünür) ---- */
+.closet-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; overflow: visible; margin: 0; padding: 2px 0 6px; }
+.closet-item { width: auto; min-height: 96px; justify-content: flex-start; }
+.closet-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.3em; }
+.closet-item.locked .closet-name { color: #4f5668; }
+.closet-item.locked small { color: #5c6273; }
+.closet-item .acc-lock { top: 4px; right: 4px; width: 16px; height: 16px; background: rgba(38,48,74,.78); }
+.closet-item .acc-lock svg { width: 9px; height: 9px; }
+.closet-item.locked img { opacity: .45; }
