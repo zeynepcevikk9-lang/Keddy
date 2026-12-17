@@ -14,7 +14,7 @@ import { HOODS, type Hood, hoodById, routeArea, routeById, routeHue, routeMeters
 import { LangContext, type TKey, useT } from '../i18n';
 import { addBaseLayer } from '../lib/baseMap';
 import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, locationPermission } from '../lib/geo';
-import { PASSPORT_STOPS, STOP_RADIUS_M } from '../lib/passport';
+import { PASSPORT_STOPS, STOP_RADIUS_M, stopById } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
 import { type PhotoSpot, spotsNear } from '../data/photoSpots';
 import { STORY, STORY_LEAD, STORY_SOURCES, STORY_TITLE } from '../data/story';
@@ -89,7 +89,7 @@ function RouteCard({ route, meters }: { route: WalkRoute; meters?: number }) {
   return (
     <a className="route-card" href={`#/explore/route/${route.id}`}>
       <div className="route-card-art">
-        <PlaceImage photo={routePhoto(route)} tint={routeHue(route)} />
+        <PlaceImage photo={routePhoto(route)} tint={routeHue(route)} at={route.stops[0]} />
         <span className="route-card-hood">{routeArea(route)}</span>
         {meters !== undefined && <span className="route-card-away">{t('explore.away', { d: fmtAway(meters, lang) })}</span>}
       </div>
@@ -122,7 +122,7 @@ function HoodCard({ hood, cats, photoPath }: { hood: Hood; cats: number; photoPa
   const photo = usePhoto(photoPath ?? null);
   return (
     <a className="hood-card" href={`#/explore/hood/${hood.id}`}>
-      <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} />
+      <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} />
       <div className="hood-card-shade" />
       {photo && <img className="hood-card-cat" src={photo} alt="" loading="lazy" decoding="async" />}
       <div className="hood-card-text">
@@ -247,10 +247,9 @@ function SpotCard({ spot, meters }: { spot: PhotoSpot; meters?: number }) {
   const photo = spotPhoto(spot);
   return (
     <article className="spot-card" style={{ ['--hue' as string]: spot.hue }}>
-      <div className={`spot-photo ${photo ? 'has-photo' : ''}`}>
-        {photo && <PlaceImage photo={photo} />}
+      <div className="spot-photo has-photo">
+        <PlaceImage photo={photo} at={spot} />
         <span className="spot-light">{t(LIGHT_KEYS[spot.light])}</span>
-        {!photo && <CameraIcon size={30} />}
       </div>
       <div className="spot-body">
         <h3>{spot.name[L2]}</h3>
@@ -505,7 +504,7 @@ function HoodPage({ id }: { id: string }) {
     <div className="page page-detail">
       <BackBar />
       <section className="detail-hero">
-        <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} eager />
+        <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} eager />
         <div className="detail-hero-text">
           <span className="kicker kicker-light">{hood.side === 'asia' ? t('explore.asia') : t('explore.europe')}</span>
           <h1 className="display">{hood.name}</h1>
@@ -605,11 +604,9 @@ function RoutePage({ id }: { id: string }) {
       <BackBar href={hood ? `#/explore/hood/${hood.id}` : '#/explore'} />
       <RouteMap route={route} />
       <div className="detail-body route-body">
-        {photo && (
-          <figure className="route-photo">
-            <PlaceImage photo={photo} tint={routeHue(route)} eager />
-          </figure>
-        )}
+        <figure className="route-photo">
+          <PlaceImage photo={photo} tint={routeHue(route)} at={route.stops[0]} eager />
+        </figure>
         <span className="kicker">{routeArea(route)}</span>
         <h1 className="display-sm">{route.title[lang]}</h1>
         <div className="stat-row">

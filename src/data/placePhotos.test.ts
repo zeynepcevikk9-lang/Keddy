@@ -13,11 +13,11 @@ const credits = readFileSync(resolve(root, 'CREDITS.md'), 'utf8');
  * buradan çıkar; listede kalıp fotoğrafı olan bir kimlik testi bozar (liste yalnızca küçülür).
  */
 const PENDING = {
-  hoods: ['sultanahmet', 'cihangir', 'balat', 'kadikoy', 'moda', 'ortakoy'],
-  spots: ['balat-houses', 'cihangir', 'moda', 'kadikoy-pier', 'ortakoy'],
+  hoods: ['sultanahmet', 'cihangir', 'kadikoy', 'moda', 'ortakoy'],
+  spots: ['cihangir', 'moda', 'kadikoy-pier', 'ortakoy'],
   routes: [
-    'peninsula', 'cihangir-cukurcuma', 'fener-balat', 'kadikoy-moda', 'besiktas-ortakoy', 'bazaars', 'topkapi-sirkeci',
-    'sultanahmet-quiet', 'kadikoy-murals', 'moda-kalamis', 'dolmabahce-besiktas', 'ortakoy-bebek', 'chora',
+    'peninsula', 'cihangir-cukurcuma', 'kadikoy-moda', 'besiktas-ortakoy', 'bazaars', 'topkapi-sirkeci',
+    'sultanahmet-quiet', 'kadikoy-murals', 'moda-kalamis', 'dolmabahce-besiktas', 'ortakoy-bebek',
     'eyup-pierre-loti', 'buyukada',
   ],
 };

@@ -13,7 +13,7 @@ import { useDailyTasks } from '../hooks';
 import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { addBaseLayer, addPlaceLabels } from '../lib/baseMap';
+import { addBaseLayer, addPlaceLabels, ISTANBUL_BOUNDS, MIN_ZOOM } from '../lib/baseMap';
 import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationPermission, shouldAutoLocate } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
@@ -162,7 +162,13 @@ export function MapScreen({ focus }: { focus?: string }) {
     // Son bilinen konum İstanbul içindeyse harita oradan açılır (Galata yerine).
     const last = lastKnownPosition();
     const startAt = last && inIstanbul(last) ? last : ISTANBUL_CENTER;
-    const map = L.map(mapEl.current, { zoomControl: false, attributionControl: true }).setView([startAt.lat, startAt.lng], 16);
+    const map = L.map(mapEl.current, {
+      zoomControl: false,
+      attributionControl: true,
+      minZoom: MIN_ZOOM,
+      maxBounds: ISTANBUL_BOUNDS,
+      maxBoundsViscosity: 0.9,
+    }).setView([startAt.lat, startAt.lng], last && inIstanbul(last) ? 16 : 15);
     addBaseLayer(map, () => mapRef.current === map);
     addPlaceLabels(map, lang);
     layerRef.current = L.layerGroup().addTo(map);

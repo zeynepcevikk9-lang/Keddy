@@ -43,6 +43,15 @@ export const PHOTOS = {
     credit: 'Foto: Arild Vågen · CC BY-SA 3.0',
     focus: '52% 66%',
   },
+  balat: {
+    src: 'photos/places/balat.webp',
+    alt: {
+      tr: 'Balat’ta yan yana renkli cumbalı evler',
+      en: 'Colourful bay-windowed houses side by side in Balat',
+    },
+    credit: 'Foto: Antoloji · CC BY-SA 4.0',
+    focus: '50% 45%',
+  },
 } satisfies Record<string, PlacePhoto>;
 
 export type PhotoKey = keyof typeof PHOTOS;
@@ -52,6 +61,7 @@ export const HOOD_PHOTOS: Partial<Record<string, PhotoKey>> = {
   galata: 'galata-karakoy',
   karakoy: 'galata-karakoy',
   uskudar: 'kiz-kulesi',
+  balat: 'balat',
 };
 
 /** Fotoğraf köşesi (photoSpots.ts) → fotoğraf; yoksa semtinin fotoğrafı */

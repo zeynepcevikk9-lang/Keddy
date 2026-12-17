@@ -19,3 +19,6 @@
   (test: `src/data/placePhotos.test.ts`). Şimdilik yukarıdaki kapak fotoğrafları kullanılıyor:
   - `galata-karakoy.webp`: Galata ve Karaköy semtleri, Galata Kulesi ve Kamondo köşeleri, Galata/Karaköy rotaları.
   - `kiz-kulesi.webp`: Üsküdar semti, Salacak köşesi, Üsküdar rotaları ve Eminönü → Kadıköy vapur rotası.
+  - `balat.webp` (`places/`): "Balat houses", Antoloji, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Balat_houses.jpg
+    (kırpıldı, küçültüldü, WebP'ye çevrildi). Balat semti, Balat köşesi, Fener–Balat ve Kariye rotaları.
+  - Fotoğrafı henüz olmayan kartlar, o yerin ilçesinin kartpostal resmini gösterir (`src/lib/postcardArt.ts`, bu projede çizildi).
