@@ -23,7 +23,7 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
 | Yardım ekranı: Alo 153, 112 / HAYDİ, Vetbüs, yakın veterinerler (numaralar resmî kaynaktan, 15.12.2026) | ✓ |
 | Gizlilik politikası (`#/privacy`) ve kullanım koşulları / topluluk kuralları (`#/terms`), TR/EN; kayıt ekranından ve Profil'den bağlantı | ✓ |
-| Hesabımı sil (Profil'in en altı): hesap, görmeler, fotoğraflar, yorumlar silinir | ✓ (`0009_delete_account.sql`) |
+| Hesabımı sil (Profil'in en altı): hesap, görmeler, fotoğraflar, yorumlar silinir | ✓ (`0009_delete_account.sql` + fotoğrafların silinmesi için `0013_storage_own_photos.sql`) |
 | İlçe kartpostalları: 39 ilçenin her biri için bir kartpostal (Koleksiyon › Kartpostallar). Yakalarken isteğe bağlı "kedi anı" seçilir (uyuyan, merdivende, pencerede, ...); ilçenin 4 anı farklı kedilerle ve en az iki farklı günde tamamlanınca açılır, görsel olarak paylaşılır | ✓ (`0010_district_postcards.sql`: ilçe sunucuda hesaplanır; yerel modda aynı çapalarla cihazda) |
 | Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0003_cat_clock.sql`) |
 | Keddy özeti (Wrapped): bu ay / geçen ay / bu yıl, hikâye sayfaları, 1080×1920 paylaşım kartı, ay başında hatırlatma | ✓ (cihazda hesaplanır) |
@@ -56,7 +56,7 @@ Not: tarayıcıda saklanan ayar anahtarları (`catstanbul.*`) eski kullanıcıla
 ## Sunucu (Supabase) kurulumu
 
 1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
-2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`, `0009_delete_account.sql`, `0010_district_postcards.sql`, `0011_open_comments.sql`, `0012_popular_cats.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
+2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`, `0009_delete_account.sql`, `0010_district_postcards.sql`, `0011_open_comments.sql`, `0012_popular_cats.sql`, `0013_storage_own_photos.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
 3. **Authentication** ayarlarında:
    - Anonim girişi açın (misafir mod bununla çalışır).
    - E-posta sağlayıcısını açık bırakın; **"Confirm email" KAPALI**, **"Secure email change" KAPALI** olsun (gerekçesi aşağıda).
@@ -121,14 +121,14 @@ Kodda hazır olanlar:
 
 Supabase panelinde yapılacaklar (kod dışı):
 
-- [ ] `0009_delete_account.sql` dosyasını SQL Editor'de çalıştırın (öncekiler zaten çalıştıysa yalnızca bu).
-- [ ] `0010_district_postcards.sql` dosyasını SQL Editor'de çalıştırın (ilçe kartpostalları: kedi anı ve ilçe sütunları, ilçe çapaları; eski görmelerin ilçesi de doldurulur, birden çok kez çalıştırmak zararsız). Çalıştırılmazsa an seçici gizli kalır.
+- [x] `0009`–`0012` (hesap silme, ilçe kartpostalları, herkese açık yorumlar, popüler kediler) canlı veritabanında çalıştırıldı (21 Aralık 2026).
+- [ ] `0013_storage_own_photos.sql` dosyasını SQL Editor'de çalıştırın (olmazsa hesap silinince kedi fotoğrafları depoda ve herkese açık adresinde kalır).
 - [ ] Authentication: Confirm email KAPALI, Secure email change KAPALI, Custom SMTP, Site URL ve Redirect URLs (yukarıda).
 - [ ] İletişim e-postası: `src/data/legal.ts` içindeki `CONTACT.email` boş; doldurulursa gizlilik sayfasında görünür. Boşken yalnızca GitHub "Issues" bağlantısı gösterilir.
 
 Sonra bakılacaklar:
 
-- **İstanbul fotoğrafları:** sayfa başlıklarındaki fotoğraf yerleri boş; `public/photos/` + `src/data/heroPhotos.ts` + `CREDITS.md` (lisansıyla birlikte).
+- **İstanbul fotoğrafları:** yeni fotoğraf eklemek için `public/photos/` + `src/data/heroPhotos.ts` / `src/data/placePhotos.ts` + `CREDITS.md` (lisansıyla birlikte).
 - **İlçe belediyesi numaraları:** sık değiştiği için listelenmiyor; eklenirse her birine kaynak ve tarih gerekir.
 - **WhatsApp çıkartma biçimi:** 512×512 WebP, 100 KB altı olarak üretiliyor; güncel kuralı resmî belgeden doğrulayın.
 - **Arka plan silme:** şimdilik fotoğraf yuvarlak kesiliyor; kütüphane/model lisansı seçmeden önce kontrol edilmeli.

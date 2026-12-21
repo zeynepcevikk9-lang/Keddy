@@ -419,7 +419,14 @@ export type TKey = keyof typeof tr;
 export function translate(lang: Lang, key: TKey, vars?: Record<string, string | number>): string {
   let s = DICTS[lang][key] ?? DICTS.tr[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
-  return s;
+  return lang === 'en' && vars ? singularEn(s) : s;
+}
+
+// İngilizcede "1 cats", "1 more days" gibi çoğullar tekile döner. Türkçede sayıdan sonra isim zaten tekil.
+const EN_PLURALS = 'cats|cards|comments|days|likes|moments|points|postcards|routes|sightings|stamps|stops|times|characters|replies';
+const ONE_RE = new RegExp(`(^|[^\\d.,])1 ((?:more |different |new |other )?)(${EN_PLURALS})\\b`, 'g');
+export function singularEn(s: string): string {
+  return s.replace(ONE_RE, (_, pre: string, adj: string, noun: string) => `${pre}1 ${adj}${noun.endsWith('ies') ? noun.slice(0, -3) + 'y' : noun.slice(0, -1)}`);
 }
 
 export function detectLang(): Lang {

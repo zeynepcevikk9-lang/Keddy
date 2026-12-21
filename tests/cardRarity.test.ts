@@ -33,3 +33,11 @@ describe('kart numarası', () => {
     expect(Object.keys(cardsEn).sort()).toEqual(Object.keys(cardsTr).sort());
   });
 });
+
+describe('fmtCardNo', () => {
+  it('koleksiyondaki kart üç haneli, tanışılmamış kedi çizgi', () => {
+    expect(fmtCardNo(7)).toBe('007');
+    expect(fmtCardNo(123)).toBe('123');
+    expect(fmtCardNo(0)).toBe('—');
+  });
+});

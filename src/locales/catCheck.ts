@@ -8,7 +8,7 @@ export const catCheckTr = {
 
 export const catCheckEn: Record<keyof typeof catCheckTr, string> = {
   'catCheck.checking': 'Looking for a cat in the photo…',
-  'catCheck.notCatTitle': "I couldn't see a cat in this photo",
+  'catCheck.notCatTitle': 'I couldn’t see a cat in this photo',
   'catCheck.notCatBody': 'Try a closer, sharper shot of the cat. The check runs on your phone and the photo is not sent anywhere. It can be wrong: if there really is a cat in the photo, you can continue.',
-  'catCheck.override': "It's a cat, continue",
+  'catCheck.override': 'It’s a cat, continue',
 };

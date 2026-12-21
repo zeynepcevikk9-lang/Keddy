@@ -51,4 +51,5 @@ export function cardNumbers(sightings: { catId: string; createdAt: string }[]): 
   return new Map(order.map(([id], i) => [id, i + 1]));
 }
 
-export const fmtCardNo = (n: number) => String(n).padStart(3, '0');
+/** Koleksiyon numarası. 0 = kart henüz koleksiyonda değil (tanışılmamış kedi): numara yerine çizgi. */
+export const fmtCardNo = (n: number) => (n > 0 ? String(n).padStart(3, '0') : '—');

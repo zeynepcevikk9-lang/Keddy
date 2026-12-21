@@ -89,8 +89,8 @@ export default function App() {
 
   const route = useRoute();
   const data = useMemo<AppData | null>(
-    () => (session ? { session, cats, sightings, nicknames, refresh } : null),
-    [session, cats, sightings, nicknames, refresh],
+    () => (session ? { session, cats, sightings, nicknames, refresh, loaded } : null),
+    [session, cats, sightings, nicknames, refresh, loaded],
   );
 
   // Twitter/X gibi: giriş yapmamış kişi uygulamadan önce "Hesap oluştur / Giriş yap" ekranını görür.
