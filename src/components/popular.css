@@ -1,0 +1,23 @@
+/* Popüler kediler (Keşfet): ayın kedisi büyük kart, haftanın konuşulanları yatay şerit. */
+.pop { display: flex; flex-direction: column; gap: 12px; }
+.pop-week-head { margin-top: 10px; }
+.pop-empty { margin: 0; padding: 14px 16px; border-radius: var(--r-md); background: var(--sand-2); color: var(--ink-3); font-size: 13.5px; }
+
+.pop-month { position: relative; display: block; height: 230px; border-radius: var(--r-lg); overflow: hidden; color: #fff; text-decoration: none; background: var(--sand-2); box-shadow: var(--sh-1); }
+.pop-month:active { transform: scale(.985); }
+.pop-month-photo { position: absolute; inset: 0; background: var(--sand-2) center/cover no-repeat; display: flex; align-items: center; justify-content: center; }
+.pop-month::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(19,35,63,0) 40%, rgba(19,35,63,.82)); }
+.pop-month-ribbon { position: absolute; z-index: 1; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border-radius: 999px; background: var(--gold); color: #5a3d05; font-size: 12px; font-weight: 800; letter-spacing: .04em; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+.pop-month-text { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; }
+.pop-month-name { font-family: var(--serif); font-weight: 700; font-size: 30px; line-height: 1.05; }
+.pop-month-sub { font-size: 13px; opacity: .9; margin-top: 2px; }
+.pop-month-stats { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.2); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 12.5px; font-weight: 700; }
+
+.pop-week { display: flex; flex-direction: column; gap: 4px; width: 152px; color: var(--ink); text-decoration: none; }
+.pop-week-photo { position: relative; width: 152px; height: 196px; border-radius: var(--r-md); background: var(--sand-2) center/cover no-repeat; display: flex; align-items: center; justify-content: center; box-shadow: var(--sh-1); }
+.pop-rank { position: absolute; top: 8px; left: 8px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--ink); font-weight: 800; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.pop-rank.r1 { background: var(--gold); color: #5a3d05; }
+.pop-rank.r2 { background: #e3e6ee; }
+.pop-rank.r3 { background: #f1c9a5; color: #6b3d15; }
+.pop-week-name { font-family: var(--serif); font-weight: 700; font-size: 16px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pop-week-sub { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); }

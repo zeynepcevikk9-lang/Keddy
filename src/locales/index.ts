@@ -9,7 +9,8 @@ import { levelsEn, levelsTr } from './levels';
 import { locationEn, locationTr } from './location';
 import { matchingEn, matchingTr } from './matching';
 import { notifyEn, notifyTr } from './notify';
+import { popularEn, popularTr } from './popular';
 import { wrappedEn, wrappedTr } from './wrapped';
 
-export const featureTr = { ...notifyTr, ...clockTr, ...commentsTr, ...wrappedTr, ...matchingTr, ...locationTr, ...exploreTr, ...authTr, ...levelsTr, ...legalTr, ...catCheckTr };
-export const featureEn: Record<keyof typeof featureTr, string> = { ...notifyEn, ...clockEn, ...commentsEn, ...wrappedEn, ...matchingEn, ...locationEn, ...exploreEn, ...authEn, ...levelsEn, ...legalEn, ...catCheckEn };
+export const featureTr = { ...notifyTr, ...clockTr, ...commentsTr, ...wrappedTr, ...matchingTr, ...locationTr, ...exploreTr, ...authTr, ...levelsTr, ...legalTr, ...catCheckTr, ...popularTr };
+export const featureEn: Record<keyof typeof featureTr, string> = { ...notifyEn, ...clockEn, ...commentsEn, ...wrappedEn, ...matchingEn, ...locationEn, ...exploreEn, ...authEn, ...levelsEn, ...legalEn, ...catCheckEn, ...popularEn };
