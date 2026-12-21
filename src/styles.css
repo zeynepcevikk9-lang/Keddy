@@ -173,6 +173,10 @@
 .badge-ok { color: var(--accent-text); background: var(--sea-bg); }
 .panel { background: #fff; border-radius: var(--r-lg); padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--sh-1); }
 .panel-warn { background: var(--gold-bg); }
+/* Kedi kontrolü: "kedi var" itirazı bilerek göze batmayan bir bağlantıdır; onay kutusu işaretlenmeden devam edilmez. */
+.link-quiet { align-self: flex-start; background: none; border: 0; padding: 8px 0 0; color: var(--ink-2); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.check-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.check-row input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--sea); }
 .warning { background: var(--gold-bg); color: #5d4310; border-radius: var(--r-sm); padding: 11px 14px; font-size: 14px; }
 .unverified { color: var(--accent-text); font-size: 13px; }
 .toast { position: absolute; left: 16px; right: 16px; bottom: calc(var(--tab-h) + 20px + env(safe-area-inset-bottom)); z-index: 2000; background: rgba(19,35,63,.92); backdrop-filter: blur(14px); color: #fff; padding: 13px 18px; border-radius: 18px; font-weight: 600; font-size: 14px; box-shadow: var(--sh-2); animation: toast-in .3s var(--ease); }
