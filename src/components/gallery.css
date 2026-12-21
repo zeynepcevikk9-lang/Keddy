@@ -1,0 +1,41 @@
+/* Kedi galerisi: kaydırmalı şerit + tam ekran gezinme. Renkler tema değişkenlerinden gelir. */
+.gal-panel h2 { display: flex; align-items: baseline; gap: 8px; }
+.gal-total { font-size: 14px; font-weight: 500; color: var(--muted); }
+
+.gal-strip { list-style: none; margin: 0 -18px; padding: 2px 18px 6px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 18px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.gal-strip::-webkit-scrollbar { display: none; }
+.gal-strip li { flex: none; scroll-snap-align: start; }
+.gal-thumb { position: relative; display: block; width: 112px; height: 140px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--bg-2); cursor: zoom-in; box-shadow: 0 2px 8px color-mix(in srgb, var(--text) 12%, transparent); }
+.gal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gal-thumb:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.gal-thumb:active { transform: scale(.97); }
+.gal-thumb.is-hidden img { opacity: .45; filter: grayscale(.6); }
+.gal-thumb .shimmer { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--bg-2), var(--surface), var(--bg-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+.gal-tag { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 11px; font-weight: 700; }
+.gal-tag.mine { background: var(--gold-bg); color: #8a5d0c; }
+
+/* Haritadaki kedi kartında daha küçük */
+.gal-strip.compact { margin: 0; padding: 0 0 4px; gap: 8px; scroll-padding: 0; }
+.gal-strip.compact .gal-thumb { width: 64px; height: 64px; border-radius: 12px; }
+.gal-strip.compact .gal-tag { display: none; }
+
+/* Tam ekran: yatay kaydırma (parmakla), oklar, sayaç ve alt yazı */
+.gal-lightbox { padding: 0; flex-direction: column; background: rgba(28, 25, 23, .97); }
+.gal-track { flex: 1; width: 100%; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+.gal-track::-webkit-scrollbar { display: none; }
+.gal-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; padding: calc(60px + env(safe-area-inset-top)) 16px 8px; box-sizing: border-box; }
+.gal-slide img { max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.4); object-fit: contain; }
+.gal-slide .shimmer { width: min(70vw, 360px); aspect-ratio: 4 / 5; border-radius: 12px; background: rgba(255,255,255,.08); }
+.gal-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 26px; line-height: 1; }
+.gal-nav.prev { left: 12px; }
+.gal-nav.next { right: 12px; }
+.gal-nav:disabled { opacity: 0; pointer-events: none; }
+@media (hover: none) { .gal-nav { display: none; } }
+.gal-caption { width: 100%; box-sizing: border-box; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); color: #fff; display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+.gal-caption-row, .gal-confirm { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.gal-count { flex: none; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.16); font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.gal-note { margin: 0; font-size: 13px; color: rgba(255,255,255,.82); }
+.gal-act { flex: none; background: #fff; color: var(--ink); border: 0; }
+.gal-act.ghost { background: rgba(255,255,255,.14); color: #fff; }
+.gal-confirm { flex-wrap: wrap; background: rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; }
+@media (prefers-reduced-motion: reduce) { .gal-thumb .shimmer { animation: none; } }

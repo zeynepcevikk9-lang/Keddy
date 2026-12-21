@@ -251,7 +251,7 @@ export function CatchScreen() {
     setBusy(true);
     try {
       const already = sightings.some((s) => s.catId === cat.id);
-      await store.addSighting({ catId: cat.id, lat: pos.lat, lng: pos.lng, photo, moment });
+      await store.addSighting({ catId: cat.id, lat: pos.lat, lng: pos.lng, photo, moment, galleryHidden: catCheck === 'override' });
       await refresh();
       navigate(`/cat/${cat.id}/${already ? 'again' : 'new'}`);
     } catch (e) {
@@ -266,7 +266,7 @@ export function CatchScreen() {
     setBusy(true);
     setErr('');
     try {
-      const { cat } = await store.createCat({ name, area, lat: pos.lat, lng: pos.lng, photo, coat, moment });
+      const { cat } = await store.createCat({ name, area, lat: pos.lat, lng: pos.lng, photo, coat, moment, galleryHidden: catCheck === 'override' });
       await refresh();
       navigate(`/cat/${cat.id}/new`);
     } catch (e2) {
@@ -317,6 +317,7 @@ export function CatchScreen() {
         </button>
       </div>
       <p className="muted tiny center">{t('catch.ownPhoto')}</p>
+      {photo && catReady && <p className="muted tiny center">{catCheck === 'override' ? t('catch.galleryOverride') : t('catch.galleryNote')}</p>}
 
       {photo && !pos && locState === 'loading' && (
         <p className="loc-status" role="status">

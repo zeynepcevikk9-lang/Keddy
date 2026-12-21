@@ -5,8 +5,8 @@ import { CatSilhouette } from './Art';
 import { Lightbox } from './Comments';
 import './catsheet.css';
 
-/** Haritadaki kedi kartının yuvarlak fotoğrafı: dokununca fotoğraf tam ekran açılır. */
-export function SheetPhoto({ name, photo, pending }: { name: string; photo: string; pending: boolean }) {
+/** Haritadaki kedi kartının yuvarlak fotoğrafı: dokununca fotoğraf (ya da onOpen verilirse galeri) tam ekran açılır. */
+export function SheetPhoto({ name, photo, pending, onOpen }: { name: string; photo: string; pending: boolean; onOpen?: () => void }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   if (!photo)
@@ -21,7 +21,7 @@ export function SheetPhoto({ name, photo, pending }: { name: string; photo: stri
         type="button"
         className="avatar sheet-photo-btn"
         style={{ backgroundImage: `url(${photo})` }}
-        onClick={() => setOpen(true)}
+        onClick={() => (onOpen ? onOpen() : setOpen(true))}
         aria-label={t('sheet.openPhoto', { name })}
         title={t('sheet.openPhoto', { name })}
       >

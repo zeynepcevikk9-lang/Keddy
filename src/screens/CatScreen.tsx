@@ -16,6 +16,7 @@ import { BOND_KEYS, bondDays, bondLevel, bondProgress, unlocksFor, userLevelNumb
 import { cardNumbers, nextRarity, rarityFor } from '../lib/cardRarity';
 import { useCardTheme } from '../lib/cardTheme';
 import { CatCardBig } from '../components/CatCard';
+import { CatGalleryPanel } from '../components/CatGallery';
 import { quoteForCat } from '../lib/quotes';
 import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
 import { momentKey, PostcardFront, useFmtDate } from '../components/Postcard';
@@ -251,6 +252,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
           </div>
         </section>
       )}
+
+      <CatGalleryPanel cat={cat} name={displayName} />
 
       {moments.length > 0 && (
         <section className="panel">

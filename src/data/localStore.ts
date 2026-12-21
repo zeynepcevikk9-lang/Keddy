@@ -22,6 +22,7 @@ const K = {
   comments: 'catstanbul.local.comments',
   commentLikes: 'catstanbul.local.commentLikes',
   password: 'catstanbul.local.password',
+  galleryHidden: 'catstanbul.local.galleryHidden',
 };
 
 type LocalComment = Omit<Comment, 'likeCount' | 'likedByMe'>;
@@ -194,7 +195,7 @@ export class LocalStore implements Store {
     await idbSet(path, photo);
     return path;
   }
-  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null }) {
+  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }) {
     const p = snapToCell(input);
     const photoPath = await this.savePhoto(input.photo);
     const now = new Date().toISOString();
@@ -223,9 +224,10 @@ export class LocalStore implements Store {
       ...momentAndDistrict(p, input.moment),
     };
     write(K.sightings, [...read<Sighting[]>(K.sightings, []), sighting]);
+    if (input.galleryHidden) await this.setPhotoHidden(sighting.id, true);
     return { cat, sighting };
   }
-  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null }) {
+  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }) {
     // Sunucudaki kuralların aynısı: birleşmiş kediye yönlendir, 30 dakikada bir say.
     const catId = await this.resolveCatId(input.catId);
     if (!catId) throw new Error('keddy:cat_gone');
@@ -244,6 +246,7 @@ export class LocalStore implements Store {
       ...momentAndDistrict(p, input.moment),
     };
     write(K.sightings, [...read<Sighting[]>(K.sightings, []), s]);
+    if (input.galleryHidden) await this.setPhotoHidden(s.id, true);
     return s;
   }
   async mySightings(): Promise<Sighting[]> {
@@ -348,6 +351,29 @@ export class LocalStore implements Store {
     const url = URL.createObjectURL(blob);
     this.urlCache.set(path, url);
     return url;
+  }
+  async catGallery(catId: string) {
+    // Yerel modda yalnızca bu cihazın fotoğrafları var; seçim sunucudakiyle aynı kuralla yapılır.
+    const { buildGallery } = await import('../lib/gallery');
+    const id = (await this.resolveCatId(catId)) ?? catId;
+    const cat = this.allCats().find((c) => c.id === id);
+    if (!cat || cat.hidden) return [];
+    const hidden = new Set(read<string[]>(K.galleryHidden, []));
+    const shots = read<Sighting[]>(K.sightings, [])
+      .filter((s) => s.catId === id)
+      .map((s) => ({ id: s.id, userId: s.userId, photoPath: s.photoPath, createdAt: s.createdAt, hidden: hidden.has(s.id) }));
+    return buildGallery(cat.photoPath, shots, this.session.userId);
+  }
+  async setPhotoHidden(sightingId: string, hidden: boolean) {
+    if (!read<Sighting[]>(K.sightings, []).some((s) => s.id === sightingId && s.userId === this.session.userId)) throw new Error('keddy:not_yours');
+    const set = new Set(read<string[]>(K.galleryHidden, []));
+    if (hidden) set.add(sightingId);
+    else set.delete(sightingId);
+    write(K.galleryHidden, [...set]);
+  }
+  async reportPhoto(_sightingId: string): Promise<'recorded' | 'hidden'> {
+    // Yerel modda başkasının fotoğrafı yok.
+    throw new Error('keddy:not_yours');
   }
   async catHours(): Promise<Record<string, number[]>> {
     // Yerel modda ortak veri yok; ekranlar kullanıcının kendi görmelerini kullanır.
