@@ -273,7 +273,7 @@ function PostcardBack({ p, catName }: { p: PostcardProgress<Sighting>; catName: 
                 </span>
                 <span className="pcb-air">{t('pc.airmail')}</span>
                 <span className="pcb-to">{t('pc.to')}</span>
-                <span className="pcb-row">{session.username ? `@${session.username}` : t('pc.toCollection')}</span>
+                {session.username && <span className="pcb-row">@{session.username}</span>}
                 <span className="pcb-row">{t('pc.toCollection')}</span>
                 <span className="pcb-row">{d.name} · İstanbul</span>
               </div>

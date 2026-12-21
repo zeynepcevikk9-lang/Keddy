@@ -9,6 +9,13 @@ const ATTRIBUTION =
  * MapLibre 5: WebGL2 yoksa WebGL1'e düşer (6. sürüm WebGL1'de boş harita veriyordu).
  * Yine de çizemezse sade bir raster haritaya geçilir; ekran asla boş kalmaz.
  */
+
+/** Aramada gösterilen OpenMapTiles POI sınıfları (dükkânlar hariç). */
+const SEARCH_POI_CLASSES = new Set([
+  'attraction', 'museum', 'art_gallery', 'castle', 'monument', 'park', 'garden', 'zoo', 'beach', 'viewpoint',
+  'ferry_terminal', 'harbor', 'railway', 'bus', 'library', 'college', 'theatre', 'cinema', 'music', 'stadium',
+  'cafe', 'restaurant', 'bakery', 'ice_cream', 'fast_food', 'bar', 'town_hall', 'veterinary', 'lodging',
+]);
 export type NamedFeature = { name: string; kind: 'place' | 'poi' | 'street'; lat: number; lng: number };
 export type BaseLayer = {
   setLang: (lang: 'tr' | 'en') => void;
@@ -46,6 +53,8 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
           for (const f of glMap.querySourceFeatures('omt', { sourceLayer })) {
             const name = f.properties?.name;
             if (typeof name !== 'string' || !name) continue;
+            // Dükkânlar (kuaför, butik, market…) aramayı kalabalıklaştırıyordu; yalnızca gezilecek/buluşulacak yerler.
+            if (kind === 'poi' && !SEARCH_POI_CLASSES.has(String(f.properties?.class ?? ''))) continue;
             const g = f.geometry;
             const c =
               g.type === 'Point' ? g.coordinates
