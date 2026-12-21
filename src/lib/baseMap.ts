@@ -111,28 +111,43 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
     }
     const size = map.getSize();
     const boxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    // Zum/konum düğmeleri, harita künyesi ve alttaki kartın altına ad yazılmasın.
+    const cr = el.getBoundingClientRect();
+    for (const c of document.querySelectorAll('.map-zoom, .fab-locate, .leaflet-control-attribution, .screen-map .sheet')) {
+      const r = c.getBoundingClientRect();
+      if (r.width) boxes.push({ x0: r.left - cr.left - 4, y0: r.top - cr.top - 4, x1: r.right - cr.left + 4, y1: r.bottom - cr.top + 4 });
+    }
     const font = z < 12 ? 12 : 14;
     for (const p of placed) {
       const pt = map.latLngToContainerPoint(p.marker.getLatLng());
-      const w = p.text.length * font * (p.kind === 'water' ? 0.68 : 0.64) + 14;
-      const h = font + 8;
-      const b = { x0: pt.x - w / 2, y0: pt.y - h / 2, x1: pt.x + w / 2, y1: pt.y + h / 2 };
-      // üstteki oyuncu/çip şeridi ve alttaki kart/tepsi alanı adları kapatmasın
-      const off = b.x0 < 4 || b.y0 < INSET.top || b.x1 > size.x - 4 || b.y1 > size.y - INSET.bottom;
-      const hit = boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
-      const show = !off && !hit;
-      if (show) boxes.push(b);
-      p.marker.getElement()?.classList.toggle('map-label-hidden', !show);
+      const w = p.text.length * font * (p.kind === 'water' ? 0.68 : 0.64) + 10;
+      const h = font + 6;
+      // Önce tam yerinde dene; doluysa biraz yukarı ya da aşağı kaydır (sıkışık ilçeler de görünsün).
+      let dy: number | null = null;
+      for (const cand of [0, -h, h, -1.6 * h, 1.6 * h]) {
+        const b = { x0: pt.x - w / 2, y0: pt.y + cand - h / 2, x1: pt.x + w / 2, y1: pt.y + cand + h / 2 };
+        // üstteki oyuncu/çip şeridi ve alttaki kart/tepsi alanı adları kapatmasın
+        const off = b.x0 < 4 || b.y0 < INSET.top || b.x1 > size.x - 4 || b.y1 > size.y - INSET.bottom;
+        if (off) continue;
+        if (boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)) continue;
+        boxes.push(b);
+        dy = cand;
+        break;
+      }
+      const el = p.marker.getElement();
+      el?.classList.toggle('map-label-hidden', dy === null);
+      const span = el?.firstElementChild as HTMLElement | null;
+      if (span) span.style.marginTop = dy ? `${Math.round(dy)}px` : '';
     }
   };
   import('../data/districts').then(({ MAP_LABELS }) => {
-    // Su adları önce (az ve büyük), sonra ilçeler listedeki sırayla (merkezdekiler önde).
-    // Önce turistin bildiği ilçeler, sonra su adları, sonra diğer ilçeler.
+    // Önce turistin bildiği ilçeler, sonra diğer ilçeler (listedeki sırayla), en son su adları:
+    // yer darsa su adı ilçe adına yer açar.
     const major = (l: (typeof MAP_LABELS)[number]) => l.kind === 'district' && MAJOR.includes(l.name);
     const ordered = [
       ...MAP_LABELS.filter(major),
-      ...MAP_LABELS.filter((l) => l.kind === 'water'),
       ...MAP_LABELS.filter((l) => l.kind === 'district' && !major(l)),
+      ...MAP_LABELS.filter((l) => l.kind === 'water'),
     ];
     for (const l of ordered) {
       const text = (lang === 'en' && l.en) || l.name;

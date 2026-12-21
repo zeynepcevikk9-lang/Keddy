@@ -1,4 +1,5 @@
-// Haritada yalnızca ilçe adları ve büyük su adları gösterilir (mahalle adları yok).
+// Haritada İstanbul'un 39 ilçesinin tamamı ve büyük su adları gösterilir (mahalle adları yok).
+// Etiketler çakışırsa baseMap.ts biraz yukarı/aşağı kaydırır; yer yoksa o zumda gizler.
 // Konumlar etiketin duracağı yaklaşık noktadır (ilçenin bilinen merkezi), sınır değildir.
 export type MapLabel = { name: string; lat: number; lng: number; kind: 'district' | 'water'; en?: string };
 
@@ -19,6 +20,29 @@ export const MAP_LABELS: MapLabel[] = [
   { name: 'Ümraniye', lat: 41.0225, lng: 29.1135, kind: 'district' },
   { name: 'Beykoz', lat: 41.1335, lng: 29.0965, kind: 'district' },
   { name: 'Maltepe', lat: 40.9355, lng: 29.1305, kind: 'district' },
+  { name: 'Sultangazi', lat: 41.1065, lng: 28.8675, kind: 'district' },
+  { name: 'Gaziosmanpaşa', lat: 41.0665, lng: 28.9075, kind: 'district' },
+  { name: 'Esenler', lat: 41.0425, lng: 28.8735, kind: 'district' },
+  { name: 'Güngören', lat: 41.0195, lng: 28.8755, kind: 'district' },
+  { name: 'Bağcılar', lat: 41.0385, lng: 28.8405, kind: 'district' },
+  { name: 'Bahçelievler', lat: 40.9985, lng: 28.8505, kind: 'district' },
+  { name: 'Başakşehir', lat: 41.0935, lng: 28.8005, kind: 'district' },
+  { name: 'Küçükçekmece', lat: 41.0105, lng: 28.7805, kind: 'district' },
+  { name: 'Avcılar', lat: 40.9845, lng: 28.7225, kind: 'district' },
+  { name: 'Esenyurt', lat: 41.0345, lng: 28.6775, kind: 'district' },
+  { name: 'Beylikdüzü', lat: 40.9885, lng: 28.6425, kind: 'district' },
+  { name: 'Büyükçekmece', lat: 41.0215, lng: 28.5855, kind: 'district' },
+  { name: 'Arnavutköy', lat: 41.1845, lng: 28.7395, kind: 'district' },
+  { name: 'Çatalca', lat: 41.1435, lng: 28.4615, kind: 'district' },
+  { name: 'Silivri', lat: 41.0745, lng: 28.2465, kind: 'district' },
+  { name: 'Çekmeköy', lat: 41.0365, lng: 29.1795, kind: 'district' },
+  { name: 'Sancaktepe', lat: 40.9965, lng: 29.2305, kind: 'district' },
+  { name: 'Sultanbeyli', lat: 40.9655, lng: 29.2645, kind: 'district' },
+  { name: 'Kartal', lat: 40.9065, lng: 29.1905, kind: 'district' },
+  { name: 'Pendik', lat: 40.8775, lng: 29.2505, kind: 'district' },
+  { name: 'Tuzla', lat: 40.8335, lng: 29.3065, kind: 'district' },
+  { name: 'Adalar', en: 'Princes\' Islands', lat: 40.8735, lng: 29.0915, kind: 'district' },
+  { name: 'Şile', lat: 41.1755, lng: 29.6105, kind: 'district' },
   { name: 'Boğaziçi', en: 'Bosphorus', lat: 41.0655, lng: 29.0445, kind: 'water' },
   { name: 'Haliç', en: 'Golden Horn', lat: 41.0335, lng: 28.9585, kind: 'water' },
   { name: 'Marmara Denizi', en: 'Sea of Marmara', lat: 40.9655, lng: 28.9805, kind: 'water' },
