@@ -9,6 +9,41 @@ import { useDailyTasks } from '../hooks';
 import { LangContext, type TKey, useT } from '../i18n';
 import { passport, type Stamp } from '../lib/passport';
 import { type AreaCollection, AREA_TIERS, areaCollections } from '../lib/tasks';
+import { momentKey, PostcardFront } from '../components/Postcard';
+import { allPostcards, missingMoments, type PostcardProgress } from '../lib/postcards';
+
+/** Kartpostal yolu: açılmaya en yakın (başlanmış, henüz açılmamış) üç ilçe ve eksik anları. */
+function PostcardTrail({ cards }: { cards: PostcardProgress[] }) {
+  const t = useT();
+  const { lang } = useContext(LangContext);
+  const going = cards
+    .filter((c) => c.started && !c.unlocked)
+    .sort((a, b) => b.done / b.total - a.done / a.total || a.district.name.localeCompare(b.district.name, 'tr'))
+    .slice(0, 3);
+  return (
+    <section className="tasks-card pc-trail">
+      <div className="passport-head">
+        <h2>{t('pc.tasksTitle')}</h2>
+        <span className="chip chip-static chip-count-lg">{t('pc.count', { n: cards.filter((c) => c.unlocked).length, total: cards.length })}</span>
+      </div>
+      <p className="muted small">{going.length ? t('pc.tasksIntro') : t('pc.tasksEmpty')}</p>
+      {going.map((c) => (
+        <a key={c.district.id} className="pc-trail-item" href={`#/collection/postcards/${c.district.id}`}>
+          <PostcardFront p={c} />
+          <span className="grow">
+            <strong>{c.district.name}</strong>
+            <span className="muted small">
+              {c.needsAnotherDay
+                ? t('pc.needDay')
+                : t('pc.tasksMissing', { list: missingMoments(c).map((m) => t(momentKey(m)).toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en')).join(', ') })}
+            </span>
+          </span>
+        </a>
+      ))}
+      <a className="linkbtn small" href="#/collection/postcards">{t('pc.tasksAll')}</a>
+    </section>
+  );
+}
 
 function Check({ done }: { done: boolean }) {
   return (
@@ -157,6 +192,7 @@ export function TasksScreen() {
     return areaCollections(cats, seen).filter((a) => a.mine > 0);
   }, [cats, sightings]);
   const stamps = useMemo(() => passport(cats, sightings), [cats, sightings]);
+  const postcards = useMemo(() => allPostcards(sightings), [sightings]);
 
   return (
     <div className="page tasks">
@@ -184,6 +220,8 @@ export function TasksScreen() {
       </section>
 
       <NotifyPrompt />
+
+      <PostcardTrail cards={postcards} />
 
       <Passport stamps={stamps} />
 

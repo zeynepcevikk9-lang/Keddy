@@ -1,0 +1,190 @@
+/* İlçe kartpostalları: kartpostal önyüzü, albüm, ayrıntı, kedi anı seçici. Yumuşak pastel, dergi dili. */
+
+/* Koleksiyon sekmeleri */
+.coll-tabs { margin: 4px 0 2px; }
+.coll-tabs .seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; min-height: 40px; font-size: 14px; }
+.seg-n { font-size: 11.5px; font-weight: 800; color: var(--ink-3); background: rgba(19,35,63,.06); border-radius: 999px; padding: 1px 7px; }
+.seg-btn.on .seg-n { color: var(--ink-2); }
+
+/* Kartpostal önyüzü: üstte 3:2 resim, altta kâğıt künye. Ölçüler kabın genişliğine göre (cqw). */
+.pcard-wrap { container-type: inline-size; width: 100%; position: relative; filter: drop-shadow(0 .3cqw .3cqw rgba(43,38,34,.10)) drop-shadow(0 2.4cqw 3.6cqw rgba(43,38,34,.14)); }
+.pcard-wrap.locked { filter: drop-shadow(0 .3cqw .4cqw rgba(43,38,34,.08)); }
+/* tırtıklı (fotoğraf kartı) kenar: üst-alt dişler dış kapta, sol-sağ dişler kartta; iki maske kesişir */
+.pcard-edge {
+  --r: .9cqw; --d: 2.6cqw;
+  transform: rotate(var(--tilt, 0deg)); transition: transform .25s var(--ease);
+  -webkit-mask: radial-gradient(circle var(--r) at 50% 0, #0000 96%, #000) 50% 0 / var(--d) 51% repeat-x, radial-gradient(circle var(--r) at 50% 100%, #0000 96%, #000) 50% 100% / var(--d) 51% repeat-x;
+  mask: radial-gradient(circle var(--r) at 50% 0, #0000 96%, #000) 50% 0 / var(--d) 51% repeat-x, radial-gradient(circle var(--r) at 50% 100%, #0000 96%, #000) 50% 100% / var(--d) 51% repeat-x;
+}
+.pcard {
+  --pc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --pc-fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .37  0 0 0 0 .26  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E");
+  --r: .9cqw; --d: 2.6cqw;
+  position: relative; padding: 4.2cqw 4.2cqw 0;
+  background: var(--pc-grain) 0 0 / 160px 160px, var(--pc-fiber) 0 0 / 300px 300px, radial-gradient(120% 90% at 50% 40%, #FFFDF8 60%, #F3EAD9 100%);
+  background-blend-mode: multiply, multiply, normal;
+  -webkit-mask: radial-gradient(circle var(--r) at 0 50%, #0000 96%, #000) 0 50% / 51% var(--d) repeat-y, radial-gradient(circle var(--r) at 100% 50%, #0000 96%, #000) 100% 50% / 51% var(--d) repeat-y;
+  mask: radial-gradient(circle var(--r) at 0 50%, #0000 96%, #000) 0 50% / 51% var(--d) repeat-y, radial-gradient(circle var(--r) at 100% 50%, #0000 96%, #000) 100% 50% / 51% var(--d) repeat-y;
+}
+/* resmin çevresinde ince çift çizgi: eski baskı kartpostal paspartusu */
+.pcard-art { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #EDE6DC; box-shadow: 0 0 0 .5cqw #FFFDF8, 0 0 0 .8cqw var(--pc-deep, #2f3a55); }
+.pcard.locked .pcard-art { box-shadow: 0 0 0 .5cqw #FFFDF8, 0 0 0 .8cqw rgba(43,38,34,.25); }
+.pcard-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--pc-grain) 0 0 / 160px 160px; mix-blend-mode: multiply; opacity: .35; box-shadow: inset 0 0 5cqw rgba(43,38,34,.16); }
+.pcard-svg, .pcard-svg svg { display: block; width: 100%; height: 100%; }
+
+/* "Sevgilerle / Kadıköy": eski kartpostallardaki büyük harfli selam yazısı */
+.pcard-hello { position: absolute; left: 4cqw; bottom: 3.2cqw; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; max-width: 70%; pointer-events: none; }
+.pcard-hello-k {
+  font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 4.6cqw; line-height: 1; color: #FFFDF8; padding: .8cqw 2.4cqw 1cqw; margin: 0 0 -.6cqw 1.4cqw;
+  background: var(--pc-accent, #c25b63); transform: rotate(-4deg); box-shadow: 0 .3cqw .6cqw rgba(0,0,0,.2);
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+}
+.pcard-hello-n {
+  font-family: var(--serif); font-weight: 800; font-size: 13cqw; line-height: 1; letter-spacing: .01em; color: var(--pc-sun, #FFF5E1); white-space: nowrap;
+  -webkit-text-stroke: .35cqw var(--pc-deep, #2f3a55); paint-order: stroke fill;
+  text-shadow: .5cqw .5cqw 0 var(--pc-deep, #2f3a55), .9cqw .9cqw 0 var(--pc-accent, #c25b63), 1.2cqw 1.4cqw 1.4cqw rgba(0,0,0,.25);
+}
+.pcard-hello-n.long { font-size: 10cqw; }
+.pcard.locked .pcard-hello { opacity: .4; filter: grayscale(1); }
+
+.pcard-cap { display: flex; flex-direction: column; gap: 1cqw; padding: 3.4cqw .4cqw 4.4cqw; color: var(--pc-ink, var(--ink)); min-height: 15cqw; }
+.pcard-kicker { display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; font-family: var(--sans); font-size: 3.4cqw; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); line-height: 1; white-space: nowrap; }
+.pcard-no { flex: none; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 3.9cqw; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.pcard-line { font-family: var(--serif); font-style: italic; font-size: 5cqw; line-height: 1.2; color: #2f3f66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* pul + damga: büyük ilçe pulu, yanında küçük pul, ikisinin üstüne binen yuvarlak damga */
+.pcard-stamp { position: absolute; right: 2.6cqw; top: 2.6cqw; width: 58cqw; height: 30cqw; pointer-events: none; z-index: 3; }
+.pc-stampart { position: absolute; right: 0; top: 0; width: 21cqw; height: auto; transform: rotate(2deg); filter: drop-shadow(0 .3cqw .5cqw rgba(43,38,34,.3)); }
+.pc-ministamp { position: absolute; right: 19.5cqw; top: 1.6cqw; width: 14cqw; height: auto; transform: rotate(-7deg); filter: drop-shadow(0 .3cqw .5cqw rgba(43,38,34,.3)); }
+.pc-postmark { position: absolute; right: 9cqw; top: 11cqw; width: 44cqw; height: auto; opacity: .8; mix-blend-mode: multiply; }
+.pcard-slot {
+  position: absolute; right: 3.6cqw; top: 3.6cqw; width: 16cqw; height: 20cqw; gap: .8cqw; flex-direction: column; z-index: 3;
+  border: .45cqw dashed rgba(19,35,63,.32); display: inline-flex; align-items: center; justify-content: center; color: rgba(19,35,63,.5);
+  background: rgba(255,253,247,.55);
+}
+.pcard-slot svg { width: 5.5cqw; height: 5.5cqw; }
+.pcard-slot span { font-size: 2.8cqw; font-weight: 800; letter-spacing: .14em; }
+.pcard-prog { display: inline-flex; align-items: center; gap: 1.6cqw; font-size: 3.6cqw; font-weight: 700; color: var(--ink-2); }
+.pcard-dots { display: inline-flex; gap: .9cqw; }
+.pcard-dots i { width: 2.3cqw; height: 2.3cqw; border-radius: 50%; background: rgba(19,35,63,.16); }
+.pcard-dots i.on { background: var(--pc-accent, var(--ink)); }
+
+/* Kilitli: resim gri ve soluk */
+.pcard.locked { background: #F4EFE7; }
+.pcard.locked .pcard-svg { filter: grayscale(1) contrast(.8) brightness(1.1); opacity: .5; }
+
+.pc-cell { display: block; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+/* albüm köşelikleri: açılmış kartpostal albüme takılmış gibi */
+.pc-cell .pcard-wrap.open::after {
+  content: ''; position: absolute; inset: -1.4cqw; pointer-events: none; z-index: 4;
+  --c: #2f3a55;
+  background:
+    linear-gradient(135deg, var(--c) 50%, transparent 50%) 0 0 / 9cqw 9cqw no-repeat,
+    linear-gradient(225deg, var(--c) 50%, transparent 50%) 100% 0 / 9cqw 9cqw no-repeat,
+    linear-gradient(45deg, var(--c) 50%, transparent 50%) 0 100% / 9cqw 9cqw no-repeat,
+    linear-gradient(315deg, var(--c) 50%, transparent 50%) 100% 100% / 9cqw 9cqw no-repeat;
+  opacity: .9;
+}
+.pc-cell:nth-child(4n+1) .pcard-wrap.open { --tilt: -1.2deg; }
+.pc-cell:nth-child(4n+2) .pcard-wrap.open { --tilt: .9deg; }
+.pc-cell:nth-child(4n+3) .pcard-wrap.open { --tilt: 1.3deg; }
+.pc-cell:nth-child(4n) .pcard-wrap.open { --tilt: -.8deg; }
+.pc-cell:active .pcard-edge { transform: scale(.97) rotate(var(--tilt, 0deg)); }
+
+/* Albüm */
+.pc-album { display: flex; flex-direction: column; gap: 12px; }
+.pc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pc-head h2 { font-family: var(--serif); font-size: 22px; }
+.pc-empty { background: var(--sand); border-radius: 16px; padding: 12px 14px; color: var(--ink-2); }
+.pc-group { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.pc-group-title { font-family: var(--sans); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); display: flex; gap: 6px; align-items: baseline; }
+.pc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+
+/* Ayrıntı */
+.pc-detail { display: flex; flex-direction: column; gap: 14px; }
+.pc-detail .pagebar { gap: 10px; }
+.pc-detail-crumb { font-family: var(--sans); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.pcard-wrap.big { --tilt: -0.6deg; }
+/* ayrıntıda kartı çevir: arka yüz */
+.pc-flip { perspective: 1400px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pc-flip-inner { position: relative; display: block; transition: transform .7s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+.pc-flip.flipped .pc-flip-inner { transform: rotateY(180deg); }
+.pc-face { display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pc-backface { position: absolute; inset: 0; transform: rotateY(180deg); }
+.pc-backface .pcard-wrap { height: 100%; --tilt: .6deg; }
+.pc-backface .pcard-edge, .pc-backface .pcard { height: 100%; }
+.pc-flip-btn { align-self: center; margin-top: -4px; background: none; border: 0; padding: 4px 8px; cursor: pointer; }
+/* arka yüz: hava postası şeritli kenar */
+.pcard-back { padding: 3cqw; color: var(--ink);
+  background:
+    var(--pc-grain) 0 0 / 160px 160px,
+    repeating-linear-gradient(135deg, var(--pc-accent, #c25b63) 0 3cqw, #FFFDF8 3cqw 4.5cqw, var(--pc-deep, #2f3a55) 4.5cqw 7.5cqw, #FFFDF8 7.5cqw 9cqw);
+  background-blend-mode: multiply, normal;
+}
+.pcb-inner { height: 100%; display: flex; flex-direction: column; padding: 3cqw 3.6cqw 2.6cqw;
+  background: var(--pc-grain) 0 0 / 160px 160px, var(--pc-fiber) 0 0 / 300px 300px, #FFFCF5; background-blend-mode: multiply, multiply, normal; }
+.pcb-head { display: flex; justify-content: center; align-items: center; gap: 2.4cqw; border-bottom: .3cqw solid rgba(43,38,34,.18); padding-bottom: 1.8cqw; }
+.pcb-title { font-family: var(--serif); font-weight: 700; letter-spacing: .32em; font-size: 3.6cqw; color: var(--pc-deep, var(--ink-2)); }
+.pcb-orn { font-size: 3cqw; color: var(--pc-accent, #c25b63); }
+.pcb-cols { flex: 1; display: grid; grid-template-columns: 1.1fr auto 1fr; gap: 2.4cqw; padding-top: 2.6cqw; min-height: 0; }
+.pcb-note { display: flex; flex-direction: column; gap: 1.4cqw; font-family: var(--serif); font-style: italic; color: #2b4a8c; overflow: hidden; transform: rotate(-1.2deg); }
+.pcb-line { margin: 0; font-size: 4.6cqw; line-height: 1.2; color: #2b4a8c; }
+.pcb-note ul { list-style: none; margin: 0; padding: 0; font-size: 3.4cqw; line-height: 1.45; }
+.pcb-note li::before { content: '– '; }
+.pcb-sign { margin: auto 0 0; font-size: 3.8cqw; }
+.pcb-spine { writing-mode: vertical-rl; transform: rotate(180deg); align-self: stretch; text-align: center; border-left: .3cqw solid rgba(43,38,34,.18); padding-left: 1cqw; font-size: 2.3cqw; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
+.pcb-addr { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2cqw; padding-bottom: 1cqw; }
+.pcb-stamp { position: absolute; right: -1cqw; top: -1cqw; width: 48cqw; height: 26cqw; }
+.pcb-stamp .pc-stampart { width: 17cqw; }
+.pcb-stamp .pc-ministamp { width: 11.5cqw; right: 15.5cqw; top: 1cqw; }
+.pcb-stamp .pc-postmark { width: 36cqw; right: 7cqw; top: 9cqw; }
+.pcb-air { align-self: flex-start; font-size: 2.4cqw; font-weight: 800; letter-spacing: .12em; color: #FFFDF8; background: var(--pc-deep, #2f3a55); padding: .7cqw 1.6cqw; border-radius: .4cqw; box-shadow: inset 0 0 0 .35cqw var(--pc-deep, #2f3a55), inset 0 0 0 .6cqw #FFFDF8; margin-bottom: 1cqw; }
+.pcb-to { font-size: 2.8cqw; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+.pcb-row { font-family: var(--serif); font-style: italic; font-size: 3.8cqw; line-height: 1.2; color: #2b4a8c; border-bottom: .3cqw solid rgba(43,38,34,.2); padding-bottom: .8cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .pc-flip-inner { transition: none; } }
+.pc-line { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.4; margin: 2px 2px 0; }
+.pc-status { margin: -6px 2px 0; }
+.pc-check h2 { font-family: var(--serif); font-size: 20px; }
+.pc-check ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pc-check li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); }
+.pc-check li:first-child { border-top: 0; }
+.pc-check li .grow { display: flex; flex-direction: column; gap: 1px; }
+.pc-check li strong { font-size: 15px; }
+.pc-check li a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 3px; }
+.pc-check li:not(.done) strong { color: var(--ink-2); font-weight: 600; }
+.task-check-sm { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed var(--hair-2); display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+.pc-check li.done .task-check-sm { background: var(--ink); border: 2px solid var(--ink); }
+.pc-rules { display: flex; flex-wrap: wrap; gap: 6px; }
+.pc-rule { font-size: 12px; font-weight: 700; color: var(--ink-3); background: var(--sand); border-radius: 999px; padding: 4px 10px; }
+.pc-rule::before { content: '○ '; }
+.pc-rule.ok { color: var(--ink); background: var(--sea-bg); }
+.pc-rule.ok::before { content: '✓ '; }
+.pc-note { background: var(--gold-bg); border-radius: 12px; padding: 10px 12px; }
+
+/* Yakalama ekranı: kedi anı seçici */
+.moment-panel .moment-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.moment-panel h2 { font-size: 18px; }
+.moment-district { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.moment-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.moment-chip { min-height: 36px; padding: 0 13px; font-size: 13px; }
+.chip.moment-chip { font-weight: 600; }
+/* .chip arka planı styles.css'te !important; seçili hali de öyle olmalı */
+.chip.moment-chip.on { background: var(--ink) !important; color: #fff; box-shadow: none !important; }
+.moment-chip .moment-done { display: inline-flex; color: var(--ink-3); }
+.moment-chip.on .moment-done { color: rgba(255,255,255,.75); }
+.chip.moment-chip.ghost:not(.on) { background: transparent !important; box-shadow: inset 0 0 0 1px var(--hair-2) !important; color: var(--ink-2); }
+
+/* Kedi kartı: bu kedinin kartpostal anları */
+.moment-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.moment-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+.moment-list li a { color: inherit; }
+.moment-dot { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--hair-2); }
+.moment-dot.counted { background: var(--ink); }
+.pc-unlocked-banner { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; background: #fff; border-radius: var(--r-lg); padding: 10px; box-shadow: var(--sh-1); }
+.pc-unlocked-banner .pcard-wrap { width: 112px; flex: none; }
+.pc-unlocked-banner strong { font-family: var(--serif); font-size: 18px; display: block; line-height: 1.2; }
+
+/* Görevler: kartpostal yolu */
+.pc-trail { display: flex; flex-direction: column; gap: 10px; }
+.pc-trail-item { display: flex; gap: 12px; align-items: center; text-decoration: none; color: inherit; }
+.pc-trail-item .pcard-wrap { width: 96px; flex: none; }
+.pc-trail-item strong { font-family: var(--serif); font-size: 17px; display: block; }

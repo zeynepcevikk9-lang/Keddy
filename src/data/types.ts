@@ -1,4 +1,5 @@
 import type { Coat } from '../lib/matching';
+import type { MomentId } from '../lib/moments';
 
 export type Cat = {
   id: string;
@@ -25,6 +26,10 @@ export type Sighting = {
   lng: number;
   photoPath: string | null; // kullanıcının kendi fotoğrafı
   createdAt: string;
+  /** Yakalarken seçilen kedi anı (0010_district_postcards.sql); seçilmediyse null. */
+  moment: MomentId | null;
+  /** Görmenin ilçesi (sunucu yazar; yoksa istemci aynı çapalardan hesaplar). */
+  district: string | null;
 };
 
 export const STATUS_TAGS = ['here_now', 'looks_hungry', 'fed_today', 'looks_healthy'] as const;
@@ -90,8 +95,10 @@ export interface Store {
   getCat(id: string): Promise<Cat | null>;
   /** Bir noktanın çevresindeki bütün kediler (listCats sınırından bağımsız; "Bu kedi mi?" için). */
   nearbyCats(p: { lat: number; lng: number }, radiusM: number): Promise<Cat[]>;
-  createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null }): Promise<{ cat: Cat; sighting: Sighting }>;
-  addSighting(input: { catId: string; lat: number; lng: number; photo: Blob }): Promise<Sighting>;
+  createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null }): Promise<{ cat: Cat; sighting: Sighting }>;
+  addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null }): Promise<Sighting>;
+  /** Kedi anı ve ilçe kartpostalları sunucuda var mı? (migration 0010). Yoksa an seçici gizlenir. */
+  postcardsEnabled(): Promise<boolean>;
   mySightings(): Promise<Sighting[]>;
 
   /** Renk etiketi ve "yanlış / çift kayıt" bildirimi sunucuda var mı? (migration 0005) */

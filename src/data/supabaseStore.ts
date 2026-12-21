@@ -2,6 +2,8 @@ import { clearDeviceData } from './deviceData';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, isCoat } from '../lib/matching';
+import { isMoment, type MomentId } from '../lib/moments';
+import { districtById, districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
 import { UserError } from './errors';
 import type { AuthRedirect, Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
@@ -22,7 +24,17 @@ type CatRow = {
   created_at: string;
   coat?: string | null; // 0005_cat_matching.sql
 };
-type SightingRow = { id: string; cat_id: string; user_id: string; lat: number; lng: number; photo_path: string | null; created_at: string };
+type SightingRow = {
+  id: string;
+  cat_id: string;
+  user_id: string;
+  lat: number;
+  lng: number;
+  photo_path: string | null;
+  created_at: string;
+  moment?: string | null; // 0010_district_postcards.sql
+  district?: string | null; // 0010: sunucu tetikleyicisi yazar
+};
 
 const toCat = (r: CatRow): Cat => ({
   id: r.id,
@@ -45,6 +57,9 @@ const toSighting = (r: SightingRow): Sighting => ({
   lng: r.lng,
   photoPath: r.photo_path,
   createdAt: r.created_at,
+  moment: isMoment(r.moment) ? r.moment : null,
+  // Sunucu ilçeyi yazar; migration 0010 yoksa aynı çapalardan burada hesaplanır.
+  district: districtById(r.district)?.id ?? districtFor(r).id,
 });
 
 type CommentRow = {
@@ -344,7 +359,7 @@ export class SupabaseStore implements Store {
     if (error) throw new Error(error.message);
     return path;
   }
-  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null }) {
+  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null }) {
     const p = snapToCell(input);
     const photoPath = await this.uploadPhoto(input.photo);
     // Renk sütunu yalnızca migration 0005 varsa gönderilir.
@@ -356,18 +371,29 @@ export class SupabaseStore implements Store {
         .select('id')
         .single(),
     ) as { id: string };
-    const sighting = await this.insertSighting(row.id, p.lat, p.lng, photoPath);
+    const sighting = await this.insertSighting(row.id, p.lat, p.lng, photoPath, input.moment);
     const cat = (await this.getCat(row.id))!;
     return { cat, sighting };
   }
-  private async insertSighting(catId: string, lat: number, lng: number, photoPath: string) {
-    const r = check(await this.sb.from('sightings').insert({ cat_id: catId, lat, lng, photo_path: photoPath }).select('*').single());
+  private async insertSighting(catId: string, lat: number, lng: number, photoPath: string, moment?: MomentId | null) {
+    // An sütunu yalnızca migration 0010 varsa gönderilir; ilçeyi sunucu kendisi yazar.
+    const extra = isMoment(moment) && (await this.postcardsEnabled()) ? { moment } : {};
+    const r = check(await this.sb.from('sightings').insert({ cat_id: catId, lat, lng, photo_path: photoPath, ...extra }).select('*').single());
     return toSighting(r as SightingRow);
   }
-  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob }) {
+  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null }) {
     const p = snapToCell(input);
     const photoPath = await this.uploadPhoto(input.photo);
-    return this.insertSighting(input.catId, p.lat, p.lng, photoPath);
+    return this.insertSighting(input.catId, p.lat, p.lng, photoPath, input.moment);
+  }
+  private postcards: Promise<boolean> | null = null;
+  postcardsEnabled() {
+    // 0010 çalıştırılmadıysa an seçici gizlenir; kartpostallar kilitli görünür, uygulama eskisi gibi çalışır.
+    this.postcards ??= Promise.resolve(this.sb.from('sightings').select('moment,district').limit(0)).then(
+      (r) => !r.error,
+      () => false,
+    );
+    return this.postcards;
   }
   private matching: Promise<boolean> | null = null;
   matchingEnabled() {

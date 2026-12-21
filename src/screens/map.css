@@ -1,0 +1,83 @@
+/* ---------- Harita ekranı (Aralık 21 yeniden tasarım) ----------
+   Okunur harita: altlığın kendi renkleri filtrelenmez, üst şerit daha temiz,
+   arama kutusu, yakınlaştırma düğmeleri ve net kedi işaretleri. */
+
+.map-screen { background: #f3eee4; }
+.map-screen .map-ground { display: none; }
+.map-screen .leaflet-tile-pane { filter: none; }
+.map-screen .leaflet-container { background: #f3eee4; }
+.leaflet-tile.raster-soft, .raster-soft img { filter: saturate(.9) brightness(1.02); }
+
+/* Üst şerit: oyuncu + arama + çipler */
+.map-screen .map-overlay-top { background: linear-gradient(rgba(243,238,228,.96) 0%, rgba(243,238,228,.88) 62%, rgba(243,238,228,0) 100%); padding-bottom: 16px; }
+.map-screen .map-overlay-top .chips { padding-top: 8px; }
+
+/* Arama kutusu */
+.msearch { position: relative; margin-top: 10px; z-index: 2; }
+.msearch-bar { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px 0 14px; border-radius: 999px; background: #fff;
+  box-shadow: inset 0 0 0 1px var(--hair), 0 6px 18px rgba(46,58,92,.10); transition: box-shadow .18s ease; }
+.msearch.focused .msearch-bar { box-shadow: inset 0 0 0 2px var(--sea), 0 8px 24px rgba(46,58,92,.16); }
+.msearch-icon { flex: none; color: var(--ink-2); }
+.msearch-bar input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: 500 15px var(--sans); color: var(--ink); -webkit-appearance: none; appearance: none; }
+.msearch-bar input::placeholder { color: var(--ink-3); }
+.msearch-bar input::-webkit-search-cancel-button { display: none; }
+.msearch-clear { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--sand-2); color: var(--ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.msearch-panel { position: absolute; left: 0; right: 0; top: 54px; margin: 0; padding: 6px; list-style: none; border-radius: 18px; background: #fff;
+  box-shadow: inset 0 0 0 1px var(--hair), 0 18px 44px rgba(46,58,92,.20); max-height: min(56vh, 420px); overflow-y: auto; animation: toast-in .2s var(--ease); }
+.msearch-hint { padding: 12px 14px; font: 500 13px/1.4 var(--sans); color: var(--ink-3); }
+.msearch-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer; color: var(--ink); }
+.msearch-item.active { background: #f4f1ea; }
+.msearch-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #eaf2fb; color: #3d73b5; }
+.k-district .msearch-ico { background: #eef0f6; color: var(--ink); }
+.k-spot .msearch-ico, .k-stop .msearch-ico { background: #fdece6; color: #d0583d; }
+.k-cat .msearch-ico { background: #efe9ff; color: #7a64c4; }
+.k-place .msearch-ico, .k-street .msearch-ico { background: #e9eefb; color: #4d6ad6; }
+.msearch-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.msearch-text strong { font: 700 14.5px/1.2 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msearch-text small { font: 500 12px/1.2 var(--sans); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msearch-kind { flex: none; font: 700 10.5px var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.msearch-note { padding: 10px 12px; font: 500 13px var(--sans); color: var(--ink-3); }
+/* Arama açıkken çipler ve alt tepsi geri çekilir */
+.map-screen.is-searching .chips { visibility: hidden; }
+
+/* Yakınlaştırma ve konum düğmeleri sağ altta tek sütun */
+.map-zoom { position: absolute; z-index: 500; right: 16px; bottom: calc(var(--tab-h) + 204px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--hair), 0 6px 16px rgba(46,58,92,.14); }
+.map-zoom button { width: 46px; height: 44px; border: 0; background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.map-zoom button + button { border-top: 1px solid var(--hair); }
+.map-zoom button:active { background: #f4f1ea; }
+.map-screen .fab-locate { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--hair), 0 6px 16px rgba(46,58,92,.14); color: #3d73b5; }
+.map-screen .fab-locate.has-fix { color: #3d73b5; background: #eaf2fb; }
+
+/* İlçe ve büyük su adları (uygulamanın kendi etiketleri) */
+.map-screen .map-label span { font: 800 14px/1 var(--sans); letter-spacing: .03em; color: #24304f;
+  text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 10px rgba(255,255,255,.9); }
+.map-screen .labels-far .map-label span { font-size: 12px; }
+.map-screen .map-label-water span { font: italic 600 14px/1 var(--serif, Georgia, serif); letter-spacing: .1em; color: #2f6e9e;
+  text-shadow: 0 0 3px rgba(255,255,255,.8), 0 0 8px rgba(255,255,255,.6); }
+
+/* Kedi işaretleri: net, küçük, iğne uçlu */
+.cat-pin { background: none; border: 0; }
+.cp-body { position: relative; width: 100%; aspect-ratio: 1; animation: cp-bob 3s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes cp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.cp-photo { position: absolute; inset: 0; z-index: 1; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 3px solid #fff; box-shadow: 0 0 0 2px #3d73b5, 0 4px 10px rgba(36,48,79,.35); }
+.cp-photo img { width: 100%; height: 100%; object-fit: cover; }
+.cat-pin.mystery .cp-photo { background: linear-gradient(150deg, #b9a5f2, #8c78c8); box-shadow: 0 0 0 2px #8c78c8, 0 4px 10px rgba(36,48,79,.3); }
+.cp-q { position: absolute; z-index: 2; right: -5px; top: -5px; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: #8c78c8; font: 900 13px/20px var(--sans); text-align: center; box-shadow: 0 1px 4px rgba(36,48,79,.3); }
+.cp-tip { position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: #3d73b5; border-radius: 0 0 3px 0; }
+.cat-pin.mystery .cp-tip { background: #8c78c8; }
+.cat-pin.selected .cp-photo { box-shadow: 0 0 0 3px var(--coral), 0 6px 16px rgba(36,48,79,.4); }
+.cat-pin.selected .cp-tip { background: var(--coral); }
+.cat-pin.selected .cp-body { animation: cb-pop .4s cubic-bezier(.2,1.6,.4,1); }
+.cat-pin.around .cp-body::after { content: '✦'; position: absolute; z-index: 3; left: -8px; top: -6px; color: var(--gold); font-size: 16px; text-shadow: 0 1px 0 #fff; animation: twinkle 1.4s ease-in-out infinite alternate; }
+.cat-pin.dim { opacity: .4; filter: grayscale(.6); }
+@media (prefers-reduced-motion: reduce) { .cp-body { animation: none; } }
+
+/* Aramada seçilen yer */
+.search-pin { position: relative; }
+.search-pin .sp-dot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--coral); border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(228,112,79,.22), 0 3px 8px rgba(36,48,79,.3); }
+.search-pin .sp-label { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; padding: 5px 10px; border-radius: 999px; background: #24304f; color: #fff; font: 700 12.5px var(--sans); box-shadow: 0 4px 12px rgba(36,48,79,.3); }
+
+/* Yakındaki kediler: görülmemiş kediler bulanık değil, net silüet rengiyle */
+.map-screen .nearby-cat.mystery .nearby-photo { filter: none; background: linear-gradient(150deg, #b9a5f2, #8c78c8); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #8c78c8; }
+.msearch .msearch-bar input:focus, .msearch .msearch-bar input:focus-visible { outline: none !important; box-shadow: none !important; }

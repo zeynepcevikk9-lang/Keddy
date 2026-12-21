@@ -72,9 +72,20 @@ export default defineConfig(({ mode }) => {
           // Harita karoları önbelleğe alınmaz (OSM kullanım kuralı ve depolama).
           globPatterns: ['**/*.{js,css,html,svg,webp,png,woff2}'],
           // Yazı tiplerinin yalnızca Türkçe/İngilizce alt kümeleri önbelleğe girer.
-          globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html'],
-          // Kedi kontrolü modeli (~3,5 MB) ilk kurulumda inmesin; kamera açılınca bir kez iner, sonra önbellekten gelir.
+          // Yer fotoğrafları (public/photos/places/, kartlarda) önbelleğe ilk kurulumda girmez:
+          // görüldükçe aşağıdaki CacheFirst kuralıyla saklanır. Kapak fotoğrafları (photos/*.webp) önbellekte kalır.
+          globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'photos/places/**'],
           runtimeCaching: [
+            {
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/photos/places/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'keddy-place-photos',
+                expiration: { maxEntries: 80, maxAgeSeconds: 60 * 24 * 60 * 60 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            // Kedi kontrolü modeli (~3,5 MB) ilk kurulumda inmesin; kamera açılınca bir kez iner, sonra önbellekten gelir.
             {
               urlPattern: ({ url }) => url.pathname.includes('/models/cat-check/'),
               handler: 'CacheFirst',

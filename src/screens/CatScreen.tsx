@@ -3,7 +3,7 @@ import { navigate, useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
 import { Comments } from '../components/Comments';
-import { CatFixPanel, CoatBadge } from '../components/Matching';
+import { CatFixPanel } from '../components/Matching';
 import { IznikBand } from '../components/Art';
 import { Celebrate } from '../components/Celebrate';
 import { AccessoryEditor, AccessoryPanel } from '../components/Accessories';
@@ -12,9 +12,14 @@ import { loadWorn, resizeWorn, rotateWorn, saveWorn, toggleWorn, visibleWorn, ty
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
-import { BOND_KEYS, bondLevel, bondProgress, unlocksFor, userLevelNumber } from '../lib/levels';
+import { BOND_KEYS, bondDays, bondLevel, bondProgress, unlocksFor, userLevelNumber } from '../lib/levels';
+import { cardNumbers, nextRarity, rarityFor } from '../lib/cardRarity';
+import { useCardTheme } from '../lib/cardTheme';
+import { CatCardBig } from '../components/CatCard';
 import { quoteForCat } from '../lib/quotes';
 import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
+import { momentKey, PostcardFront, useFmtDate } from '../components/Postcard';
+import { allPostcards, sightingContribution } from '../lib/postcards';
 
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
   const t = useT();
@@ -28,6 +33,20 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const progress = bondProgress(mine);
   const unlocks = unlocksFor(level);
   const myPhoto = usePhoto(mine[0]?.photoPath ?? cat?.photoPath);
+  // İlçe kartpostalları: bu kedinin anları hangi kartpostala sayıldı?
+  const postcards = useMemo(() => allPostcards(sightings), [sightings]);
+  const moments = useMemo(
+    () =>
+      mine
+        .filter((s) => s.moment)
+        .map((s) => {
+          const p = postcards.find((x) => x.district.id === s.district);
+          return { s, p, how: sightingContribution(s, p) };
+        }),
+    [mine, postcards],
+  );
+  // Bu görme bir kartpostalı açtıysa kutla.
+  const justUnlocked = fresh && mine[0] ? postcards.find((p) => p.unlocked && p.unlockedAt === mine[0].createdAt && p.district.id === mine[0].district) : undefined;
   const [nick, setNick] = useState(nicknames[id] ?? '');
   const [stickerUrl, setStickerUrl] = useState('');
   const [stickerBlob, setStickerBlob] = useState<Blob | null>(null);
@@ -56,6 +75,10 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
   useEffect(() => setNick(nicknames[id] ?? ''), [nicknames, id]);
   const userLevel = userLevelNumber(useXp());
+  const [theme] = useCardTheme(userLevel);
+  const fmtDate = useFmtDate();
+  const days = bondDays(mine);
+  const cardNo = useMemo(() => cardNumbers(sightings).get(id) ?? 0, [sightings, id]);
 
   // Birleşmiş bir kaydın eski bağlantısı açılırsa güncel karta geç.
   const [gone, setGone] = useState(false);
@@ -80,7 +103,10 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const quote = quoteForCat(cat.id, level)[lang];
   const displayName = (unlocks.nickname && nicknames[id]) || cat.name;
   const bondLabel = level > 0 ? t(`bond.${BOND_KEYS[level - 1]}` as TKey) : '';
-  const firstWho = cat.firstDiscovererId === session.userId ? t('card.you') : cat.firstDiscovererNickname ?? '—';
+  const isFirst = cat.firstDiscovererId === session.userId;
+  const firstWho = isFirst ? t('card.you') : cat.firstDiscovererNickname ?? '—';
+  const rarity = rarityFor(level);
+  const next = nextRarity(level, days);
 
   const share = async () => {
     setErr('');
@@ -143,32 +169,43 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         </div>
       )}
 
-      <article className={`catcard ${unlocks.goldFrame ? 'gold' : ''}`}>
-        <div
-          className={`catcard-photo ${activeAcc ? 'placing' : ''} ${!myPhoto && (mine[0]?.photoPath ?? cat.photoPath) ? 'skeleton' : ''}`}
-          style={myPhoto ? { backgroundImage: `url(${myPhoto})` } : undefined}
-          role="img"
-          aria-label={cat.name}
->
-          <AccessoryEditor worn={worn} active={activeAcc} onSelect={setActiveAcc} onChange={editWorn} />
-          {bondLabel && <span className="pill pill-navy">{bondLabel}</span>}
-          <span className="pill pill-cream">{t('card.firstBy', { who: firstWho })}</span>
-          <span className={`pill pill-status ${cat.sighterCount >= 2 ? 'ok' : ''}`}>
-            {cat.sighterCount >= 2 ? t('card.verified') : t('card.preliminary')}
+      {justUnlocked && (
+        <a className="pc-unlocked-banner" href={`#/collection/postcards/${justUnlocked.district.id}`}>
+          <PostcardFront p={justUnlocked} />
+          <span className="grow">
+            <strong>{t('pc.unlockedNow', { district: justUnlocked.district.name })}</strong>
+            <span className="muted small">{t('pc.unlockedNowSub')}</span>
           </span>
-        </div>
-        <div className="catcard-body">
-          <div className="catcard-title">
-            <span className="name">{displayName}</span>
-            <span className="meta">{[cat.area, t('card.level', { n: level })].filter(Boolean).join(' · ')}</span>
-            {cat.coat && <CoatBadge coat={cat.coat} />}
-          </div>
-          <p className="quote">“{quote}”</p>
-          <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-            <div style={{ width: `${Math.max(4, progress * 100)}%` }} />
-          </div>
-        </div>
-      </article>
+          <span aria-hidden="true">›</span>
+        </a>
+      )}
+
+      <CatCardBig
+        id={cat.id}
+        no={cardNo}
+        name={displayName}
+        area={cat.area}
+        lat={cat.lat}
+        lng={cat.lng}
+        photoUrl={myPhoto}
+        loading={!myPhoto && !!(mine[0]?.photoPath ?? cat.photoPath)}
+        placing={!!activeAcc}
+        photo={<AccessoryEditor worn={worn} active={activeAcc} onSelect={setActiveAcc} onChange={editWorn} />}
+        bond={level}
+        bondLabel={bondLabel}
+        coatLabel={cat.coat && cat.coat !== 'other' ? t(`coat.${cat.coat}` as TKey) : ''}
+        rarity={rarity}
+        first={isFirst}
+        verified={cat.sighterCount >= 2}
+        quote={quote}
+        stats={{ seen: mine.length, days, people: Math.max(cat.sighterCount, mine.length ? 1 : 0) }}
+        discoverer={firstWho}
+        since={mine.length ? fmtDate(mine[mine.length - 1].createdAt) : fmtDate(cat.createdAt)}
+        progress={{ frac: progress, text: next ? t('kc.next', { days: next.days, rarity: t(`kc.rarity.${next.rarity}` as TKey) }) : t('kc.max') }}
+        theme={theme}
+        ariaLabel={cat.name}
+      />
+      {isFirst && <p className="muted center small">{t('kc.firstEditionHint')}</p>}
 
       {level < 3 && <p className="muted center small">{t('card.nextUnlock2')}</p>}
 
@@ -200,6 +237,26 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
             </button>
             <button className="btn btn-ghost btn-small" onClick={() => setStickerUrl('')}>{t('common.close')}</button>
           </div>
+        </section>
+      )}
+
+      {moments.length > 0 && (
+        <section className="panel">
+          <h2>{t('moment.cardTitle')}</h2>
+          <ul className="moment-list">
+            {moments.map(({ s, p, how }) => {
+              const district = p?.district.name ?? '';
+              const m = t(momentKey(s.moment!)).toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en');
+              return (
+                <li key={s.id}>
+                  <span className={`moment-dot ${how}`} aria-hidden="true" />
+                  <a href={p ? `#/collection/postcards/${p.district.id}` : '#/collection/postcards'}>
+                    {t(`moment.${how}` as TKey, { district, moment: m })}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 

@@ -8,10 +8,14 @@ import type { Cat, Sighting } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { Medal } from './TasksScreen';
 import { areaCollections, normalizeArea } from '../lib/tasks';
-import { BOND_KEYS, bondLevel, LEVEL_REWARDS, levelProgress } from '../lib/levels';
+import { bondLevel, LEVEL_REWARDS, levelProgress } from '../lib/levels';
+import { cardNumbers, rarityFor } from '../lib/cardRarity';
+import { CardBack, CollectCard } from '../components/CatCard';
 import { useCardTheme } from '../lib/cardTheme';
 import { loadWorn, visibleWorn } from '../lib/accessories';
 import { AccessoryCloset, AccessoryLayer } from '../components/Accessories';
+import { PostcardAlbum, PostcardDetail } from '../components/Postcard';
+import { allPostcards } from '../lib/postcards';
 
 function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: number }) {
   const r = 26;
@@ -26,31 +30,29 @@ function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: 
   );
 }
 
-/** Koleksiyon kartı: oyun kartı gibi; çerçeve rengi seçilen temadan, alt şerit bağ seviyesinden. */
-function Tile({ cat, sightings, nickname, no, userLevel }: { cat: Cat; sightings: Sighting[]; nickname?: string; no: number; userLevel: number }) {
-  const t = useT();
+/** Koleksiyon kartı: nadirlik bağdan, çerçeve rengi seçilen temadan; takılı süsler de görünür. */
+function Tile({ cat, sightings, nickname, no, userLevel, myId }: { cat: Cat; sightings: Sighting[]; nickname?: string; no: number; userLevel: number; myId: string | null }) {
   const path = sightings[0]?.photoPath ?? cat.photoPath;
   const url = usePhoto(path);
   const lvl = bondLevel(sightings);
   // kedinin kartına takılmış süsler koleksiyonda da görünür
   const worn = useMemo(() => visibleWorn(loadWorn(cat.id), lvl, userLevel), [cat.id, lvl, userLevel]);
   return (
-    <a className={`tile ccard ${lvl >= 6 ? 'gold' : ''}`} href={`#/cat/${cat.id}`}>
-      <div className="ccard-top">
-        <span className="ccard-no">#{String(no).padStart(3, '0')}</span>
-        <span className="ccard-hearts" aria-label={lvl > 0 ? t(`bond.${BOND_KEYS[lvl - 1]}` as TKey) : undefined}>
-          {BOND_KEYS.map((k, i) => (
-            <i key={k} className={i < lvl ? 'on' : ''} />
-          ))}
-        </span>
-      </div>
-      <div className={`tile-photo ${!url && path ? 'skeleton' : ''}`} style={url ? { backgroundImage: `url(${url})` } : undefined}>
-        {!url && !path && <CatSilhouette size={30} />}
-        {url && <AccessoryLayer worn={worn} />}
-      </div>
-      <div className="tile-name">{(lvl >= 2 && nickname) || cat.name}</div>
-      <div className="tile-sub">{lvl > 0 ? t(`bond.${BOND_KEYS[lvl - 1]}` as TKey) : cat.area}</div>
-    </a>
+    <CollectCard
+      id={cat.id}
+      href={`#/cat/${cat.id}`}
+      no={no}
+      name={(lvl >= 2 && nickname) || cat.name}
+      area={cat.area}
+      lat={cat.lat}
+      lng={cat.lng}
+      photoUrl={url}
+      loading={!url && !!path}
+      bond={lvl}
+      rarity={rarityFor(lvl)}
+      first={!!myId && cat.firstDiscovererId === myId}
+      overlay={url ? <AccessoryLayer worn={worn} /> : undefined}
+    />
   );
 }
 
@@ -88,9 +90,13 @@ function ThemePicker({ level, value, onChange }: { level: number; value: string;
   );
 }
 
-export function CollectionScreen() {
+export function CollectionScreen({ route = [] }: { route?: string[] }) {
   const t = useT();
-  const { cats, sightings, nicknames } = useApp();
+  const { cats, sightings, nicknames, session } = useApp();
+  // #/collection → kediler, #/collection/postcards → ilçe kartpostalları, #/collection/postcards/<ilçe> → ayrıntı
+  const tab = route[1] === 'postcards' ? 'postcards' : 'cats';
+  const postcards = useMemo(() => allPostcards(sightings), [sightings]);
+  const openCard = route[2] ? postcards.find((p) => p.district.id === route[2]) : undefined;
   const xp = useXp();
   const p = levelProgress(xp);
   const lvl = p.level;
@@ -103,12 +109,8 @@ export function CollectionScreen() {
     return m;
   }, [sightings]);
 
-  // Kart numarası: kediyle ilk karşılaşma sırası (koleksiyon albümündeki gibi).
-  const cardNo = useMemo(() => {
-    const first = [...byCat.entries()].map(([id, list]) => [id, list[list.length - 1].createdAt] as const);
-    first.sort((x, y) => x[1].localeCompare(y[1]));
-    return new Map(first.map(([id], i) => [id, i + 1]));
-  }, [byCat]);
+  // Kart numarası: kediyle ilk karşılaşma sırası (ilk tanıştığın kedi No. 001).
+  const cardNo = useMemo(() => cardNumbers(sightings), [sightings]);
 
   const groups = useMemo(() => {
     const cols = areaCollections(cats, new Set(byCat.keys())).filter((a) => a.mine > 0);
@@ -118,10 +120,42 @@ export function CollectionScreen() {
     });
   }, [cats, byCat]);
 
+  if (tab === 'postcards' && openCard) {
+    return (
+      <div className="page collection">
+        <PostcardDetail p={openCard} />
+      </div>
+    );
+  }
+
+  const unlockedCount = postcards.filter((p) => p.unlocked).length;
+  const tabs = (
+    <div className="seg coll-tabs" role="tablist">
+      <a role="tab" aria-selected={tab === 'cats'} className={`seg-btn ${tab === 'cats' ? 'on' : ''}`} href="#/collection">
+        {t('pc.tab.cats')} <span className="seg-n">{byCat.size}</span>
+      </a>
+      <a role="tab" aria-selected={tab === 'postcards'} className={`seg-btn ${tab === 'postcards' ? 'on' : ''}`} href="#/collection/postcards">
+        {t('pc.tab.postcards')} <span className="seg-n">{unlockedCount}/{postcards.length}</span>
+      </a>
+    </div>
+  );
+
+  if (tab === 'postcards') {
+    return (
+      <div className="page collection">
+        <Header />
+        <PageHero title={t('collection.title')} seed={1} />
+        {tabs}
+        <PostcardAlbum cards={postcards} />
+      </div>
+    );
+  }
+
   return (
     <div className="page collection">
       <Header />
       <PageHero title={t('collection.title')} seed={1} />
+      {tabs}
 
       <a className="level-card" href="#/levels">
         <Ring mine={byCat.size} total={Math.max(byCat.size, cats.length)} />
@@ -135,6 +169,7 @@ export function CollectionScreen() {
       </a>
 
       {groups.length > 0 && <ThemePicker level={lvl} value={theme} onChange={setTheme} />}
+      {groups.length > 0 && <p className="muted small kc-help">{t('kc.rarityHelp')}</p>}
 
       {groups.length === 0 && (
         <section className="empty-state">
@@ -163,15 +198,12 @@ export function CollectionScreen() {
             <h2>{a.name}</h2>
             <span className="chip chip-static chip-count-lg">{a.mine}/{a.total}</span>
           </div>
-          <div className="grid">
+          <div className="grid kc-grid">
             {mine.map((c) => (
-              <Tile key={c.id} cat={c} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} />
+              <Tile key={c.id} cat={c} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} myId={session.userId} />
             ))}
             {locked.slice(0, 9).map((c) => (
-              <div key={c.id} className="tile locked">
-                <div className="tile-q">?</div>
-                <div className="tile-hint">{t('collection.locked', { area: a.name })}</div>
-              </div>
+              <CardBack key={c.id} id={c.id} hint={t('collection.locked', { area: a.name })} />
             ))}
           </div>
           <a className="reward" href="#/tasks">
