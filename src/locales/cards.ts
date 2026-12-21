@@ -26,6 +26,8 @@ export const cardsTr = {
   'pc.toCollection': 'Keddy koleksiyonu',
   'pc.sign': 'Sevgiler, {district} kedileri',
   'pc.slot': 'PUL',
+  'pc.hello': 'Sevgilerle',
+  'pc.airmail': 'UÇAK İLE · PAR AVION',
 };
 
 export const cardsEn: Record<keyof typeof cardsTr, string> = {
@@ -55,4 +57,6 @@ export const cardsEn: Record<keyof typeof cardsTr, string> = {
   'pc.toCollection': 'Keddy collection',
   'pc.sign': 'Love, the cats of {district}',
   'pc.slot': 'STAMP',
+  'pc.hello': 'Greetings from',
+  'pc.airmail': 'BY AIR MAIL · PAR AVION',
 };

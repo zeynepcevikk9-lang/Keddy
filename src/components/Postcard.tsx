@@ -21,43 +21,97 @@ export function useFmtDate() {
     new Date(iso).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', ...opts });
 }
 
-const PERF = Array.from({ length: 11 }, (_, i) => i);
+/** Pul kenarındaki diş delikleri (maske). */
+function Perforation({ id, w, h, step = 5.2, r = 2 }: { id: string; w: number; h: number; step?: number; r?: number }) {
+  const nx = Math.round(w / step);
+  const ny = Math.round(h / step);
+  const sx = w / nx;
+  const sy = h / ny;
+  return (
+    <mask id={id}>
+      <rect width={w} height={h} fill="#fff" />
+      <g fill="#000">
+        {Array.from({ length: nx + 1 }, (_, i) => (
+          <g key={`x${i}`}>
+            <circle cx={i * sx} cy="0" r={r} />
+            <circle cx={i * sx} cy={h} r={r} />
+          </g>
+        ))}
+        {Array.from({ length: ny + 1 }, (_, i) => (
+          <g key={`y${i}`}>
+            <circle cx="0" cy={i * sy} r={r} />
+            <circle cx={w} cy={i * sy} r={r} />
+          </g>
+        ))}
+      </g>
+    </mask>
+  );
+}
 
-/** Dişli kenarlı posta pulu: ilçenin renkleriyle, ortasında oturan sokak kedisi ve deniz. */
+/** İlçe resmi, pul içinde kullanmak için (tek seferlik veri adresi). */
+function useArtUri(d: District, uid: string) {
+  return useMemo(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(postcardArtSvg(d, `st${uid}`, { w: 300, h: 200 }))}`, [d, uid]);
+}
+
+/**
+ * Büyük pul: dişli kenar, beyaz pay, ortada ilçenin kartpostal resmi (kırpılmış), altta ilçe adı şeridi,
+ * köşede "34" değer rozeti ve küçük kedi. Gerçek bir hatıra pulu gibi.
+ */
 export function StampArt({ d, uid }: { d: District; uid: string }) {
   const t = useT();
   const pal = paletteOf(d);
   const m = `pcm-${uid}`;
+  const c = `pcc-${uid}`;
+  const art = useArtUri(d, uid);
   return (
-    <svg className="pc-stampart" viewBox="0 0 60 72" aria-hidden="true">
+    <svg className="pc-stampart" viewBox="0 0 64 80" aria-hidden="true">
       <defs>
-        <mask id={m}>
-          <rect width="60" height="72" fill="#fff" />
-          {PERF.map((i) => (
-            <g key={i} fill="#000">
-              <circle cx={3 + i * 5.4} cy="0" r="2.1" />
-              <circle cx={3 + i * 5.4} cy="72" r="2.1" />
-              {i < 14 && <circle cx="0" cy={3 + i * 6.6} r="2.1" />}
-              {i < 14 && <circle cx="60" cy={3 + i * 6.6} r="2.1" />}
-            </g>
-          ))}
-        </mask>
+        <Perforation id={m} w={64} h={80} />
+        <clipPath id={c}>
+          <rect x="6" y="6" width="52" height="54" />
+        </clipPath>
       </defs>
       <g mask={`url(#${m})`}>
-        <rect width="60" height="72" fill="#FFFDF7" />
-        <rect x="5" y="5" width="50" height="62" fill={pal.sun} />
-        <circle cx="38" cy="30" r="9" fill="#FFFDF7" fillOpacity=".55" />
-        <rect x="5" y="46" width="50" height="21" fill={pal.sea} fillOpacity=".55" />
-        <path d="M9 53q3-2 6 0t6 0M30 58q3-2 6 0t6 0M40 51q3-2 6 0t6 0" fill="none" stroke="#FFFDF7" strokeOpacity=".7" strokeWidth=".9" strokeLinecap="round" />
-        <g transform="translate(13 19) scale(.083) translate(-96 -60)" fill={pal.deep}>
-          <path d={CAT_BODY} />
-          <path d={CAT_TAIL} fill="none" stroke={pal.deep} strokeWidth="15" strokeLinecap="round" />
+        <rect width="64" height="80" fill="#FFFDF7" />
+        <g clipPath={`url(#${c})`}>
+          <rect x="6" y="6" width="52" height="54" fill={pal.sun} />
+          <image href={art} x="-14" y="6" width="92" height="61" preserveAspectRatio="xMidYMid slice" />
         </g>
-        <rect x="5" y="5" width="50" height="62" fill="none" stroke={pal.deep} strokeOpacity=".35" strokeWidth=".7" />
-        <text x="9" y="13.5" fontSize="7.5" fontWeight="700" fill={pal.deep} fontFamily="Playfair Display, Georgia, serif">34</text>
-        <text x="30" y="63.5" textAnchor="middle" fontSize="4.6" fontWeight="800" letterSpacing=".5" fill="#FFFDF7" fontFamily="DM Sans, system-ui, sans-serif">
+        <rect x="6" y="6" width="52" height="54" fill="none" stroke={pal.deep} strokeWidth=".8" />
+        <rect x="6" y="60" width="52" height="14" fill={pal.deep} />
+        <text x="32" y="66.6" textAnchor="middle" fontSize="5.4" fontWeight="700" letterSpacing=".5" fill="#FFFDF7" fontFamily="Playfair Display, Georgia, serif">
+          {d.name.toLocaleUpperCase('tr')}
+        </text>
+        <text x="32" y="72" textAnchor="middle" fontSize="3.3" fontWeight="800" letterSpacing=".7" fill="#FFFDF7" fillOpacity=".8" fontFamily="DM Sans, system-ui, sans-serif">
           {t('pc.post')}
         </text>
+        <circle cx="13.5" cy="13.5" r="6" fill="#FFFDF7" stroke={pal.deep} strokeWidth=".7" />
+        <text x="13.5" y="16.2" textAnchor="middle" fontSize="7.2" fontWeight="700" fill={pal.deep} fontFamily="Playfair Display, Georgia, serif">34</text>
+      </g>
+    </svg>
+  );
+}
+
+/** İkinci, küçük pul: oturan kedi silüeti ve "İstanbul"; ilçenin vurgu renginde. */
+export function MiniStamp({ d, uid }: { d: District; uid: string }) {
+  const pal = paletteOf(d);
+  const m = `pcn-${uid}`;
+  return (
+    <svg className="pc-ministamp" viewBox="0 0 44 54" aria-hidden="true">
+      <defs>
+        <Perforation id={m} w={44} h={54} step={4.6} r={1.7} />
+      </defs>
+      <g mask={`url(#${m})`}>
+        <rect width="44" height="54" fill="#FFFDF7" />
+        <rect x="4.5" y="4.5" width="35" height="45" fill={pal.accent} />
+        <circle cx="27" cy="20" r="8" fill="#FFFDF7" fillOpacity=".22" />
+        <path d="M4.5 40q4-3 8 0t8 0 8 0 8 0 3 0v9.5h-35z" fill="#FFFDF7" fillOpacity=".18" />
+        <g transform="translate(10 13) scale(.075) translate(-96 -60)" fill="#FFFDF7">
+          <path d={CAT_BODY} />
+          <path d={CAT_TAIL} fill="none" stroke="#FFFDF7" strokeWidth="15" strokeLinecap="round" />
+        </g>
+        <text x="22" y="47" textAnchor="middle" fontSize="4.2" fontWeight="800" letterSpacing=".6" fill="#FFFDF7" fontFamily="DM Sans, system-ui, sans-serif">İSTANBUL</text>
+        <text x="36" y="11" textAnchor="end" fontSize="5.4" fontWeight="700" fill="#FFFDF7" fontFamily="Playfair Display, Georgia, serif">7½</text>
       </g>
     </svg>
   );
@@ -105,8 +159,9 @@ function Stamp({ d, date, uid }: { d: District; date: string; uid: string }) {
   const pal = paletteOf(d);
   return (
     <span className="pcard-stamp">
+      <MiniStamp d={d} uid={uid} />
       <StampArt d={d} uid={uid} />
-      <Postmark d={d} date={date} uid={uid} color={pal.accent} />
+      <Postmark d={d} date={date} uid={uid} color={pal.deep} />
     </span>
   );
 }
@@ -127,48 +182,55 @@ function LockGlyph() {
 export function PostcardFront({ p, big = false }: { p: PostcardProgress; big?: boolean }) {
   const t = useT();
   const fmt = useFmtDate();
+  const { lang } = useContext(LangContext);
   const d = p.district;
   const pal = paletteOf(d);
-  const svg = useMemo(() => postcardArtSvg(d, `${d.id}${big ? 'b' : 'g'}`), [d, big]);
+  const uid = `${d.id}${big ? 'b' : 'g'}`;
+  const svg = useMemo(() => postcardArtSvg(d, uid), [d, uid]);
   return (
-    <div className={`pcard-wrap ${big ? 'big' : ''}`}>
-      <div className={`pcard ${p.unlocked ? 'open' : 'locked'}`} style={{ ['--pc-ink' as string]: pal.ink, ['--pc-accent' as string]: pal.accent }}>
-        <div className="pcard-art">
-          <span className="pcard-svg" dangerouslySetInnerHTML={{ __html: svg }} />
-          {p.unlocked && p.unlockedAt ? (
-            <Stamp d={d} uid={`${d.id}${big ? 'b' : 'g'}`} date={fmt(p.unlockedAt, { day: '2-digit', month: '2-digit', year: '2-digit' })} />
-          ) : (
-            <span className="pcard-slot" aria-hidden="true">
-              <LockGlyph />
-              <span>{t('pc.slot')}</span>
+    <div className={`pcard-wrap ${big ? 'big' : ''} ${p.unlocked ? 'open' : 'locked'}`}>
+      <div className="pcard-edge">
+        <div className={`pcard ${p.unlocked ? 'open' : 'locked'}`} style={{ ['--pc-ink' as string]: pal.ink, ['--pc-accent' as string]: pal.accent, ['--pc-deep' as string]: pal.deep, ['--pc-sun' as string]: pal.sun }}>
+          <div className="pcard-art">
+            <span className="pcard-svg" dangerouslySetInnerHTML={{ __html: svg }} />
+            <span className="pcard-hello" aria-hidden={!p.unlocked}>
+              <span className="pcard-hello-k">{t('pc.hello')}</span>
+              <span className={`pcard-hello-n ${d.name.length > 9 ? 'long' : ''}`}>{d.name}</span>
             </span>
-          )}
-        </div>
-        <div className="pcard-cap">
-          <span className="pcard-kicker">
-            {t(`pc.side.${d.side}` as TKey)}
-            {!p.unlocked && (
+            {p.unlocked && p.unlockedAt ? (
+              <Stamp d={d} uid={uid} date={fmt(p.unlockedAt, { day: '2-digit', month: '2-digit', year: '2-digit' })} />
+            ) : (
+              <span className="pcard-slot" aria-hidden="true">
+                <LockGlyph />
+                <span>{t('pc.slot')}</span>
+              </span>
+            )}
+          </div>
+          <div className="pcard-cap">
+            <span className="pcard-kicker">
+              <span>{t(`pc.side.${d.side}` as TKey)}</span>
+              <span className="pcard-no">{t('pc.no', { n: postcardNo(d), total: DISTRICTS.length })}</span>
+            </span>
+            {p.unlocked ? (
+              <span className="pcard-line">{d.line[lang]}</span>
+            ) : (
               <span className="pcard-prog">
                 <span className="pcard-dots" aria-hidden="true">
                   {p.slots.map((s, i) => (
                     <i key={s.moment} className={i < p.done ? 'on' : ''} />
                   ))}
                 </span>
-                {p.done}/{p.total}
+                {t('pc.progress', { n: p.done, total: p.total })}
               </span>
             )}
-          </span>
-          <span className="pcard-namerow">
-            <span className={`pcard-name ${d.name.length > 10 ? 'long' : ''}`}>{d.name}</span>
-            <span className="pcard-no">{t('pc.no', { n: postcardNo(d), total: DISTRICTS.length })}</span>
-          </span>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-/** Kartpostalın arka yüzü: el yazısı gibi not (anlar ve kediler), pul, damga ve adres satırları. */
+/** Kartpostalın arka yüzü: hava postası şeritli kenar, mavi mürekkeple not, iki pul ve damga, adres satırları. */
 function PostcardBack({ p, catName }: { p: PostcardProgress<Sighting>; catName: (id: string) => string }) {
   const t = useT();
   const fmt = useFmtDate();
@@ -176,35 +238,47 @@ function PostcardBack({ p, catName }: { p: PostcardProgress<Sighting>; catName: 
   const { session } = useApp();
   const d = p.district;
   const pal = paletteOf(d);
+  const uid = `${d.id}k`;
   return (
-    <div className="pcard pcard-back open" style={{ ['--pc-ink' as string]: pal.ink, ['--pc-accent' as string]: pal.accent }}>
-      <div className="pcb-head">
-        <span>{t('pc.no', { n: postcardNo(d), total: DISTRICTS.length })}</span>
-        <span className="pcb-title">KARTPOSTAL · POSTCARD</span>
-        <span>Keddy</span>
-      </div>
-      <div className="pcb-cols">
-        <div className="pcb-note">
-          <p className="pcb-line">{d.line[lang]}!</p>
-          <ul>
-            {p.slots.map((s) => (
-              <li key={s.moment}>
-                {t(momentKey(s.moment))}
-                {s.sighting && <span> · {catName(s.sighting.catId)}</span>}
-              </li>
-            ))}
-          </ul>
-          <p className="pcb-sign">{t('pc.sign', { district: d.name })}</p>
-        </div>
-        <div className="pcb-addr">
-          <span className="pcb-stamp">
-            <StampArt d={d} uid={`${d.id}k`} />
-            <Postmark d={d} uid={`${d.id}k`} color={pal.accent} date={p.unlockedAt ? fmt(p.unlockedAt, { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''} />
-          </span>
-          <span className="pcb-to">{t('pc.to')}</span>
-          <span className="pcb-row">{session.username ? `@${session.username}` : t('pc.toCollection')}</span>
-          <span className="pcb-row">{t('pc.toCollection')}</span>
-          <span className="pcb-row">{d.name} · İstanbul</span>
+    <div className="pcard-wrap big open">
+      <div className="pcard-edge">
+        <div className="pcard pcard-back open" style={{ ['--pc-ink' as string]: pal.ink, ['--pc-accent' as string]: pal.accent, ['--pc-deep' as string]: pal.deep }}>
+          <div className="pcb-inner">
+            <div className="pcb-head">
+              <span className="pcb-title">KARTPOSTAL</span>
+              <span className="pcb-orn" aria-hidden="true">✦</span>
+              <span className="pcb-title">POSTCARD</span>
+            </div>
+            <div className="pcb-cols">
+              <div className="pcb-note">
+                <p className="pcb-line">{d.line[lang]}!</p>
+                <ul>
+                  {p.slots.map((s) => (
+                    <li key={s.moment}>
+                      {t(momentKey(s.moment))}
+                      {s.sighting && <span> · {catName(s.sighting.catId)}</span>}
+                    </li>
+                  ))}
+                </ul>
+                <p className="pcb-sign">{t('pc.sign', { district: d.name })}</p>
+              </div>
+              <span className="pcb-spine" aria-hidden="true">
+                Keddy · {t('kc.series')} · {t('pc.no', { n: postcardNo(d), total: DISTRICTS.length })}
+              </span>
+              <div className="pcb-addr">
+                <span className="pcb-stamp">
+                  <MiniStamp d={d} uid={uid} />
+                  <StampArt d={d} uid={uid} />
+                  <Postmark d={d} uid={uid} color={pal.deep} date={p.unlockedAt ? fmt(p.unlockedAt, { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''} />
+                </span>
+                <span className="pcb-air">{t('pc.airmail')}</span>
+                <span className="pcb-to">{t('pc.to')}</span>
+                <span className="pcb-row">{session.username ? `@${session.username}` : t('pc.toCollection')}</span>
+                <span className="pcb-row">{t('pc.toCollection')}</span>
+                <span className="pcb-row">{d.name} · İstanbul</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -316,7 +390,6 @@ export function PostcardDetail({ p }: { p: PostcardProgress<Sighting> }) {
           ↻ {flipped ? t('pc.flipFront') : t('pc.flip')}
         </button>
       )}
-      <p className="pc-line" style={{ color: pal.accent }}>“{d.line[lang]}”</p>
       <p className="muted small pc-status">
         {p.unlocked && p.unlockedAt ? t('pc.unlockedOn', { date: fmt(p.unlockedAt, { day: 'numeric', month: 'long', year: 'numeric' }) }) : `${t('pc.locked')} · ${t('pc.progress', { n: p.done, total: p.total })}`}
       </p>
