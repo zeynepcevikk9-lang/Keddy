@@ -85,6 +85,12 @@ export default defineConfig(({ mode }) => {
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
+            // Kedi kontrolü modeli (~3,5 MB) ilk kurulumda inmesin; kamera açılınca bir kez iner, sonra önbellekten gelir.
+            {
+              urlPattern: ({ url }) => url.pathname.includes('/models/cat-check/'),
+              handler: 'CacheFirst',
+              options: { cacheName: 'keddy-cat-check', expiration: { maxEntries: 4 } },
+            },
           ],
         },
       }),

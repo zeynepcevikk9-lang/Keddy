@@ -7,6 +7,7 @@ import { useT } from '../i18n';
 import { getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
 import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
+import { checkCatPhoto, warmUpCatCheck } from '../lib/catDetect';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
 import { MomentPicker, usePostcardsEnabled } from '../components/Postcard';
@@ -68,6 +69,10 @@ export function CatchScreen() {
   const [moment, setMoment] = useState<MomentId | null>(null);
   const postcardsOn = usePostcardsEnabled();
   const ruleMsg = useRuleMessage();
+  // Cihazdaki kedi kontrolü: fotoğrafta kedi bulunamazsa önce uyarılır (kullanıcı yine de devam edebilir).
+  const [catCheck, setCatCheck] = useState<'idle' | 'checking' | 'ok' | 'notcat' | 'override' | 'skipped'>('idle');
+  const checkRun = useRef(0);
+  const catReady = catCheck === 'ok' || catCheck === 'override' || catCheck === 'skipped';
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -130,6 +135,7 @@ export function CatchScreen() {
   };
   useEffect(() => {
     startCamera();
+    warmUpCatCheck(); // model kamera açılırken arka planda insin
     return stopCamera;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -152,6 +158,8 @@ export function CatchScreen() {
     ensureLocation();
     if (photo) {
       // yeniden çek
+      checkRun.current++;
+      setCatCheck('idle');
       setPhoto(null);
       setPreview('');
       startCamera();
@@ -168,6 +176,14 @@ export function CatchScreen() {
       setPhoto(small);
       setPreview(URL.createObjectURL(small));
       if (!pos && locState !== 'loading') locate();
+      const run = ++checkRun.current;
+      setCatCheck('checking');
+      checkCatPhoto(small)
+        .catch(() => null)
+        .then((r) => {
+          if (run !== checkRun.current) return; // bu arada yeni fotoğraf çekildi
+          setCatCheck(r === null ? 'skipped' : r.isCat ? 'ok' : 'notcat');
+        });
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -205,9 +221,9 @@ export function CatchScreen() {
 
   // Fotoğraf ve konum hazır olunca isim/eşleştirme paneline kaydır.
   useEffect(() => {
-    if (photo && pos)
+    if (photo && pos && catReady)
       setTimeout(() => document.querySelector('.catch-screen .panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-  }, [photo, pos, mode]);
+  }, [photo, pos, mode, catReady]);
 
   useEffect(() => {
     if (photo && locState === 'error')
@@ -220,7 +236,7 @@ export function CatchScreen() {
   }, [nearby, area]);
 
   const pick = async (cat: Cat) => {
-    if (!photo || !pos) return;
+    if (!photo || !pos || !catReady) return;
     setErr('');
     // Aynı kediyi 30 dakika içinde tekrar saymak seviye/görev puanı getirmez (sunucu da reddeder).
     const left = cooldownLeft(sightings, cat.id);
@@ -242,7 +258,7 @@ export function CatchScreen() {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!photo || !pos || !name.trim() || !area.trim()) return;
+    if (!photo || !pos || !catReady || !name.trim() || !area.trim()) return;
     setBusy(true);
     setErr('');
     try {
@@ -334,9 +350,25 @@ export function CatchScreen() {
         />
       )}
 
-      {photo && pos && postcardsOn && <MomentPicker pos={pos} value={moment} onChange={setMoment} />}
+      {photo && catCheck === 'checking' && (
+        <p className="loc-status" role="status">
+          <span className="spinner" aria-hidden="true" /> {t('catCheck.checking')}
+        </p>
+      )}
+      {photo && catCheck === 'notcat' && (
+        <div className="panel panel-warn" role="alert">
+          <p><strong>{t('catCheck.notCatTitle')}</strong></p>
+          <p className="small muted">{t('catCheck.notCatBody')}</p>
+          <div className="actions">
+            <button className="btn btn-primary btn-small" onClick={shutter}>{t('catch.retake')}</button>
+            <button className="btn btn-ghost btn-small" onClick={() => setCatCheck('override')}>{t('catCheck.override')}</button>
+          </div>
+        </div>
+      )}
 
-      {photo && pos && mode === 'match' && anyNearby.length > 0 && (
+      {photo && pos && catReady && postcardsOn && <MomentPicker pos={pos} value={moment} onChange={setMoment} />}
+
+      {photo && pos && catReady && mode === 'match' && anyNearby.length > 0 && (
         <div className="panel">
           <h2>{t('catch.isThis')}</h2>
           <p className="muted small">{t('catch.isThisHint')}</p>
@@ -377,7 +409,7 @@ export function CatchScreen() {
         </div>
       )}
 
-      {photo && pos && mode === 'new' && (
+      {photo && pos && catReady && mode === 'new' && (
         <form className="panel" onSubmit={create}>
           <div className="name-hero">
             <PawIcon />

@@ -2,6 +2,8 @@ import L from 'leaflet';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
+import { Comments } from '../components/Comments';
+import { DirectionsButton, SheetPhoto } from '../components/CatSheet';
 import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { store } from '../data/store';
@@ -74,9 +76,7 @@ function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean
   return (
     <div className="sheet-cat">
       <div className="sheet-cat-row">
-        <div className={`avatar ${!photo && cat.photoPath ? 'skeleton' : ''}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
-          {!photo && !cat.photoPath && <CatSilhouette size={34} />}
-        </div>
+        <SheetPhoto name={cat.name} photo={photo} pending={!photo && !!cat.photoPath} />
         <div className="grow">
           <div className="cat-title">
             {cat.name}
@@ -400,12 +400,16 @@ export function MapScreen({ focus }: { focus?: string }) {
         </svg>
       </button>
       {selected ? (
-        <section className="sheet" aria-live="polite">
+        <section className="sheet sheet-scroll" aria-live="polite">
           <div className="sheet-handle" />
           <SelectedCat cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} />
-          <button className="btn btn-primary" onClick={() => navigate('/catch')}>
-            <CameraIcon /> {t('map.catch')}
-          </button>
+          <div className="sheet-actions">
+            <button className="btn btn-primary" onClick={() => navigate('/catch')}>
+              <CameraIcon /> {t('map.catch')}
+            </button>
+            <DirectionsButton to={selected} />
+          </div>
+          <Comments key={selected.id} catId={selected.id} hasSeen={mine.has(selected.id)} compact />
         </section>
       ) : cats.length === 0 ? (
         <section className="sheet" aria-live="polite">

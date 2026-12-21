@@ -489,6 +489,15 @@ export class SupabaseStore implements Store {
     );
     return this.socialEnabled;
   }
+  private openComments: Promise<boolean> | null = null;
+  commentsOpen() {
+    // 0011 çalıştırıldıysa yorumlar kediyi görmemiş hesaplı kişilere de açık; yoksa eski kural geçerli.
+    this.openComments ??= Promise.resolve(this.sb.rpc('comments_open')).then(
+      (r) => !r.error && r.data === true,
+      () => false,
+    );
+    return this.openComments;
+  }
   private photosEnabled: Promise<boolean> | null = null;
   commentPhotosEnabled() {
     // Sütun yoksa (migration 0003 çalıştırılmadıysa) fotoğraf düğmesi gizlenir.
@@ -519,5 +528,18 @@ export class SupabaseStore implements Store {
       (out[r.cat_id] ??= Array.from({ length: 24 }, () => 0))[r.hour] = r.n;
     }
     return out;
+  }
+  async popularCats(days: number, limit: number): Promise<import('../lib/popular').PopularCat[] | null> {
+    // 0012_popular_cats.sql çalıştırılmadıysa null: popüler kedi bölümleri gizlenir.
+    const { data, error } = await this.sb.rpc('popular_cats', { p_days: days, p_limit: limit });
+    if (error || !data) return null;
+    return (data as { cat_id: string; comments: number; people: number; likes: number; sightings: number; score: number }[]).map((r) => ({
+      catId: r.cat_id,
+      comments: r.comments,
+      people: r.people,
+      likes: r.likes,
+      sightings: r.sightings,
+      score: r.score,
+    }));
   }
 }

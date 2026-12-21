@@ -122,6 +122,8 @@ export interface Store {
   setCommentLike(commentId: string, liked: boolean): Promise<void>;
   /** Sunucuda beğeni ve yanıt desteği (migration 0006) var mı? */
   commentSocialEnabled(): Promise<boolean>;
+  /** Yorumlar kediyi görmemiş hesaplı kişilere de açık mı (migration 0011)? */
+  commentsOpen(): Promise<boolean>;
   /** Sunucuda fotoğraflı yorum desteği (migration 0003) var mı? */
   commentPhotosEnabled(): Promise<boolean>;
   /** Yorum fotoğrafı için kısa ömürlü imzalı bağlantı. */
@@ -131,4 +133,8 @@ export interface Store {
 
   /** Kedi saati: kedi → 24 saatlik görme sayıları (İstanbul saati). Sunucu desteklemiyorsa boş döner. */
   catHours(): Promise<Record<string, number[]>>;
+
+  /** Son `days` günün en popüler kedileri (yorum, beğeni, görme; 0012_popular_cats.sql).
+   *  Sunucuda fonksiyon yoksa null döner (bölümler gizlenir). */
+  popularCats(days: number, limit: number): Promise<import('../lib/popular').PopularCat[] | null>;
 }

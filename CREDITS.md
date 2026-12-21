@@ -22,3 +22,9 @@
   - `balat.webp` (`places/`): "Balat houses", Antoloji, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Balat_houses.jpg
     (kırpıldı, küçültüldü, WebP'ye çevrildi). Balat semti, Balat köşesi, Fener–Balat ve Kariye rotaları.
   - Fotoğrafı henüz olmayan kartlar, o yerin ilçesinin kartpostal resmini gösterir (`src/lib/postcardArt.ts`, bu projede çizildi).
+
+# Yazılım ve modeller
+
+- Kedi kontrolü modeli (`public/models/cat-check/`): MobileNetV2 1.0/224 (ImageNet), Google, Apache 2.0,
+  https://storage.googleapis.com/tfjs-models/savedmodel/mobilenet_v2_1.0_224/model.json . Ağırlıklar 8 bite indirildi.
+- TensorFlow.js (`@tensorflow/tfjs-core`, `tfjs-converter`, `tfjs-backend-webgl`), Apache 2.0.

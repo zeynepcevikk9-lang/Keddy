@@ -1,3 +1,4 @@
+import { PopularCats } from '../components/PopularCats';
 import L from 'leaflet';
 import { Segmented, SegmentedButton } from 'konsta/react';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -386,6 +387,8 @@ function ExploreHome() {
         )}
       </section>
 
+
+      <PopularCats />
 
       <section className="section" id="spots">
         <div className="section-head">

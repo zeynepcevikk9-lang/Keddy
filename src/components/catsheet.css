@@ -1,0 +1,31 @@
+/* Haritadaki kedi kartı: büyütülebilir fotoğraf ve kartın altında yorumlar. */
+.sheet.sheet-scroll { max-height: calc(100% - var(--tab-h) - 96px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.sheet.sheet-scroll .sheet-handle { flex: none; }
+.sheet-photo-btn { position: relative; border: 0; padding: 0; cursor: zoom-in; overflow: visible; }
+.sheet-photo-btn:active { transform: scale(.96); }
+.sheet-photo-btn:focus-visible { outline: 3px solid var(--sea); outline-offset: 6px; }
+.sheet-photo-zoom { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+
+/* Kart içindeki kısa yorum listesi */
+.ig-compact { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hair, rgba(0,0,0,.08)); }
+.ig-compact h2 { font-size: 18px; }
+.ig-compact .ig-composer { margin: 4px -16px -16px; bottom: -16px; border-radius: 0; }
+.ig-more { align-self: flex-start; border: 0; background: none; padding: 4px 0; font-size: 13px; font-weight: 700; color: var(--ink-3); cursor: pointer; }
+
+/* Yakala + yol tarifi yan yana */
+.sheet-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.sheet-actions .btn { margin: 0; }
+.sheet-directions { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 16px; white-space: nowrap; }
+
+/* Kedinin son durumu: son mama, şu an burada; tek dokunuşla bildirme */
+.cat-status { display: flex; flex-direction: column; gap: 8px; }
+.cat-status-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+.cs-here { background: var(--coral-bg); color: #9a3f27; }
+.cs-fed { background: var(--gold-bg); color: #7a5208; }
+.cs-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.cs-here.live .cs-dot { animation: cs-pulse 1.4s ease-in-out infinite; }
+@keyframes cs-pulse { 50% { opacity: .3; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .cs-here.live .cs-dot { animation: none; } }
+.cat-status-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.cat-status-actions .chip { cursor: pointer; }
