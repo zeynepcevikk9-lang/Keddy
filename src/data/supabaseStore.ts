@@ -503,4 +503,17 @@ export class SupabaseStore implements Store {
     }
     return out;
   }
+  async popularCats(days: number, limit: number): Promise<import('../lib/popular').PopularCat[] | null> {
+    // 0012_popular_cats.sql çalıştırılmadıysa null: popüler kedi bölümleri gizlenir.
+    const { data, error } = await this.sb.rpc('popular_cats', { p_days: days, p_limit: limit });
+    if (error || !data) return null;
+    return (data as { cat_id: string; comments: number; people: number; likes: number; sightings: number; score: number }[]).map((r) => ({
+      catId: r.cat_id,
+      comments: r.comments,
+      people: r.people,
+      likes: r.likes,
+      sightings: r.sightings,
+      score: r.score,
+    }));
+  }
 }

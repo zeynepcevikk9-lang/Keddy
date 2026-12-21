@@ -178,9 +178,9 @@ describe('LocalStore yorumları (deneme modu)', () => {
     await expect(s.addComment('baska-kedi', 'x', [], null, top.id)).rejects.toThrow();
   });
 
-  it('görülmemiş kediye ve boş yorum yazılmaz', async () => {
+  it('olmayan kediye ve boş yorum yazılmaz', async () => {
     const { s, cat } = await setup();
-    await expect(s.addComment('gorulmemis', 'merhaba', [])).rejects.toThrow('not_seen');
+    await expect(s.addComment('olmayan-kedi', 'merhaba', [])).rejects.toThrow('not_found');
     await expect(s.addComment(cat.id, '   ', [])).rejects.toThrow('empty');
   });
 

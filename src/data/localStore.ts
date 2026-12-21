@@ -252,7 +252,9 @@ export class LocalStore implements Store {
     const all = this.comments();
     const text = body.trim().slice(0, LIMITS.bodyMax);
     if (!text && tags.length === 0 && !photo) throw new Error('empty');
-    if (!read<Sighting[]>(K.sightings, []).some((s) => s.catId === catId)) throw new Error('not_seen');
+    // 0011 gibi: kediyi görmemiş kişi de yazar; yalnızca gizlenmiş/katılmış ya da olmayan kediye yazılmaz.
+    const target = this.allCats().find((c) => c.id === catId);
+    if (!target || target.hidden || target.mergedInto) throw new Error('not_found');
     const mine = all.filter((c) => c.userId === this.session.userId).map((c) => new Date(c.createdAt).getTime());
     if (overLimit(mine, Date.now(), [[10 * MIN, LIMITS.commentsPer10Min], [24 * 60 * MIN, LIMITS.commentsPerDay]])) throw new Error('rate_limited');
     if (parentId) {
@@ -318,5 +320,20 @@ export class LocalStore implements Store {
   async catHours(): Promise<Record<string, number[]>> {
     // Yerel modda ortak veri yok; ekranlar kullanıcının kendi görmelerini kullanır.
     return {};
+  }
+  async popularCats(days: number, limit: number) {
+    // Yerel modda yalnızca bu cihazdaki yorum, beğeni ve görmelerden hesaplanır.
+    const { rankPopular } = await import('../lib/popular');
+    const me = this.session.userId;
+    return rankPopular(
+      {
+        cats: await this.listCats(),
+        comments: this.comments(),
+        likes: this.likes().map((l) => ({ ...l, userId: me })),
+        sightings: read<Sighting[]>(K.sightings, []),
+      },
+      days,
+      limit,
+    );
   }
 }

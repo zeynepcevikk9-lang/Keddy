@@ -126,4 +126,8 @@ export interface Store {
 
   /** Kedi saati: kedi → 24 saatlik görme sayıları (İstanbul saati). Sunucu desteklemiyorsa boş döner. */
   catHours(): Promise<Record<string, number[]>>;
+
+  /** Son `days` günün en popüler kedileri (yorum, beğeni, görme; 0012_popular_cats.sql).
+   *  Sunucuda fonksiyon yoksa null döner (bölümler gizlenir). */
+  popularCats(days: number, limit: number): Promise<import('../lib/popular').PopularCat[] | null>;
 }

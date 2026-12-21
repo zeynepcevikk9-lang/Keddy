@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../AppContext';
 import { store } from '../data/store';
@@ -62,7 +62,7 @@ function Body({ text }: { text: string }) {
   );
 }
 
-function Lightbox({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
+export function Lightbox({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
   const t = useT();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -236,8 +236,46 @@ function Skeleton() {
 }
 
 /** Kedi kartındaki yorumlar (Instagram tarzı): avatar, @ad + metin, kalp, yanıtlar, altta sabit yazma çubuğu. */
-export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: boolean }) {
+const HOUR = 3600_000;
+/** Kedinin son durumu (yorum etiketlerinden): son mama ve son "şu an burada", ve tek dokunuşla bildirme. */
+function CatStatus({ items, canWrite, busy, onQuick }: { items: Comment[]; canWrite: boolean; busy: boolean; onQuick: (tag: StatusTag) => void }) {
   const t = useT();
+  const when = useRelativeTime();
+  const last = (tag: StatusTag) => items.filter((c) => c.tags.includes(tag)).reduce<string | null>((m, c) => (!m || c.createdAt > m ? c.createdAt : m), null);
+  const fed = last('fed_today');
+  const here = last('here_now');
+  const fresh = (iso: string | null, h: number) => !!iso && Date.now() - new Date(iso).getTime() < h * HOUR;
+  return (
+    <div className="cat-status">
+      {(fresh(fed, 48) || fresh(here, 24)) && (
+        <div className="cat-status-badges">
+          {fresh(here, 24) && (
+            <span className={`cs-badge cs-here${fresh(here, 2) ? ' live' : ''}`}>
+              <span className="cs-dot" aria-hidden="true" /> {t('status.hereAgo', { when: when(here!) })}
+            </span>
+          )}
+          {fresh(fed, 48) && <span className="cs-badge cs-fed">{t('status.fedAgo', { when: when(fed!) })}</span>}
+        </div>
+      )}
+      {canWrite && (
+        <div className="cat-status-actions">
+          <button type="button" className="chip" disabled={busy} onClick={() => onQuick('fed_today')}>
+            {t('status.quickFed')}
+          </button>
+          <button type="button" className="chip" disabled={busy} onClick={() => onQuick('here_now')}>
+            {t('status.quickHere')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** compact: haritadaki kedi kartında kısa liste (ilk birkaç yorum + "tümünü gör"). */
+export function Comments({ catId, hasSeen = true, compact = false }: { catId: string; hasSeen?: boolean; compact?: boolean }) {
+  const t = useT();
+  const titleId = useId();
+  const [showAll, setShowAll] = useState(false);
   const { session } = useApp();
   const [items, setItems] = useState<Comment[] | null>(null);
   const [sort, setSort] = useState<CommentSort>('newest');
@@ -295,6 +333,8 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
 
   const threads = useMemo(() => buildThreads(items ?? [], sort), [items, sort]);
   const total = visibleCount(threads);
+  const COMPACT_N = 2;
+  const shown = compact && !showAll ? threads.slice(0, COMPACT_N) : threads;
 
   const clearPhoto = () => {
     setPhoto(null);
@@ -354,6 +394,20 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
     setBusy(false);
   };
 
+  // Tek dokunuşla durum: "Mama verdim" / "Şu an burada" (yalnızca etiketli, metinsiz yorum).
+  const quick = async (tag: StatusTag) => {
+    if (busy) return;
+    setBusy(true);
+    setErr('');
+    try {
+      await store.addComment(catId, '', [tag], null, null);
+      await reload();
+    } catch (e2) {
+      setErr(errText(t, e2));
+    }
+    setBusy(false);
+  };
+
   const like = async (c: Comment, liked: boolean) => {
     setItems((cur) => cur && applyLike(cur, c.id, liked));
     try {
@@ -389,9 +443,9 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
   );
 
   return (
-    <section className="panel comments-panel ig" aria-labelledby="comments-title">
+    <section className={`${compact ? 'ig-compact' : 'panel'} comments-panel ig`} aria-labelledby={titleId}>
       <div className="comments-title-row">
-        <h2 id="comments-title">
+        <h2 id={titleId}>
           {t('comments.title')} {total > 0 && <span className="ig-count">{total}</span>}
         </h2>
         {social && threads.length > 1 && (
@@ -404,7 +458,8 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
           </div>
         )}
       </div>
-      <p className="muted tiny">{store.mode === 'local' ? t('ig.localNote') : openToAll ? t('comments.openToAll') : t('comments.onlySeen')}</p>
+      {compact && allowed && items && <CatStatus items={items} canWrite={can} busy={busy} onQuick={quick} />}
+      {!compact && <p className="muted tiny">{store.mode === 'local' ? t('ig.localNote') : openToAll ? t('comments.openToAll') : t('comments.onlySeen')}</p>}
 
       {!allowed ? (
         <p className="muted">{t('comments.seeFirst')}</p>
@@ -422,7 +477,7 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
         </div>
       ) : (
         <ul className="ig-list">
-          {threads.map(({ comment: c, replies }) => {
+          {shown.map(({ comment: c, replies }) => {
             const isOpen = open.has(c.id);
             return (
               <li key={c.id} className="ig-thread">
@@ -456,6 +511,11 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
             );
           })}
         </ul>
+      )}
+      {compact && !showAll && threads.length > COMPACT_N && (
+        <button type="button" className="ig-more" onClick={() => setShowAll(true)}>
+          {t('ig.showAll', { n: total })}
+        </button>
       )}
 
       {err && <p className="error small" role="alert">{err}</p>}
