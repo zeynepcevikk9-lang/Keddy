@@ -3,7 +3,7 @@ import { navigate, useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
 import { Comments } from '../components/Comments';
-import { CatFixPanel, CoatBadge } from '../components/Matching';
+import { CatFixPanel } from '../components/Matching';
 import { IznikBand } from '../components/Art';
 import { Celebrate } from '../components/Celebrate';
 import { AccessoryEditor, AccessoryPanel } from '../components/Accessories';
@@ -12,10 +12,13 @@ import { loadWorn, resizeWorn, rotateWorn, saveWorn, toggleWorn, visibleWorn, ty
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
-import { BOND_KEYS, bondLevel, bondProgress, unlocksFor, userLevelNumber } from '../lib/levels';
+import { BOND_KEYS, bondDays, bondLevel, bondProgress, unlocksFor, userLevelNumber } from '../lib/levels';
+import { cardNumbers, nextRarity, rarityFor } from '../lib/cardRarity';
+import { useCardTheme } from '../lib/cardTheme';
+import { CatCardBig } from '../components/CatCard';
 import { quoteForCat } from '../lib/quotes';
 import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
-import { momentKey, PostcardFront } from '../components/Postcard';
+import { momentKey, PostcardFront, useFmtDate } from '../components/Postcard';
 import { allPostcards, sightingContribution } from '../lib/postcards';
 
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
@@ -72,6 +75,10 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
   useEffect(() => setNick(nicknames[id] ?? ''), [nicknames, id]);
   const userLevel = userLevelNumber(useXp());
+  const [theme] = useCardTheme(userLevel);
+  const fmtDate = useFmtDate();
+  const days = bondDays(mine);
+  const cardNo = useMemo(() => cardNumbers(sightings).get(id) ?? 0, [sightings, id]);
 
   // Birleşmiş bir kaydın eski bağlantısı açılırsa güncel karta geç.
   const [gone, setGone] = useState(false);
@@ -96,7 +103,10 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const quote = quoteForCat(cat.id, level)[lang];
   const displayName = (unlocks.nickname && nicknames[id]) || cat.name;
   const bondLabel = level > 0 ? t(`bond.${BOND_KEYS[level - 1]}` as TKey) : '';
-  const firstWho = cat.firstDiscovererId === session.userId ? t('card.you') : cat.firstDiscovererNickname ?? '—';
+  const isFirst = cat.firstDiscovererId === session.userId;
+  const firstWho = isFirst ? t('card.you') : cat.firstDiscovererNickname ?? '—';
+  const rarity = rarityFor(level);
+  const next = nextRarity(level, days);
 
   const share = async () => {
     setErr('');
@@ -170,32 +180,31 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         </a>
       )}
 
-      <article className={`catcard ${unlocks.goldFrame ? 'gold' : ''}`}>
-        <div
-          className={`catcard-photo ${activeAcc ? 'placing' : ''} ${!myPhoto && (mine[0]?.photoPath ?? cat.photoPath) ? 'skeleton' : ''}`}
-          style={myPhoto ? { backgroundImage: `url(${myPhoto})` } : undefined}
-          role="img"
-          aria-label={cat.name}
->
-          <AccessoryEditor worn={worn} active={activeAcc} onSelect={setActiveAcc} onChange={editWorn} />
-          {bondLabel && <span className="pill pill-navy">{bondLabel}</span>}
-          <span className="pill pill-cream">{t('card.firstBy', { who: firstWho })}</span>
-          <span className={`pill pill-status ${cat.sighterCount >= 2 ? 'ok' : ''}`}>
-            {cat.sighterCount >= 2 ? t('card.verified') : t('card.preliminary')}
-          </span>
-        </div>
-        <div className="catcard-body">
-          <div className="catcard-title">
-            <span className="name">{displayName}</span>
-            <span className="meta">{[cat.area, t('card.level', { n: level })].filter(Boolean).join(' · ')}</span>
-            {cat.coat && <CoatBadge coat={cat.coat} />}
-          </div>
-          <p className="quote">“{quote}”</p>
-          <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-            <div style={{ width: `${Math.max(4, progress * 100)}%` }} />
-          </div>
-        </div>
-      </article>
+      <CatCardBig
+        no={cardNo}
+        name={displayName}
+        area={cat.area}
+        lat={cat.lat}
+        lng={cat.lng}
+        photoUrl={myPhoto}
+        loading={!myPhoto && !!(mine[0]?.photoPath ?? cat.photoPath)}
+        placing={!!activeAcc}
+        photo={<AccessoryEditor worn={worn} active={activeAcc} onSelect={setActiveAcc} onChange={editWorn} />}
+        bond={level}
+        bondLabel={bondLabel}
+        coatLabel={cat.coat && cat.coat !== 'other' ? t(`coat.${cat.coat}` as TKey) : ''}
+        rarity={rarity}
+        first={isFirst}
+        verified={cat.sighterCount >= 2}
+        quote={quote}
+        stats={{ seen: mine.length, days, people: Math.max(cat.sighterCount, mine.length ? 1 : 0) }}
+        discoverer={firstWho}
+        since={mine.length ? fmtDate(mine[mine.length - 1].createdAt) : fmtDate(cat.createdAt)}
+        progress={{ frac: progress, text: next ? t('kc.next', { days: next.days, rarity: t(`kc.rarity.${next.rarity}` as TKey) }) : t('kc.max') }}
+        theme={theme}
+        ariaLabel={cat.name}
+      />
+      {isFirst && <p className="muted center small">{t('kc.firstEditionHint')}</p>}
 
       {level < 3 && <p className="muted center small">{t('card.nextUnlock2')}</p>}
 

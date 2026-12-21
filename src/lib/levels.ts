@@ -71,8 +71,13 @@ function dayKey(iso: string) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
 
+/** Bu kediyle karşılaşılan farklı gün sayısı (bağ seviyesi bundan hesaplanır). */
+export function bondDays(sightingsForCat: SightingLike[]): number {
+  return new Set(sightingsForCat.map((s) => dayKey(s.createdAt))).size;
+}
+
 export function bondLevel(sightingsForCat: SightingLike[]): number {
-  const days = new Set(sightingsForCat.map((s) => dayKey(s.createdAt))).size;
+  const days = bondDays(sightingsForCat);
   let level = 0;
   BOND_DAY_THRESHOLDS.forEach((t, i) => {
     if (days >= t) level = i + 1;

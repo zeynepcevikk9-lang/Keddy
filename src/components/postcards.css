@@ -9,22 +9,36 @@
 /* Kartpostal önyüzü: üstte 3:2 resim, altta kâğıt künye. Ölçüler kabın genişliğine göre (cqw). */
 .pcard-wrap { container-type: inline-size; width: 100%; }
 .pcard {
-  position: relative; border-radius: 2.4cqw; background: #FBF6EF; padding: 3.2cqw 3.2cqw 0;
-  box-shadow: 0 1px 0 rgba(43,38,34,.06), 0 6px 18px rgba(43,38,34,.10);
+  /* dokulu kâğıt: ince tanecik + uzun lif + kenarlara doğru hafif sararma */
+  --pc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --pc-fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .37  0 0 0 0 .26  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E");
+  position: relative; border-radius: 1.6cqw; padding: 3.4cqw 3.4cqw 0;
+  background: var(--pc-grain) 0 0 / 160px 160px, var(--pc-fiber) 0 0 / 300px 300px, radial-gradient(120% 90% at 50% 40%, #FFFDF8 60%, #F5EDDF 100%);
+  background-blend-mode: multiply, multiply, normal;
+  box-shadow: inset 0 0 0 1px rgba(120,96,60,.10), 0 1px 0 rgba(43,38,34,.06), 0 6px 18px rgba(43,38,34,.12);
   transform: rotate(var(--tilt, 0deg)); transition: transform .25s var(--ease), box-shadow .25s;
 }
-.pcard-art { position: relative; aspect-ratio: 3 / 2; border-radius: 1.4cqw; overflow: hidden; background: #EDE6DC; }
+.pcard-art { position: relative; aspect-ratio: 3 / 2; border-radius: .6cqw; overflow: hidden; background: #EDE6DC; box-shadow: 0 0 0 .3cqw rgba(43,38,34,.08); }
+/* resmin üstünde de çok hafif kâğıt dokusu: baskı gibi görünsün */
+.pcard-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--pc-grain) 0 0 / 160px 160px; mix-blend-mode: multiply; opacity: .35; box-shadow: inset 0 0 4cqw rgba(43,38,34,.12); }
 .pcard-svg, .pcard-svg svg { display: block; width: 100%; height: 100%; }
 .pcard-cap { display: flex; flex-direction: column; gap: .8cqw; padding: 3cqw .6cqw 3.6cqw; color: var(--pc-ink, var(--ink)); }
 .pcard-kicker { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; font-family: var(--sans); font-size: 3.6cqw; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); line-height: 1; white-space: nowrap; }
-.pcard-name { font-family: var(--serif); font-weight: 700; font-size: 9.6cqw; line-height: 1.02; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard-namerow { display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; min-width: 0; }
+.pcard-name { font-family: var(--serif); font-weight: 700; font-size: 9.6cqw; line-height: 1.02; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pcard-name.long { font-size: 8cqw; }
-.pcard-stamp { position: absolute; right: 2.2cqw; top: 2.2cqw; width: 32cqw; height: auto; filter: drop-shadow(0 .4cqw .6cqw rgba(43,38,34,.14)); }
+.pcard-no { flex: none; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 3.8cqw; color: var(--ink-3); }
+/* pul + damga */
+.pcard-stamp { position: absolute; right: 3cqw; top: 3cqw; width: 50cqw; height: 22cqw; pointer-events: none; }
+.pc-stampart { position: absolute; right: 0; top: 0; width: 20cqw; height: auto; transform: rotate(2.5deg); filter: drop-shadow(0 .3cqw .5cqw rgba(43,38,34,.25)); }
+.pc-postmark { position: absolute; right: 8cqw; top: 8cqw; width: 42cqw; height: auto; opacity: .85; mix-blend-mode: multiply; }
 .pcard-slot {
-  position: absolute; right: 3.6cqw; top: 3.6cqw; width: 13cqw; height: 16cqw; border-radius: 1cqw;
+  position: absolute; right: 3.6cqw; top: 3.6cqw; width: 15cqw; height: 18cqw; border-radius: .6cqw; gap: .8cqw; flex-direction: column;
   border: .45cqw dashed rgba(19,35,63,.3); display: inline-flex; align-items: center; justify-content: center; color: rgba(19,35,63,.45);
+  background: rgba(255,253,247,.35);
 }
-.pcard-slot svg { width: 6cqw; height: 6cqw; }
+.pcard-slot svg { width: 5.5cqw; height: 5.5cqw; }
+.pcard-slot span { font-size: 2.8cqw; font-weight: 800; letter-spacing: .14em; }
 .pcard-prog { display: inline-flex; align-items: center; gap: 1.6cqw; letter-spacing: .04em; color: var(--ink-2); }
 .pcard-dots { display: inline-flex; gap: .9cqw; }
 .pcard-dots i { width: 2.3cqw; height: 2.3cqw; border-radius: 50%; background: rgba(19,35,63,.16); }
@@ -36,6 +50,17 @@
 .pcard.locked .pcard-name { color: var(--ink-2); }
 
 .pc-cell { display: block; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+/* albüm köşelikleri: açılmış kartpostal albüme takılmış gibi */
+.pc-cell .pcard.open::before {
+  content: ''; position: absolute; inset: -1.2cqw; pointer-events: none; z-index: 2;
+  --c: #2f3a55;
+  background:
+    linear-gradient(135deg, var(--c) 50%, transparent 50%) 0 0 / 9cqw 9cqw no-repeat,
+    linear-gradient(225deg, var(--c) 50%, transparent 50%) 100% 0 / 9cqw 9cqw no-repeat,
+    linear-gradient(45deg, var(--c) 50%, transparent 50%) 0 100% / 9cqw 9cqw no-repeat,
+    linear-gradient(315deg, var(--c) 50%, transparent 50%) 100% 100% / 9cqw 9cqw no-repeat;
+  opacity: .88; filter: drop-shadow(0 .3cqw .4cqw rgba(0,0,0,.2));
+}
 .pc-cell:nth-child(4n+1) .pcard.open { --tilt: -1.2deg; }
 .pc-cell:nth-child(4n+2) .pcard.open { --tilt: .9deg; }
 .pc-cell:nth-child(4n+3) .pcard.open { --tilt: 1.3deg; }
@@ -56,6 +81,29 @@
 .pc-detail .pagebar { gap: 10px; }
 .pc-detail-crumb { font-family: var(--sans); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .pcard-wrap.big .pcard { --tilt: -0.6deg; }
+/* ayrıntıda kartı çevir: arka yüz */
+.pc-flip { perspective: 1400px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pc-flip-inner { position: relative; display: block; transition: transform .7s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+.pc-flip.flipped .pc-flip-inner { transform: rotateY(180deg); }
+.pc-face { display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pc-backface { position: absolute; inset: 0; transform: rotateY(180deg); container-type: inline-size; }
+.pc-flip-btn { align-self: center; margin-top: -4px; background: none; border: 0; padding: 4px 8px; cursor: pointer; }
+.pcard-back { height: 100%; display: flex; flex-direction: column; padding: 3.4cqw 4cqw; --tilt: 0.6deg; color: var(--ink); }
+.pcb-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--serif); font-style: italic; font-size: 3.4cqw; color: var(--ink-3); border-bottom: .3cqw solid rgba(43,38,34,.14); padding-bottom: 1.6cqw; }
+.pcb-title { font-family: var(--sans); font-style: normal; font-weight: 800; letter-spacing: .3em; font-size: 2.9cqw; color: var(--ink-2); }
+.pcb-cols { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 4cqw; padding-top: 3cqw; min-height: 0; }
+.pcb-note { border-right: .3cqw solid rgba(43,38,34,.14); padding-right: 3.4cqw; display: flex; flex-direction: column; gap: 1.6cqw; font-family: var(--serif); font-style: italic; color: #2f3f66; overflow: hidden; }
+.pcb-line { margin: 0; font-size: 4.6cqw; line-height: 1.25; color: var(--pc-accent, #2f3f66); }
+.pcb-note ul { list-style: none; margin: 0; padding: 0; font-size: 3.5cqw; line-height: 1.45; }
+.pcb-note li::before { content: '– '; }
+.pcb-sign { margin: auto 0 0; font-size: 3.8cqw; }
+.pcb-addr { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.4cqw; padding-bottom: 2cqw; }
+.pcb-stamp { position: absolute; right: 0; top: 0; width: 100%; height: 22cqw; }
+.pcb-stamp .pc-stampart { width: 16cqw; }
+.pcb-stamp .pc-postmark { width: 34cqw; right: 5cqw; top: 5cqw; }
+.pcb-to { font-size: 2.8cqw; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+.pcb-row { font-family: var(--serif); font-style: italic; font-size: 3.8cqw; line-height: 1.2; color: #2f3f66; border-bottom: .3cqw solid rgba(43,38,34,.16); padding-bottom: .8cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .pc-flip-inner { transition: none; } }
 .pc-line { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.4; margin: 2px 2px 0; }
 .pc-status { margin: -6px 2px 0; }
 .pc-check h2 { font-family: var(--serif); font-size: 20px; }
