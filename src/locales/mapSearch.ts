@@ -1,0 +1,36 @@
+// Harita arama kutusu ve harita düğmeleri.
+export const mapSearchTr = {
+  'msearch.placeholder': 'Semt, yer, sokak ya da kedi ara',
+  'msearch.clear': 'Aramayı temizle',
+  'msearch.close': 'Aramayı kapat',
+  'msearch.empty': 'Sonuç yok. Başka bir yazımla dene.',
+  'msearch.searching': 'Aranıyor…',
+  'msearch.kind.district': 'İlçe',
+  'msearch.kind.hood': 'Semt',
+  'msearch.kind.spot': 'Fotoğraf köşesi',
+  'msearch.kind.stop': 'Rota durağı',
+  'msearch.kind.cat': 'Kedi',
+  'msearch.kind.place': 'Yer',
+  'msearch.kind.street': 'Cadde, sokak',
+  'msearch.hint': 'Örnek: Moda, Galata Kulesi, Balat, İstiklal Caddesi',
+  'map.zoomIn': 'Yakınlaştır',
+  'map.zoomOut': 'Uzaklaştır',
+};
+
+export const mapSearchEn: Record<keyof typeof mapSearchTr, string> = {
+  'msearch.placeholder': 'Search areas, places, streets or cats',
+  'msearch.clear': 'Clear search',
+  'msearch.close': 'Close search',
+  'msearch.empty': 'No results. Try another spelling.',
+  'msearch.searching': 'Searching…',
+  'msearch.kind.district': 'District',
+  'msearch.kind.hood': 'Neighbourhood',
+  'msearch.kind.spot': 'Photo spot',
+  'msearch.kind.stop': 'Route stop',
+  'msearch.kind.cat': 'Cat',
+  'msearch.kind.place': 'Place',
+  'msearch.kind.street': 'Street',
+  'msearch.hint': 'e.g. Moda, Galata Tower, Balat, İstiklal Avenue',
+  'map.zoomIn': 'Zoom in',
+  'map.zoomOut': 'Zoom out',
+};
