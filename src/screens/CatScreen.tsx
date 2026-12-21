@@ -181,6 +181,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
       )}
 
       <CatCardBig
+        id={cat.id}
         no={cardNo}
         name={displayName}
         area={cat.area}

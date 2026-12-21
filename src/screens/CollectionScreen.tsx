@@ -39,6 +39,7 @@ function Tile({ cat, sightings, nickname, no, userLevel, myId }: { cat: Cat; sig
   const worn = useMemo(() => visibleWorn(loadWorn(cat.id), lvl, userLevel), [cat.id, lvl, userLevel]);
   return (
     <CollectCard
+      id={cat.id}
       href={`#/cat/${cat.id}`}
       no={no}
       name={(lvl >= 2 && nickname) || cat.name}
@@ -202,7 +203,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
               <Tile key={c.id} cat={c} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} myId={session.userId} />
             ))}
             {locked.slice(0, 9).map((c) => (
-              <CardBack key={c.id} hint={t('collection.locked', { area: a.name })} />
+              <CardBack key={c.id} id={c.id} hint={t('collection.locked', { area: a.name })} />
             ))}
           </div>
           <a className="reward" href="#/tasks">
