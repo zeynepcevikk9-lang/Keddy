@@ -16,7 +16,7 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Replik havuzu (TR/EN, önceden yazılmış; seviye 5'te yeni replikler) | ✓ |
 | Bağ seviyesi (Tanıştık → Efsane), kullanıcı seviyesi ve puan | ✓ |
 | Takma ad (bağ seviyesi 2'de açılır, yalnızca kullanıcıda görünür) | ✓ |
-| Yorum + hızlı durum etiketleri + fotoğraf (yalnızca kediyi görenler okur/yazar; fotoğraflar gizli depoda, en çok 1 MB) | ✓ (fotoğraf için `0004_comment_photos.sql`) |
+| Yorum + hızlı durum etiketleri + fotoğraf (`0011` ile hesabı olan herkes okur/yazar, öncesinde yalnızca kediyi görenler; fotoğraflar gizli depoda, en çok 1 MB) | ✓ (fotoğraf için `0004_comment_photos.sql`) |
 | Instagram tarzı yorumlar: avatar, @ad etiketleme, kalp (çift dokunma), tek seviye yanıtlar, en yeni / en beğenilen sıralama, kötüye kullanım sınırı | ✓ (beğeni/yanıt için `0006_comment_likes_replies.sql`; deneme modunda yalnızca cihazda) |
 | Benzer kediler: renk/desen etiketi, yakındaki adaylar "Bu kedi mi?" listesinde (aynı renk önce), çift kayıt / "kedi değil" bildirimi ve birleştirme, aynı kediyi 30 dk'da bir sayma | ✓ (sunucu kuralları için `0005_cat_matching.sql`; yerel modda bildirim hemen uygulanır) |
 | Misafir mod, kullanıcı adı + şifreyle hesap (e-posta istemez), Google ile giriş | ✓ (sunucu gerekli) |
@@ -55,7 +55,7 @@ Not: tarayıcıda saklanan ayar anahtarları (`catstanbul.*`) eski kullanıcıla
 ## Sunucu (Supabase) kurulumu
 
 1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
-2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`, `0009_delete_account.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
+2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`, `0009_delete_account.sql`, `0011_open_comments.sql`; numara sırası önemli; `0010` kartpostal PR'ı ile gelir) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
 3. **Authentication** ayarlarında:
    - Anonim girişi açın (misafir mod bununla çalışır).
    - E-posta sağlayıcısını açık bırakın; **"Confirm email" KAPALI**, **"Secure email change" KAPALI** olsun (gerekçesi aşağıda).
@@ -85,13 +85,16 @@ Supabase ayarları ve nedenleri:
 Şemada neler var:
 - Konumlar sunucuda da ~150 m'lik hücre merkezine yuvarlanır; tam nokta hiçbir yerde saklanmaz.
 - Kediler yalnızca İstanbul il sınırları içinde (kaba kutu) eklenebilir.
-- Görmeleri yalnızca sahibi görür. Yorumları yalnızca o kediyi görmüş kişiler okur; yazmak için misafir değil, hesaplı olmak gerekir.
+- Görmeleri yalnızca sahibi görür. Yorumları giriş yapmış herkes okur; yazmak, beğenmek ve fotoğraf eklemek için misafir değil, hesaplı olmak gerekir (`0011`; çalıştırılmadıysa eski kural geçerli: yalnızca kediyi görmüş kişiler).
 - Fotoğraflar tarayıcıda küçültülüp yeniden kodlanır (EXIF/GPS bilgisi silinir), en çok 2 MB.
 
 Veritabanı kurallarını yerelde denemek için (Postgres gerekir): `supabase/tests/run.sh`. `40_email_login.sql` kullanıcı adı tetikleyicisini, `login_email()` e-posta çözümlemesini ve deneme sınırını, `50_delete_account.sql` hesap silmeyi denetler. Supabase'in auth/storage şemalarının küçük bir taklidini kurar, bütün migration'ları sırayla çalıştırır ve yorum/fotoğraf/kedi saati kurallarını üç örnek kullanıcıyla sınar. Beğeni ve yanıt kuralları (`30_comment_likes_replies.sql`) kendi kendini denetler: bir beklenti tutmazsa betik hata koduyla biter.
 
 ### Benzer kediler nasıl ayırt edilir?
 Fotoğraftan kedi tanımak güvenilir değil (binlerce tekir birbirine benzer). Keddy üç ipucu kullanır ve son kararı insan verir: (1) yalnızca ~350 m içindeki kediler aday olur, (2) renk/desen etiketi aynı renkteki kedileri öne çıkarır, (3) kullanıcı adayların fotoğraflarına bakıp "Bu o" der ya da yeni kedi ekler. Yanlışlıkla açılan çift kayıtları, iki kediyi de görmüş 3 hesaplı kullanıcı bildirince yeni kayıt eskisine katılır (görmeler, yorumlar, takma adlar taşınır; eski bağlantılar yeni karta yönlenir). Kaydı açan kişi kendi kaydını bildirirse hemen düzelir. Puan şişirmeye karşı sunucu: görme saatini kendisi yazar, aynı kediyi 30 dk'da bir sayar, kediden ~1 km uzaktaki görmeyi reddeder, günde en çok 100 görme / 30 yeni kedi / 10 bildirim kabul eder.
+
+### Fotoğrafta gerçekten kedi var mı?
+Kamera ekranı açılınca telefona küçük bir görüntü sınıflandırıcı iner (MobileNetV2, 8 bit, ~3,5 MB, `public/models/cat-check/`; TensorFlow.js ile çalışır, `src/lib/catDetect.ts`). Fotoğraf çekilince telefonda, üç ölçekte üst üste binen karelere bakılır; kedi küçük kalsa da bulunur. Kedi bulunamazsa "Bu fotoğrafta kedi göremedim" uyarısı çıkar: kullanıcı yeniden çeker ya da "Bu bir kedi, devam et" der. Fotoğraf bu kontrol için hiçbir yere gönderilmez. Kontrol tarayıcıda çalıştığı için kararlı biri atlatabilir; asıl koruma sunucu kuralları ve üç kişinin "Kedi değil" bildirimidir. Model yüklenemezse (WebGL yok, çevrimdışı ilk kullanım) kontrol atlanır. Model, `tfjs-models` deposundaki MobileNetV2 1.0/224'ün ağırlıkları 8 bite indirilmiş hâlidir.
 
 ## Yayın (GitHub Pages)
 

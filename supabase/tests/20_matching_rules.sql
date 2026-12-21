@@ -57,10 +57,13 @@ select t.eq('B yalnız kendi görmesini okur', (select count(*) from sightings),
 -- ---------- Yorum kuralları ----------
 insert into comments (cat_id, body, tags) values ('00000000-0000-0000-0000-0000000000a1', 'Bugün çok uykulu', '{here_now}');
 select t.login('c0000000-0000-0000-0000-00000000000c');
-select t.eq('görmemiş C yorum okuyamaz', (select count(*) from comments), 0::bigint);
-select t.eq('görmemiş C görünümden de okuyamaz', (select count(*) from comments_public), 0::bigint);
-select t.fails('görmemiş C yorum yazamaz',
-  $$insert into comments (cat_id, body) values ('00000000-0000-0000-0000-0000000000a1', 'selam')$$, 'row-level security');
+-- 0011: yorumlar herkese açık; kediyi görmemiş hesaplı C de okur ve yazar.
+select t.eq('görmemiş C de yorumu okur', (select count(*) from comments), 1::bigint);
+select t.eq('görmemiş C görünümden de okur', (select count(*) from comments_public), 1::bigint);
+insert into comments (cat_id, body) values ('00000000-0000-0000-0000-0000000000a1', 'selam');
+select t.eq('görmemiş C yorum yazar', (select count(*) from comments where body = 'selam'), 1::bigint);
+delete from comments where body = 'selam';
+select t.eq('C kendi yorumunu siler', (select count(*) from comments), 1::bigint);
 select t.login('90000000-0000-0000-0000-000000000009', true);
 insert into sightings (cat_id, lat, lng) values ('00000000-0000-0000-0000-0000000000a1', 40.9870, 29.0260);
 select t.eq('gören misafir yorumları okur', (select count(*) from comments), 1::bigint);

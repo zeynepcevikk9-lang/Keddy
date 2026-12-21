@@ -463,6 +463,15 @@ export class SupabaseStore implements Store {
     );
     return this.socialEnabled;
   }
+  private openComments: Promise<boolean> | null = null;
+  commentsOpen() {
+    // 0011 çalıştırıldıysa yorumlar kediyi görmemiş hesaplı kişilere de açık; yoksa eski kural geçerli.
+    this.openComments ??= Promise.resolve(this.sb.rpc('comments_open')).then(
+      (r) => !r.error && r.data === true,
+      () => false,
+    );
+    return this.openComments;
+  }
   private photosEnabled: Promise<boolean> | null = null;
   commentPhotosEnabled() {
     // Sütun yoksa (migration 0003 çalıştırılmadıysa) fotoğraf düğmesi gizlenir.

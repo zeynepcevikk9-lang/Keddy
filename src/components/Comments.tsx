@@ -256,12 +256,22 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const can = store.canComment();
+  // Yorumlar herkese açıksa (0011) kediyi görmemiş kişi de okur ve yazar.
+  const [openToAll, setOpenToAll] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    store.commentsOpen().then((v) => alive && setOpenToAll(v), () => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const allowed = hasSeen || openToAll;
   const me = session.username ? `@${session.username}` : session.nickname ?? t('comments.you');
 
   const reload = useCallback(() => store.listComments(catId).then(setItems), [catId]);
 
   useEffect(() => {
-    if (!hasSeen) return; // gizlilik: kediyi görmeyen yorumları istemez bile
+    if (!allowed) return; // eski kuralda kediyi görmeyen yorumları istemez bile
     setItems(null);
     reload().catch((e: Error) => {
       setItems([]);
@@ -269,7 +279,7 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
     });
     store.commentPhotosEnabled().then(setPhotosOn);
     store.commentSocialEnabled().then(setSocial);
-  }, [reload, hasSeen]);
+  }, [reload, allowed]);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -394,9 +404,9 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
           </div>
         )}
       </div>
-      <p className="muted tiny">{store.mode === 'local' ? t('ig.localNote') : t('comments.onlySeen')}</p>
+      <p className="muted tiny">{store.mode === 'local' ? t('ig.localNote') : openToAll ? t('comments.openToAll') : t('comments.onlySeen')}</p>
 
-      {!hasSeen ? (
+      {!allowed ? (
         <p className="muted">{t('comments.seeFirst')}</p>
       ) : items === null ? (
         <Skeleton />
@@ -450,7 +460,7 @@ export function Comments({ catId, hasSeen = true }: { catId: string; hasSeen?: b
 
       {err && <p className="error small" role="alert">{err}</p>}
 
-      {!hasSeen ? null : can ? (
+      {!allowed ? null : can ? (
         <form onSubmit={submit} className="ig-composer">
           {replyTo && (
             <div className="ig-replying">

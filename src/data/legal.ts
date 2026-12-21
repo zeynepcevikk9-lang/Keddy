@@ -6,7 +6,7 @@ type L10n = { tr: string; en: string };
 export type LegalSection = { title: L10n; body: L10n[] };
 export type LegalDoc = { title: L10n; intro: L10n; sections: LegalSection[] };
 
-export const LEGAL_UPDATED = '2026-12-15';
+export const LEGAL_UPDATED = '2026-12-21';
 
 /** İletişim. E-posta boşsa yalnızca GitHub bağlantısı gösterilir (yayından önce bir adres eklenmesi önerilir). */
 export const CONTACT = {
@@ -57,6 +57,10 @@ export const PRIVACY: LegalDoc = {
           tr: 'Yardım ekranında “yakındaki veterinerler” düğmesine basarsan konumun, açılan OpenStreetMap haritasına gider. Konum iznini istediğin an telefonunun ayarlarından kapatabilirsin.',
           en: 'If you tap “nearby vets” on the Help screen, your location is sent to the OpenStreetMap page that opens. You can turn location access off at any time in your phone’s settings.',
         },
+        {
+          tr: 'Fotoğrafta kedi olup olmadığı telefonunda, uygulamanın içindeki küçük bir modelle kontrol edilir. Bu kontrol için fotoğraf hiçbir yere gönderilmez.',
+          en: 'Whether a photo shows a cat is checked on your phone, by a small model inside the app. The photo is not sent anywhere for this check.',
+        },
       ],
     },
     {
@@ -67,8 +71,8 @@ export const PRIVACY: LegalDoc = {
           en: 'Everyone: a cat’s name, cover photo, approximate location, how many people have seen it and the username of whoever found it first.',
         },
         {
-          tr: 'Yalnızca o kediyi görmüş olanlar: o kedinin altındaki yorumlar, yorum fotoğrafları ve beğeniler (kullanıcı adınla).',
-          en: 'Only people who have seen that cat: the comments, comment photos and likes under it (with your username).',
+          tr: 'Giriş yapmış herkes: kedilerin altındaki yorumlar, yorum fotoğrafları ve beğeniler (kullanıcı adınla).',
+          en: 'Everyone who is signed in: the comments, comment photos and likes under cats (with your username).',
         },
         {
           tr: 'Yalnızca sen: kendi görmelerin, koleksiyonun, e-posta adresin.',

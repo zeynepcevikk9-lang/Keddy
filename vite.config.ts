@@ -73,6 +73,14 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,webp,png,woff2}'],
           // Yazı tiplerinin yalnızca Türkçe/İngilizce alt kümeleri önbelleğe girer.
           globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html'],
+          // Kedi kontrolü modeli (~3,5 MB) ilk kurulumda inmesin; kamera açılınca bir kez iner, sonra önbellekten gelir.
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.pathname.includes('/models/cat-check/'),
+              handler: 'CacheFirst',
+              options: { cacheName: 'keddy-cat-check', expiration: { maxEntries: 4 } },
+            },
+          ],
         },
       }),
     ],

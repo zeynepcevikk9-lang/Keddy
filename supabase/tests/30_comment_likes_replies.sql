@@ -53,14 +53,18 @@ select pg_temp.expect('A beğendi', (select liked_by_me::int from comments_publi
 select pg_temp.expect_error('başkası adına beğeni yazılmaz',
   $q$insert into comment_likes (comment_id, user_id) values ('11111111-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002')$q$, 'row-level security');
 
--- B kediyi görmemiş: hiçbir şey okuyamaz ve yazamaz
+-- B kediyi görmemiş: 0011'den beri hesaplı herkes okur, beğenir ve yanıtlar
 select pg_temp.login('b0000000-0000-0000-0000-000000000002', false);
-select pg_temp.expect('B yorum göremez', (select count(*) from comments_public), 0);
-select pg_temp.expect('B beğeni göremez', (select count(*) from comment_likes), 0);
-select pg_temp.expect_error('B beğenemez',
-  $q$insert into comment_likes (comment_id) values ('11111111-0000-0000-0000-000000000001')$q$, 'row-level security');
-select pg_temp.expect_error('B yanıt yazamaz',
-  $q$insert into comments (cat_id, body, parent_id) values ('c0000000-0000-0000-0000-00000000000c', 'x', '11111111-0000-0000-0000-000000000001')$q$, '');
+select pg_temp.expect('görmemiş B yorumları görür', (select count(*) from comments_public), 2);
+select pg_temp.expect('görmemiş B beğenileri görür', (select count(*) from comment_likes), 1);
+insert into comment_likes (comment_id) values ('11111111-0000-0000-0000-000000000001');
+select pg_temp.expect('görmemiş B beğenir', (select like_count from comments_public where id = '11111111-0000-0000-0000-000000000001'), 2);
+delete from comment_likes where user_id = 'b0000000-0000-0000-0000-000000000002';
+insert into comments (id, cat_id, body, parent_id) values ('11111111-0000-0000-0000-0000000000b0', 'c0000000-0000-0000-0000-00000000000c', 'merhaba', '11111111-0000-0000-0000-000000000001');
+select pg_temp.expect('görmemiş B yanıt yazar', (select count(*) from comments_public where parent_id = '11111111-0000-0000-0000-000000000001'), 2);
+delete from comments where id = '11111111-0000-0000-0000-0000000000b0';
+select pg_temp.expect_error('olmayan yoruma beğeni yazılmaz',
+  $q$insert into comment_likes (comment_id) values ('11111111-0000-0000-0000-0000000000ff')$q$, '');
 
 -- B kediyi görünce okur, beğenir; A'nın beğenisini silemez
 insert into sightings (cat_id, lat, lng) values ('c0000000-0000-0000-0000-00000000000c', 40.99, 29.03);

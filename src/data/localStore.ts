@@ -297,6 +297,9 @@ export class LocalStore implements Store {
   async commentSocialEnabled() {
     return true;
   }
+  async commentsOpen() {
+    return true;
+  }
   async commentPhotosEnabled() {
     return true;
   }

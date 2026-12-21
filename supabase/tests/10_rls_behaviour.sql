@@ -21,17 +21,17 @@ insert into comments (cat_id, body) values ('cccccccc-0000-0000-0000-00000000000
 insert into storage.objects (bucket_id,name) values ('comment-photos','aaaaaaaa-0000-0000-0000-000000000001/cccccccc-0000-0000-0000-00000000000c/11111111-2222-3333-4444-555555555555.jpg');
 insert into storage.objects (bucket_id,name) values ('comment-photos','aaaaaaaa-0000-0000-0000-000000000001/dddddddd-0000-0000-0000-00000000000d/x.jpg');
 select 'A depo okuma (1 beklenir)', count(*) from storage.objects where bucket_id='comment-photos';
--- B: kediyi görmemiş
+-- B: kediyi görmemiş (0011 ile yorumlar ve fotoğraflar hesaplı herkese açık; B kendi klasörüne yükleyebilir)
 select set_config('request.jwt.claim.sub','bbbbbbbb-0000-0000-0000-000000000002',false);
-select 'B yorum okuma (0 beklenir)', count(*) from comments;
-select 'B depo okuma (0 beklenir)', count(*) from storage.objects where bucket_id='comment-photos';
+select 'B yorum okuma, 0011 sonrası herkese açık (1 beklenir)', count(*) from comments;
+select 'B depo okuma, 0011 sonrası (1 beklenir)', count(*) from storage.objects where bucket_id='comment-photos';
 insert into storage.objects (bucket_id,name) values ('comment-photos','bbbbbbbb-0000-0000-0000-000000000002/cccccccc-0000-0000-0000-00000000000c/y.jpg');
 -- B görür → doğrulandı → saat paylaşılır
 reset role;
 insert into sightings (cat_id,user_id,lat,lng,created_at) values ('cccccccc-0000-0000-0000-00000000000c','bbbbbbbb-0000-0000-0000-000000000002',41.02,28.97,'2026-12-02 05:10+00');
 insert into sightings (cat_id,user_id,lat,lng,created_at) values ('cccccccc-0000-0000-0000-00000000000c','bbbbbbbb-0000-0000-0000-000000000002',41.02,28.97,'2026-12-02 05:50+00');
 set role authenticated;
-select 'B görünce depo okuma (1 beklenir)', count(*) from storage.objects where bucket_id='comment-photos';
+select 'B görünce depo okuma, A + B kendi yüklemesi (2 beklenir)', count(*) from storage.objects where bucket_id='comment-photos';
 select 'cat_hours (hour 8 → 2 beklenir)', hour, n from cat_hours();
 -- Misafir G
 select set_config('request.jwt.claim.sub','99999999-0000-0000-0000-000000000009',false), set_config('request.jwt.claims','{"is_anonymous":true}',false);

@@ -115,6 +115,8 @@ export interface Store {
   setCommentLike(commentId: string, liked: boolean): Promise<void>;
   /** Sunucuda beğeni ve yanıt desteği (migration 0006) var mı? */
   commentSocialEnabled(): Promise<boolean>;
+  /** Yorumlar kediyi görmemiş hesaplı kişilere de açık mı (migration 0011)? */
+  commentsOpen(): Promise<boolean>;
   /** Sunucuda fotoğraflı yorum desteği (migration 0003) var mı? */
   commentPhotosEnabled(): Promise<boolean>;
   /** Yorum fotoğrafı için kısa ömürlü imzalı bağlantı. */

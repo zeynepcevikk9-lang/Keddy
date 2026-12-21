@@ -14,3 +14,9 @@
   - `kedi-kirmizi-kapi.webp`: "A Calico Cat Resting Beside a Red Door in Istanbul, Türkiye", SAEEDALZBAIDI, CC BY-SA 4.0,
     https://commons.wikimedia.org/wiki/File:A_Calico_Cat_Resting_Beside_a_Red_Door_in_Istanbul,_T%C3%BCrkiye.jpg
   - Lisanslar: https://creativecommons.org/licenses/by-sa/3.0/ ve https://creativecommons.org/licenses/by-sa/4.0/
+
+# Yazılım ve modeller
+
+- Kedi kontrolü modeli (`public/models/cat-check/`): MobileNetV2 1.0/224 (ImageNet), Google, Apache 2.0,
+  https://storage.googleapis.com/tfjs-models/savedmodel/mobilenet_v2_1.0_224/model.json . Ağırlıklar 8 bite indirildi.
+- TensorFlow.js (`@tensorflow/tfjs-core`, `tfjs-converter`, `tfjs-backend-webgl`), Apache 2.0.
