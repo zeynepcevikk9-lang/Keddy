@@ -12,6 +12,8 @@ import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from 
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
 import { MomentPicker, usePostcardsEnabled } from '../components/Postcard';
 import type { MomentId } from '../lib/moments';
+import { stopForCat } from '../lib/passport';
+import { districtFor } from '../data/istanbulDistricts';
 
 const SHOW_FIRST = 5;
 const SHOW_MAX = 20;
@@ -230,10 +232,12 @@ export function CatchScreen() {
       setTimeout(() => document.querySelector('.catch-screen .panel-warn')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
   }, [photo, locState]);
 
-  // semt önerisi: en yakın kedinin semti
+  // semt önerisi: en yakın kedinin semti; yakında kedi yoksa yakındaki pasaport durağı, o da yoksa ilçe
   useEffect(() => {
-    if (!area && nearby[0]?.area) setArea(nearby[0].area);
-  }, [nearby, area]);
+    if (area) return;
+    if (nearby[0]?.area) setArea(nearby[0].area);
+    else if (pos) setArea(stopForCat({ area: '', lat: pos.lat, lng: pos.lng })?.name ?? districtFor(pos).name);
+  }, [nearby, area, pos]);
 
   const pick = async (cat: Cat) => {
     if (!photo || !pos || !catReady) return;

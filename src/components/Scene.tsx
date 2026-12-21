@@ -60,7 +60,7 @@ export function PageHero({ title, kicker, seed = 0 }: { title: string; kicker?: 
           <img src={import.meta.env.BASE_URL + photo.src} alt={photo.alt[L]} loading="lazy" style={photo.focus ? { objectPosition: photo.focus } : undefined} />
           <figcaption>
             <span className="bz-place"><PinIcon size={13} />{photo.place[L]}</span>
-            <span className="bz-credit">{photo.credit}</span>
+            <span className="bz-credit">{L === 'tr' ? photo.credit : photo.credit.replace(/^Foto:/, 'Photo:')}</span>
           </figcaption>
           <Postmark className="ed-postmark" />
         </figure>

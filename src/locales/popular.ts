@@ -22,7 +22,7 @@ export const popularTr = {
 };
 
 export const popularEn: Record<keyof typeof popularTr, string> = {
-  'popular.monthTitle': 'Cat of the month',
+  'popular.monthTitle': 'Popular cat of the month',
   'popular.monthBadge': 'Cat of the month',
   'popular.monthEmpty': 'No standout cat this month yet. Catch cats and comment to pick the cat of the month.',
   'popular.weekTitle': 'Most talked-about this week',
