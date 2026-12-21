@@ -1,0 +1,383 @@
+// Keddy canlı site testi: gerçek bir kullanıcı gibi tarayıcıda gezer, dokunur, yazar.
+// Kullanım: node qa/canli-test.cjs [--out <klasör>] [--comment]
+//  --comment : test hesabıyla bir yorum yazar ve hemen siler (yalnız yeni yüklemeden sonra).
+// Canlı veriye kedi eklemez; açtığı test hesabını sonunda uygulamadan siler.
+// Çıktı: <out>/sonuc.json + hata anlarının ekran görüntüleri.
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const SITE = process.env.KEDDY_URL || 'https://keddy.pointcraft.com.tr/';
+const args = process.argv.slice(2);
+const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : '/tmp/keddy-qa';
+const DO_COMMENT = args.includes('--comment');
+fs.mkdirSync(OUT, { recursive: true });
+
+const GALATA = { latitude: 41.0256, longitude: 28.9741 };
+const results = [];
+const consoleErrors = [];
+const warnings = []; // üçüncü taraf (Photon arama servisi vb.) ara sıra hata verir; uygulama bunu tolere ediyorsa sorun sayılmaz
+const THIRD_PARTY = [/photon\.komoot\.io/];
+let shot = 0;
+
+// Gürültü: üçüncü taraf kaynaklarda bilinen, uygulamayı bozmayan mesajlar.
+const IGNORE = [/logout\?scope=local/, /favicon/i, /ERR_BLOCKED_BY_CLIENT/i, /tiles\.openfreemap|openmaptiles/i];
+
+function watch(page, label) {
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const txt = m.text();
+    if (IGNORE.some((r) => r.test(txt))) return;
+    if (/^Failed to load resource/.test(txt)) return; // URL'li hali aşağıda 'response' ile kaydediliyor
+    (THIRD_PARTY.some((r) => r.test(txt)) ? warnings : consoleErrors).push(`[${label}] ${txt.slice(0, 300)}`);
+  });
+  page.on('pageerror', (e) => consoleErrors.push(`[${label}] SAYFA HATASI: ${String(e.message).slice(0, 300)}`));
+  page.on('response', (r) => {
+    const u = r.url();
+    if (r.status() >= 400 && /pointcraft|supabase/.test(u) && !IGNORE.some((x) => x.test(u))) consoleErrors.push(`[${label}] HTTP ${r.status()} ${r.request().method()} ${u.slice(0, 160)}`);
+  });
+}
+
+async function step(page, name, fn) {
+  const t0 = Date.now();
+  try {
+    await fn();
+    results.push({ name, ok: true, ms: Date.now() - t0 });
+  } catch (e) {
+    const file = path.join(OUT, `hata-${String(++shot).padStart(2, '0')}.png`);
+    try { await page.screenshot({ path: file }); } catch {}
+    results.push({ name, ok: false, ms: Date.now() - t0, error: String(e.message || e).split('\n')[0].slice(0, 300), screenshot: file });
+  }
+}
+
+const human = (page) => page.waitForTimeout(400 + Math.random() * 500);
+const nav = (page, label) => page.locator('.k-tabbar-wrap a').filter({ hasText: new RegExp('^\\s*' + label + '\\s*$') }).first();
+
+async function dismissWelcome(page) {
+  const start = page.getByRole('button', { name: /^(Başla|Start|Let.s go)$/ });
+  if (await start.isVisible().catch(() => false)) { await start.click(); await human(page); }
+}
+
+async function mapTilesLoaded(page) {
+  await page.waitForFunction(() => {
+    const c = document.querySelector('.map canvas');
+    return !!c && c.width > 100;
+  }, null, { timeout: 20000 });
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const user = 'qa' + Date.now().toString(36).slice(-6);
+  const password = 'Kd!' + Math.random().toString(36).slice(2, 12) + '9x';
+  let registered = false;
+  fs.writeFileSync(path.join(OUT, 'test-hesabi.json'), JSON.stringify({ user, password }));
+
+  // ---------- 1) Telefon, konum izni AÇIK, Türkçe ----------
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul', geolocation: GALATA, permissions: ['geolocation'] });
+  const page = await ctx.newPage();
+  watch(page, 'telefon');
+
+  let indexJs = '';
+  await step(page, 'Açılış ekranı yükleniyor', async () => {
+    const res = await page.goto(SITE, { waitUntil: 'networkidle', timeout: 45000 });
+    if (!res || res.status() !== 200) throw new Error('HTTP ' + (res && res.status()));
+    indexJs = await page.evaluate(() => [...document.scripts].map((s) => s.src).find((s) => /index-.*\.js/.test(s)) || '');
+    await page.getByRole('button', { name: 'Hesap oluştur' }).waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: 'Giriş yap' }).waitFor();
+  });
+
+  await step(page, 'Açılışta TR/EN düğmesi çalışıyor', async () => {
+    await page.locator('.gate-langs button', { hasText: 'EN' }).click();
+    await page.getByRole('button', { name: 'Create account' }).waitFor({ timeout: 5000 });
+    await page.locator('.gate-langs button', { hasText: 'TR' }).click();
+    await page.getByRole('button', { name: 'Hesap oluştur' }).waitFor({ timeout: 5000 });
+  });
+
+  await step(page, 'Yanlış şifreyle giriş hata gösteriyor', async () => {
+    await page.getByRole('button', { name: 'Giriş yap' }).click();
+    await human(page);
+    const inputs = page.locator('.gate-form input');
+    await inputs.nth(0).pressSequentially('yokboylebirikullanici_' + user, { delay: 30 });
+    await inputs.nth(1).pressSequentially('yanlisSifre123', { delay: 30 });
+    await page.locator('.gate-form button.btn-primary').click();
+    await page.locator('.gate-form [role=alert], .gate-form .error').first().waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: 'Geri' }).click();
+    await human(page);
+  });
+
+  await step(page, 'Kayıt: yeni test hesabı açılıyor', async () => {
+    await page.getByRole('button', { name: 'Hesap oluştur' }).click();
+    await human(page);
+    const inputs = page.locator('.gate-form input');
+    await inputs.nth(0).pressSequentially(user, { delay: 40 });
+    await inputs.nth(1).pressSequentially(`${user}@example.com`, { delay: 25 });
+    await inputs.nth(2).pressSequentially(password, { delay: 25 });
+    await page.waitForTimeout(1500); // kullanıcı adı kontrolü
+    const btn = page.locator('.gate-form button.btn-primary');
+    await btn.waitFor();
+    if (await btn.isDisabled()) throw new Error('Hesabı aç düğmesi pasif kaldı');
+    await btn.click();
+    await page.locator('.gate').waitFor({ state: 'detached', timeout: 25000 });
+    registered = true;
+    await dismissWelcome(page);
+  });
+
+  await step(page, 'Harita açılıyor ve çiziliyor', async () => {
+    await dismissWelcome(page);
+    await mapTilesLoaded(page);
+    await page.waitForTimeout(2500);
+    const pins = await page.locator('.cat-pin').count();
+    if (pins === 0) throw new Error('Haritada hiç kedi işareti yok');
+  });
+
+  await step(page, 'Haritada yakınlaştır/uzaklaştır', async () => {
+    await page.getByRole('button', { name: 'Yakınlaştır' }).click();
+    await human(page);
+    await page.getByRole('button', { name: 'Uzaklaştır' }).click();
+    await human(page);
+    // parmakla sürükleme
+    const box = await page.locator('.map').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height / 2 + 40, { steps: 8 });
+    await page.mouse.up();
+  });
+
+  await step(page, 'Konumuma git (izin açık) beni Galata’da gösteriyor', async () => {
+    await page.getByRole('button', { name: 'Konumuma git' }).click();
+    await page.locator('.you-marker').waitFor({ timeout: 15000 });
+    const err = page.locator('.map-wrap [role=alert], .loc-error');
+    if (await err.first().isVisible().catch(() => false)) throw new Error('Konum hatası görünüyor: ' + (await err.first().innerText()));
+  });
+
+  await step(page, 'Arama: "Moda" yazınca sonuç çıkıyor ve seçilebiliyor', async () => {
+    const box = page.getByRole('combobox').or(page.getByPlaceholder('Semt, yer, sokak ya da kedi ara')).first();
+    await box.click();
+    await box.pressSequentially('Moda', { delay: 90 });
+    const first = page.locator('#msearch-list [role=option]').first();
+    await first.waitFor({ timeout: 15000 });
+    await first.click();
+    await page.locator('.search-pin').first().waitFor({ state: 'attached', timeout: 8000 });
+  });
+
+  await step(page, 'Arama: saçma bir kelime "sonuç yok" diyor', async () => {
+    const box = page.getByPlaceholder('Semt, yer, sokak ya da kedi ara');
+    await box.fill('');
+    await box.pressSequentially('qzxqzxqzx', { delay: 60 });
+    await page.getByText('Sonuç yok', { exact: false }).waitFor({ timeout: 15000 });
+    await box.fill('');
+    await page.keyboard.press('Escape');
+  });
+
+  let catName = '';
+  await step(page, 'Kedi kartı: bir kediye dokununca kart açılıyor', async () => {
+    const tray = page.locator('.nearby-tray button, .nearby-tray a').first();
+    if (await tray.isVisible().catch(() => false)) await tray.click();
+    else await page.locator('.cat-pin').first().click({ force: true });
+    const sheet = page.locator('section.sheet').first();
+    await sheet.waitFor({ timeout: 10000 });
+    await page.waitForTimeout(800);
+    catName = (await sheet.locator('.sheet-cat h2, .sheet-cat h3, h2').first().innerText().catch(() => '')).trim();
+    const txt = await sheet.innerText();
+    if (/undefined|NaN|\{\w+\}/.test(txt)) throw new Error('Kartta bozuk metin: ' + txt.match(/undefined|NaN|\{\w+\}/)[0]);
+  });
+
+  await step(page, 'Kedi kartı: Yorumlar bölümü görünüyor', async () => {
+    await page.locator('section.sheet').getByText('Yorumlar', { exact: true }).first().waitFor({ timeout: 8000 });
+  });
+
+  if (DO_COMMENT) {
+    await step(page, 'Yorum yaz, gönder, sonra sil', async () => {
+      const ta = page.locator('section.sheet textarea').first();
+      await ta.scrollIntoViewIfNeeded();
+      await ta.click();
+      const note = 'Otomatik test notu ' + user;
+      await ta.pressSequentially(note, { delay: 35 });
+      await page.locator('section.sheet button.ig-send').click();
+      const mine = page.locator('section.sheet li').filter({ hasText: note }).last();
+      await mine.waitFor({ timeout: 15000 });
+      await mine.locator('button.ig-link').filter({ hasText: /^Sil$/ }).first().click();
+      await page.getByRole('button', { name: 'Evet, sil' }).click();
+      await page.getByText(note).waitFor({ state: 'detached', timeout: 15000 });
+    });
+  }
+
+  await step(page, 'Kedi kartı kapanıyor', async () => {
+    await page.keyboard.press('Escape');
+    await human(page);
+    const close = page.getByRole('button', { name: /Kapat|Close/ }).first();
+    if (await close.isVisible().catch(() => false)) await close.click();
+  });
+
+  await step(page, 'Keşfet: semtler ve rotalar açılıyor', async () => {
+    await nav(page, 'Keşfet').click();
+    await page.waitForURL(/#\/explore/, { timeout: 8000 });
+    await page.waitForTimeout(1500);
+    const link = page.locator('a.hood-card').first();
+    await link.waitFor({ timeout: 8000 });
+    await link.click();
+    await page.waitForTimeout(1500);
+    const body = await page.locator('main, body').first().innerText();
+    if (body.trim().length < 80) throw new Error('Semt/rota sayfası boş görünüyor');
+    await page.goBack();
+    await human(page);
+    const route = page.locator('a.route-card').first();
+    if (await route.isVisible().catch(() => false)) {
+      await route.click();
+      await page.waitForTimeout(1500);
+      const back = page.locator('a.iconbtn[href^="#/explore"]').first();
+      await back.waitFor({ timeout: 8000 });
+      await back.click();
+    }
+  });
+
+  await step(page, 'Koleksiyon ve kartpostal albümü açılıyor', async () => {
+    await nav(page, 'Koleksiyon').click();
+    await page.waitForURL(/#\/collection/, { timeout: 8000 });
+    await page.getByRole('tab', { name: /Kartpostal/ }).click();
+    await page.waitForURL(/postcards/, { timeout: 8000 });
+    await page.waitForTimeout(1000);
+    const n = await page.locator('a[href*="#/collection/postcards/"]').count();
+    if (n < 30) throw new Error(`Albümde yalnız ${n} kartpostal var (39 bekleniyor)`);
+    await page.locator('a[href*="#/collection/postcards/"]').first().click();
+    await page.waitForTimeout(1000);
+    await page.goBack();
+  });
+
+  await step(page, 'Yardım: veteriner düğmesi Google Haritalar’a gidiyor', async () => {
+    await page.goto(SITE + '#/help');
+    await page.waitForTimeout(1500);
+    const vet = page.locator('a', { hasText: /veterinerleri haritada/i }).first();
+    await vet.waitFor({ timeout: 8000 });
+    const href = await vet.getAttribute('href');
+    if (!/google\.[a-z.]+\/maps|maps\.apple|maps\.google/.test(href || '')) throw new Error('Veteriner bağlantısı beklenmedik: ' + href);
+    if (/@-?\d/.test(href) && !/@4[01]\.\d+,2[89]\.\d+/.test(href)) throw new Error('Veteriner bağlantısı İstanbul dışını gösteriyor: ' + href);
+    const tel = await page.locator('a[href^="tel:"]').count();
+    if (tel === 0) throw new Error('Yardım sayfasında arama numarası yok');
+  });
+
+  await step(page, 'Dil İngilizce’ye geçiyor (alt menü, harita)', async () => {
+    await page.goto(SITE + '#/');
+    await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: 'Dili İngilizce yap' }).click();
+    await nav(page, 'Explore').waitFor({ timeout: 5000 });
+    await nav(page, 'Collection').waitFor();
+    await page.getByPlaceholder('Search areas, places, streets or cats').waitFor();
+    const body = await page.locator('body').innerText();
+    for (const tr of ['Koleksiyon', 'Yakınındaki kediler', 'Keşfet']) if (body.includes(tr)) throw new Error('İngilizcede Türkçe kalmış: ' + tr);
+    await nav(page, 'Explore').click();
+    await page.waitForTimeout(1500);
+    const ex = await page.locator('body').innerText();
+    if (/\{\w+\}|undefined/.test(ex)) throw new Error('İngilizce Keşfet’te bozuk metin');
+    await page.goto(SITE + '#/');
+    await page.waitForTimeout(1000);
+    const back = page.getByRole('button', { name: /Switch language|Türkçe|Turkish/ }).first();
+    if (await back.isVisible().catch(() => false)) await back.click();
+    else await page.locator('.hud-lang').click();
+    await nav(page, 'Keşfet').waitFor({ timeout: 5000 });
+  });
+
+  await step(page, 'Çıkış yapıp aynı hesapla geri giriş', async () => {
+    await nav(page, 'Profil').click();
+    await page.waitForTimeout(1200);
+    const out = page.getByRole('button', { name: /Çıkış yap/ }).first();
+    await out.scrollIntoViewIfNeeded();
+    await out.click();
+    const yes = page.getByRole('button', { name: /Evet|Çıkış yap/ }).last();
+    if (await yes.isVisible().catch(() => false) && (await yes.innerText()) !== (await out.innerText().catch(() => ''))) await yes.click();
+    await page.getByRole('button', { name: 'Giriş yap' }).waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: 'Giriş yap' }).click();
+    const inputs = page.locator('.gate-form input');
+    await inputs.nth(0).pressSequentially(user, { delay: 40 });
+    await inputs.nth(1).pressSequentially(password, { delay: 25 });
+    await page.locator('.gate-form button.btn-primary').click();
+    await page.locator('.gate').waitFor({ state: 'detached', timeout: 20000 });
+  });
+
+  // ---------- 2) Telefon, konum izni KAPALI ----------
+  const ctx2 = await browser.newContext({ ...devices['iPhone 13'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul', permissions: [] });
+  const p2 = await ctx2.newPage();
+  watch(p2, 'konum-kapalı');
+  await step(p2, 'Konum izni kapalı: misafir olarak harita açılıyor', async () => {
+    await p2.goto(SITE, { waitUntil: 'networkidle', timeout: 45000 });
+    await p2.getByText('Hesap açmadan göz at').click();
+    await p2.waitForTimeout(2500);
+    await dismissWelcome(p2);
+    await mapTilesLoaded(p2);
+  });
+  await step(p2, 'Konum izni kapalı: Konumuma git anlaşılır mesaj veriyor', async () => {
+    await p2.getByRole('button', { name: 'Konumuma git' }).click();
+    await p2.waitForTimeout(4000);
+    const body = await p2.locator('body').innerText();
+    if (!/konum|izin/i.test(body)) throw new Error('İzin yokken hiçbir mesaj çıkmadı');
+    if (await p2.locator('.you-marker').count()) throw new Error('İzin yokken konum işareti çıktı');
+  });
+  await step(p2, 'Konum izni kapalı: Yakala ekranı kilitlenmiyor', async () => {
+    await nav(p2, 'Yakala').click();
+    await p2.waitForTimeout(3000);
+    const body = await p2.locator('body').innerText();
+    if (body.trim().length < 40) throw new Error('Yakala ekranı boş');
+    if (/undefined|\{\w+\}/.test(body)) throw new Error('Yakala ekranında bozuk metin');
+    await p2.locator('button').first().click(); // sol üstteki kapat (X)
+    await p2.waitForTimeout(1200);
+    if (/#\/catch/.test(p2.url())) throw new Error('Yakala ekranı kapat düğmesiyle kapanmadı');
+  });
+  await step(p2, 'Konum izni kapalı: veteriner düğmesi İstanbul genelini açıyor', async () => {
+    await p2.goto(SITE + '#/help');
+    await p2.waitForTimeout(1500);
+    const vet = p2.locator('a', { hasText: /veterinerleri haritada/i }).first();
+    const href = await vet.getAttribute('href');
+    if (!/google|apple/.test(href || '')) throw new Error('Bağlantı: ' + href);
+  });
+  await ctx2.close();
+
+  // ---------- 3) Masaüstü 1280 ----------
+  const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'tr-TR', geolocation: GALATA, permissions: ['geolocation'] });
+  const p3 = await ctx3.newPage();
+  watch(p3, 'masaüstü');
+  await step(p3, 'Masaüstü: misafir girişi, harita, Keşfet, Koleksiyon', async () => {
+    await p3.goto(SITE, { waitUntil: 'networkidle', timeout: 45000 });
+    await p3.getByText('Hesap açmadan göz at').click();
+    await p3.waitForTimeout(2500);
+    await dismissWelcome(p3);
+    await mapTilesLoaded(p3);
+    for (const [label, re] of [['Keşfet', /explore/], ['Koleksiyon', /collection/], ['Harita', /#\/(map)?$/]]) {
+      await nav(p3, label).click();
+      await p3.waitForTimeout(1200);
+      if (!re.test(p3.url())) throw new Error(label + ' sekmesi açılmadı: ' + p3.url());
+    }
+    // yatay taşma kontrolü
+    const overflow = await p3.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (overflow > 4) throw new Error('Sayfa yatay taşıyor: ' + overflow + 'px');
+  });
+  await ctx3.close();
+
+  // ---------- 4) Test hesabını sil ----------
+  if (registered) {
+    await step(page, 'Test hesabı uygulamadan siliniyor', async () => {
+      await page.goto(SITE + '#/profile');
+      await page.waitForTimeout(1500);
+      const start = page.getByRole('button', { name: 'Hesabımı sil…' });
+      await start.scrollIntoViewIfNeeded();
+      await start.click();
+      await page.locator('input').last().pressSequentially('SİL', { delay: 60 });
+      await page.getByRole('button', { name: 'Kalıcı olarak sil' }).click();
+      await page.getByRole('button', { name: 'Hesap oluştur' }).waitFor({ timeout: 25000 });
+      // Silinen hesapla giriş artık olmamalı
+      await page.getByRole('button', { name: 'Giriş yap' }).click();
+      const inputs = page.locator('.gate-form input');
+      await inputs.nth(0).pressSequentially(user, { delay: 30 });
+      await inputs.nth(1).pressSequentially(password, { delay: 20 });
+      await page.locator('.gate-form button.btn-primary').click();
+      await page.locator('.gate-form [role=alert], .gate-form .error').first().waitFor({ timeout: 15000 });
+    });
+  }
+  await ctx.close();
+  await browser.close();
+
+  const failed = results.filter((r) => !r.ok);
+  const summary = { when: new Date().toISOString(), site: SITE, build: indexJs.split('/').pop(), testUser: user, accountDeleted: registered ? !failed.some((f) => f.name.startsWith('Test hesabı')) : null, passed: results.length - failed.length, total: results.length, failed, consoleErrors, warnings, results };
+  fs.writeFileSync(path.join(OUT, 'sonuc.json'), JSON.stringify(summary, null, 2));
+  console.log(JSON.stringify({ build: summary.build, passed: summary.passed, total: summary.total, failed: failed.map((f) => `${f.name}: ${f.error}`), consoleErrors, warnings, testUser: user, accountDeleted: summary.accountDeleted }, null, 2));
+  process.exit(failed.length || consoleErrors.length ? 1 : 0);
+})();
