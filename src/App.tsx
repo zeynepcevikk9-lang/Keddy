@@ -1,9 +1,10 @@
 import { App as KonstaApp } from 'konsta/react';
 import { LogoMark } from './components/Logo';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppCtx, type AppData, navigate, useRoute } from './AppContext';
 import { store } from './data/store';
 import type { Cat, Session, Sighting } from './data/types';
+import { ackLocal, FOLLOW_POLL_MS, type FollowedCat, toggleLocal } from './lib/follows';
 import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
@@ -53,13 +54,57 @@ export default function App() {
   // Süresi dolmuş sıfırlama bağlantısı: giriş ekranı açılmıyorsa (zaten giriş yapılmışsa) kısa bir notla söyle.
   const [toast, setToast] = useState<string | null>(() => (store.authRedirect === 'expired' ? translate(lang, 'reset.expired') : null));
 
+  // Kedi takibi: liste ve haberler (başkası yeniden gördü mü). Ana yüklemeyi bekletmez.
+  const [follows, setFollows] = useState<FollowedCat[]>([]);
+  const [followsOn, setFollowsOn] = useState(false);
+  const followsRef = useRef<FollowedCat[]>([]);
+  followsRef.current = follows;
+  const refreshFollows = useCallback(async () => {
+    try {
+      const on = await store.followsEnabled();
+      setFollowsOn(on);
+      setFollows(on ? await store.myFollows() : []);
+    } catch {
+      // ağ hatası: eski liste kalır
+    }
+  }, []);
+  const toggleFollow = useCallback(async (catId: string, on: boolean) => {
+    const before = followsRef.current;
+    setFollows(toggleLocal(before, catId, on));
+    try {
+      await store.setFollow(catId, on);
+    } catch (e) {
+      setFollows(before);
+      throw e;
+    }
+  }, []);
+  const ackFollow = useCallback((catId: string) => {
+    const f = followsRef.current.find((x) => x.catId === catId);
+    if (!f || f.fresh === 0) return;
+    setFollows(ackLocal(followsRef.current, catId));
+    store.ackFollow(catId).catch(() => {});
+  }, []);
+
   const refresh = useCallback(async () => {
     const [c, s, n] = await Promise.all([store.listCats(), store.mySightings(), store.myNicknames()]);
     setCats(c);
     setSightings(s);
     setNicknames(n);
     setLoaded(true);
-  }, []);
+    refreshFollows();
+  }, [refreshFollows]);
+
+  // Haberleri uygulama açıkken birkaç dakikada bir ve uygulamaya dönünce yenile.
+  useEffect(() => {
+    if (!session || !followsOn) return;
+    const tick = () => document.visibilityState === 'visible' && refreshFollows();
+    const id = window.setInterval(tick, FOLLOW_POLL_MS);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [session, followsOn, refreshFollows]);
 
   useEffect(() => {
     store
@@ -89,8 +134,8 @@ export default function App() {
 
   const route = useRoute();
   const data = useMemo<AppData | null>(
-    () => (session ? { session, cats, sightings, nicknames, refresh, loaded } : null),
-    [session, cats, sightings, nicknames, refresh, loaded],
+    () => (session ? { session, cats, sightings, nicknames, refresh, loaded, follows, followsOn, toggleFollow, ackFollow } : null),
+    [session, cats, sightings, nicknames, refresh, loaded, follows, followsOn, toggleFollow, ackFollow],
   );
 
   // Twitter/X gibi: giriş yapmamış kişi uygulamadan önce "Hesap oluştur / Giriş yap" ekranını görür.

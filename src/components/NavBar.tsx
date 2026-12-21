@@ -1,10 +1,16 @@
 import { Tabbar, TabbarLink, ToolbarPane } from 'konsta/react';
+import { useApp } from '../AppContext';
 import { useT } from '../i18n';
+import { badgeText } from '../lib/follows';
+import './follow.css';
 import { CameraIcon, CardsIcon, CompassIcon, PinIcon, UserIcon } from './Icons';
 
 /** Alt menü: Konsta UI iOS "cam" sekme çubuğu + sağda yuvarlak yakala düğmesi. */
 export function NavBar({ active }: { active: string }) {
   const t = useT();
+  const { follows } = useApp();
+  // Takip edilen kedilerden haber varsa Koleksiyon sekmesinde sayı rozeti.
+  const badge = badgeText(follows);
   // Ortadaki yakala sekmesi küçük, düz koyu bir daire. Görevler haritadaki pati düğmesinden ve profilden açılır.
   const items = [
     { id: 'map', label: t('nav.map'), Icon: PinIcon },
@@ -24,8 +30,19 @@ export function NavBar({ active }: { active: string }) {
                 key={id}
                 className={id === 'catch' ? 'tab-catch' : undefined}
                 active={current === id}
-                linkProps={{ href: `#/${id}`, 'aria-current': current === id ? 'page' : undefined }}
-                icon={id === 'catch' ? <span className="tab-catch-btn"><Icon size={22} /></span> : <Icon size={22} />}
+                linkProps={{ href: id === 'collection' && badge ? '#/collection/following' : `#/${id}`, 'aria-current': current === id ? 'page' : undefined }}
+                icon={
+                  id === 'catch' ? (
+                    <span className="tab-catch-btn"><Icon size={22} /></span>
+                  ) : id === 'collection' && badge ? (
+                    <span className="tab-icon-wrap">
+                      <Icon size={22} />
+                      <span className="tab-badge" aria-label={t('follow.navBadge', { n: badge })}>{badge}</span>
+                    </span>
+                  ) : (
+                    <Icon size={22} />
+                  )
+                }
                 label={label}
               />
             ))}

@@ -137,4 +137,13 @@ export interface Store {
   /** Son `days` günün en popüler kedileri (yorum, beğeni, görme; 0012_popular_cats.sql).
    *  Sunucuda fonksiyon yoksa null döner (bölümler gizlenir). */
   popularCats(days: number, limit: number): Promise<import('../lib/popular').PopularCat[] | null>;
+
+  /** Kedi takibi sunucuda var mı (0014_cat_follows.sql)? Yoksa takip düğmesi gizlenir. */
+  followsEnabled(): Promise<boolean>;
+  /** Takip ettiğin kediler ve haberleri (başkası yeniden gördü mü). Desteklenmiyorsa boş. */
+  myFollows(): Promise<import('../lib/follows').FollowedCat[]>;
+  /** Takip et / bırak. Sınır (200) aşılırsa Error('follow_limit'), kayıt kaldırıldıysa Error('cat_gone'). */
+  setFollow(catId: string, on: boolean): Promise<void>;
+  /** Kedinin haberlerine bakıldı: "yeni" sayısı sıfırlanır. */
+  ackFollow(catId: string): Promise<void>;
 }

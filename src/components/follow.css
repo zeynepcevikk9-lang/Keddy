@@ -1,0 +1,26 @@
+/* Kedi takibi: düğme, haber satırı, takip listesi, alt menü rozeti. */
+.follow-wrap { display: inline-flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.sheet .follow-wrap { display: flex; }
+.follow-btn { min-height: 44px; padding: 0 16px; font-size: 15px; gap: 6px; }
+.sheet .follow-btn { width: 100%; }
+.pagebar .follow-btn { min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; }
+.btn.follow-btn.follow-on { color: var(--sea-deep, #0e4c6b); background: #eaf0ff; box-shadow: inset 0 0 0 2px rgba(107,138,242,.35); }
+.follow-btn:disabled { opacity: .6; cursor: progress; }
+.follow-err { font-size: 12.5px; color: #9a3f27; }
+
+.follow-news { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; }
+.follow-news.fresh { font-size: 13px; font-weight: 700; color: #9a3f27; }
+.follow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral, #e46a4e); flex: none; }
+
+.follow-list ul { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.follow-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: #fff; color: inherit; text-decoration: none; box-shadow: inset 0 0 0 1px var(--hair, rgba(0,0,0,.08)); }
+.follow-row .grow { display: flex; flex-direction: column; gap: 2px; }
+.follow-row.fresh { box-shadow: inset 0 0 0 2px rgba(228,106,78,.45); background: #fff8f5; }
+.follow-avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--coral-bg, #ffe6de) center / cover no-repeat; display: flex; align-items: center; justify-content: center; }
+.follow-new { font-size: 11.5px; font-weight: 800; color: #fff; background: var(--coral, #e46a4e); border-radius: 999px; padding: 2px 8px; }
+.follow-empty-art { color: var(--sea, #6b8af2); }
+
+/* Koleksiyon sekmesindeki ve alt menüdeki küçük rozet */
+.seg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral, #e46a4e); }
+.tab-icon-wrap { position: relative; display: inline-flex; }
+.tab-badge { position: absolute; top: -5px; right: -9px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--coral, #e46a4e); color: #fff; font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px #fff; }

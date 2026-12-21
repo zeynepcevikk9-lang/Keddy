@@ -6,6 +6,7 @@ import { isMoment, type MomentId } from '../lib/moments';
 import { districtById, districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
 import { UserError } from './errors';
+import type { FollowedCat } from '../lib/follows';
 import type { AuthRedirect, Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
 const BUCKET = 'cat-photos';
@@ -541,5 +542,40 @@ export class SupabaseStore implements Store {
       sightings: r.sightings,
       score: r.score,
     }));
+  }
+
+  private follows: Promise<boolean> | null = null;
+  followsEnabled() {
+    // 0014 çalıştırılmadıysa takip düğmesi gizlenir.
+    this.follows ??= Promise.resolve(this.sb.from('cat_follows').select('cat_id').limit(0)).then(
+      (r) => !r.error,
+      () => false,
+    );
+    return this.follows;
+  }
+  async myFollows(): Promise<FollowedCat[]> {
+    if (!this.session || !(await this.followsEnabled())) return [];
+    const { data, error } = await this.sb.rpc('followed_cats');
+    if (error || !data) return [];
+    return (data as { cat_id: string; followed_at: string; seen_at: string; fresh: number; last_seen: string | null }[]).map((r) => ({
+      catId: r.cat_id,
+      followedAt: r.followed_at,
+      seenAt: r.seen_at,
+      fresh: r.fresh ?? 0,
+      lastSeen: r.last_seen,
+    }));
+  }
+  async setFollow(catId: string, on: boolean) {
+    const res = on
+      ? await this.sb.from('cat_follows').upsert({ user_id: this.uid, cat_id: catId }, { onConflict: 'user_id,cat_id', ignoreDuplicates: true })
+      : await this.sb.from('cat_follows').delete().eq('user_id', this.uid).eq('cat_id', catId);
+    if (res.error) {
+      const m = /keddy:(follow_limit|cat_gone)/.exec(res.error.message);
+      throw new Error(m ? m[1] : res.error.message);
+    }
+  }
+  async ackFollow(catId: string) {
+    // Sunucu zamanı geleceğe ya da geriye alınmasına izin vermez (0014 tetikleyicisi).
+    await this.sb.from('cat_follows').update({ seen_at: new Date().toISOString() }).eq('user_id', this.uid).eq('cat_id', catId);
   }
 }
