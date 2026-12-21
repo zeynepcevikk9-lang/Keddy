@@ -1,93 +1,439 @@
-import type { StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 
-// Sade, yumuşak harita stili (OpenFreeMap vektör karoları, OpenMapTiles şeması).
-// Bilerek yok: vapur/deniz hatları, raylar, yürüyüş yolları, mekân simgeleri, ev numaraları, sınırlar.
-// Var: deniz, parklar, binalar (yakında), yollar (ince). Yer adı yok: ilçe ve deniz adlarını
-// uygulama kendisi basar (src/data/districts.ts), böylece yedek haritada da aynı sadelik olur.
+// Keddy harita stili (OpenFreeMap vektör karoları, OpenMapTiles şeması).
+// Amaç: yumuşak ama OKUNUR bir şehir haritası. Sıcak taş rengi kara, Boğaz mavisi deniz,
+// lavanta parklar (yeşil yok), belirgin binalar, kenar çizgili yollar; mahalle, sokak ve bilinen yer adları.
+// Bilerek yok: vapur/deniz hatları, ev numaraları, idari sınırlar, mağaza/kafe simgeleri.
+// İlçe ve büyük deniz adlarını uygulama kendisi basar (baseMap.ts addPlaceLabels; yedek haritada da görünsün diye).
+
+export type MapLang = 'tr' | 'en';
 
 const C = {
-  // oyun haritası gibi pastel: nane kara, gök mavisi deniz, canlı yeşil parklar, beyaz yollar
-  land: '#f6efe8',
-  water: '#a9dcf5',
-  park: '#fde2ea',
-  building: '#ece6fb',
-  roadMinor: '#ffffff',
-  roadMajor: '#fff8e8',
-  roadMotorway: '#ffe9b8',
+  land: '#F3EEE4',
+  residential: '#EEE7DA',
+  water: '#8FCDEB',
+  waterEdge: '#6DB6DD',
+  // Yeşil yok (marka kuralı): parklar ve korular yumuşak lavanta, haritada yine ayrı seçilir.
+  park: '#E1DEF4',
+  wood: '#D5D1F0',
+  grass: '#E6E3F6',
+  sand: '#F2E3B6',
+  hospital: '#F3E1DF',
+  school: '#ECE5F3',
+  building: '#E8E0D2',
+  buildingEdge: '#D6C9B4',
+  casing: '#DCCDB8',
+  road: '#FFFFFF',
+  primary: '#FFF3D3',
+  primaryCasing: '#E3C88C',
+  motorway: '#FFD889',
+  motorwayCasing: '#D8A64A',
+  path: '#D3C2A6',
+  rail: '#B7B0C6',
+  ink: '#2E3A5C',
+  inkSoft: '#56617F',
+  street: '#6C665C',
+  waterText: '#2F6E9E',
+  halo: '#FFFFFF',
 };
 
-export const SOFT_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    omt: {
-      type: 'vector',
-      url: 'https://tiles.openfreemap.org/planet',
-      attribution:
-        '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
+/** Herkesin bildiği semtler: uzaktan da yazılır (OSM'deki adla birebir). Diğer resmî mahalleler yalnızca yakın zumda. */
+const FAMOUS = [
+  'Galata', 'Karaköy', 'Cihangir', 'Taksim', 'Tophane', 'Kasımpaşa', 'Nişantaşı', 'Teşvikiye', 'Pangaltı', 'Kurtuluş', 'Feriköy', 'Şişhane', 'Tünel', 'Çukurcuma', 'Kuledibi',
+  'Ortaköy', 'Bebek', 'Arnavutköy', 'Kuruçeşme', 'Rumelihisarı', 'Emirgan', 'Yeniköy', 'Tarabya', 'Levent', 'Etiler', 'Dolmabahçe',
+  'Balat', 'Fener', 'Ayvansaray', 'Eminönü', 'Sultanahmet', 'Sultan Ahmet', 'Kabataş', 'Maçka', 'Tarlabaşı', 'Asmalı Mescit', 'Firuzağa', 'Harbiye', 'Gümüşsuyu', 'Kumkapı', 'Samatya', 'Aksaray', 'Laleli', 'Beyazıt', 'Süleymaniye', 'Zeyrek', 'Cibali', 'Vefa', 'Cankurtaran', 'Sirkeci',
+  'Moda', 'Yeldeğirmeni', 'Fenerbahçe', 'Caddebostan', 'Kızıltoprak', 'Göztepe', 'Erenköy', 'Suadiye', 'Bostancı', 'Haydarpaşa', 'Kadıköy',
+  'Kuzguncuk', 'Çengelköy', 'Beylerbeyi', 'Kandilli', 'Salacak', 'Harem', 'Bağlarbaşı', 'Üsküdar', 'Anadoluhisarı', 'Kanlıca',
+  'Yeşilköy', 'Florya', 'Hasköy', 'Eyüp', 'Büyükada', 'Heybeliada', 'Burgazada', 'Kınalıada',
+];
+
+const FONT = { regular: ['Noto Sans Regular'], bold: ['Noto Sans Bold'], italic: ['Noto Sans Italic'] };
+
+/** Seçili dilde yer adı: İngilizcede İngilizce ad varsa o, yoksa yerel (Türkçe) ad. */
+export function nameField(lang: MapLang): ExpressionSpecification {
+  return lang === 'en' ? ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name']] : ['coalesce', ['get', 'name:tr'], ['get', 'name']];
+}
+
+/** Dil değişince text-field'ı güncellenecek katmanlar. */
+export const LABEL_LAYERS = ['water-name', 'park-name', 'street-name', 'street-name-minor', 'poi-name', 'poi-name-minor', 'poi-landmark', 'place-quarter', 'place-neighbourhood'];
+
+const notTunnel: ExpressionSpecification = ['!=', ['get', 'brunnel'], 'tunnel'];
+const roadClass = (...c: string[]): ExpressionSpecification => ['all', ['in', ['get', 'class'], ['literal', c]], notTunnel];
+const lineWidth = (stops: [number, number][]): ExpressionSpecification =>
+  ['interpolate', ['exponential', 1.5], ['zoom'], ...stops.flat()] as ExpressionSpecification;
+
+// Haritada gösterilen bilinen yer türleri ve renk noktaları (müze/tarihî yer mercan, park lavanta, iskele/istasyon mavi).
+// İbadet yerleri gösterilmez (uygulamanın görsel kuralı: cami/kilise simgesi yok).
+const POI_CLASSES = ['attraction', 'museum', 'castle', 'monument', 'park', 'ferry_terminal', 'railway', 'harbor', 'zoo', 'stadium', 'library', 'theatre', 'art_gallery'];
+const POI_COLOR: ExpressionSpecification = [
+  'match',
+  ['get', 'class'],
+  ['attraction', 'museum', 'castle', 'monument', 'art_gallery', 'theatre'], '#E4704F',
+  ['park', 'zoo'], '#6A68B8',
+  ['ferry_terminal', 'harbor', 'railway'], '#3D73B5',
+  '#8C93A8',
+];
+const POI_MAJOR = ['museum', 'castle', 'monument', 'ferry_terminal'];
+/** Şehrin simgeleri: uzaktan (13.5) ve daha büyük yazılır. Adlar OSM'deki yazımla birebir. */
+const LANDMARKS = [
+  'Topkapı Sarayı', 'Yerebatan Sarnıcı', 'Galata Kulesi', 'Mısır Çarşısı', 'Kapalıçarşı', 'Kapali Carsi', 'Dolmabahçe Sarayı', 'Kız Kulesi',
+  'Rumeli Hisarı', 'Rumelihisarı', 'Anadolu Hisarı', 'Beylerbeyi Sarayı', 'Haydarpaşa Garı', 'Pera Müzesi', 'İstanbul Modern Sanat Müzesi', 'Bozdoğan Su Kemeri',
+  'Çırağan Sarayı', 'Yıldız Parkı', 'Gülhane Parkı', 'Emirgan Korusu', 'Taksim Meydanı', 'Sultanahmet Meydanı', 'Beyazıt Kulesi', 'Aya İrini Kilisesi', 'İstanbul Arkeoloji Müzeleri',
+];
+const notLandmark: ExpressionSpecification = ['!', ['in', ['get', 'name'], ['literal', LANDMARKS]]];
+const poiFilter = (classes: string[]): ExpressionSpecification => [
+  'all',
+  // camiler başka sınıfla (müze, tarihî yer) işaretlenmiş olsa da yazılmaz
+  ['!', ['in', 'Cami', ['get', 'name']]],
+  ['!', ['in', 'Mescid', ['get', 'name']]],
+  ['in', ['get', 'class'], ['literal', classes]],
+  ['has', 'name'],
+  ['!=', ['get', 'subclass'], 'viewpoint'],
+  notLandmark,
+];
+
+/**
+ * Bu dosyadaki minzoom/maxzoom değerleri HARİTA EKRANINDAKİ (Leaflet) zum düzeyidir.
+ * maplibre-gl-leaflet 512 piksellik karo kullandığı için GL'nin zumu Leaflet'inkinden 1 eksiktir;
+ * stil verilirken görünürlük sınırları buna göre 1 kaydırılır (çizgi/yazı boyutları GL zumuyla ayarlı kalır).
+ */
+const GL_ZOOM_OFFSET = 1;
+
+export function softStyle(lang: MapLang): StyleSpecification {
+  const style = buildStyle(lang);
+  style.layers = style.layers.map((l) => ({
+    ...l,
+    ...(l.minzoom !== undefined ? { minzoom: Math.max(0, l.minzoom - GL_ZOOM_OFFSET) } : {}),
+    ...(l.maxzoom !== undefined ? { maxzoom: l.maxzoom - GL_ZOOM_OFFSET } : {}),
+  }));
+  return style;
+}
+
+function buildStyle(lang: MapLang): StyleSpecification {
+  const name = nameField(lang);
+  const halo = { 'text-halo-color': C.halo, 'text-halo-width': 1.6, 'text-halo-blur': 0.4 };
+  return {
+    version: 8,
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: {
+      omt: {
+        type: 'vector',
+        url: 'https://tiles.openfreemap.org/planet',
+        attribution:
+          '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
+      },
     },
-  },
-  layers: [
-    { id: 'land', type: 'background', paint: { 'background-color': C.land } },
-    {
-      id: 'park',
-      type: 'fill',
-      source: 'omt',
-      'source-layer': 'park',
-      paint: { 'fill-color': C.park, 'fill-opacity': 0.8 },
-    },
-    {
-      id: 'green',
-      type: 'fill',
-      source: 'omt',
-      'source-layer': 'landcover',
-      filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood']]],
-      paint: { 'fill-color': C.park, 'fill-opacity': 0.6 },
-    },
-    {
-      id: 'water',
-      type: 'fill',
-      source: 'omt',
-      'source-layer': 'water',
-      filter: ['!=', ['get', 'brunnel'], 'tunnel'],
-      paint: { 'fill-color': C.water },
-    },
-    {
-      id: 'building',
-      type: 'fill',
-      source: 'omt',
-      'source-layer': 'building',
-      minzoom: 15,
-      paint: { 'fill-color': C.building, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0, 16, 0.7] },
-    },
-    {
-      id: 'road-minor',
-      type: 'line',
-      source: 'omt',
-      'source-layer': 'transportation',
-      minzoom: 15,
-      filter: ['all', ['in', ['get', 'class'], ['literal', ['minor']]], ['!=', ['get', 'brunnel'], 'tunnel']],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': C.roadMinor, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 13, 0.5, 18, 8] },
-    },
-    {
-      id: 'road-major',
-      type: 'line',
-      source: 'omt',
-      'source-layer': 'transportation',
-      minzoom: 10,
-      filter: ['all', ['in', ['get', 'class'], ['literal', ['primary', 'secondary', 'tertiary', 'trunk']]], ['!=', ['get', 'brunnel'], 'tunnel']],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': C.roadMajor, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 10, 0.6, 18, 14] },
-    },
-    {
-      id: 'road-motorway',
-      type: 'line',
-      source: 'omt',
-      'source-layer': 'transportation',
-      minzoom: 8,
-      filter: ['all', ['==', ['get', 'class'], 'motorway'], ['!=', ['get', 'brunnel'], 'tunnel']],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': C.roadMotorway, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, 0.8, 18, 16] },
-    },
-  ],
-};
+    layers: [
+      { id: 'land', type: 'background', paint: { 'background-color': C.land } },
+      {
+        id: 'landuse',
+        type: 'fill',
+        source: 'omt',
+        'source-layer': 'landuse',
+        filter: ['in', ['get', 'class'], ['literal', ['residential', 'hospital', 'school', 'university', 'college', 'cemetery', 'stadium', 'pitch']]],
+        paint: {
+          'fill-color': ['match', ['get', 'class'], 'hospital', C.hospital, ['school', 'university', 'college'], C.school, ['cemetery', 'stadium', 'pitch'], C.grass, C.residential],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.5, 15, 1],
+        },
+      },
+      {
+        id: 'landcover',
+        type: 'fill',
+        source: 'omt',
+        'source-layer': 'landcover',
+        filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood', 'farmland', 'sand']]],
+        paint: { 'fill-color': ['match', ['get', 'class'], 'wood', C.wood, 'sand', C.sand, C.grass], 'fill-opacity': 0.85 },
+      },
+      { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': C.park, 'fill-opacity': 0.95 } },
+      {
+        id: 'water',
+        type: 'fill',
+        source: 'omt',
+        'source-layer': 'water',
+        filter: notTunnel,
+        paint: { 'fill-color': C.water },
+      },
+      {
+        id: 'water-edge',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'water',
+        minzoom: 13,
+        filter: notTunnel,
+        paint: { 'line-color': C.waterEdge, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.4, 17, 1.4], 'line-opacity': 0.7 },
+      },
+      {
+        id: 'waterway',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'waterway',
+        minzoom: 14,
+        paint: { 'line-color': C.water, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 1, 18, 4] },
+      },
+      {
+        id: 'building',
+        type: 'fill',
+        source: 'omt',
+        'source-layer': 'building',
+        minzoom: 15,
+        paint: {
+          'fill-color': C.building,
+          'fill-outline-color': C.buildingEdge,
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, 0.9],
+        },
+      },
+      {
+        id: 'path',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'transportation',
+        minzoom: 16,
+        filter: roadClass('path', 'pedestrian', 'track'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.path, 'line-width': lineWidth([[15, 0.8], [19, 3]]), 'line-dasharray': [1.5, 1.5] },
+      },
+      {
+        id: 'rail',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'transportation',
+        minzoom: 13,
+        filter: ['all', ['in', ['get', 'class'], ['literal', ['rail', 'transit']]], notTunnel],
+        paint: { 'line-color': C.rail, 'line-width': lineWidth([[12, 0.6], [18, 2.4]]), 'line-dasharray': [3, 2] },
+      },
+      // Yol kenarları (casing) önce, dolgular sonra: yollar açık zeminde de seçilir.
+      {
+        id: 'road-minor-casing',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'transportation',
+        minzoom: 14,
+        filter: roadClass('minor', 'service'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.casing, 'line-width': lineWidth([[13, 0.8], [15, 3], [18, 14]]) },
+      },
+      {
+        id: 'road-major-casing',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'transportation',
+        minzoom: 10,
+        filter: roadClass('primary', 'secondary', 'tertiary', 'trunk'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.primaryCasing, 'line-width': lineWidth([[10, 1], [14, 4], [18, 20]]) },
+      },
+      {
+        id: 'road-motorway-casing',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'transportation',
+        minzoom: 8,
+        filter: roadClass('motorway'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.motorwayCasing, 'line-width': lineWidth([[8, 1.2], [14, 5], [18, 24]]) },
+      },
+      {
+        id: 'road-minor',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'transportation',
+        minzoom: 14,
+        filter: roadClass('minor', 'service'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.road, 'line-width': lineWidth([[13, 0.4], [15, 2], [18, 11]]) },
+      },
+      {
+        id: 'road-major',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'transportation',
+        minzoom: 10,
+        filter: roadClass('primary', 'secondary', 'tertiary', 'trunk'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.primary, 'line-width': lineWidth([[10, 0.5], [14, 2.8], [18, 16]]) },
+      },
+      {
+        id: 'road-motorway',
+        type: 'line',
+        source: 'omt',
+        'source-layer': 'transportation',
+        minzoom: 8,
+        filter: roadClass('motorway'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.motorway, 'line-width': lineWidth([[8, 0.6], [14, 3.4], [18, 19]]) },
+      },
+      // ---- Yazılar ----
+      {
+        id: 'water-name',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'water_name',
+        minzoom: 13,
+        filter: ['in', ['get', 'class'], ['literal', ['lake', 'bay', 'river']]],
+        layout: { 'text-field': name, 'text-font': FONT.italic, 'text-size': 13, 'text-letter-spacing': 0.08, 'text-max-width': 8 },
+        paint: { 'text-color': C.waterText, 'text-halo-color': 'rgba(255,255,255,.7)', 'text-halo-width': 1 },
+      },
+      {
+        id: 'street-name-minor',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'transportation_name',
+        minzoom: 16,
+        filter: ['in', ['get', 'class'], ['literal', ['minor', 'pedestrian']]],
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': name,
+          'text-font': FONT.regular,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 15, 10.5, 18, 13.5],
+          'text-max-angle': 30,
+          'symbol-spacing': 320,
+        },
+        paint: { 'text-color': C.street, ...halo },
+      },
+      {
+        id: 'street-name',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'transportation_name',
+        minzoom: 14.5,
+        filter: ['in', ['get', 'class'], ['literal', ['primary', 'secondary', 'tertiary', 'trunk']]],
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': name,
+          'text-font': FONT.regular,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 15, 10.5, 18, 13.5],
+          'text-max-angle': 30,
+          'symbol-spacing': 320,
+        },
+        paint: { 'text-color': C.street, ...halo },
+      },
+      {
+        id: 'park-name',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'park',
+        minzoom: 14,
+        filter: ['has', 'name'],
+        layout: { 'text-field': name, 'text-font': FONT.italic, 'text-size': 12, 'text-max-width': 8, 'symbol-placement': 'point' },
+        paint: { 'text-color': '#5E5AA8', ...halo },
+      },
+      // Mahalle adları iki kademede: herkesin bildiği semtler erken ve belirgin, resmî küçük mahalleler yalnızca yakında.
+      {
+        id: 'place-neighbourhood',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'place',
+        minzoom: 15.5,
+        filter: ['all', ['in', ['get', 'class'], ['literal', ['neighbourhood', 'quarter', 'suburb', 'hamlet']]], ['!', ['in', ['get', 'name'], ['literal', FAMOUS]]]],
+        layout: {
+          'text-field': name,
+          'text-font': FONT.bold,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 15.5, 11, 18, 13],
+          'text-letter-spacing': 0.04,
+          'text-max-width': 7,
+          'text-padding': 10,
+        },
+        paint: { 'text-color': '#7B8299', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.8 },
+      },
+      {
+        id: 'place-quarter',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'place',
+        minzoom: 12.5,
+        filter: ['all', ['in', ['get', 'class'], ['literal', ['neighbourhood', 'quarter', 'suburb', 'village', 'town', 'hamlet']]], ['in', ['get', 'name'], ['literal', FAMOUS]]],
+        layout: {
+          'text-field': name,
+          'text-font': FONT.bold,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 12.5, 15, 15, 18, 17],
+          'text-letter-spacing': 0.05,
+          'text-max-width': 8,
+          'text-padding': 6,
+        },
+        paint: { 'text-color': C.ink, 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 2.2 },
+      },
+      // Bilinen yerler: şehrin simgeleri büyük yazıyla (karoda varsa 13.5'ten), müze/tarihî yapı/iskele 16'dan; gezilecek yer, park, istasyon, ibadet yeri ve diğerleri 17'den.
+      {
+        id: 'poi-dot-minor',
+        type: 'circle',
+        source: 'omt',
+        'source-layer': 'poi',
+        minzoom: 17,
+        filter: poiFilter(POI_CLASSES.filter((c) => !POI_MAJOR.includes(c))),
+        paint: { 'circle-radius': 4.5, 'circle-color': POI_COLOR, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2 },
+      },
+      {
+        id: 'poi-name-minor',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'poi',
+        minzoom: 17,
+        filter: poiFilter(POI_CLASSES.filter((c) => !POI_MAJOR.includes(c))),
+        layout: {
+          'text-field': name,
+          'text-font': FONT.bold,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 15, 11, 18, 13],
+          'text-anchor': 'left',
+          'text-offset': [0.75, 0],
+          'text-max-width': 9,
+          'text-justify': 'left',
+        },
+        paint: { 'text-color': POI_COLOR, ...halo },
+      },
+      {
+        id: 'poi-dot',
+        type: 'circle',
+        source: 'omt',
+        'source-layer': 'poi',
+        minzoom: 16,
+        filter: poiFilter(POI_MAJOR),
+        paint: { 'circle-radius': 4.5, 'circle-color': POI_COLOR, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2 },
+      },
+      {
+        id: 'poi-name',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'poi',
+        minzoom: 16,
+        filter: poiFilter(POI_MAJOR),
+        layout: {
+          'text-field': name,
+          'text-font': FONT.bold,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 15, 11, 18, 13],
+          'text-anchor': 'left',
+          'text-offset': [0.75, 0],
+          'text-max-width': 9,
+          'text-justify': 'left',
+        },
+        paint: { 'text-color': POI_COLOR, ...halo },
+      },
+      {
+        id: 'poi-landmark-dot',
+        type: 'circle',
+        source: 'omt',
+        'source-layer': 'poi',
+        minzoom: 13.5,
+        filter: ['in', ['get', 'name'], ['literal', LANDMARKS]],
+        paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 4.5, 17, 7], 'circle-color': '#E4704F', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.5 },
+      },
+      {
+        id: 'poi-landmark',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'poi',
+        minzoom: 13.5,
+        filter: ['in', ['get', 'name'], ['literal', LANDMARKS]],
+        layout: {
+          'text-field': name,
+          'text-font': FONT.bold,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 13.5, 12, 17, 15],
+          'text-anchor': 'left',
+          'text-offset': [0.85, 0],
+          'text-max-width': 9,
+          'text-justify': 'left',
+        },
+        paint: { 'text-color': '#C2512F', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2, 'text-halo-blur': 0.4 },
+      },
+    ],
+  };
+}

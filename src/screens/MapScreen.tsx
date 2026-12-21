@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
 import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
@@ -13,25 +13,40 @@ import { useDailyTasks } from '../hooks';
 import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { addBaseLayer, addPlaceLabels, ISTANBUL_BOUNDS, MIN_ZOOM } from '../lib/baseMap';
+import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM } from '../lib/baseMap';
+import { MapSearch } from '../components/MapSearch';
+import type { SearchResult } from '../lib/placeSearch';
+import './map.css';
 import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationPermission, shouldAutoLocate } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
 
-// Haritadaki kedi işaretleri (oyun haritası): kedinin gerçek fotoğrafı yuvarlak bir baloncukta, hafifçe zıplar.
-// Henüz görmediğin kediler bulanık ve "?" rozetli (sürpriz); seçilen kedi büyür, etrafında halka döner.
+// Haritadaki kedi işaretleri: kedinin gerçek fotoğrafı yuvarlak, net bir rozette; altında küçük bir sivri uç.
+// Henüz görmediğin kediler fotoğrafsız, net bir kedi silüeti ve "?" ile görünür (bulanık fotoğraf yok).
+// Seçilen kedi büyür ve etrafında halka döner.
 const esc = (u: string) => u.replace(/"/g, '');
+const MYSTERY_ART = `<svg viewBox="${CAT_VIEWBOX}" width="62%" height="62%">${catShape('#FFFFFF', '#8C78C8')}</svg>`;
 function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null = null, photo = '', delay = 0) {
-  const size = selected ? 78 : 58;
-  const img = photo ? `<img src="${esc(photo)}" alt="" />` : `<svg viewBox="${CAT_VIEWBOX}" width="60%" height="60%">${catShape('#8C93A8', '#FFFFFF')}</svg>`;
+  const size = selected ? 58 : 44;
+  const img = known
+    ? photo
+      ? `<img src="${esc(photo)}" alt="" />`
+      : `<svg viewBox="${CAT_VIEWBOX}" width="60%" height="60%">${catShape('#8C93A8', '#FFFFFF')}</svg>`
+    : MYSTERY_ART;
   return L.divIcon({
-    className: `cat-bubble${known ? ' known' : ' mystery'}${selected ? ' selected' : ''}${now ? ` ${now}` : ''}`,
-    html: `<div class="cb-body" style="animation-delay:${delay}ms"><span class="cb-ring"></span><span class="cb-photo">${img}</span>${known ? '' : '<span class="cb-q">?</span>'}</div><span class="cb-shadow"></span>`,
-    iconSize: [size, size + 14],
+    className: `cat-pin${known ? ' known' : ' mystery'}${selected ? ' selected' : ''}${now ? ` ${now}` : ''}`,
+    html: `<div class="cp-body" style="animation-delay:${delay}ms"><span class="cp-photo">${img}</span>${known ? '' : '<span class="cp-q">?</span>'}<span class="cp-tip"></span></div>`,
+    iconSize: [size, size + 10],
     iconAnchor: [size / 2, size + 8],
   });
 }
+const searchIcon = (label: string) =>
+  L.divIcon({
+    className: 'search-pin',
+    html: `<span class="sp-dot"></span><span class="sp-label">${label.replace(/[<>&"]/g, '')}</span>`,
+    iconSize: [0, 0],
+  });
 const youIcon = L.divIcon({ className: 'you-marker', html: '<span class="radar"></span><span class="radar r2"></span><span class="you-dot"></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
 
 function formatDistance(m: number) {
@@ -106,6 +121,9 @@ export function MapScreen({ focus }: { focus?: string }) {
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const youRef = useRef<L.Marker | null>(null);
+  const baseRef = useRef<BaseLayer | null>(null);
+  const searchPinRef = useRef<L.Marker | null>(null);
+  const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<Cat | null>(null);
   const [me, setMe] = useState<LatLng | null>(null);
   const [activeArea, setActiveArea] = useState('Galata');
@@ -194,7 +212,7 @@ export function MapScreen({ focus }: { focus?: string }) {
         /* gizli mod */
       }
     });
-    addBaseLayer(map, () => mapRef.current === map);
+    baseRef.current = addBaseLayer(map, () => mapRef.current === map, lang);
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
@@ -221,6 +239,7 @@ export function MapScreen({ focus }: { focus?: string }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    baseRef.current?.setLang(lang);
     const labels = addPlaceLabels(map, lang);
     return () => {
       labels.remove();
@@ -285,8 +304,25 @@ export function MapScreen({ focus }: { focus?: string }) {
       .finally(() => setLocating(false));
   };
 
+  const tileNames = useCallback(() => baseRef.current?.names() ?? [], []);
+  const pickResult = (r: SearchResult) => {
+    const map = mapRef.current;
+    if (!map) return;
+    movedRef.current = true;
+    searchPinRef.current?.remove();
+    searchPinRef.current = null;
+    if (r.kind === 'cat') {
+      const cat = cats.find((c) => c.id === r.catId);
+      if (cat) setSelected(cat);
+    } else {
+      setSelected(null);
+      searchPinRef.current = L.marker([r.lat, r.lng], { icon: searchIcon(r.label), interactive: false, keyboard: false, zIndexOffset: 800 }).addTo(map);
+    }
+    map.flyTo([r.lat, r.lng], r.zoom, { duration: 0.9 });
+  };
+
   return (
-    <div className="map-screen">
+    <div className={`map-screen${searching ? ' is-searching' : ''}`}>
       <div ref={mapEl} className="map" role="application" aria-label={t('nav.map')} />
       <div className="map-vignette" aria-hidden="true" />
       <div className="map-ground" aria-hidden="true" />
@@ -312,6 +348,7 @@ export function MapScreen({ focus }: { focus?: string }) {
             </a>
           </div>
         </div>
+        <MapSearch lang={lang} cats={cats} tileNames={tileNames} onPick={pickResult} onOpenChange={setSearching} />
         <div className="chips">
           <a className="chip chip-routes" href="#/explore">
             <RouteIcon size={16} /> {t('explore.mapChip')}
@@ -348,6 +385,14 @@ export function MapScreen({ focus }: { focus?: string }) {
           </button>
         </div>
       )}
+      <div className="map-zoom" role="group">
+        <button onClick={() => mapRef.current?.zoomIn()} aria-label={t('map.zoomIn')} title={t('map.zoomIn')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+        <button onClick={() => mapRef.current?.zoomOut()} aria-label={t('map.zoomOut')} title={t('map.zoomOut')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
+        </button>
+      </div>
       <button className={`fab-locate${locating ? ' busy' : ''}${me ? ' has-fix' : ''}`} onClick={locate} aria-label={t('map.locateMe')} title={t('map.locateMe')} aria-busy={locating}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4" />
