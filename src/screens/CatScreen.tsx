@@ -21,10 +21,13 @@ import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from 
 import { momentKey, PostcardFront, useFmtDate } from '../components/Postcard';
 import { allPostcards, sightingContribution } from '../lib/postcards';
 
+// Kedi kimlikleri UUID'dir; elle bozulmuş bir bağlantı sunucuya gitmeden "bulunamadı" olur.
+const CAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
   const t = useT();
   const { lang } = useContext(LangContext);
-  const { cats, sightings, nicknames, session, refresh } = useApp();
+  const { cats, sightings, nicknames, session, refresh, loaded } = useApp();
   // Uygulamadaki listede olmayan (eski/uzak) bir kedi de açılabilsin.
   const [extra, setExtra] = useState<Cat | null>(null);
   const cat = cats.find((c) => c.id === id) ?? (extra?.id === id ? extra : undefined);
@@ -82,19 +85,28 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
   // Birleşmiş bir kaydın eski bağlantısı açılırsa güncel karta geç.
   const [gone, setGone] = useState(false);
+  // Liste boşsa da (yeni veritabanı, yerel mod) ara; bozuk bağlantı (geçersiz kimlik) hata atarsa "kaldırılmış" göster.
   useEffect(() => {
-    if (cat || cats.length === 0) return;
+    if (cat || !loaded) return;
     let alive = true;
-    store.resolveCatId(id).then((to) => {
-      if (!alive) return;
-      if (to && to !== id) navigate(`/cat/${to}`);
-      else if (to) store.getCat(to).then((c) => alive && (c ? setExtra(c) : setGone(true)));
-      else setGone(true);
-    });
+    const fail = () => alive && setGone(true);
+    if (!CAT_ID.test(id)) {
+      fail();
+      return;
+    }
+    store
+      .resolveCatId(id)
+      .then((to) => {
+        if (!alive) return;
+        if (to && to !== id) navigate(`/cat/${to}`);
+        else if (to) return store.getCat(to).then((c) => alive && (c ? setExtra(c) : setGone(true)));
+        else setGone(true);
+      })
+      .catch(fail);
     return () => {
       alive = false;
     };
-  }, [cat, cats.length, id]);
+  }, [cat, loaded, id]);
 
   if (!cat && gone) return <div className="page"><p className="muted">{t('rule.cat_gone')}</p><a className="btn btn-ghost" href="#/collection">{t('card.toCollection')}</a></div>;
   if (!cat) return <div className="page"><p className="muted">…</p></div>;

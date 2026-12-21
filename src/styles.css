@@ -352,7 +352,8 @@
 /* ---------- Harita ---------- */
 .map-screen { position: absolute; inset: 0; overflow: hidden; }
 .map { position: absolute; inset: 0; background: #e8e9ef; }
-.leaflet-container { background: #e8e9ef; font-family: inherit; }
+/* isolation: Leaflet katmanlarının z-index’i (400–1000) haritanın dışına taşmasın; yoksa rota sayfasındaki geri düğmesi haritanın altında kalıyordu. */
+.leaflet-container { background: #e8e9ef; font-family: inherit; isolation: isolate; }
 .leaflet-control-attribution { background: rgba(255,255,255,.75) !important; color: var(--ink-3) !important; font-size: 10px !important; }
 .leaflet-control-attribution a { color: var(--ink-2) !important; }
 .map-screen .leaflet-bottom { bottom: auto !important; top: calc(150px + env(safe-area-inset-top)); }

@@ -38,7 +38,7 @@ export const popularEn: Record<keyof typeof popularTr, string> = {
   'status.hereAgo': 'Seen here · {when}',
   'status.fedAgo': 'Last fed · {when}',
   'status.quickFed': 'I fed it',
-  'status.quickHere': "It's here now",
+  'status.quickHere': 'It’s here now',
   'sheet.directions': 'Directions',
   'sheet.directionsHint': 'Walking directions to the approximate area where the cat was seen (the exact spot is not shared)',
 };

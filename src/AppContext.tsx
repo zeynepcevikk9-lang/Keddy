@@ -8,6 +8,8 @@ export type AppData = {
   sightings: Sighting[];
   nicknames: Record<string, string>;
   refresh: () => Promise<void>;
+  /** İlk veri yüklemesi bitti mi (boş liste "henüz yüklenmedi" mi "gerçekten boş" mu ayırt etmek için). */
+  loaded: boolean;
 };
 
 export const AppCtx = createContext<AppData | null>(null);
