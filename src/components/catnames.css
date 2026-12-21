@@ -1,0 +1,28 @@
+/* İsim tahtı: kedi kartında isim geçmişi ve isim değiştirme; profilde "İsim kralı". */
+.name-throne, .name-stats { display: flex; flex-direction: column; gap: 10px; }
+.nt-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nt-head h2 { margin: 0; }
+.nt-head .crown { color: var(--gold); flex: none; }
+.nt-hands { margin-left: auto; font-size: 12px; }
+.nt-king { margin-left: auto; background: var(--gold); color: #5a3d05; font-weight: 800; }
+
+.nt-current { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-md, 14px); background: var(--gold-bg); }
+.nt-name { font-family: var(--serif); font-size: 26px; line-height: 1.1; color: var(--ink); }
+
+.nt-history h3 { margin: 4px 0 6px; color: var(--ink-2); font-weight: 700; }
+.nt-history ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nt-history li { display: flex; flex-direction: column; padding-left: 14px; border-left: 2px solid var(--hair-2); }
+.nt-old { font-family: var(--serif); font-size: 16px; color: var(--ink-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-3) 50%, transparent); }
+
+.nt-progress { display: flex; align-items: center; gap: 10px; }
+.nt-dots { display: flex; gap: 5px; }
+.nt-dots span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold); background: transparent; }
+.nt-dots span.on { background: var(--gold); }
+.nt-block { margin: 0; padding: 10px 12px; border-radius: var(--r-md, 14px); background: var(--sand-2); color: var(--ink-2); }
+.nt-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.nt-open .crown { color: var(--gold); }
+.nt-form { display: flex; flex-direction: column; gap: 6px; }
+
+.name-stats.king { background: linear-gradient(135deg, var(--gold-bg), var(--surface, #fff)); }
+.name-stats .big { margin: 0; font-weight: 700; }
+.name-stats p { margin: 0; }

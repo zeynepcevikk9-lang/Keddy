@@ -1,5 +1,6 @@
 import type { Coat } from '../lib/matching';
 import type { MomentId } from '../lib/moments';
+import type { CatNames, NameEvent, NameStats } from '../lib/catNames';
 
 export type Cat = {
   id: string;
@@ -108,6 +109,15 @@ export interface Store {
   reportCat(catId: string, kind: ReportKind, duplicateOf?: string): Promise<ReportResult>;
   /** Birleşmiş bir kedinin güncel kimliği; kedi yoksa ya da gizlendiyse null. */
   resolveCatId(id: string): Promise<string | null>;
+
+  /** İsim geçmişi ve (giriş yapmışsa) isim değiştirme durumu (0016_cat_renames.sql). Sunucuda yoksa null: bölüm gizlenir. */
+  catNames(catId: string): Promise<CatNames | null>;
+  /** Kediye yeni isim verir; temizlenmiş ismi döner. Kurallar tutmazsa "keddy:<kod>" hatası. */
+  renameCat(catId: string, name: string): Promise<string>;
+  /** `since` sonrasında başkalarının değiştirdiği, benim verdiğim isimler. */
+  myNameEvents(since: string): Promise<NameEvent[]>;
+  /** Kaç kedinin ismini taşıyorum ("İsim kralı" rozeti). Sunucuda yoksa null. */
+  myNameStats(): Promise<NameStats | null>;
 
   myNicknames(): Promise<Record<string, string>>;
   setCatNickname(catId: string, nickname: string): Promise<void>;

@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
+import { CatNamePanel } from '../components/CatName';
 import { Comments } from '../components/Comments';
 import { CatFixPanel } from '../components/Matching';
 import { IznikBand } from '../components/Art';
@@ -237,6 +238,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         <button className="btn btn-ghost" onClick={postcard}>{t('postcard.make')}</button>
         <button className="btn btn-ghost" onClick={makeSticker}>{t('card.sticker')}</button>
       </div>
+
+      <CatNamePanel cat={cat} />
 
       {stickerUrl && (
         <section className="panel sticker-preview">

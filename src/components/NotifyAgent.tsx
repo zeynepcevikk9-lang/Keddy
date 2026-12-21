@@ -21,6 +21,8 @@ import {
   showNotification,
   SW_STATE_KEY,
 } from '../lib/notify';
+import { store } from '../data/store';
+import { NAME_EVENTS_KEY, nameEventsSince } from '../lib/catNames';
 import { inPeriod, monthKey, monthlyRecapDue, periodFor } from '../lib/wrapped';
 import './notify.css';
 
@@ -46,7 +48,7 @@ export function usePrefs(): NotifyPrefs {
  */
 export function NotifyAgent({ route }: { route: string }) {
   const t = useT();
-  const { cats, sightings } = useApp();
+  const { cats, sightings, session } = useApp();
   const { day, tasks, streak } = useDailyTasks();
   const prefs = usePrefs();
   const [banner, setBanner] = useState<Banner | null>(null);
@@ -190,6 +192,38 @@ export function NotifyAgent({ route }: { route: string }) {
     }, 2500);
     return () => window.clearTimeout(id);
   }, [prefs.monthly, sightings, day, lang, deliver]);
+
+  // İsmim değişti: uygulama açılınca (ve saatte bir) bakılır; en yenisi şerit ya da bildirim olur.
+  useEffect(() => {
+    let alive = true;
+    const check = () => {
+      const since = nameEventsSince(localStorage.getItem(NAME_EVENTS_KEY));
+      store
+        .myNameEvents(since)
+        .then((events) => {
+          if (!alive || events.length === 0) return;
+          localStorage.setItem(NAME_EVENTS_KEY, events[0].at);
+          const e = events[0];
+          const tr = (k: TKey, v?: Record<string, string | number>) => translate(lang, k, v);
+          deliver(
+            {
+              title: tr('names.lostTitle', { old: e.oldName, new: e.newName }),
+              body: tr('names.lostBody', { who: e.by ?? tr('names.someone') }),
+              href: `#/cat/${e.catId}`,
+            },
+            'name',
+          );
+        })
+        .catch(() => {});
+    };
+    const first = window.setTimeout(check, 3500);
+    const id = window.setInterval(check, 60 * 60_000);
+    return () => {
+      alive = false;
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, [session.userId, lang, deliver]);
 
   useEffect(() => {
     if (!banner) return;
