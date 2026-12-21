@@ -19,7 +19,7 @@ import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM
 import { MapSearch } from '../components/MapSearch';
 import type { SearchResult } from '../lib/placeSearch';
 import './map.css';
-import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, shouldAutoLocate } from '../lib/geo';
+import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, shouldAutoLocate, watchLivePosition } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
@@ -183,6 +183,8 @@ export function MapScreen({ focus }: { focus?: string }) {
   }, [cats, mine]);
 
   const movedRef = useRef(false);
+  // Nokta ekrandan çıkmak üzereyken harita yürüyen kullanıcıyı izlesin mi? Kendisi kaydırınca bırakır.
+  const followRef = useRef(false);
   const focusRef = useRef(focus);
   focusRef.current = focus;
   useEffect(() => {
@@ -217,7 +219,10 @@ export function MapScreen({ focus }: { focus?: string }) {
     map.on('click', () => setSelected(null));
     mapRef.current = map;
     // Kullanıcı haritayı kendisi kaydırdıysa konum gelince haritayı oradan koparmayız.
-    map.on('dragstart', () => (movedRef.current = true));
+    map.on('dragstart', () => {
+      movedRef.current = true;
+      followRef.current = false;
+    });
     // İzin verildiyse (ya da kullanıcı daha önce konumunu paylaştıysa) konumu kendiliğinden bul ve oraya git.
     locationPermission().then((state) => {
       if (!shouldAutoLocate(state, !!last)) return;
@@ -225,7 +230,10 @@ export function MapScreen({ focus }: { focus?: string }) {
         .then((p) => {
           if (mapRef.current !== map) return;
           setMe(p);
-          if (!movedRef.current && !focusRef.current && inIstanbul(p)) map.setView([p.lat, p.lng], 17);
+          if (!movedRef.current && !focusRef.current && inIstanbul(p)) {
+            map.setView([p.lat, p.lng], 17);
+            followRef.current = true;
+          }
         })
         .catch(() => {});
     });
@@ -252,6 +260,27 @@ export function MapScreen({ focus }: { focus?: string }) {
     if (!youRef.current) youRef.current = L.marker([me.lat, me.lng], { icon: youIcon, interactive: false, title: t('map.you') }).addTo(map);
     else youRef.current.setLatLng([me.lat, me.lng]);
   }, [me, t]);
+
+  // Canlı konum: yürürken nokta hareket eder. Yalnızca harita açıkken, uygulama öndeyken ve konum
+  // izni zaten verilmişken (ilk konum alınmışsa) çalışır; izin burada istenmez. Pil için arka planda durur.
+  const [visible, setVisible] = useState(() => typeof document === 'undefined' || document.visibilityState !== 'hidden');
+  useEffect(() => {
+    const on = () => setVisible(document.visibilityState !== 'hidden');
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  const hasFix = !!me;
+  useEffect(() => {
+    if (!hasFix || !visible) return;
+    return watchLivePosition((p) => {
+      setMe({ lat: p.lat, lng: p.lng });
+      const map = mapRef.current;
+      // Nokta ekranın kenarına yaklaşınca harita yumuşakça kayar (her adımda değil, titremesin).
+      if (map && followRef.current && inIstanbul(p) && !map.getBounds().pad(-0.3).contains([p.lat, p.lng])) {
+        map.panTo([p.lat, p.lng], { animate: true, duration: 0.6 });
+      }
+    });
+  }, [hasFix, visible]);
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -298,7 +327,10 @@ export function MapScreen({ focus }: { focus?: string }) {
       .then((p) => {
         setMe(p);
         if (!inIstanbul(p)) setLocErr('outside');
-        else mapRef.current?.flyTo([p.lat, p.lng], 17);
+        else {
+          mapRef.current?.flyTo([p.lat, p.lng], 17);
+          followRef.current = true;
+        }
       })
       .catch((e) => setLocErr(locationErrorKind(e)))
       .finally(() => setLocating(false));

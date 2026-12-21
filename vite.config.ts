@@ -31,8 +31,8 @@ export default defineConfig(({ mode }) => {
         },
       },
       VitePWA({
-        registerType: 'autoUpdate',
-        // Kayıt src/main.tsx içinde (yeni sürümü düzenli kontrol edip sayfayı yeniler).
+        registerType: 'prompt',
+        // Kayıt src/main.tsx içinde (yeni sürümü düzenli kontrol eder, "Yeni sürüm var" şeridini açar).
         injectRegister: false,
         includeAssets: ['icon.svg', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'],
         manifest: {
@@ -61,9 +61,9 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          // Yeni sürüm gelince hemen devreye girsin, eski önbellekler silinsin:
-          // telefonda eski (turuncu) sürümün takılı kalmaması için.
-          skipWaiting: true,
+          // Yeni sürüm beklemeye alınır; kullanıcı "Yenile"ye basınca (SKIP_WAITING) devreye girer.
+          // Eski önbellekler yine silinir.
+          skipWaiting: false,
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           navigateFallback: 'index.html',

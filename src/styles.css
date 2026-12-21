@@ -1232,3 +1232,12 @@ b, strong { font-weight: 600; }
 .closet-item .acc-lock { top: 4px; right: 4px; width: 16px; height: 16px; background: rgba(38,48,74,.78); }
 .closet-item .acc-lock svg { width: 9px; height: 9px; }
 .closet-item.locked img { opacity: .45; }
+
+/* ---- Yeni sürüm şeridi (Aralık 21) ---- */
+.update-banner { position: absolute; z-index: 2950; left: 12px; right: 12px; bottom: calc(var(--tab-h) + 14px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px;
+  margin: 0 auto; max-width: 460px; padding: 8px 8px 8px 14px; border-radius: 16px; background: #26344a; color: #fff; font-size: 13.5px; line-height: 1.35;
+  box-shadow: var(--sh-2); animation: toast-in .3s var(--ease); }
+.update-banner span { flex: 1; font-weight: 600; }
+.update-banner .update-go { border: 0; border-radius: 999px; padding: 7px 14px; background: #fff; color: var(--ink); font: 700 13px/1 var(--sans); cursor: pointer; }
+.update-banner .update-later { border: 0; background: transparent; color: rgba(255,255,255,.75); font-size: 20px; line-height: 1; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+.update-banner .update-later:hover { background: rgba(255,255,255,.12); }
