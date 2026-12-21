@@ -15,6 +15,10 @@ export const locationTr = {
   'loc.cancel': 'Vazgeç',
   'loc.manual': 'Konum haritadan seçildi',
   'loc.change': 'Değiştir',
+  'loc.deniedDesktop': 'Konum izni kapalı. Adres çubuğunun solundaki simgeye tıkla › Konum › İzin ver, sonra sayfayı yenile. Mac: Sistem Ayarları › Gizlilik ve Güvenlik › Konum Servisleri’nde tarayıcın açık olsun. Windows: Ayarlar › Gizlilik › Konum.',
+  'loc.unavailableDesktop': 'Bilgisayarın konumunu bulamadı. Mac: Sistem Ayarları › Gizlilik ve Güvenlik › Konum Servisleri. Windows: Ayarlar › Gizlilik › Konum. Wi-Fi açıkken konum daha kolay bulunur.',
+  'loc.timeoutDesktop': 'Bilgisayarın konumu zamanında gelmedi. Wi-Fi açık mı? Tekrar dene ya da yeri haritada işaretle.',
+  'loc.fallback': 'Şimdilik İstanbul geneli gösteriliyor.',
 };
 
 export const locationEn: Record<keyof typeof locationTr, string> = {
@@ -33,4 +37,8 @@ export const locationEn: Record<keyof typeof locationTr, string> = {
   'loc.cancel': 'Cancel',
   'loc.manual': 'Location picked on the map',
   'loc.change': 'Change',
+  'loc.deniedDesktop': 'Location access is off. Click the icon left of the address bar › Location › Allow, then reload. Mac: System Settings › Privacy & Security › Location Services must be on for your browser. Windows: Settings › Privacy › Location.',
+  'loc.unavailableDesktop': 'Your computer could not find its location. Mac: System Settings › Privacy & Security › Location Services. Windows: Settings › Privacy › Location. Location works best with Wi-Fi on.',
+  'loc.timeoutDesktop': 'Your computer took too long to find its location. Is Wi-Fi on? Try again or mark the spot on the map.',
+  'loc.fallback': 'Showing all of Istanbul for now.',
 };

@@ -179,3 +179,26 @@ export async function locationPermission(): Promise<'granted' | 'denied' | 'prom
     return 'unknown';
   }
 }
+
+/** Telefon/tablet mi? Konum hatası mesajında doğru ayar yolunu göstermek için. */
+export function isMobileDevice(
+  ua = typeof navigator === 'undefined' ? '' : navigator.userAgent,
+  touch = typeof navigator === 'undefined' ? 0 : navigator.maxTouchPoints,
+): boolean {
+  return /Android|iPhone|iPad|iPod|Mobile/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+}
+
+export type LocationMessageKey =
+  | `loc.${LocationErrorKind | 'outside'}`
+  | 'loc.deniedDesktop'
+  | 'loc.unavailableDesktop'
+  | 'loc.timeoutDesktop';
+
+/**
+ * Konum hatasının çeviri anahtarı. Bilgisayarda telefon ayarlarını anlatmak kafa karıştırıyordu:
+ * masaüstünde tarayıcının adres çubuğu ve işletim sisteminin konum servisleri anlatılır.
+ */
+export function locationMessageKey(kind: LocationErrorKind | 'outside', mobile = isMobileDevice()): LocationMessageKey {
+  if (!mobile && (kind === 'denied' || kind === 'unavailable' || kind === 'timeout')) return `loc.${kind}Desktop`;
+  return `loc.${kind}`;
+}

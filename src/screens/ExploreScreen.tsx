@@ -14,7 +14,7 @@ import { Bosphorus } from '../components/Bosphorus';
 import { HOODS, type Hood, hoodById, routeArea, routeById, routeHue, routeMeters, routeMinutes, ROUTE_THEMES, ROUTES, routesNear, routesWithTheme, type RouteTheme, type WalkRoute } from '../data/guide';
 import { LangContext, type TKey, useT } from '../i18n';
 import { addBaseLayer } from '../lib/baseMap';
-import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, locationPermission } from '../lib/geo';
+import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, type LocationErrorKind, locationMessageKey, locationPermission } from '../lib/geo';
 import { PASSPORT_STOPS, STOP_RADIUS_M, stopById } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
 import { type PhotoSpot, spotsNear } from '../data/photoSpots';
@@ -66,7 +66,7 @@ function useMyPosition() {
     return p && inIstanbul(p) ? p : null;
   });
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<LocationErrorKind | 'outside' | null>(null);
   useEffect(() => {
     locationPermission().then((s) => {
       if (s === 'granted') getCurrentPosition().then((p) => inIstanbul(p) && setMe(p)).catch(() => {});
@@ -372,7 +372,7 @@ function ExploreHome() {
             </button>
           )}
         </div>
-        {err && <p className="hint bad" role="alert">{t(`loc.${err as 'denied'}`)}</p>}
+        {err && <p className="hint bad" role="alert">{t(locationMessageKey(err))} {t('loc.fallback')}</p>}
         {nearCats.length ? (
           <div className="hscroll">
             {nearCats.slice(0, 10).map(({ cat, meters }) => (
@@ -424,7 +424,7 @@ function ExploreHome() {
             </button>
           )}
         </div>
-        {err && <p className="hint bad" role="alert">{t(`loc.${err as 'denied'}`)}</p>}
+        {err && <p className="hint bad" role="alert">{t(locationMessageKey(err))} {t('loc.fallback')}</p>}
         <div className="chips route-filter" role="group" aria-label={t('explore.routesTitle')}>
           {(['all', ...ROUTE_THEMES] as const).map((th) => {
             const n = routesWithTheme(th).length;

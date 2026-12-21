@@ -54,8 +54,8 @@ export const PRIVACY: LegalDoc = {
           en: 'Your last position is kept on this device only, so the map can open there. Notification reminders also use your location on the device only.',
         },
         {
-          tr: 'Yardım ekranında “yakındaki veterinerler” düğmesine basarsan konumun, açılan OpenStreetMap haritasına gider. Konum iznini istediğin an telefonunun ayarlarından kapatabilirsin.',
-          en: 'If you tap “nearby vets” on the Help screen, your location is sent to the OpenStreetMap page that opens. You can turn location access off at any time in your phone’s settings.',
+          tr: 'Yardım ekranında “yakındaki veterinerler” düğmesine basarsan konumun, açılan Google ya da Apple Haritalar sayfasına gider (konum paylaşmadıysan yalnızca İstanbul geneli açılır). Konum iznini istediğin an telefonunun ayarlarından kapatabilirsin.',
+          en: 'If you tap “nearby vets” on the Help screen, your location is sent to the Google or Apple Maps page that opens (without your location it only opens Istanbul as a whole). You can turn location access off at any time in your phone’s settings.',
         },
         {
           tr: 'Fotoğrafta kedi olup olmadığı telefonunda, uygulamanın içindeki küçük bir modelle kontrol edilir. Bu kontrol için fotoğraf hiçbir yere gönderilmez.',

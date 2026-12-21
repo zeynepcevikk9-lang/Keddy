@@ -4,7 +4,7 @@ import { CatSilhouette, PawIcon } from '../components/Art';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { useT } from '../i18n';
-import { getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
+import { getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
 import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
 import { checkCatPhoto, warmUpCatCheck } from '../lib/catDetect';
@@ -327,7 +327,7 @@ export function CatchScreen() {
       {photo && !pos && locState === 'error' && (
         <div className="panel panel-warn" role="alert">
           <p><strong>{t('catch.locationNeeded')}</strong></p>
-          <p className="small muted">{t(`loc.${locErr}`)}</p>
+          <p className="small muted">{t(locationMessageKey(locErr))}</p>
           <div className="actions">
             <button className="btn btn-ghost btn-small" onClick={locate}>{t('loc.retry')}</button>
             <button className="btn btn-primary btn-small" onClick={() => setPicking(true)}>{t('loc.pickOnMap')}</button>
