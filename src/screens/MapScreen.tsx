@@ -19,7 +19,7 @@ import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM
 import { MapSearch } from '../components/MapSearch';
 import type { SearchResult } from '../lib/placeSearch';
 import './map.css';
-import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationPermission, shouldAutoLocate } from '../lib/geo';
+import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, shouldAutoLocate } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
@@ -287,7 +287,7 @@ export function MapScreen({ focus }: { focus?: string }) {
   const [locErr, setLocErr] = useState<LocationErrorKind | 'outside' | null>(null);
   useEffect(() => {
     if (!locErr) return;
-    const id = setTimeout(() => setLocErr(null), 9000);
+    const id = setTimeout(() => setLocErr(null), 15000);
     return () => clearTimeout(id);
   }, [locErr]);
   const locate = () => {
@@ -379,7 +379,7 @@ export function MapScreen({ focus }: { focus?: string }) {
       </div>
       {locErr && (
         <div className="map-toast" role="alert">
-          <span>{t(`loc.${locErr}`)}</span>
+          <span>{t(locationMessageKey(locErr))}{locErr !== 'outside' && !me ? ` ${t('loc.fallback')}` : ''}</span>
           <button className="iconbtn iconbtn-sm" onClick={() => setLocErr(null)} aria-label={t('loc.cancel')}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>

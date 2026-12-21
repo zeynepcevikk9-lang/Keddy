@@ -2,7 +2,8 @@ import { useContext, useState } from 'react';
 import { HELP_ENTRIES } from '../data/help';
 import { LangContext, useT } from '../i18n';
 import { Header } from '../components/Header';
-import { getCurrentPosition, type LatLng, locationErrorKind } from '../lib/geo';
+import { getCurrentPosition, type LatLng, locationErrorKind, locationMessageKey } from '../lib/geo';
+import { vetsUrl } from '../lib/vets';
 
 export function HelpScreen() {
   const t = useT();
@@ -11,18 +12,26 @@ export function HelpScreen() {
   const [status, setStatus] = useState('');
   const [msg, setMsg] = useState('');
 
+  const [locating, setLocating] = useState(false);
+  const [locErr, setLocErr] = useState('');
   const useLoc = async () => {
+    if (locating) return;
     setMsg('');
+    setLocErr('');
+    setLocating(true);
     try {
       setPos(await getCurrentPosition());
     } catch (e) {
-      setMsg(t(`loc.${locationErrorKind(e)}`));
+      // Kısa süreli bildirim yerine kalıcı ve açık bir mesaj: veteriner bağlantısı İstanbul geneline düşer.
+      setLocErr(`${t(locationMessageKey(locationErrorKind(e)))} ${t('help.vetsFallback')}`);
+    } finally {
+      setLocating(false);
     }
   };
 
   const infoText = () => {
     const parts = [];
-    if (pos) parts.push(`Konum / Location: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (https://www.openstreetmap.org/?mlat=${pos.lat.toFixed(5)}&mlon=${pos.lng.toFixed(5)}#map=18/${pos.lat.toFixed(5)}/${pos.lng.toFixed(5)})`);
+    if (pos) parts.push(`Konum / Location: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (https://www.google.com/maps?q=${pos.lat.toFixed(5)},${pos.lng.toFixed(5)})`);
     if (status.trim()) parts.push(`Durum / Status: ${status.trim()}`);
     parts.push('Sokak kedisi / Street cat');
     return parts.join('\n');
@@ -38,9 +47,8 @@ export function HelpScreen() {
   };
 
   // Tam konum yalnızca kullanıcının isteğiyle, yalnızca açtığı harita servisine gider.
-  const vetsUrl = pos
-    ? `https://www.openstreetmap.org/search?query=${encodeURIComponent('veterinary')}#map=15/${pos.lat.toFixed(4)}/${pos.lng.toFixed(4)}`
-    : null;
+  // Konum yoksa İstanbul geneli açılır.
+  const vets = vetsUrl(pos);
 
   return (
     <div className="page help">
@@ -50,9 +58,12 @@ export function HelpScreen() {
       <p className="warning" role="note">{t('help.noMedical')}</p>
 
       <section className="panel">
-        <button className="btn btn-ghost" onClick={useLoc}>{t('help.useLocation')}</button>
+        <button className="btn btn-ghost" onClick={useLoc} disabled={locating}>
+          {locating ? <><span className="spinner" aria-hidden="true" /> {t('loc.locating')}</> : t('help.useLocation')}
+        </button>
         <p className="muted small">{t('help.locationNote')}</p>
         {pos && <p className="small">{pos.lat.toFixed(5)}, {pos.lng.toFixed(5)}</p>}
+        {locErr && <p className="hint bad" role="alert">{locErr}</p>}
         <label className="field">
           <span>{t('help.statusPh')}</span>
           <input value={status} onChange={(e) => setStatus(e.target.value)} maxLength={200} />
@@ -83,11 +94,12 @@ export function HelpScreen() {
                 <a className="btn btn-primary btn-small" href={`tel:${h.phone}`}>{t('help.call')} {h.phone}</a>
               )}
               {h.action === 'findVets' && (
-                vetsUrl ? (
-                  <a className="btn btn-ghost btn-small" href={vetsUrl} target="_blank" rel="noopener noreferrer">{t('help.findVets')}</a>
-                ) : (
-                  <button className="btn btn-ghost btn-small" onClick={useLoc}>{t('help.useLocation')}</button>
-                )
+                <>
+                  <a className="btn btn-ghost btn-small" href={vets} target="_blank" rel="noopener noreferrer">{pos ? t('help.findVets') : t('help.findVetsCity')}</a>
+                  {!pos && (
+                    <button className="btn btn-ghost btn-small" onClick={useLoc} disabled={locating}>{t('help.useLocation')}</button>
+                  )}
+                </>
               )}
             </div>
           </li>

@@ -46,8 +46,8 @@ export const HELP_ENTRIES: HelpEntry[] = [
     id: 'vets',
     title: { tr: 'Yakın veterinerler ve 7/24 klinikler', en: 'Nearby vets and 24/7 clinics' },
     body: {
-      tr: 'Konumunu kullanarak haritada yakındaki veterinerleri açar. Açık olup olmadıklarını gitmeden önce telefonla sor.',
-      en: 'Opens nearby vets on a map using your location. Call ahead to check they are open.',
+      tr: 'Konumunu paylaşırsan yakındaki, paylaşmazsan İstanbul’daki veterinerleri Google ya da Apple Haritalar’da açar. Açık olup olmadıklarını gitmeden önce telefonla sor.',
+      en: 'Opens vets near you in Google or Apple Maps if you share your location, otherwise vets across Istanbul. Call ahead to check they are open.',
     },
     verified: true,
     action: 'findVets',
