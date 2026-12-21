@@ -119,7 +119,7 @@ export default function App() {
         screen = <CatScreen id={route[1]} fresh={route[2] === 'new' ? 'new' : route[2] === 'again' ? 'again' : null} />;
         break;
       case 'collection':
-        screen = <CollectionScreen />;
+        screen = <CollectionScreen route={route} />;
         break;
       case 'tasks':
         screen = <TasksScreen />;

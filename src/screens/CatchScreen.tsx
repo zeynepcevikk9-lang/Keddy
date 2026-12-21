@@ -9,6 +9,8 @@ import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
+import { MomentPicker, usePostcardsEnabled } from '../components/Postcard';
+import type { MomentId } from '../lib/moments';
 
 const SHOW_FIRST = 5;
 const SHOW_MAX = 20;
@@ -62,6 +64,9 @@ export function CatchScreen() {
   const [showAll, setShowAll] = useState(false);
   const [showOther, setShowOther] = useState(false);
   const [cooldown, setCooldown] = useState<{ cat: Cat; min: number } | null>(null);
+  // İlçe kartpostalı için isteğe bağlı kedi anı (görme başına tek an).
+  const [moment, setMoment] = useState<MomentId | null>(null);
+  const postcardsOn = usePostcardsEnabled();
   const ruleMsg = useRuleMessage();
 
   useEffect(() => () => {
@@ -226,7 +231,7 @@ export function CatchScreen() {
     setBusy(true);
     try {
       const already = sightings.some((s) => s.catId === cat.id);
-      await store.addSighting({ catId: cat.id, lat: pos.lat, lng: pos.lng, photo });
+      await store.addSighting({ catId: cat.id, lat: pos.lat, lng: pos.lng, photo, moment });
       await refresh();
       navigate(`/cat/${cat.id}/${already ? 'again' : 'new'}`);
     } catch (e) {
@@ -241,7 +246,7 @@ export function CatchScreen() {
     setBusy(true);
     setErr('');
     try {
-      const { cat } = await store.createCat({ name, area, lat: pos.lat, lng: pos.lng, photo, coat });
+      const { cat } = await store.createCat({ name, area, lat: pos.lat, lng: pos.lng, photo, coat, moment });
       await refresh();
       navigate(`/cat/${cat.id}/new`);
     } catch (e2) {
@@ -328,6 +333,8 @@ export function CatchScreen() {
           }}
         />
       )}
+
+      {photo && pos && postcardsOn && <MomentPicker pos={pos} value={moment} onChange={setMoment} />}
 
       {photo && pos && mode === 'match' && anyNearby.length > 0 && (
         <div className="panel">

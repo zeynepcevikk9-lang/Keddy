@@ -8,7 +8,8 @@ import { levelsEn, levelsTr } from './levels';
 import { locationEn, locationTr } from './location';
 import { matchingEn, matchingTr } from './matching';
 import { notifyEn, notifyTr } from './notify';
+import { postcardsEn, postcardsTr } from './postcards';
 import { wrappedEn, wrappedTr } from './wrapped';
 
-export const featureTr = { ...notifyTr, ...clockTr, ...commentsTr, ...wrappedTr, ...matchingTr, ...locationTr, ...exploreTr, ...authTr, ...levelsTr, ...legalTr };
-export const featureEn: Record<keyof typeof featureTr, string> = { ...notifyEn, ...clockEn, ...commentsEn, ...wrappedEn, ...matchingEn, ...locationEn, ...exploreEn, ...authEn, ...levelsEn, ...legalEn };
+export const featureTr = { ...notifyTr, ...clockTr, ...commentsTr, ...wrappedTr, ...matchingTr, ...locationTr, ...exploreTr, ...authTr, ...levelsTr, ...legalTr, ...postcardsTr };
+export const featureEn: Record<keyof typeof featureTr, string> = { ...notifyEn, ...clockEn, ...commentsEn, ...wrappedEn, ...matchingEn, ...locationEn, ...exploreEn, ...authEn, ...levelsEn, ...legalEn, ...postcardsEn };

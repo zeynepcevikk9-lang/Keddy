@@ -15,6 +15,8 @@ import { LangContext, type TKey, useT } from '../i18n';
 import { BOND_KEYS, bondLevel, bondProgress, unlocksFor, userLevelNumber } from '../lib/levels';
 import { quoteForCat } from '../lib/quotes';
 import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
+import { momentKey, PostcardFront } from '../components/Postcard';
+import { allPostcards, sightingContribution } from '../lib/postcards';
 
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
   const t = useT();
@@ -28,6 +30,20 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const progress = bondProgress(mine);
   const unlocks = unlocksFor(level);
   const myPhoto = usePhoto(mine[0]?.photoPath ?? cat?.photoPath);
+  // İlçe kartpostalları: bu kedinin anları hangi kartpostala sayıldı?
+  const postcards = useMemo(() => allPostcards(sightings), [sightings]);
+  const moments = useMemo(
+    () =>
+      mine
+        .filter((s) => s.moment)
+        .map((s) => {
+          const p = postcards.find((x) => x.district.id === s.district);
+          return { s, p, how: sightingContribution(s, p) };
+        }),
+    [mine, postcards],
+  );
+  // Bu görme bir kartpostalı açtıysa kutla.
+  const justUnlocked = fresh && mine[0] ? postcards.find((p) => p.unlocked && p.unlockedAt === mine[0].createdAt && p.district.id === mine[0].district) : undefined;
   const [nick, setNick] = useState(nicknames[id] ?? '');
   const [stickerUrl, setStickerUrl] = useState('');
   const [stickerBlob, setStickerBlob] = useState<Blob | null>(null);
@@ -143,6 +159,17 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         </div>
       )}
 
+      {justUnlocked && (
+        <a className="pc-unlocked-banner" href={`#/collection/postcards/${justUnlocked.district.id}`}>
+          <PostcardFront p={justUnlocked} />
+          <span className="grow">
+            <strong>{t('pc.unlockedNow', { district: justUnlocked.district.name })}</strong>
+            <span className="muted small">{t('pc.unlockedNowSub')}</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </a>
+      )}
+
       <article className={`catcard ${unlocks.goldFrame ? 'gold' : ''}`}>
         <div
           className={`catcard-photo ${activeAcc ? 'placing' : ''} ${!myPhoto && (mine[0]?.photoPath ?? cat.photoPath) ? 'skeleton' : ''}`}
@@ -200,6 +227,26 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
             </button>
             <button className="btn btn-ghost btn-small" onClick={() => setStickerUrl('')}>{t('common.close')}</button>
           </div>
+        </section>
+      )}
+
+      {moments.length > 0 && (
+        <section className="panel">
+          <h2>{t('moment.cardTitle')}</h2>
+          <ul className="moment-list">
+            {moments.map(({ s, p, how }) => {
+              const district = p?.district.name ?? '';
+              const m = t(momentKey(s.moment!)).toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en');
+              return (
+                <li key={s.id}>
+                  <span className={`moment-dot ${how}`} aria-hidden="true" />
+                  <a href={p ? `#/collection/postcards/${p.district.id}` : '#/collection/postcards'}>
+                    {t(`moment.${how}` as TKey, { district, moment: m })}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 

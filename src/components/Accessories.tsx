@@ -142,6 +142,8 @@ export function AccessoryCloset({ userLevel }: { userLevel: number }) {
   const userOk = (a: (typeof ACCESSORIES)[number]) => !a.minUserLevel || userLevel >= a.minUserLevel;
   const open = (a: (typeof ACCESSORIES)[number]) => userOk(a) && maxBond >= a.minLevel;
   const openCount = ACCESSORIES.filter(open).length;
+  // Kilit açmaya kalan yol: kaşif seviyesi farkı ya da bağ seviyesi farkı (kaba sıralama için)
+  const gap = (a: (typeof ACCESSORIES)[number]) => Math.max(0, (a.minUserLevel ?? 0) - userLevel) + Math.max(0, a.minLevel - maxBond);
   return (
     <section className="panel closet">
       <div className="acc-head">
@@ -154,7 +156,8 @@ export function AccessoryCloset({ userLevel }: { userLevel: number }) {
           <span className="closet-cat">{t(`acc.cat.${slot}` as TKey)}</span>
           <div className="closet-items">
             {ACCESSORIES.filter((a) => a.slot === slot)
-              .sort((x, y) => Number(open(y)) - Number(open(x)))
+              // açılanlar önce; kilitliler açılmaya en yakın olandan uzağa
+              .sort((x, y) => Number(open(y)) - Number(open(x)) || gap(x) - gap(y))
               .map((a) => (
                 <span key={a.id} className={`closet-item ${open(a) ? '' : 'locked'}`} title={t(`acc.${a.id}` as TKey)}>
                   <img src={svgDataUrl(a.svg)} alt={t(`acc.${a.id}` as TKey)} />
@@ -166,7 +169,11 @@ export function AccessoryCloset({ userLevel }: { userLevel: number }) {
           </div>
         </div>
       ))}
-      <a className="btn btn-ghost btn-small" href="#/collection">{t('acc.toCollection')}</a>
+      {sightings.length === 0 ? (
+        <a className="btn btn-primary btn-small" href="#/catch">{t('acc.firstCat')}</a>
+      ) : (
+        <a className={`btn ${openCount > 0 ? 'btn-primary' : 'btn-ghost'} btn-small`} href="#/collection">{t('acc.toCollection')}</a>
+      )}
     </section>
   );
 }
