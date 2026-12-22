@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { store } from './data/store';
 import type { Cat, Session, Sighting } from './data/types';
+import type { FollowedCat } from './lib/follows';
 
 export type AppData = {
   session: Session;
@@ -10,6 +11,13 @@ export type AppData = {
   refresh: () => Promise<void>;
   /** İlk veri yüklemesi bitti mi (boş liste "henüz yüklenmedi" mi "gerçekten boş" mu ayırt etmek için). */
   loaded: boolean;
+  /** Takip ettiğin kediler ve haberleri (0014). followsOn false ise sunucu desteklemiyor: düğme gizlenir. */
+  follows: FollowedCat[];
+  followsOn: boolean;
+  /** Takip et / bırak (ekranda hemen değişir; hata olursa geri alınır ve hata fırlatılır). */
+  toggleFollow: (catId: string, on: boolean) => Promise<void>;
+  /** Kedi kartı açıldı: o kedinin "yeni" haberi okunmuş sayılır. */
+  ackFollow: (catId: string) => void;
 };
 
 export const AppCtx = createContext<AppData | null>(null);

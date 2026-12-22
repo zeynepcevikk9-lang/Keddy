@@ -2,6 +2,7 @@ import { Toggle } from 'konsta/react';
 import { useEffect, useState } from 'react';
 import { BackIcon } from '../components/Icons';
 import { usePrefs } from '../components/NotifyAgent';
+import { useApp } from '../AppContext';
 import { type TKey, useT } from '../i18n';
 import { getCurrentPosition } from '../lib/geo';
 import {
@@ -25,6 +26,7 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
 export function NotificationsScreen() {
   const t = useT();
   const prefs = usePrefs();
+  const { followsOn } = useApp();
   const [view, setView] = useState<PermissionView>(permissionView);
   const [geo, setGeo] = useState<PermissionState | 'unknown'>('unknown');
   const [msg, setMsg] = useState('');
@@ -134,6 +136,16 @@ export function NotificationsScreen() {
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {followsOn && (
+          <div className="switch-row">
+            <div className="grow">
+              <div>{t('notify.followed')}</div>
+              <p className="muted small">{t('notify.followedHint')}</p>
+            </div>
+            <Switch on={prefs.followed} onChange={(v) => set({ followed: v })} label={t('notify.followed')} />
           </div>
         )}
 

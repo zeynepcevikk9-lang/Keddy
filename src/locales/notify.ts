@@ -2,8 +2,8 @@
 export const notifyTr = {
   'notify.title': 'Bildirimler',
   'notify.profileLink': 'Bildirim ayarları',
-  'notify.profileHint': 'Yakındaki kediler ve seri hatırlatması',
-  'notify.intro': 'Seni yalnızca işine yarayacak anlarda dürteriz: yakında bir kedi varken ve serin bitmek üzereyken. Günde birkaç bildirimden fazlası gelmez.',
+  'notify.profileHint': 'Yakındaki kediler, takip ettiğin kediler ve seri hatırlatması',
+  'notify.intro': 'Seni yalnızca işine yarayacak anlarda dürteriz: yakında bir kedi varken, takip ettiğin bir kedi yeniden görülünce ve serin bitmek üzereyken. Günde birkaç bildirimden fazlası gelmez.',
   'notify.master': 'Bildirimleri aç',
   'notify.state.granted': 'İzin verildi',
   'notify.state.default': 'Henüz izin verilmedi',
@@ -48,8 +48,8 @@ export const notifyTr = {
 export const notifyEn: Record<keyof typeof notifyTr, string> = {
   'notify.title': 'Notifications',
   'notify.profileLink': 'Notification settings',
-  'notify.profileHint': 'Nearby cats and streak reminder',
-  'notify.intro': 'We only nudge you when it helps: when a cat is nearby and when your streak is about to end. Never more than a few a day.',
+  'notify.profileHint': 'Nearby cats, cats you follow and streak reminder',
+  'notify.intro': 'We only nudge you when it helps: when a cat is nearby, when a cat you follow is seen again and when your streak is about to end. Never more than a few a day.',
   'notify.master': 'Turn on notifications',
   'notify.state.granted': 'Allowed',
   'notify.state.default': 'Not allowed yet',

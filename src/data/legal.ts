@@ -29,8 +29,12 @@ export const PRIVACY: LegalDoc = {
           en: 'Account: your username, your email address (for password resets) and your password (stored only as a hash). If you link Google, the email address Google shares. As a guest, only a random ID is created.',
         },
         {
-          tr: 'Kedi kayıtları: çektiğin kedi fotoğrafları, kediye verdiğin ad, semt, tarih ve yaklaşık konum. Yorumların, yorum fotoğrafların, beğenilerin ve hatalı/çift kayıt bildirimlerin.',
-          en: 'Cat records: the cat photos you take, the names you give, the neighbourhood, the date and an approximate location. Your comments, comment photos, likes and wrong/duplicate reports.',
+          tr: 'Kedi kayıtları: çektiğin kedi fotoğrafları, kediye verdiğin ad, semt, tarih ve yaklaşık konum. Yorumların, yorum fotoğrafların, beğenilerin, takip ettiğin kediler (ve haberlerine en son ne zaman baktığın) ve hatalı/çift kayıt bildirimlerin.',
+          en: 'Cat records: the cat photos you take, the names you give, the neighbourhood, the date and an approximate location. Your comments, comment photos, likes, the cats you follow (and when you last checked their news) and wrong/duplicate reports.',
+        },
+        {
+          tr: 'İsim geçmişi: bir kediye isim verdiğinde ya da ismini değiştirdiğinde isim, senin hesabın ve tarih kaydedilir. Kimin ne zaman isim değiştirebileceği bu kayıtlardan ve kendi görmelerinden hesaplanır; verdiğin bir isim değişirse uygulamayı açtığında haber verilir.',
+          en: 'Name history: when you name a cat or rename it, the name, your account and the date are recorded. Who may rename when is worked out from these records and their own sightings; if a name you gave is changed, you are told when you open the app.',
         },
         {
           tr: 'Güvenlik: yanlış şifre denemelerini sınırlamak için kullanıcı adı ve IP adresi en fazla bir gün tutulur.',
@@ -67,8 +71,8 @@ export const PRIVACY: LegalDoc = {
       title: { tr: 'Kimler neyi görür', en: 'Who sees what' },
       body: [
         {
-          tr: 'Herkes: kedinin adı, kapak fotoğrafı, yaklaşık konumu, kaç kişinin gördüğü ve onu ilk bulanın kullanıcı adı.',
-          en: 'Everyone: a cat’s name, cover photo, approximate location, how many people have seen it and the username of whoever found it first.',
+          tr: 'Herkes: kedinin adı, kapak fotoğrafı, yaklaşık konumu, kaç kişinin gördüğü, onu ilk bulanın kullanıcı adı ve isim geçmişi (önceki isimler, her ismi verenin kullanıcı adı ve tarihi).',
+          en: 'Everyone: a cat’s name, cover photo, approximate location, how many people have seen it, the username of whoever found it first and its name history (earlier names, the username of whoever gave each one and when).',
         },
         {
           tr: 'Giriş yapmış herkes: bir kedinin galerisindeki fotoğraflar, yani o kediyi görenlerin yakalarken çektiği fotoğraflar. Galeride kimin çektiği, saat ve konum görünmez; yalnızca çekildiği gün görünür. Kendi fotoğrafını kedi sayfasındaki galeriden istediğin an gizleyebilir, yeniden gösterebilirsin. Galeri açılmadan önce çektiğin fotoğraflar gizli başlar. Kedi kontrolünden geçmeyen ama yine de kaydettiğin fotoğraflar da gizli başlar.',
@@ -83,8 +87,12 @@ export const PRIVACY: LegalDoc = {
           en: 'Everyone who is signed in: the comments, comment photos and likes under cats (with your username).',
         },
         {
-          tr: 'Yalnızca sen: kendi görmelerin (ne zaman, nerede), koleksiyonun, galeride gizlediğin fotoğrafların, e-posta adresin.',
-          en: 'Only you: your own sightings (when and where), your collection, the photos you hid from galleries and your email address.',
+          tr: 'Takip ettiğin bir kediyi başkası görünce sana yalnızca kaç kişinin gördüğü ve saat (saate yuvarlanmış) gösterilir; kimin gördüğü, fotoğrafı ve kesin yeri gösterilmez. Senin görmelerin de başkalarına aynı şekilde, yalnızca sayı ve saat olarak yansır.',
+          en: 'When someone else sees a cat you follow, you only see how many people saw it and the hour (rounded); not who saw it, their photo or the exact spot. Your own sightings show up for others the same way, only as a count and an hour.',
+        },
+        {
+          tr: 'Yalnızca sen: kendi görmelerin (ne zaman, nerede), koleksiyonun, galeride gizlediğin fotoğrafların, takip ettiğin kediler, e-posta adresin.',
+          en: 'Only you: your own sightings (when and where), your collection, the photos you hid from galleries, the cats you follow and your email address.',
         },
       ],
     },
@@ -114,12 +122,12 @@ export const PRIVACY: LegalDoc = {
       title: { tr: 'Saklama ve silme', en: 'Keeping and deleting' },
       body: [
         {
-          tr: 'Bilgilerin hesabın durduğu sürece tutulur. Profil › “Hesabımı sil” ile hesabını istediğin an silebilirsin: hesabın, görmelerin, fotoğrafların, yorumların ve beğenilerin kalıcı olarak silinir, bu cihazdaki Keddy verisi de temizlenir.',
-          en: 'Your data is kept for as long as your account exists. You can delete your account at any time from Profile › “Delete my account”: your account, sightings, photos, comments and likes are deleted permanently, and Keddy data on this device is cleared.',
+          tr: 'Bilgilerin hesabın durduğu sürece tutulur. Profil › “Hesabımı sil” ile hesabını istediğin an silebilirsin: hesabın, görmelerin, fotoğrafların, yorumların, beğenilerin ve takiplerin kalıcı olarak silinir, bu cihazdaki Keddy verisi de temizlenir.',
+          en: 'Your data is kept for as long as your account exists. You can delete your account at any time from Profile › “Delete my account”: your account, sightings, photos, comments, likes and follows are deleted permanently, and Keddy data on this device is cleared.',
         },
         {
-          tr: 'İlk bulduğun kediler başkaları da onları topladığı için haritada kalır; adın kaldırılır ve kapak fotoğrafı başka birinin galeride görünen fotoğrafına geçer, yoksa boş kalır. Yedeklerden silinmesi birkaç hafta sürebilir.',
-          en: 'Cats you found first stay on the map because others collect them too; your name is removed and the cover photo switches to someone else’s photo that is visible in the gallery, or stays empty. Removal from backups can take a few weeks.',
+          tr: 'İlk bulduğun kediler başkaları da onları topladığı için haritada kalır; adın kaldırılır ve kapak fotoğrafı başka birinin galeride görünen fotoğrafına geçer, yoksa boş kalır. Kedilere verdiğin isimler kedinin adı ve isim geçmişinde kalır, yanlarındaki kullanıcı adın kaldırılır. Yedeklerden silinmesi birkaç hafta sürebilir.',
+          en: 'Cats you found first stay on the map because others collect them too; your name is removed and the cover photo switches to someone else’s photo that is visible in the gallery, or stays empty. Names you gave cats stay as the cat’s name and in its name history, without your username. Removal from backups can take a few weeks.',
         },
       ],
     },
@@ -176,8 +184,8 @@ export const TERMS: LegalDoc = {
       title: { tr: 'Yorumlar ve adlar', en: 'Comments and names' },
       body: [
         {
-          tr: 'Nazik ol. Hakaret, taciz, nefret söylemi, kişisel bilgi paylaşımı, reklam ve spam yasak. Kedilere verdiğin adlar ve kullanıcı adın da bu kurallara uymalı.',
-          en: 'Be kind. Insults, harassment, hate speech, sharing personal information, ads and spam are not allowed. Cat names and your username must follow these rules too.',
+          tr: 'Nazik ol. Hakaret, taciz, nefret söylemi, kişisel bilgi paylaşımı, reklam ve spam yasak. Kedilere verdiğin adlar ve kullanıcı adın da bu kurallara uymalı; uygunsuz isimler süzgeçten geçmez, kediyi sık görenler ismini değiştirebilir.',
+          en: 'Be kind. Insults, harassment, hate speech, sharing personal information, ads and spam are not allowed. Cat names and your username must follow these rules too; unsuitable names are filtered out, and people who see a cat often can rename it.',
         },
         {
           tr: 'Uygulamada gördüğün yanlış ya da çift kayıtları bildir. Kurallara uymayan içerikleri ve hesapları haber vermeden kaldırabiliriz.',

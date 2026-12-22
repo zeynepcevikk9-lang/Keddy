@@ -1,5 +1,6 @@
 import type { Coat } from '../lib/matching';
 import type { MomentId } from '../lib/moments';
+import type { CatNames, NameEvent, NameStats } from '../lib/catNames';
 
 export type Cat = {
   id: string;
@@ -110,6 +111,15 @@ export interface Store {
   /** Birleşmiş bir kedinin güncel kimliği; kedi yoksa ya da gizlendiyse null. */
   resolveCatId(id: string): Promise<string | null>;
 
+  /** İsim geçmişi ve (giriş yapmışsa) isim değiştirme durumu (0016_cat_renames.sql). Sunucuda yoksa null: bölüm gizlenir. */
+  catNames(catId: string): Promise<CatNames | null>;
+  /** Kediye yeni isim verir; temizlenmiş ismi döner. Kurallar tutmazsa "keddy:<kod>" hatası. */
+  renameCat(catId: string, name: string): Promise<string>;
+  /** `since` sonrasında başkalarının değiştirdiği, benim verdiğim isimler. */
+  myNameEvents(since: string): Promise<NameEvent[]>;
+  /** Kaç kedinin ismini taşıyorum ("İsim kralı" rozeti). Sunucuda yoksa null. */
+  myNameStats(): Promise<NameStats | null>;
+
   myNicknames(): Promise<Record<string, string>>;
   setCatNickname(catId: string, nickname: string): Promise<void>;
 
@@ -146,4 +156,13 @@ export interface Store {
   /** Son `days` günün en popüler kedileri (yorum, beğeni, görme; 0012_popular_cats.sql).
    *  Sunucuda fonksiyon yoksa null döner (bölümler gizlenir). */
   popularCats(days: number, limit: number): Promise<import('../lib/popular').PopularCat[] | null>;
+
+  /** Kedi takibi sunucuda var mı (0014_cat_follows.sql)? Yoksa takip düğmesi gizlenir. */
+  followsEnabled(): Promise<boolean>;
+  /** Takip ettiğin kediler ve haberleri (başkası yeniden gördü mü). Desteklenmiyorsa boş. */
+  myFollows(): Promise<import('../lib/follows').FollowedCat[]>;
+  /** Takip et / bırak. Sınır (200) aşılırsa Error('follow_limit'), kayıt kaldırıldıysa Error('cat_gone'). */
+  setFollow(catId: string, on: boolean): Promise<void>;
+  /** Kedinin haberlerine bakıldı: "yeni" sayısı sıfırlanır. */
+  ackFollow(catId: string): Promise<void>;
 }

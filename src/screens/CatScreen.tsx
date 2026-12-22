@@ -2,6 +2,8 @@ import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
+import { FollowButton } from '../components/Follow';
+import { CatNamePanel } from '../components/CatName';
 import { Comments } from '../components/Comments';
 import { CatFixPanel } from '../components/Matching';
 import { IznikBand } from '../components/Art';
@@ -28,7 +30,12 @@ const CAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
   const t = useT();
   const { lang } = useContext(LangContext);
-  const { cats, sightings, nicknames, session, refresh, loaded } = useApp();
+  const { cats, sightings, nicknames, session, refresh, loaded, ackFollow, follows } = useApp();
+  // Takip edilen kedinin kartı açılınca haberi okunmuş sayılır.
+  const hasNews = follows.some((f) => f.catId === id && f.fresh > 0);
+  useEffect(() => {
+    if (hasNews) ackFollow(id);
+  }, [hasNews, id, ackFollow]);
   // Uygulamadaki listede olmayan (eski/uzak) bir kedi de açılabilsin.
   const [extra, setExtra] = useState<Cat | null>(null);
   const cat = cats.find((c) => c.id === id) ?? (extra?.id === id ? extra : undefined);
@@ -173,6 +180,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         <a className="iconbtn" href="#/collection" aria-label={t('common.back')}>
           <BackIcon />
         </a>
+        <span className="grow" />
+        <FollowButton catId={cat.id} name={displayName} />
       </div>
       {fresh && <Celebrate seed={id.length + level} />}
       {fresh && (
@@ -238,6 +247,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         <button className="btn btn-ghost" onClick={postcard}>{t('postcard.make')}</button>
         <button className="btn btn-ghost" onClick={makeSticker}>{t('card.sticker')}</button>
       </div>
+
+      <CatNamePanel cat={cat} />
 
       {stickerUrl && (
         <section className="panel sticker-preview">

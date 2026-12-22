@@ -6,6 +6,8 @@ import { isMoment, type MomentId } from '../lib/moments';
 import { districtById, districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
 import { UserError } from './errors';
+import type { FollowedCat } from '../lib/follows';
+import type { CatNames, NameEvent, NameStats } from '../lib/catNames';
 import type { AuthRedirect, Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
 const BUCKET = 'cat-photos';
@@ -429,6 +431,48 @@ export class SupabaseStore implements Store {
     const rows = check(await this.sb.from('sightings').select('*').eq('user_id', this.uid));
     return (rows as SightingRow[]).map(toSighting);
   }
+  async catNames(catId: string): Promise<CatNames | null> {
+    // 0016_cat_renames.sql çalıştırılmadıysa null: isim bölümü gizlenir. Kedi gizlendiyse de null.
+    const { data, error } = await this.sb.rpc('cat_names', { p_cat: catId });
+    if (error || !data) return null;
+    const d = data as {
+      history: { name: string; by: string | null; by_me: boolean; at: string; renamed: boolean }[];
+      status: { days: number; last_seen_at: string | null; namer: boolean; named_at: string; my_last_rename_at: string | null; renames_today: number } | null;
+    };
+    return {
+      history: d.history.map((h) => ({ name: h.name, by: h.by, byMe: h.by_me, at: h.at, renamed: h.renamed })),
+      status: d.status && {
+        days: d.status.days,
+        lastSeenAt: d.status.last_seen_at,
+        namer: d.status.namer,
+        namedAt: d.status.named_at,
+        myLastRenameAt: d.status.my_last_rename_at,
+        renamesToday: d.status.renames_today,
+      },
+    };
+  }
+  async renameCat(catId: string, name: string): Promise<string> {
+    return check(await this.sb.rpc('rename_cat', { p_cat: catId, p_name: name })) as string;
+  }
+  async myNameEvents(since: string): Promise<NameEvent[]> {
+    if (!this.session) return [];
+    const { data, error } = await this.sb.rpc('my_name_events', { p_since: since });
+    if (error || !data) return [];
+    return (data as { cat_id: string; old_name: string; new_name: string; by: string | null; at: string }[]).map((r) => ({
+      catId: r.cat_id,
+      oldName: r.old_name,
+      newName: r.new_name,
+      by: r.by,
+      at: r.at,
+    }));
+  }
+  async myNameStats(): Promise<NameStats | null> {
+    if (!this.session) return null;
+    const { data, error } = await this.sb.rpc('my_name_stats');
+    if (error || !data) return null;
+    const d = data as NameStats;
+    return { held: d.held, taken: d.taken, lost: d.lost };
+  }
   async myNicknames() {
     const rows = check(await this.sb.from('bonds').select('cat_id, nickname').eq('user_id', this.uid)) as { cat_id: string; nickname: string | null }[];
     return Object.fromEntries(rows.filter((r) => r.nickname).map((r) => [r.cat_id, r.nickname!]));
@@ -570,5 +614,40 @@ export class SupabaseStore implements Store {
       sightings: r.sightings,
       score: r.score,
     }));
+  }
+
+  private follows: Promise<boolean> | null = null;
+  followsEnabled() {
+    // 0014 çalıştırılmadıysa takip düğmesi gizlenir.
+    this.follows ??= Promise.resolve(this.sb.from('cat_follows').select('cat_id').limit(0)).then(
+      (r) => !r.error,
+      () => false,
+    );
+    return this.follows;
+  }
+  async myFollows(): Promise<FollowedCat[]> {
+    if (!this.session || !(await this.followsEnabled())) return [];
+    const { data, error } = await this.sb.rpc('followed_cats');
+    if (error || !data) return [];
+    return (data as { cat_id: string; followed_at: string; seen_at: string; fresh: number; last_seen: string | null }[]).map((r) => ({
+      catId: r.cat_id,
+      followedAt: r.followed_at,
+      seenAt: r.seen_at,
+      fresh: r.fresh ?? 0,
+      lastSeen: r.last_seen,
+    }));
+  }
+  async setFollow(catId: string, on: boolean) {
+    const res = on
+      ? await this.sb.from('cat_follows').upsert({ user_id: this.uid, cat_id: catId }, { onConflict: 'user_id,cat_id', ignoreDuplicates: true })
+      : await this.sb.from('cat_follows').delete().eq('user_id', this.uid).eq('cat_id', catId);
+    if (res.error) {
+      const m = /keddy:(follow_limit|cat_gone)/.exec(res.error.message);
+      throw new Error(m ? m[1] : res.error.message);
+    }
+  }
+  async ackFollow(catId: string) {
+    // Sunucu zamanı geleceğe ya da geriye alınmasına izin vermez (0014 tetikleyicisi).
+    await this.sb.from('cat_follows').update({ seen_at: new Date().toISOString() }).eq('user_id', this.uid).eq('cat_id', catId);
   }
 }
