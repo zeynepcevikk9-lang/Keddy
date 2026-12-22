@@ -9,6 +9,7 @@ import { getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, lo
 import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
 import { checkCatPhoto, warmUpCatCheck } from '../lib/catDetect';
+import { canOverride, recordOverride } from '../lib/catOverride';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
 import { MomentPicker, usePostcardsEnabled } from '../components/Postcard';
@@ -74,8 +75,17 @@ export function CatchScreen() {
   const [moment, setMoment] = useState<MomentId | null>(null);
   const postcardsOn = usePostcardsEnabled();
   const ruleMsg = useRuleMessage();
-  // Cihazdaki kedi kontrolü: fotoğrafta kedi bulunamazsa önce uyarılır (kullanıcı yine de devam edebilir).
-  const [catCheck, setCatCheck] = useState<'idle' | 'checking' | 'ok' | 'notcat' | 'override' | 'skipped'>('idle');
+  // Cihazdaki kedi kontrolü. Kedi bulunamazsa yeniden çekmeye yönlendirilir; kullanıcı ancak ayrı bir
+  // onay adımıyla (günde sınırlı) devam edebilir. Emin olunamazsa tek dokunuşla onaylanabilir.
+  const [catCheck, setCatCheck] = useState<'idle' | 'checking' | 'ok' | 'unsure' | 'notcat' | 'confirm' | 'override' | 'skipped'>('idle');
+  const [confirmed, setConfirmed] = useState(false);
+  const [overrideOk, setOverrideOk] = useState(true);
+  // Uyarı fotoğrafın altında, ekranın dışında kalabiliyor: çıkınca görünür yere kaydır.
+  const warnRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (catCheck === 'unsure' || catCheck === 'notcat' || catCheck === 'confirm')
+      warnRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  }, [catCheck]);
   const checkRun = useRef(0);
   const catReady = catCheck === 'ok' || catCheck === 'override' || catCheck === 'skipped';
 
@@ -182,12 +192,13 @@ export function CatchScreen() {
       setPreview(URL.createObjectURL(small));
       if (!pos && locState !== 'loading') locate();
       const run = ++checkRun.current;
+      setConfirmed(false);
       setCatCheck('checking');
       checkCatPhoto(small)
         .catch(() => null)
         .then((r) => {
           if (run !== checkRun.current) return; // bu arada yeni fotoğraf çekildi
-          setCatCheck(r === null ? 'skipped' : r.isCat ? 'ok' : 'notcat');
+          setCatCheck(r === null ? 'skipped' : r.verdict === 'cat' ? 'ok' : r.verdict);
         });
     } catch (e) {
       setErr((e as Error).message);
@@ -363,13 +374,76 @@ export function CatchScreen() {
           <span className="spinner" aria-hidden="true" /> {t('catCheck.checking')}
         </p>
       )}
-      {photo && catCheck === 'notcat' && (
-        <div className="panel panel-warn" role="alert">
-          <p><strong>{t('catCheck.notCatTitle')}</strong></p>
-          <p className="small muted">{t('catCheck.notCatBody')}</p>
+      {photo && catCheck === 'unsure' && (
+        <div className="panel panel-warn" role="alert" ref={warnRef}>
+          <p><strong>{t('catCheck.unsureTitle')}</strong></p>
+          <p className="small muted">{t('catCheck.unsureBody')}</p>
           <div className="actions">
             <button className="btn btn-primary btn-small" onClick={shutter}>{t('catch.retake')}</button>
-            <button className="btn btn-ghost btn-small" onClick={() => setCatCheck('override')}>{t('catCheck.override')}</button>
+            <button className="btn btn-ghost btn-small" onClick={() => setCatCheck('override')}>{t('catCheck.unsureYes')}</button>
+          </div>
+        </div>
+      )}
+      {photo && catCheck === 'notcat' && (
+        <div className="panel panel-warn" role="alert" ref={warnRef}>
+          <p><strong>{t('catCheck.notCatTitle')}</strong></p>
+          <p className="small muted">{t('catCheck.notCatBody')}</p>
+          <p className="small muted">{t('catCheck.privacy')}</p>
+          <div className="actions">
+            <button className="btn btn-primary" onClick={shutter}>{t('catch.retake')}</button>
+          </div>
+          <button
+            type="button"
+            className="link-quiet small"
+            onClick={() => {
+              let ok = true;
+              try {
+                ok = canOverride();
+              } catch {
+                // depolama yoksa sınır uygulanmaz
+              }
+              setOverrideOk(ok);
+              setConfirmed(false);
+              setCatCheck('confirm');
+            }}
+          >
+            {t('catCheck.claim')}
+          </button>
+        </div>
+      )}
+      {photo && catCheck === 'confirm' && (
+        <div className="panel panel-warn" role="alert" ref={warnRef}>
+          <p><strong>{t('catCheck.confirmTitle')}</strong></p>
+          {overrideOk ? (
+            <>
+              <p className="small muted">{t('catCheck.confirmTips')}</p>
+              <p className="small muted">{t('catCheck.confirmWarn')}</p>
+              <label className="check-row">
+                <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+                <span>{t('catCheck.confirmCheck')}</span>
+              </label>
+            </>
+          ) : (
+            <p className="small muted">{t('catCheck.limit')}</p>
+          )}
+          <div className="actions">
+            <button className="btn btn-primary btn-small" onClick={shutter}>{t('catch.retake')}</button>
+            {overrideOk && (
+              <button
+                className="btn btn-ghost btn-small"
+                disabled={!confirmed}
+                onClick={() => {
+                  try {
+                    recordOverride();
+                  } catch {
+                    // depolama yoksa sayılmaz
+                  }
+                  setCatCheck('override');
+                }}
+              >
+                {t('catCheck.confirmGo')}
+              </button>
+            )}
           </div>
         </div>
       )}
