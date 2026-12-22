@@ -8,6 +8,7 @@ import { detectLang, LangContext, type Lang, translate } from './i18n';
 import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
 import { OfflineBanner } from './components/OfflineBanner';
+import { UpdateBanner } from './components/UpdateBanner';
 import { LegalScreen, NotFound } from './screens/LegalScreen';
 import { AuthGate, type GateView, NewPasswordScreen } from './components/AuthGate';
 import { MapScreen } from './screens/MapScreen';
@@ -200,6 +201,8 @@ export default function App() {
           {!overlay && <Welcome />}
           {!overlay && localStorage.getItem('catstanbul.welcomed') && <LevelUp paused={!loaded || route[0] === 'catch'} />}
           <NotifyAgent route={route[0] || 'map'} />
+          {/* Kedi kaydederken araya girmesin; kayıt bitince görünür. */}
+          <UpdateBanner hidden={route[0] === 'catch'} />
         </AppCtx.Provider>
       ) : (
         <div className="splash">

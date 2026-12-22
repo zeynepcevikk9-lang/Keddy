@@ -24,6 +24,9 @@ export const legalTr = {
   'notfound.body': 'Aradığın sayfa yok ya da taşınmış. Kediler haritada seni bekliyor.',
   'notfound.home': 'Haritaya dön',
   'offline.banner': 'Çevrimdışısın. Koleksiyonun burada; harita ve yeni kediler bağlantı gelince yüklenir.',
+  'update.ready': 'Keddy’nin yeni sürümü hazır.',
+  'update.reload': 'Yenile',
+  'update.later': 'Sonra',
 };
 
 export const legalEn: Record<keyof typeof legalTr, string> = {
@@ -51,4 +54,7 @@ export const legalEn: Record<keyof typeof legalTr, string> = {
   'notfound.body': 'The page you’re looking for doesn’t exist or has moved. The cats are waiting on the map.',
   'notfound.home': 'Back to the map',
   'offline.banner': 'You’re offline. Your collection is here; the map and new cats load when you’re back online.',
+  'update.ready': 'A new version of Keddy is ready.',
+  'update.reload': 'Reload',
+  'update.later': 'Later',
 };

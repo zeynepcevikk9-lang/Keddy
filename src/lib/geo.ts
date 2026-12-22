@@ -202,3 +202,74 @@ export function locationMessageKey(kind: LocationErrorKind | 'outside', mobile =
   if (!mobile && (kind === 'denied' || kind === 'unavailable' || kind === 'timeout')) return `loc.${kind}Desktop`;
   return `loc.${kind}`;
 }
+
+type WatchGeo = Pick<Geolocation, 'watchPosition' | 'clearWatch'>;
+
+/** Canlı konumda bu kadar metreden kısa oynamalar (GPS titremesi) yok sayılır. */
+export const LIVE_MIN_MOVE_M = 4;
+/** Bundan kötü doğruluklu (metre) okumalar, elimizde daha iyisi varken noktayı zıplatmasın. */
+export const LIVE_MAX_ACCURACY_M = 150;
+/** Son konum cihazda en fazla bu sıklıkla güncellenir (her adımda localStorage'a yazmamak için). */
+const LIVE_REMEMBER_MS = 30_000;
+
+export type LiveFix = LatLng & { accuracy: number };
+
+/**
+ * Yeni canlı okuma noktayı taşımalı mı? İlk okuma her zaman kabul edilir. Sonrasında titreme (birkaç metre)
+ * ve doğruluğu çok kötü okumalar (ör. kapalı alanda baz istasyonuna düşüş) elenir; doğruluk kötü ama
+ * kişi gerçekten çok uzaklaştıysa (doğruluk yarıçapından fazla) yine kabul edilir.
+ */
+export function acceptLiveFix(prev: LiveFix | null, next: LiveFix): boolean {
+  if (!prev) return true;
+  const moved = distanceMeters(prev, next);
+  if (next.accuracy > LIVE_MAX_ACCURACY_M && next.accuracy > prev.accuracy && moved < next.accuracy) return false;
+  return moved >= LIVE_MIN_MOVE_M || next.accuracy < prev.accuracy / 2;
+}
+
+/**
+ * Konumu canlı izler (yürürken nokta hareket etsin diye). İzin burada istenmez: yalnızca izin zaten
+ * verilmişken (ilk konum alındıktan sonra) çağrılmalı. Durdurmak için dönen işlevi çağır.
+ * Hata olursa (izin geri alındı, GPS kapandı) izleme kendini durdurur ve onError bir kez çağrılır.
+ */
+export function watchLivePosition(
+  onFix: (p: LiveFix) => void,
+  onError?: (kind: LocationErrorKind) => void,
+  geo?: WatchGeo,
+  now: () => number = Date.now,
+): () => void {
+  const g = geo ?? (typeof navigator !== 'undefined' ? navigator.geolocation : undefined);
+  if (!g?.watchPosition) return () => {};
+  let prev: LiveFix | null = null;
+  let rememberedAt = -Infinity;
+  let id: number | null = null;
+  const stop = () => {
+    if (id !== null) g.clearWatch(id);
+    id = null;
+  };
+  try {
+    id = g.watchPosition(
+      (pos) => {
+        const next: LiveFix = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy ?? 9999 };
+        if (!acceptLiveFix(prev, next)) return;
+        prev = next;
+        if (now() - rememberedAt >= LIVE_REMEMBER_MS) {
+          rememberedAt = now();
+          remember(next);
+        }
+        onFix(next);
+      },
+      (err) => {
+        const kind = locationErrorKind(err);
+        // Zaman aşımı geçicidir (tünel, kapalı alan): izleme sürer. Diğerlerinde durur.
+        if (kind === 'timeout') return;
+        stop();
+        onError?.(kind);
+      },
+      // Pil: konum en fazla 10 sn eski olabilir; tarayıcı uygun olduğunda yeni okuma verir.
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 },
+    );
+  } catch {
+    stop();
+  }
+  return stop;
+}

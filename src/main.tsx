@@ -11,12 +11,18 @@ import './theme.css';
 import './styles.css';
 import App from './App';
 import { registerSW } from 'virtual:pwa-register';
+import { markUpdateReady } from './lib/swUpdate';
 
 // Uygulama açıkken saatte bir ve her öne gelişte yeni sürüm var mı bakılır.
-// Yeni sürüm bulunursa (autoUpdate) service worker değişir ve sayfa kendiliğinden yenilenir.
+// Yeni sürüm bulunursa indirilir ve beklemeye alınır; kullanıcıya "Yeni sürüm var, yenile" şeridi
+// gösterilir (eskiden sayfa habersizce yenileniyordu, yarım kalan kedi kaydı kaybolabiliyordu).
+// Şeride basılmazsa uygulama bir sonraki açılışta yine sorar.
 if ('serviceWorker' in navigator) {
-  registerSW({
+  const updateSW = registerSW({
     immediate: true,
+    onNeedRefresh() {
+      markUpdateReady(() => updateSW(true));
+    },
     onRegisteredSW(_url, reg) {
       if (!reg) return;
       const check = () => {
