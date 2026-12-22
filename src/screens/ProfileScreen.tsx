@@ -10,6 +10,7 @@ import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
 import { levelProgress, profileFrame, userTitle } from '../lib/levels';
 import { AccessoryCloset } from '../components/Accessories';
+import { NameStatsPanel } from '../components/CatName';
 
 export function ProfileScreen() {
   const t = useT();
@@ -56,6 +57,8 @@ export function ProfileScreen() {
       </a>
 
       <AccessoryCloset userLevel={lp.level} />
+
+      <NameStatsPanel />
 
       <AccountPanel onDone={setMsg} onError={setErr} />
 

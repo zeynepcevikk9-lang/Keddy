@@ -3,7 +3,8 @@ import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette, PawIcon } from '../components/Art';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
-import { useT } from '../i18n';
+import { type TKey, useT } from '../i18n';
+import { nameProblem } from '../lib/catNames';
 import { getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
 import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
@@ -60,6 +61,8 @@ export function CatchScreen() {
   const manualRef = useRef(false);
   const [mode, setMode] = useState<'match' | 'new'>('match');
   const [name, setName] = useState('');
+  // Uygunsuz isim süzgeci (sunucu da aynısını uygular, 0016_cat_renames.sql).
+  const nameIssue = name.trim() ? nameProblem(name, 40) : null;
   const [area, setArea] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -262,7 +265,7 @@ export function CatchScreen() {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!photo || !pos || !catReady || !name.trim() || !area.trim()) return;
+    if (!photo || !pos || !catReady || !name.trim() || !area.trim() || nameIssue) return;
     setBusy(true);
     setErr('');
     try {
@@ -427,6 +430,7 @@ export function CatchScreen() {
             <span>{t('catch.name')}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catch.namePh')} maxLength={40} required />
           </label>
+          {nameIssue && <p className="error small">{t(`names.problem.${nameIssue}` as TKey)}</p>}
           <div className="field">
             <span>{t('match.coatQ')}</span>
             <CoatPicker value={coat} onChange={setCoat} />
@@ -435,7 +439,7 @@ export function CatchScreen() {
             <span>{t('catch.area')}</span>
             <input value={area} onChange={(e) => setArea(e.target.value)} placeholder={t('catch.areaPh')} maxLength={40} required />
           </label>
-          <button className="btn btn-primary" type="submit" disabled={busy || !name.trim() || !area.trim()}>
+          <button className="btn btn-primary" type="submit" disabled={busy || !name.trim() || !area.trim() || !!nameIssue}>
             {busy ? t('catch.saving') : t('catch.save')}
           </button>
         </form>

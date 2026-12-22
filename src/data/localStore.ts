@@ -10,6 +10,7 @@ import { districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, usernameProblem } from '../lib/username';
 import { UserError } from './errors';
 import { ackLocal, FOLLOW_LIMIT, type FollowedCat, toggleLocal } from '../lib/follows';
+import { type CatNames, cleanName, istanbulDays, type NameEvent, type NameStats, nameProblem, renameBlock, type RenameStatus } from '../lib/catNames';
 import type { Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
 // Yerel modda birleşmiş/gizlenmiş kediler silinmez, işaretlenir (eski bağlantılar çalışsın).
@@ -25,7 +26,11 @@ const K = {
   password: 'catstanbul.local.password',
   galleryHidden: 'catstanbul.local.galleryHidden',
   follows: 'keddy.local.follows',
+  names: 'keddy.local.catNames',
 };
+
+/** Yerel isim geçmişi (sunucudaki cat_names gibi; en eski başta). */
+type LocalName = { name: string; byId: string | null; by: string | null; at: string; prevName: string | null; prevById: string | null };
 
 type LocalComment = Omit<Comment, 'likeCount' | 'likedByMe'>;
 type LocalLike = { commentId: string; at: number };
@@ -198,12 +203,14 @@ export class LocalStore implements Store {
     return path;
   }
   async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }) {
+    const problem = nameProblem(input.name, 40);
+    if (problem && problem !== 'short') throw new Error('keddy:bad_name');
     const p = snapToCell(input);
     const photoPath = await this.savePhoto(input.photo);
     const now = new Date().toISOString();
     const cat: Cat = {
       id: uid(),
-      name: input.name.trim(),
+      name: cleanName(input.name),
       area: input.area.trim(),
       lat: p.lat,
       lng: p.lng,
@@ -261,6 +268,76 @@ export class LocalStore implements Store {
   }
   async postcardsEnabled() {
     return true;
+  }
+  private names(): Record<string, LocalName[]> {
+    return read<Record<string, LocalName[]>>(K.names, {});
+  }
+  private nameRows(cat: Cat): LocalName[] {
+    return this.names()[cat.id] ?? [{ name: cat.name, byId: cat.firstDiscovererId, by: cat.firstDiscovererNickname, at: cat.createdAt, prevName: null, prevById: null }];
+  }
+  private renameStatus(cat: Cat): RenameStatus {
+    const me = this.session.userId;
+    const rows = this.nameRows(cat);
+    const mine = read<Sighting[]>(K.sightings, []).filter((s) => s.catId === cat.id && s.userId === me);
+    const all = Object.values(this.names()).flat();
+    const day = Date.now() - 86_400_000;
+    const last = rows[rows.length - 1];
+    return {
+      days: istanbulDays(mine.map((s) => s.createdAt)),
+      lastSeenAt: mine.map((s) => s.createdAt).sort().pop() ?? null,
+      namer: last.byId === me,
+      namedAt: last.at,
+      myLastRenameAt: rows.filter((r) => r.byId === me && r.prevName !== null).map((r) => r.at).sort().pop() ?? null,
+      renamesToday: all.filter((r) => r.byId === me && r.prevName !== null && Date.parse(r.at) > day).length,
+    };
+  }
+  async catNames(catId: string): Promise<CatNames | null> {
+    const cat = await this.getCat(catId);
+    if (!cat) return null;
+    const me = this.session.userId;
+    const history = this.nameRows(cat)
+      .map((r) => ({ name: r.name, by: r.by, byMe: r.byId === me, at: r.at, renamed: r.prevName !== null }))
+      .reverse()
+      .slice(0, 20);
+    return { history, status: this.renameStatus(cat) };
+  }
+  async renameCat(catId: string, raw: string): Promise<string> {
+    const cat = await this.getCat(catId);
+    if (!cat) throw new Error('keddy:cat_gone');
+    const name = cleanName(raw);
+    if (nameProblem(name)) throw new Error('keddy:bad_name');
+    if (name.toLocaleLowerCase('tr') === cat.name.toLocaleLowerCase('tr')) throw new Error('keddy:same_name');
+    const block = renameBlock(this.renameStatus(cat), this.session.isGuest);
+    if (block) throw new Error(`keddy:${block.code}`);
+    const rows = this.nameRows(cat);
+    const prev = rows[rows.length - 1];
+    const by = this.session.username ? `@${this.session.username}` : this.session.nickname;
+    const names = this.names();
+    names[cat.id] = [...rows, { name, byId: this.session.userId, by, at: new Date().toISOString(), prevName: prev.name, prevById: prev.byId }];
+    write(K.names, names);
+    write(K.cats, this.allCats().map((c) => (c.id === catId ? { ...c, name } : c)));
+    return name;
+  }
+  async myNameEvents(since: string): Promise<NameEvent[]> {
+    const me = this.session.userId;
+    return Object.entries(this.names())
+      .flatMap(([catId, rows]) => rows.map((r) => ({ catId, r })))
+      .filter(({ r }) => r.prevById === me && r.byId !== me && r.at > since)
+      .map(({ catId, r }) => ({ catId, oldName: r.prevName ?? '', newName: r.name, by: r.by, at: r.at }))
+      .sort((a, b) => b.at.localeCompare(a.at));
+  }
+  async myNameStats(): Promise<NameStats> {
+    const me = this.session.userId;
+    const cats = await this.listCats();
+    const rows = Object.values(this.names()).flat();
+    return {
+      held: cats.filter((c) => {
+        const r = this.nameRows(c);
+        return r[r.length - 1].byId === me;
+      }).length,
+      taken: rows.filter((r) => r.byId === me && r.prevName !== null).length,
+      lost: rows.filter((r) => r.prevById === me && r.byId !== me).length,
+    };
   }
   async myNicknames() {
     return read<Record<string, string>>(K.nicknames, {});
