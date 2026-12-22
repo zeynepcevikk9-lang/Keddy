@@ -7,6 +7,7 @@ export type NotifyPrefs = {
   nearby: boolean;
   streak: boolean;
   monthly: boolean;
+  followed: boolean; // takip edilen kedi yeniden görülünce
   reminderHour: number; // 0..23, yerel saat
   quiet: boolean; // 22:00–08:00 arası sessiz
 };
@@ -16,6 +17,7 @@ export const DEFAULT_PREFS: NotifyPrefs = {
   nearby: true,
   streak: true,
   monthly: true,
+  followed: true,
   reminderHour: 19,
   quiet: true,
 };

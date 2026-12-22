@@ -5,6 +5,7 @@ import { CatSilhouette } from '../components/Art';
 import { Comments } from '../components/Comments';
 import { DirectionsButton, SheetPhoto } from '../components/CatSheet';
 import { GalleryLightbox, GalleryStrip, useGallery } from '../components/CatGallery';
+import { FollowButton, FollowNews } from '../components/Follow';
 import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { store } from '../data/store';
@@ -102,6 +103,7 @@ function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean
         </div>
       )}
       {galleryAt !== null && <GalleryLightbox g={gallery} name={cat.name} start={galleryAt} onClose={() => setGalleryAt(null)} />}
+      <FollowNews catId={cat.id} />
       {clock && <SheetClock clock={clock} hour={hour} />}
       <p className="muted tiny">{t('map.approx')}</p>
       {known && (
@@ -126,7 +128,7 @@ function savedView(): { lat: number; lng: number; z: number } | null {
 export function MapScreen({ focus }: { focus?: string }) {
   const t = useT();
   const { lang } = useContext(LangContext);
-  const { cats, sightings } = useApp();
+  const { cats, sightings, ackFollow } = useApp();
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
@@ -309,6 +311,19 @@ export function MapScreen({ focus }: { focus?: string }) {
     });
   }, [cats, mine, selected, nowOnly, around, photos]);
 
+  // Takip listesinden gelince (#/map/cat-<kimlik>) o kediyi seç ve ona uç.
+  const focusCat = focus?.startsWith('cat-') ? cats.find((c) => c.id === focus.slice(4)) : undefined;
+  useEffect(() => {
+    if (!focusCat || !mapRef.current) return;
+    setSelected(focusCat);
+    mapRef.current.setView([focusCat.lat, focusCat.lng], 17);
+  }, [focusCat]);
+
+  // Seçilen kedi takip ediliyorsa haberi okunmuş sayılır.
+  useEffect(() => {
+    if (selected) ackFollow(selected.id);
+  }, [selected, ackFollow]);
+
   // Pasaporttan gelince (#/map/<durak>) o semte uç.
   useEffect(() => {
     const stop = focus ? stopById(focus) : undefined;
@@ -451,6 +466,7 @@ export function MapScreen({ focus }: { focus?: string }) {
             </button>
             <DirectionsButton to={selected} />
           </div>
+          <FollowButton catId={selected.id} name={selected.name} />
           <Comments key={selected.id} catId={selected.id} hasSeen={mine.has(selected.id)} compact />
         </section>
       ) : cats.length === 0 ? (

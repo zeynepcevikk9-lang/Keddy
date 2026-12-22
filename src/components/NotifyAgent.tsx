@@ -6,6 +6,7 @@ import { LangContext, type TKey, translate, useT } from '../i18n';
 import { localDayKey, TASKS_PER_DAY } from '../lib/tasks';
 import {
   geoPermission,
+  inQuietHours,
   loadLog,
   loadPrefs,
   markNearby,
@@ -21,10 +22,12 @@ import {
   showNotification,
   SW_STATE_KEY,
 } from '../lib/notify';
+import { type FollowLog, markFollowNews, newsText, pickFollowNews } from '../lib/follows';
 import { inPeriod, monthKey, monthlyRecapDue, periodFor } from '../lib/wrapped';
 import './notify.css';
 
 type Banner = { title: string; body: string; href: string };
+const FOLLOW_LOG_KEY = 'keddy.follow.notified';
 
 export function usePrefs(): NotifyPrefs {
   const [prefs, setPrefs] = useState(loadPrefs);
@@ -46,7 +49,7 @@ export function usePrefs(): NotifyPrefs {
  */
 export function NotifyAgent({ route }: { route: string }) {
   const t = useT();
-  const { cats, sightings } = useApp();
+  const { cats, sightings, follows } = useApp();
   const { day, tasks, streak } = useDailyTasks();
   const prefs = usePrefs();
   const [banner, setBanner] = useState<Banner | null>(null);
@@ -190,6 +193,29 @@ export function NotifyAgent({ route }: { route: string }) {
     }, 2500);
     return () => window.clearTimeout(id);
   }, [prefs.monthly, sightings, day, lang, deliver]);
+
+  // Takip edilen kedi yeniden görüldü: her yeni "son görülme" saati için bir kez (şerit ya da bildirim).
+  const catsRef = useRef(cats);
+  catsRef.current = cats;
+  useEffect(() => {
+    if (!prefs.followed || follows.length === 0) return;
+    let log: FollowLog = {};
+    try {
+      log = JSON.parse(localStorage.getItem(FOLLOW_LOG_KEY) ?? '{}') as FollowLog;
+    } catch {
+      log = {};
+    }
+    const news = pickFollowNews(follows, log);
+    localStorage.setItem(FOLLOW_LOG_KEY, JSON.stringify(markFollowNews(log, follows, news)));
+    if (news.length === 0) return;
+    const tr = (k: string, v?: Record<string, string | number>) => translate(lang, k as TKey, v);
+    const text = newsText(news, (id) => catsRef.current.find((c) => c.id === id)?.name ?? tr('follow.aCat'));
+    if (!text) return;
+    const b = { title: tr(...text.title), body: tr(...text.body), href: text.href };
+    // Sessiz saatlerde sistem bildirimi gönderilmez; uygulama açıksa şerit yine görünür.
+    if (document.visibilityState !== 'visible' && inQuietHours(new Date(), prefs.quiet)) return;
+    deliver(b, 'followed');
+  }, [follows, prefs.followed, prefs.quiet, lang, deliver]);
 
   useEffect(() => {
     if (!banner) return;

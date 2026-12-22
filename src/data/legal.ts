@@ -29,8 +29,8 @@ export const PRIVACY: LegalDoc = {
           en: 'Account: your username, your email address (for password resets) and your password (stored only as a hash). If you link Google, the email address Google shares. As a guest, only a random ID is created.',
         },
         {
-          tr: 'Kedi kayıtları: çektiğin kedi fotoğrafları, kediye verdiğin ad, semt, tarih ve yaklaşık konum. Yorumların, yorum fotoğrafların, beğenilerin ve hatalı/çift kayıt bildirimlerin.',
-          en: 'Cat records: the cat photos you take, the names you give, the neighbourhood, the date and an approximate location. Your comments, comment photos, likes and wrong/duplicate reports.',
+          tr: 'Kedi kayıtları: çektiğin kedi fotoğrafları, kediye verdiğin ad, semt, tarih ve yaklaşık konum. Yorumların, yorum fotoğrafların, beğenilerin, takip ettiğin kediler (ve haberlerine en son ne zaman baktığın) ve hatalı/çift kayıt bildirimlerin.',
+          en: 'Cat records: the cat photos you take, the names you give, the neighbourhood, the date and an approximate location. Your comments, comment photos, likes, the cats you follow (and when you last checked their news) and wrong/duplicate reports.',
         },
         {
           tr: 'Güvenlik: yanlış şifre denemelerini sınırlamak için kullanıcı adı ve IP adresi en fazla bir gün tutulur.',
@@ -83,8 +83,12 @@ export const PRIVACY: LegalDoc = {
           en: 'Everyone who is signed in: the comments, comment photos and likes under cats (with your username).',
         },
         {
-          tr: 'Yalnızca sen: kendi görmelerin (ne zaman, nerede), koleksiyonun, galeride gizlediğin fotoğrafların, e-posta adresin.',
-          en: 'Only you: your own sightings (when and where), your collection, the photos you hid from galleries and your email address.',
+          tr: 'Takip ettiğin bir kediyi başkası görünce sana yalnızca kaç kişinin gördüğü ve saat (saate yuvarlanmış) gösterilir; kimin gördüğü, fotoğrafı ve kesin yeri gösterilmez. Senin görmelerin de başkalarına aynı şekilde, yalnızca sayı ve saat olarak yansır.',
+          en: 'When someone else sees a cat you follow, you only see how many people saw it and the hour (rounded); not who saw it, their photo or the exact spot. Your own sightings show up for others the same way, only as a count and an hour.',
+        },
+        {
+          tr: 'Yalnızca sen: kendi görmelerin (ne zaman, nerede), koleksiyonun, galeride gizlediğin fotoğrafların, takip ettiğin kediler, e-posta adresin.',
+          en: 'Only you: your own sightings (when and where), your collection, the photos you hid from galleries, the cats you follow and your email address.',
         },
       ],
     },
@@ -114,8 +118,8 @@ export const PRIVACY: LegalDoc = {
       title: { tr: 'Saklama ve silme', en: 'Keeping and deleting' },
       body: [
         {
-          tr: 'Bilgilerin hesabın durduğu sürece tutulur. Profil › “Hesabımı sil” ile hesabını istediğin an silebilirsin: hesabın, görmelerin, fotoğrafların, yorumların ve beğenilerin kalıcı olarak silinir, bu cihazdaki Keddy verisi de temizlenir.',
-          en: 'Your data is kept for as long as your account exists. You can delete your account at any time from Profile › “Delete my account”: your account, sightings, photos, comments and likes are deleted permanently, and Keddy data on this device is cleared.',
+          tr: 'Bilgilerin hesabın durduğu sürece tutulur. Profil › “Hesabımı sil” ile hesabını istediğin an silebilirsin: hesabın, görmelerin, fotoğrafların, yorumların, beğenilerin ve takiplerin kalıcı olarak silinir, bu cihazdaki Keddy verisi de temizlenir.',
+          en: 'Your data is kept for as long as your account exists. You can delete your account at any time from Profile › “Delete my account”: your account, sightings, photos, comments, likes and follows are deleted permanently, and Keddy data on this device is cleared.',
         },
         {
           tr: 'İlk bulduğun kediler başkaları da onları topladığı için haritada kalır; adın kaldırılır ve kapak fotoğrafı başka birinin galeride görünen fotoğrafına geçer, yoksa boş kalır. Yedeklerden silinmesi birkaç hafta sürebilir.',

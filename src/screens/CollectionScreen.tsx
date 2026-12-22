@@ -16,6 +16,8 @@ import { loadWorn, visibleWorn } from '../lib/accessories';
 import { AccessoryCloset, AccessoryLayer } from '../components/Accessories';
 import { PostcardAlbum, PostcardDetail } from '../components/Postcard';
 import { allPostcards } from '../lib/postcards';
+import { FollowingList } from '../components/Follow';
+import { withNews } from '../lib/follows';
 
 function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: number }) {
   const r = 26;
@@ -92,9 +94,11 @@ function ThemePicker({ level, value, onChange }: { level: number; value: string;
 
 export function CollectionScreen({ route = [] }: { route?: string[] }) {
   const t = useT();
-  const { cats, sightings, nicknames, session } = useApp();
-  // #/collection → kediler, #/collection/postcards → ilçe kartpostalları, #/collection/postcards/<ilçe> → ayrıntı
-  const tab = route[1] === 'postcards' ? 'postcards' : 'cats';
+  const { cats, sightings, nicknames, session, follows, followsOn } = useApp();
+  // #/collection → kediler, #/collection/postcards → ilçe kartpostalları, #/collection/postcards/<ilçe> → ayrıntı,
+  // #/collection/following → takip edilen kediler
+  const tab = route[1] === 'postcards' ? 'postcards' : route[1] === 'following' && followsOn ? 'following' : 'cats';
+  const followNews = withNews(follows).length;
   const postcards = useMemo(() => allPostcards(sightings), [sightings]);
   const openCard = route[2] ? postcards.find((p) => p.district.id === route[2]) : undefined;
   const xp = useXp();
@@ -137,8 +141,29 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
       <a role="tab" aria-selected={tab === 'postcards'} className={`seg-btn ${tab === 'postcards' ? 'on' : ''}`} href="#/collection/postcards">
         {t('pc.tab.postcards')} <span className="seg-n">{unlockedCount}/{postcards.length}</span>
       </a>
+      {followsOn && (
+        <a role="tab" aria-selected={tab === 'following'} className={`seg-btn ${tab === 'following' ? 'on' : ''}`} href="#/collection/following">
+          {t('follow.tab')}{' '}
+          {followNews > 0 ? (
+            <span className="seg-dot" role="img" aria-label={t('follow.tabNews', { n: followNews })} />
+          ) : (
+            <span className="seg-n">{follows.length}</span>
+          )}
+        </a>
+      )}
     </div>
   );
+
+  if (tab === 'following') {
+    return (
+      <div className="page collection">
+        <Header />
+        <PageHero title={t('collection.title')} seed={1} />
+        {tabs}
+        <FollowingList />
+      </div>
+    );
+  }
 
   if (tab === 'postcards') {
     return (

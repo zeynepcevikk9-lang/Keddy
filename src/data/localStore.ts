@@ -9,6 +9,7 @@ import { isMoment, type MomentId } from '../lib/moments';
 import { districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, usernameProblem } from '../lib/username';
 import { UserError } from './errors';
+import { ackLocal, FOLLOW_LIMIT, type FollowedCat, toggleLocal } from '../lib/follows';
 import type { Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
 // Yerel modda birleşmiş/gizlenmiş kediler silinmez, işaretlenir (eski bağlantılar çalışsın).
@@ -23,6 +24,7 @@ const K = {
   commentLikes: 'catstanbul.local.commentLikes',
   password: 'catstanbul.local.password',
   galleryHidden: 'catstanbul.local.galleryHidden',
+  follows: 'keddy.local.follows',
 };
 
 type LocalComment = Omit<Comment, 'likeCount' | 'likedByMe'>;
@@ -393,5 +395,21 @@ export class LocalStore implements Store {
       days,
       limit,
     );
+  }
+
+  // Takip: yerel modda ortak veri yok; takip listesi tutulur ama başkasının görmesi olmadığı için haber gelmez.
+  async followsEnabled() {
+    return true;
+  }
+  async myFollows(): Promise<FollowedCat[]> {
+    return read<FollowedCat[]>(K.follows, []);
+  }
+  async setFollow(catId: string, on: boolean) {
+    const list = read<FollowedCat[]>(K.follows, []);
+    if (on && !list.some((f) => f.catId === catId) && list.length >= FOLLOW_LIMIT) throw new Error('follow_limit');
+    write(K.follows, toggleLocal(list, catId, on));
+  }
+  async ackFollow(catId: string) {
+    write(K.follows, ackLocal(read<FollowedCat[]>(K.follows, []), catId));
   }
 }
