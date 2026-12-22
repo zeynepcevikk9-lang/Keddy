@@ -4,6 +4,7 @@ import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
 import { Comments } from '../components/Comments';
 import { DirectionsButton, SheetPhoto } from '../components/CatSheet';
+import { GalleryLightbox, GalleryStrip, useGallery } from '../components/CatGallery';
 import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { store } from '../data/store';
@@ -73,10 +74,12 @@ function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean
   const t = useT();
   const photo = usePhoto(cat.photoPath);
   const verified = cat.sighterCount >= 2;
+  const gallery = useGallery(cat);
+  const [galleryAt, setGalleryAt] = useState<number | null>(null);
   return (
     <div className="sheet-cat">
       <div className="sheet-cat-row">
-        <SheetPhoto name={cat.name} photo={photo} pending={!photo && !!cat.photoPath} />
+        <SheetPhoto name={cat.name} photo={photo} pending={!photo && !!cat.photoPath} onOpen={gallery.items.length ? () => setGalleryAt(0) : undefined} />
         <div className="grow">
           <div className="cat-title">
             {cat.name}
@@ -92,6 +95,13 @@ function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean
           </div>
         )}
       </div>
+      {gallery.items.length > 1 && (
+        <div className="sheet-gallery">
+          <span className="muted tiny">{t('gal.photos', { n: gallery.items.length })}</span>
+          <GalleryStrip g={gallery} name={cat.name} onOpen={setGalleryAt} compact />
+        </div>
+      )}
+      {galleryAt !== null && <GalleryLightbox g={gallery} name={cat.name} start={galleryAt} onClose={() => setGalleryAt(null)} />}
       {clock && <SheetClock clock={clock} hour={hour} />}
       <p className="muted tiny">{t('map.approx')}</p>
       {known && (
@@ -434,7 +444,7 @@ export function MapScreen({ focus }: { focus?: string }) {
       {selected ? (
         <section className="sheet sheet-scroll" aria-live="polite">
           <div className="sheet-handle" />
-          <SelectedCat cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} />
+          <SelectedCat key={selected.id} cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} />
           <div className="sheet-actions">
             <button className="btn btn-primary" onClick={() => navigate('/catch')}>
               <CameraIcon /> {t('map.catch')}

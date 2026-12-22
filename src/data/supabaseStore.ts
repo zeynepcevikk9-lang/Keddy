@@ -359,7 +359,7 @@ export class SupabaseStore implements Store {
     if (error) throw new Error(error.message);
     return path;
   }
-  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null }) {
+  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }) {
     const p = snapToCell(input);
     const photoPath = await this.uploadPhoto(input.photo);
     // Renk sütunu yalnızca migration 0005 varsa gönderilir.
@@ -371,20 +371,30 @@ export class SupabaseStore implements Store {
         .select('id')
         .single(),
     ) as { id: string };
-    const sighting = await this.insertSighting(row.id, p.lat, p.lng, photoPath, input.moment);
+    const sighting = await this.insertSighting(row.id, p.lat, p.lng, photoPath, input.moment, input.galleryHidden);
     const cat = (await this.getCat(row.id))!;
     return { cat, sighting };
   }
-  private async insertSighting(catId: string, lat: number, lng: number, photoPath: string, moment?: MomentId | null) {
+  private async insertSighting(catId: string, lat: number, lng: number, photoPath: string, moment?: MomentId | null, galleryHidden?: boolean) {
     // An sütunu yalnızca migration 0010 varsa gönderilir; ilçeyi sunucu kendisi yazar.
-    const extra = isMoment(moment) && (await this.postcardsEnabled()) ? { moment } : {};
+    const extra: Record<string, unknown> = isMoment(moment) && (await this.postcardsEnabled()) ? { moment } : {};
+    // Galeri sütunu (0015) yalnızca varsa gönderilir.
+    if (galleryHidden && (await this.galleryEnabled())) extra.gallery_hidden = true;
     const r = check(await this.sb.from('sightings').insert({ cat_id: catId, lat, lng, photo_path: photoPath, ...extra }).select('*').single());
     return toSighting(r as SightingRow);
   }
-  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null }) {
+  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }) {
     const p = snapToCell(input);
     const photoPath = await this.uploadPhoto(input.photo);
-    return this.insertSighting(input.catId, p.lat, p.lng, photoPath, input.moment);
+    return this.insertSighting(input.catId, p.lat, p.lng, photoPath, input.moment, input.galleryHidden);
+  }
+  private gallery: Promise<boolean> | null = null;
+  private galleryEnabled() {
+    this.gallery ??= Promise.resolve(this.sb.from('sightings').select('gallery_hidden').limit(0)).then(
+      (r) => !r.error,
+      () => false,
+    );
+    return this.gallery;
   }
   private postcards: Promise<boolean> | null = null;
   postcardsEnabled() {
@@ -518,6 +528,25 @@ export class SupabaseStore implements Store {
   }
   async photoUrl(path: string) {
     return this.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  async catGallery(catId: string): Promise<import('../lib/gallery').GalleryPhoto[] | null> {
+    // 0015_cat_gallery.sql çalıştırılmadıysa null: kartta yalnızca kapak fotoğrafı görünür.
+    const { data, error } = await this.sb.rpc('cat_gallery', { p_cat: catId, p_limit: 40 });
+    if (error || !data) return null;
+    return (data as { id: string | null; photo_path: string; day: string | null; mine: boolean; is_cover: boolean; hidden: boolean }[]).map((r) => ({
+      id: r.id,
+      path: r.photo_path,
+      day: r.day,
+      mine: !!r.mine,
+      cover: !!r.is_cover,
+      hidden: !!r.hidden,
+    }));
+  }
+  async setPhotoHidden(sightingId: string, hidden: boolean) {
+    check(await this.sb.rpc('set_photo_hidden', { p_sighting: sightingId, p_hidden: hidden }));
+  }
+  async reportPhoto(sightingId: string) {
+    return check(await this.sb.rpc('report_photo', { p_sighting: sightingId })) as 'recorded' | 'hidden';
   }
   async catHours(): Promise<Record<string, number[]>> {
     // 0003_cat_clock.sql çalıştırılmadıysa sessizce boş döner (kendi görmeler kullanılır).

@@ -71,12 +71,20 @@ export const PRIVACY: LegalDoc = {
           en: 'Everyone: a cat’s name, cover photo, approximate location, how many people have seen it and the username of whoever found it first.',
         },
         {
+          tr: 'Giriş yapmış herkes: bir kedinin galerisindeki fotoğraflar, yani o kediyi görenlerin yakalarken çektiği fotoğraflar. Galeride kimin çektiği, saat ve konum görünmez; yalnızca çekildiği gün görünür. Kendi fotoğrafını kedi sayfasındaki galeriden istediğin an gizleyebilir, yeniden gösterebilirsin. Galeri açılmadan önce çektiğin fotoğraflar gizli başlar. Kedi kontrolünden geçmeyen ama yine de kaydettiğin fotoğraflar da gizli başlar.',
+          en: 'Everyone who is signed in: the photos in a cat’s gallery, meaning the photos people took when they caught that cat. The gallery doesn’t show who took a photo, the time or the location; only the day it was taken. You can hide your own photo from the gallery on the cat’s page at any time, and show it again. Photos you took before the gallery opened start hidden. Photos that didn’t pass the cat check but you saved anyway also start hidden.',
+        },
+        {
+          tr: 'Hesabı olan herkes galerideki bir fotoğrafı bildirebilir (kedi yok, yüz, plaka, ev içi). Üç farklı kişi bildirince fotoğraf galeriden kalkar. Kimin bildirdiği kimseye gösterilmez.',
+          en: 'Anyone with an account can report a gallery photo (no cat, faces, plates, inside a home). When three different people report it, the photo is removed from the gallery. Who reported is never shown.',
+        },
+        {
           tr: 'Giriş yapmış herkes: kedilerin altındaki yorumlar, yorum fotoğrafları ve beğeniler (kullanıcı adınla).',
           en: 'Everyone who is signed in: the comments, comment photos and likes under cats (with your username).',
         },
         {
-          tr: 'Yalnızca sen: kendi görmelerin, koleksiyonun, e-posta adresin.',
-          en: 'Only you: your own sightings, your collection and your email address.',
+          tr: 'Yalnızca sen: kendi görmelerin (ne zaman, nerede), koleksiyonun, galeride gizlediğin fotoğrafların, e-posta adresin.',
+          en: 'Only you: your own sightings (when and where), your collection, the photos you hid from galleries and your email address.',
         },
       ],
     },
@@ -110,8 +118,8 @@ export const PRIVACY: LegalDoc = {
           en: 'Your data is kept for as long as your account exists. You can delete your account at any time from Profile › “Delete my account”: your account, sightings, photos, comments and likes are deleted permanently, and Keddy data on this device is cleared.',
         },
         {
-          tr: 'İlk bulduğun kediler başkaları da onları topladığı için haritada kalır; adın kaldırılır ve kapak fotoğrafı başka birinin fotoğrafına geçer, yoksa boş kalır. Yedeklerden silinmesi birkaç hafta sürebilir.',
-          en: 'Cats you found first stay on the map because others collect them too; your name is removed and the cover photo switches to someone else’s photo, or stays empty. Removal from backups can take a few weeks.',
+          tr: 'İlk bulduğun kediler başkaları da onları topladığı için haritada kalır; adın kaldırılır ve kapak fotoğrafı başka birinin galeride görünen fotoğrafına geçer, yoksa boş kalır. Yedeklerden silinmesi birkaç hafta sürebilir.',
+          en: 'Cats you found first stay on the map because others collect them too; your name is removed and the cover photo switches to someone else’s photo that is visible in the gallery, or stays empty. Removal from backups can take a few weeks.',
         },
       ],
     },

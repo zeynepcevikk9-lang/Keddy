@@ -95,8 +95,9 @@ export interface Store {
   getCat(id: string): Promise<Cat | null>;
   /** Bir noktanın çevresindeki bütün kediler (listCats sınırından bağımsız; "Bu kedi mi?" için). */
   nearbyCats(p: { lat: number; lng: number }, radiusM: number): Promise<Cat[]>;
-  createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null }): Promise<{ cat: Cat; sighting: Sighting }>;
-  addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null }): Promise<Sighting>;
+  /** galleryHidden: fotoğraf galeride gizli başlar (kedi kontrolü "kedi yok" deyip kişi yine de devam ettiyse). */
+  createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }): Promise<{ cat: Cat; sighting: Sighting }>;
+  addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }): Promise<Sighting>;
   /** Kedi anı ve ilçe kartpostalları sunucuda var mı? (migration 0010). Yoksa an seçici gizlenir. */
   postcardsEnabled(): Promise<boolean>;
   mySightings(): Promise<Sighting[]>;
@@ -130,6 +131,14 @@ export interface Store {
   commentPhotoUrl(path: string): Promise<string>;
 
   photoUrl(path: string): Promise<string>;
+
+  /** Kedinin galerisi: onu görenlerin fotoğrafları, kapak önce (0015_cat_gallery.sql).
+   *  Sunucuda galeri yoksa null döner (uygulama yalnızca kapağı gösterir). */
+  catGallery(catId: string): Promise<import('../lib/gallery').GalleryPhoto[] | null>;
+  /** Kendi fotoğrafını galeride gizler ya da yeniden gösterir. */
+  setPhotoHidden(sightingId: string, hidden: boolean): Promise<void>;
+  /** Başkasının fotoğrafını bildirir (hesap gerekir); 3 farklı kişide galeriden kalkar. */
+  reportPhoto(sightingId: string): Promise<'recorded' | 'hidden'>;
 
   /** Kedi saati: kedi → 24 saatlik görme sayıları (İstanbul saati). Sunucu desteklemiyorsa boş döner. */
   catHours(): Promise<Record<string, number[]>>;

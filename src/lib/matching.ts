@@ -77,7 +77,7 @@ export function mergeCandidates<C extends MatchCat>(cats: C[], cat: C): C[] {
 }
 
 /** Sunucudan gelen kural hatalarını (0005_cat_matching.sql "keddy:..." mesajları) koda çevirir. */
-export const RULE_ERRORS = ['cooldown', 'too_far', 'rate_limit', 'cat_gone', 'need_account', 'need_sighting', 'already_reported', 'bad_report'] as const;
+export const RULE_ERRORS = ['cooldown', 'too_far', 'rate_limit', 'cat_gone', 'need_account', 'need_sighting', 'already_reported', 'bad_report', 'not_yours'] as const;
 export type RuleError = (typeof RULE_ERRORS)[number];
 export function ruleError(e: unknown): RuleError | null {
   const msg = e instanceof Error ? e.message : String(e ?? '');

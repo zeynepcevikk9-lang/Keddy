@@ -29,3 +29,4 @@
 @media (prefers-reduced-motion: reduce) { .cs-here.live .cs-dot { animation: none; } }
 .cat-status-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .cat-status-actions .chip { cursor: pointer; }
+.sheet-gallery { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
