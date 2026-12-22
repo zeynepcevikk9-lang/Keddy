@@ -1,7 +1,7 @@
 // Keddy canlı site testi: gerçek bir kullanıcı gibi tarayıcıda gezer, dokunur, yazar.
 // Kullanım: node qa/canli-test.cjs [--out <klasör>] [--comment]
 //  --comment : test hesabıyla bir yorum yazar ve hemen siler (yalnız yeni yüklemeden sonra).
-// Canlı veriye kedi eklemez; açtığı test hesabını sonunda uygulamadan siler.
+// Canlı veriye kedi eklemez (kayıt istekleri ayrıca engellenir, bkz. CAT_WRITES); açtığı test hesabını sonunda uygulamadan siler.
 // Çıktı: <out>/sonuc.json + hata anlarının ekran görüntüleri.
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
@@ -58,6 +58,64 @@ async function dismissWelcome(page) {
   if (await start.isVisible().catch(() => false)) { await start.click(); await human(page); }
 }
 
+// Kedi kontrolü sahte kamerayla denenir; betik "Kaydet"e hiç basmaz. Yine de canlıya kedi, görme, fotoğraf ya da
+// isim yazılamasın diye bu istekler tarayıcıdan çıkmadan kesilir.
+const CAT_WRITES = [/\/rest\/v1\/(cats|sightings)(\?|$)/, /\/rest\/v1\/rpc\/(rename_cat|report_cat|report_photo|set_photo_hidden|set_cat_coat)/, /\/storage\/v1\/object\/(?!sign|public|authenticated|list)/];
+const blockedWrites = [];
+async function guardWrites(ctx) {
+  await ctx.route(/\/(rest|storage)\/v1\//, (route) => {
+    const r = route.request();
+    // Hesap silme, kullanıcının (boş) fotoğraf klasörünü DELETE ile temizler: ona dokunma.
+    if (['POST', 'PUT', 'PATCH'].includes(r.method()) && CAT_WRITES.some((x) => x.test(r.url()))) {
+      blockedWrites.push(`${r.method()} ${r.url().slice(0, 160)}`);
+      return route.abort();
+    }
+    return route.fallback();
+  });
+}
+
+/** Kamerayı, sitenin kendi fotoğraflarından birini gösteren sahte bir görüntüyle değiştirir (sayfa yenilenince biter). */
+async function fakeCamera(page, photo) {
+  await page.evaluate(async (url) => {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    navigator.mediaDevices.getUserMedia = async () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const g = c.getContext('2d');
+      const stream = c.captureStream(10);
+      const track = stream.getVideoTracks()[0];
+      const draw = () => {
+        g.drawImage(img, 0, 0);
+        if (track.readyState === 'live') setTimeout(draw, 100);
+      };
+      draw();
+      return stream;
+    };
+  }, photo);
+}
+
+/** Fotoğraf çeker, kontrolün kararını döndürür: 'kedi' | 'emin değil' | 'kedi yok'. */
+async function snapAndCheck(page) {
+  await page.waitForFunction(() => { const v = document.querySelector('.vf-video'); return v && !v.hidden && v.videoWidth > 0; }, null, { timeout: 20000 });
+  await human(page);
+  await page.getByRole('button', { name: 'Fotoğraf çek', exact: true }).click();
+  const ok = page.getByText('Fotoğrafın kedinin galerisinde de görünür', { exact: false });
+  const unsure = page.getByText('Kediyi tam seçemedik');
+  const none = page.getByText('Bu fotoğrafta kedi göremedik');
+  await ok.or(unsure).or(none).first().waitFor({ timeout: 120000 }); // ekran kartı olmayan makinede tarama ~20 sn
+  return (await ok.isVisible()) ? 'kedi' : (await unsure.isVisible()) ? 'emin değil' : 'kedi yok';
+}
+
+async function lightboxPhotoLoaded(page) {
+  const box = page.locator('.gal-lightbox');
+  await box.waitFor({ timeout: 8000 });
+  await page.waitForFunction(() => { const i = document.querySelector('.gal-lightbox img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 });
+  if (!/\d+ \/ \d+/.test(await box.locator('.gal-count').innerText())) throw new Error('Galeride sayaç yok');
+}
+
 async function mapTilesLoaded(page) {
   await page.waitForFunction(() => {
     const c = document.querySelector('.map canvas');
@@ -74,6 +132,7 @@ async function mapTilesLoaded(page) {
 
   // ---------- 1) Telefon, konum izni AÇIK, Türkçe ----------
   const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul', geolocation: GALATA, permissions: ['geolocation'] });
+  await guardWrites(ctx);
   const page = await ctx.newPage();
   watch(page, 'telefon');
 
@@ -177,13 +236,28 @@ async function mapTilesLoaded(page) {
     const sheet = page.locator('section.sheet').first();
     await sheet.waitFor({ timeout: 10000 });
     await page.waitForTimeout(800);
-    catName = (await sheet.locator('.sheet-cat h2, .sheet-cat h3, h2').first().innerText().catch(() => '')).trim();
+    // Başlıkta isimden sonra "Doğrulandı / Ön keşif" rozeti var; yalnız ismi al.
+    catName = (await sheet.locator('.cat-title').first().evaluate((el) => el.firstChild.textContent)).trim();
     const txt = await sheet.innerText();
     if (/undefined|NaN|\{\w+\}/.test(txt)) throw new Error('Kartta bozuk metin: ' + txt.match(/undefined|NaN|\{\w+\}/)[0]);
   });
 
   await step(page, 'Kedi kartı: Yorumlar bölümü görünüyor', async () => {
     await page.locator('section.sheet').getByText('Yorumlar', { exact: true }).first().waitFor({ timeout: 8000 });
+  });
+
+  await step(page, 'Galeri: karttaki fotoğraf büyüyor ve kapanıyor', async () => {
+    await page.locator('section.sheet .sheet-cat-row button').first().click();
+    await lightboxPhotoLoaded(page);
+    await page.locator('.gal-lightbox').getByRole('button', { name: 'Kapat' }).click();
+    await page.locator('.gal-lightbox').waitFor({ state: 'detached', timeout: 5000 });
+  });
+
+  await step(page, 'Takip: karttan takip et', async () => {
+    const btn = page.locator('section.sheet .follow-btn');
+    await btn.scrollIntoViewIfNeeded();
+    await btn.filter({ hasText: 'Takip et' }).click();
+    await btn.filter({ hasText: 'Takiptesin' }).waitFor({ timeout: 10000 });
   });
 
   if (DO_COMMENT) {
@@ -242,6 +316,73 @@ async function mapTilesLoaded(page) {
     await page.locator('a[href*="#/collection/postcards/"]').first().click();
     await page.waitForTimeout(1000);
     await page.goBack();
+  });
+
+  let catId = '';
+  await step(page, 'Takip: kedi, yenilemeden sonra da Takip listesinde', async () => {
+    await page.goto(SITE + '#/collection/following');
+    await page.reload({ waitUntil: 'networkidle' });
+    const row = page.locator('a.follow-row').filter({ hasText: catName });
+    await row.waitFor({ timeout: 15000 });
+    catId = ((await row.getAttribute('href')) || '').replace(/^#\/(cat\/|map\/cat-)/, '');
+    if (!/^[0-9a-f-]{36}$/.test(catId)) throw new Error('Takip satırının bağlantısı beklenmedik: ' + (await row.getAttribute('href')));
+  });
+
+  await step(page, 'Galeri: kedi sayfasında açılıyor', async () => {
+    await page.goto(SITE + '#/cat/' + catId);
+    const panel = page.locator('.gal-panel');
+    await panel.waitFor({ timeout: 15000 });
+    await panel.locator('.gal-thumb').first().click();
+    await lightboxPhotoLoaded(page);
+    await page.keyboard.press('Escape');
+    await page.locator('.gal-lightbox').waitFor({ state: 'detached', timeout: 5000 });
+  });
+
+  await step(page, 'İsim tahtı: isim ve gün hakkı görünüyor, hakkı olmayan değiştiremiyor', async () => {
+    const throne = page.locator('.name-throne');
+    await throne.waitFor({ timeout: 10000 });
+    const name = (await throne.locator('.nt-name').innerText()).trim();
+    if (name !== catName) throw new Error(`İsim tahtında "${name}", haritada "${catName}" yazıyor`);
+    await throne.getByText('İsim hakkı: 0/6 gün').first().waitFor({ timeout: 5000 });
+    await throne.getByText('6 gün daha gör', { exact: false }).waitFor({ timeout: 5000 });
+    if (await throne.getByRole('button', { name: 'İsmi değiştir' }).count()) throw new Error('Kediyi hiç görmemiş hesaba "İsmi değiştir" düğmesi çıktı');
+    if (/undefined|NaN|\{\w+\}/.test(await throne.innerText())) throw new Error('İsim tahtında bozuk metin');
+    await page.goto(SITE + '#/profile');
+    await page.locator('.name-stats').getByText('Şu an 0 kedinin ismi senin').waitFor({ timeout: 10000 });
+  });
+
+  await step(page, 'Takip: bırakınca listeden çıkıyor', async () => {
+    await page.goto(SITE + '#/cat/' + catId);
+    const btn = page.locator('.pagebar .follow-btn');
+    await btn.filter({ hasText: 'Takiptesin' }).click();
+    await btn.filter({ hasText: 'Takip et' }).waitFor({ timeout: 10000 });
+    await page.goto(SITE + '#/collection/following');
+    await page.getByText('Henüz kimseyi takip etmiyorsun').waitFor({ timeout: 10000 });
+  });
+
+  await step(page, 'Kedi kontrolü: kedi fotoğrafı kabul ediliyor', async () => {
+    await page.goto(SITE + '#/map');
+    await page.waitForTimeout(1000);
+    await fakeCamera(page, '/photos/kedi-kirmizi-kapi.webp');
+    await nav(page, 'Yakala').click();
+    const v = await snapAndCheck(page);
+    if (v !== 'kedi') throw new Error('Kedi fotoğrafına verilen karar: ' + v);
+    // Sıradaki adım (bu kedi mi / isim ver) açılmalı; hiçbir şey kaydedilmez.
+    await page.locator('.catch-screen form.panel, .catch-screen .panel h2').first().waitFor({ timeout: 15000 });
+  });
+
+  await step(page, 'Kedi kontrolü: kedisiz fotoğraf durduruluyor', async () => {
+    await fakeCamera(page, '/photos/kiz-kulesi.webp');
+    await page.getByRole('button', { name: 'Yeniden çek' }).first().click();
+    const v = await snapAndCheck(page);
+    if (v !== 'kedi yok') throw new Error('Manzara fotoğrafına verilen karar: ' + v);
+    if (await page.locator('.catch-screen form.panel').count()) throw new Error('Kedisiz fotoğrafta isim formu açık');
+    await page.getByRole('button', { name: 'Fotoğrafta kedi var' }).click();
+    await page.getByText('Fotoğrafta gerçekten kedi var mı?').waitFor({ timeout: 5000 });
+    if (!(await page.getByRole('button', { name: 'Onayla, devam et' }).isDisabled())) throw new Error('Kutucuk işaretlenmeden onaylanabiliyor');
+    await page.locator('.catch-top button').click();
+    await page.waitForTimeout(800);
+    if (/#\/catch/.test(page.url())) throw new Error('Yakala ekranı kapanmadı');
   });
 
   await step(page, 'Yardım: veteriner düğmesi Google Haritalar’a gidiyor', async () => {
@@ -375,6 +516,7 @@ async function mapTilesLoaded(page) {
   await ctx.close();
   await browser.close();
 
+  if (blockedWrites.length) results.push({ name: 'Canlıya kedi yazma denemesi', ok: false, error: 'Engellendi: ' + blockedWrites.join(' | ') });
   const failed = results.filter((r) => !r.ok);
   const summary = { when: new Date().toISOString(), site: SITE, build: indexJs.split('/').pop(), testUser: user, accountDeleted: registered ? !failed.some((f) => f.name.startsWith('Test hesabı')) : null, passed: results.length - failed.length, total: results.length, failed, consoleErrors, warnings, results };
   fs.writeFileSync(path.join(OUT, 'sonuc.json'), JSON.stringify(summary, null, 2));
