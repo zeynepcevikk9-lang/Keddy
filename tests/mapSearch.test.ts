@@ -43,6 +43,21 @@ describe('harita araması', () => {
   });
 });
 
+describe('yalnızca İstanbul', () => {
+  it('haritadaki İstanbul dışı adlar aramada çıkmaz', () => {
+    const r = searchTiles('merkez', [
+      { name: 'Merkez Gebze', kind: 'place', lat: 40.8028, lng: 29.4307 },
+      { name: 'Merkez Mahallesi', kind: 'place', lat: 41.06, lng: 28.98 },
+    ]);
+    expect(r.map((x) => x.label)).toEqual(['Merkez Mahallesi']);
+  });
+
+  it('yer, sokak ve mekân adları il sınırıyla süzülür', () => {
+    for (const l of softStyle('tr').layers)
+      if ('source-layer' in l && ['place', 'transportation_name', 'poi'].includes(l['source-layer'] ?? '')) expect(JSON.stringify(l.filter), l.id).toContain('"within"');
+  });
+});
+
 describe('harita stili', () => {
   it('geçerli bir MapLibre stili', () => {
     for (const lang of ['tr', 'en'] as const) expect(validateStyleMin(softStyle(lang))).toEqual([]);

@@ -385,16 +385,15 @@ async function mapTilesLoaded(page) {
     if (/#\/catch/.test(page.url())) throw new Error('Yakala ekranı kapanmadı');
   });
 
-  await step(page, 'Yardım: veteriner düğmesi Google Haritalar’a gidiyor', async () => {
+  await step(page, 'Yardım: numaralar ve yakındaki veterinerler listesi', async () => {
     await page.goto(SITE + '#/help');
     await page.waitForTimeout(1500);
-    const vet = page.locator('a', { hasText: /veterinerleri haritada/i }).first();
-    await vet.waitFor({ timeout: 8000 });
-    const href = await vet.getAttribute('href');
-    if (!/google\.[a-z.]+\/maps|maps\.apple|maps\.google/.test(href || '')) throw new Error('Veteriner bağlantısı beklenmedik: ' + href);
-    if (/@-?\d/.test(href) && !/@4[01]\.\d+,2[89]\.\d+/.test(href)) throw new Error('Veteriner bağlantısı İstanbul dışını gösteriyor: ' + href);
-    const tel = await page.locator('a[href^="tel:"]').count();
-    if (tel === 0) throw new Error('Yardım sayfasında arama numarası yok');
+    if (!(await page.locator('.help-call').count())) return; // canlıda henüz eski Yardım ekranı var
+    await page.locator('.vet-list li').first().waitFor({ timeout: 20000 }); // izin verilmiş: liste kendiliğinden gelir
+    const href = await page.locator('.vet-main').first().getAttribute('href');
+    if (!/google\.[a-z.]+\/maps|maps\.apple/.test(href || '')) throw new Error('Veteriner bağlantısı beklenmedik: ' + href);
+    if (/\d{2}\.\d{3}/.test(href)) throw new Error('Veteriner bağlantısında koordinat var: ' + href);
+    for (const n of ['153', '112']) if (!(await page.locator(`a[href="tel:${n}"]`).count())) throw new Error('Yardım sayfasında numara yok: ' + n);
   });
 
   await step(page, 'Dil İngilizce’ye geçiyor (alt menü, harita)', async () => {
@@ -463,12 +462,12 @@ async function mapTilesLoaded(page) {
     await p2.waitForTimeout(1200);
     if (/#\/catch/.test(p2.url())) throw new Error('Yakala ekranı kapat düğmesiyle kapanmadı');
   });
-  await step(p2, 'Konum izni kapalı: veteriner düğmesi İstanbul genelini açıyor', async () => {
+  await step(p2, 'Konum izni kapalı: ilçe seçince veterinerler listeleniyor', async () => {
     await p2.goto(SITE + '#/help');
     await p2.waitForTimeout(1500);
-    const vet = p2.locator('a', { hasText: /veterinerleri haritada/i }).first();
-    const href = await vet.getAttribute('href');
-    if (!/google|apple/.test(href || '')) throw new Error('Bağlantı: ' + href);
+    if (!(await p2.locator('.help-call').count())) return; // canlıda henüz eski Yardım ekranı var
+    await p2.locator('.help select').selectOption({ label: 'Kadıköy' });
+    await p2.locator('.vet-list li').first().waitFor({ timeout: 5000 });
   });
   await ctx2.close();
 

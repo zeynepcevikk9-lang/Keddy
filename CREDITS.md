@@ -23,6 +23,11 @@
     (kırpıldı, küçültüldü, WebP'ye çevrildi). Balat semti, Balat köşesi, Fener–Balat ve Kariye rotaları.
   - Fotoğrafı henüz olmayan kartlar, o yerin ilçesinin kartpostal resmini gösterir (`src/lib/postcardArt.ts`, bu projede çizildi).
 
+# Veriler
+
+- Veteriner listesi (`src/data/vets.ts`) ve İstanbul il sınırı (`src/data/istanbulBorder.ts`): © OpenStreetMap katkıcıları,
+  ODbL 1.0, https://www.openstreetmap.org/copyright
+
 # Yazılım ve modeller
 
 - Kedi kontrolü modeli (`public/models/cat-check/`): MobileNetV2 1.0/224 (ImageNet), Google, Apache 2.0,
