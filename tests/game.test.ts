@@ -1,7 +1,6 @@
-// Atlas, günün sahnesi, haftalık sıralama ve kart yükselmesi.
+// Atlas, günün sahnesi, haftalık sıralama.
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '../src/data/guide';
-import { rarityUp } from '../src/lib/cardRarity';
 import { ATLAS_COATS, atlasFound, catAtlas, seldomSeen, untagged } from '../src/lib/catAtlas';
 import { dayPart, routePicks } from '../src/lib/dayPart';
 import { boardRows, type WeekBoard } from '../src/lib/weekBoard';
@@ -54,11 +53,5 @@ describe('haftanın kedi kaşifi', () => {
     expect(boardRows(board(8), false).mine).toEqual({ place: 8, cats: 4 });
     expect(boardRows(board(8), true)).toMatchObject({ rows: { length: 10 }, mine: null });
     expect(boardRows(board(23), true).mine).toEqual({ place: 23, cats: 4 });
-  });
-});
-
-describe('kart yükselmesi', () => {
-  it('yalnızca nadirlik basamağı geçilince (4, 12, 20 gün)', () => {
-    expect([rarityUp(0, 1), rarityUp(1, 2), rarityUp(2, 3), rarityUp(3, 4), rarityUp(4, 5), rarityUp(5, 6)]).toEqual([false, false, true, false, true, true]);
   });
 });

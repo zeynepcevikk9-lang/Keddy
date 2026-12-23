@@ -10,7 +10,7 @@ import { Medal } from './TasksScreen';
 import { areaCollections, localDayKey, normalizeArea } from '../lib/tasks';
 import { isCalm } from '../lib/motion';
 import { bondLevel, LEVEL_REWARDS, levelProgress } from '../lib/levels';
-import { cardNumbers, rarityFor } from '../lib/cardRarity';
+import { cardNumbers, cardRarity, hoodRarity, hoodsSeen, nextRarity, type Rarity } from '../lib/cardRarity';
 import { CardBack, CollectCard } from '../components/CatCard';
 import { useCardTheme } from '../lib/cardTheme';
 import { loadWorn, visibleWorn } from '../lib/accessories';
@@ -21,8 +21,8 @@ import { allPostcards } from '../lib/postcards';
 import { FollowingList } from '../components/Follow';
 import { withNews } from '../lib/follows';
 
-/** Koleksiyon kartı: nadirlik bağdan, çerçeve rengi seçilen temadan; takılı süsler de görünür. */
-function Tile({ order, dealing, cat, sightings, nickname, no, userLevel, myId }: { cat: Cat; sightings: Sighting[]; nickname?: string; order: number; dealing: boolean; no: number; userLevel: number; myId: string | null }) {
+/** Koleksiyon kartı: nadirlik semtte görülen kedi sayısından, çerçeve rengi seçilen temadan; takılı süsler de görünür. */
+function Tile({ order, dealing, cat, sightings, nickname, no, rarity, userLevel, myId }: { rarity: Rarity; cat: Cat; sightings: Sighting[]; nickname?: string; order: number; dealing: boolean; no: number; userLevel: number; myId: string | null }) {
   const path = sightings[0]?.photoPath ?? cat.photoPath;
   const url = usePhoto(path);
   const lvl = bondLevel(sightings);
@@ -43,7 +43,7 @@ function Tile({ order, dealing, cat, sightings, nickname, no, userLevel, myId }:
       photoUrl={url}
       loading={!url && !!path}
       bond={lvl}
-      rarity={rarityFor(lvl)}
+      rarity={rarity}
       first={!!myId && cat.firstDiscovererId === myId}
       overlay={url ? <AccessoryLayer worn={worn} /> : undefined}
     />
@@ -117,6 +117,16 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
       return { a, mine: all.filter((c) => byCat.has(c.id)), locked: all.filter((c) => !byCat.has(c.id)) };
     });
   }, [cats, byCat]);
+
+  const hoods = useMemo(() => hoodsSeen(cats, sightings), [cats, sightings]);
+  /** Semtin kartları bir sonraki basamağa ne kadar yakın? */
+  const hoodNext = (key: string) => {
+    const h = hoods.get(key);
+    const next = h && nextRarity(hoodRarity(h), h);
+    if (!next) return t('kc.max');
+    const rarity = t(`kc.rarity.${next.rarity}` as TKey);
+    return next.anotherDay ? t('kc.nextDay', { rarity }) : t('kc.hoodNext', { n: next.need - next.have, rarity });
+  };
 
   // Günde bir kez: ilk kartlar kapalı gelir, sırayla döner. Sonra süs katmanları kaldırılır.
   const dealOrder = useMemo(() => new Map(groups.flatMap((g) => g.mine).slice(0, DEAL_MAX).map((c, i) => [c.id, i])), [groups]);
@@ -212,7 +222,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
           </div>
           <div className="grid kc-grid">
             {mine.map((c) => (
-              <Tile order={dealOrder.get(c.id) ?? 0} dealing={dealing && dealOrder.has(c.id)} key={c.id} cat={c} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} myId={session.userId} />
+              <Tile order={dealOrder.get(c.id) ?? 0} dealing={dealing && dealOrder.has(c.id)} key={c.id} cat={c} rarity={cardRarity(hoods.get(a.key), byCat.get(c.id)!)} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} myId={session.userId} />
             ))}
             {locked.slice(0, 9).map((c) => (
               <CardBack key={c.id} id={c.id} hint={t('collection.locked', { area: a.name })} />
@@ -221,7 +231,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
           <a className="reward" href="#/tasks">
             <SimitIcon size={26} />
             <span className="grow">
-              {a.next ? t('tasks.nextTier', { n: a.next.need - a.mine, tier: t(`tier.${a.next.key}` as TKey) }) : t('tasks.maxTier')}
+              {hoodNext(a.key)}
             </span>
             <span className="soon">{t('nav.tasks')}</span>
           </a>

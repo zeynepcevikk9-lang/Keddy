@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../AppContext';
 import { type TKey, useT } from '../i18n';
 import { catchReward } from '../lib/catchReward';
+import { hoodRaised } from '../lib/cardRarity';
 import { levelProgress } from '../lib/levels';
 import { atlasFound, catAtlas } from '../lib/catAtlas';
 import { isCalm } from '../lib/motion';
@@ -51,6 +52,8 @@ export function CatchRewardStrip({ catId }: { catId: string }) {
   }, [gained]);
   const slots = catAtlas(cats, sightings);
   const slot = slots.find((s) => s.mine === 1 && s.firstCat?.id === catId);
+  const raised = useMemo(() => hoodRaised(cats, sightings, catId), [cats, sightings, catId]);
+  const area = cats.find((c) => c.id === catId)?.area ?? '';
   if (!r || gained <= 0) return null;
   return (
     <section className="catch-reward" aria-label={t('catchReward.label', { n: gained })}>
@@ -69,6 +72,12 @@ export function CatchRewardStrip({ catId }: { catId: string }) {
           <span className={`coat-dot coat-${slot.coat}`} aria-hidden="true" />
           <span className="grow">{t('atlas.new', { coat: t(`coat.${slot.coat}` as TKey) })}</span>
           <span className="muted">{atlasFound(slots)}/{slots.length}</span>
+        </a>
+      )}
+      {raised && (
+        <a className="cr-task" href="#/collection">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+          <span>{t('catchReward.rarity', { area, rarity: t(`kc.rarity.${raised}` as TKey) })}</span>
         </a>
       )}
       {r.tasksDone.length > 0 && (

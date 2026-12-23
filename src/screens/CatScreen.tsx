@@ -15,9 +15,10 @@ import { loadWorn, resizeWorn, rotateWorn, saveWorn, toggleWorn, visibleWorn, ty
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
-import { BOND_KEYS, bondDays, bondLevel, bondProgress, unlocksFor, userLevelNumber } from '../lib/levels';
+import { BOND_KEYS, bondDays, bondLevel, unlocksFor, userLevelNumber } from '../lib/levels';
 import { isCalm } from '../lib/motion';
-import { cardNumbers, nextRarity, rarityFor, rarityUp } from '../lib/cardRarity';
+import { normalizeArea } from '../lib/tasks';
+import { cardNumbers, cardRarity, hoodRaised, hoodsSeen, nextRarity } from '../lib/cardRarity';
 import { useCardTheme } from '../lib/cardTheme';
 import { CatCardBig } from '../components/CatCard';
 import { CatGalleryPanel } from '../components/CatGallery';
@@ -43,7 +44,6 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const cat = cats.find((c) => c.id === id) ?? (extra?.id === id ? extra : undefined);
   const mine = useMemo(() => sightings.filter((s) => s.catId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [sightings, id]);
   const level = bondLevel(mine);
-  const progress = bondProgress(mine);
   const unlocks = unlocksFor(level);
   const myPhoto = usePhoto(mine[0]?.photoPath ?? cat?.photoPath);
   // İlçe kartpostalları: bu kedi hangi ilçelerin kartpostalına sayıldı?
@@ -82,8 +82,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const [theme] = useCardTheme(userLevel);
   const fmtDate = useFmtDate();
   const days = bondDays(mine);
-  // Büyülü açılış yalnızca iki durumda: kart ilk oluştuğunda ve kart bir üst nadirliğe çıktığında.
-  const grew = fresh === 'again' && rarityUp(bondLevel(mine.slice(1)), level);
+  // Büyülü açılış yalnızca iki durumda: kart ilk oluştuğunda ve bu görme semtin kartlarını yükselttiğinde.
+  const grew = fresh === 'again' && !!hoodRaised(cats, sightings, id);
   const [revealed, setRevealed] = useState(isCalm);
   const reveal = !revealed && (fresh === 'new' || grew);
   useEffect(() => {
@@ -127,8 +127,11 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const bondLabel = level > 0 ? t(`bond.${BOND_KEYS[level - 1]}` as TKey) : '';
   const isFirst = cat.firstDiscovererId === session.userId;
   const firstWho = isFirst ? t('card.you') : cat.firstDiscovererNickname ?? '—';
-  const rarity = rarityFor(level);
-  const next = nextRarity(level, days);
+  const hood = hoodsSeen(cats, sightings).get(normalizeArea(cat.area ?? '')) ?? { cats: 0, days: 0 };
+  const rarity = cardRarity(hood, mine);
+  const next = nextRarity(rarity, hood);
+  const nextName = next ? t(`kc.rarity.${next.rarity}` as TKey) : '';
+  const nextText = !next ? t('kc.max') : next.anotherDay ? t('kc.nextDay', { rarity: nextName }) : t('kc.next', { area: cat.area, n: next.have, need: next.need, rarity: nextName });
 
   const share = async () => {
     setErr('');
@@ -227,7 +230,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         stats={{ seen: mine.length, days, people: Math.max(cat.sighterCount, mine.length ? 1 : 0) }}
         discoverer={firstWho}
         since={mine.length ? fmtDate(mine[mine.length - 1].createdAt) : fmtDate(cat.createdAt)}
-        progress={{ frac: progress, text: next ? t('kc.next', { n: days, need: next.need, rarity: t(`kc.rarity.${next.rarity}` as TKey) }) : t('kc.max') }}
+        progress={{ frac: next ? next.have / next.need : 1, text: nextText }}
         theme={theme}
         ariaLabel={cat.name}
         coat={cat.coat ?? undefined}

@@ -57,7 +57,7 @@ export type District = {
   palette: number; // PALETTES dizini
   /** Kartpostalın küçük yazısı. Simge biliniyorsa onun adı, değilse genel bir selam. */
   line: { tr: string; en: string };
-  /** Kartpostalı açan "kedi anları" (her biri farklı bir kedi, en az iki farklı gün). */
+  /** İlçeye yakışan "kedi anları": yakalarken seçilebilen, isteğe bağlı not. */
   moments: MomentId[];
 };
 

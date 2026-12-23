@@ -23,7 +23,7 @@ export const atlasTr = {
   'atlas.fact.tortie': 'Kaplumbağa desenli iki kedi birbirinin aynısı olmaz.',
   'atlas.fact.cream': 'Krem, sarı tüyün soluk hâlidir.',
   'card.firstEver': 'Bu kediyi ilk sen keşfettin',
-  'catchReward.rarity': 'Kartı yükseldi: {rarity}',
+  'catchReward.rarity': '{area} kartların yükseldi: {rarity}',
 };
 export const atlasEn: Record<keyof typeof atlasTr, string> = {
   'atlas.title': 'Cat Atlas',
@@ -49,5 +49,5 @@ export const atlasEn: Record<keyof typeof atlasTr, string> = {
   'atlas.fact.tortie': 'No two tortoiseshell cats look the same.',
   'atlas.fact.cream': 'Cream is a diluted form of ginger.',
   'card.firstEver': 'You’re the first to discover this cat',
-  'catchReward.rarity': 'Card upgraded: {rarity}',
+  'catchReward.rarity': 'Your {area} cards are now {rarity}',
 };
