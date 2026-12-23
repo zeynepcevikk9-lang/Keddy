@@ -1,0 +1,63 @@
+/* Keşfet'in canlı İstanbul sahnesi. Yalnızca transform ve opacity oynar (telefonu yormasın). */
+.ls { position: absolute; left: 0; right: 0; top: 0; height: 100%; overflow: hidden; --s: .64; }
+.ls-morning { background: linear-gradient(#93abc9 0, #c9c7d2 45%, #f3d3bf 72%, #f7dcc4 80%); }
+.ls-day { background: linear-gradient(#6f9cc8 0, #a3c1da 50%, #d3dfe6 80%); }
+.ls-evening { background: linear-gradient(#3b4675 0, #7d6c93 34%, #cf8478 58%, #f0ab78 74%, #f7c48c 80%); }
+.ls-night { background: linear-gradient(#0f1630 0, #1b2549 50%, #34406f 80%); }
+
+.ls-pan { position: absolute; left: calc(50% - 321px); bottom: 0; width: calc(1040px * var(--s)); height: calc(731px * var(--s)); animation: ls-pan 40s ease-in-out infinite alternate; }
+.ls-pan img { position: absolute; left: 0; bottom: 0; width: 100%; max-width: none; }
+@keyframes ls-pan { to { transform: translateX(-30px); } }
+.ls-lamps { animation: ls-lamps 3s ease-in-out infinite alternate; }
+@keyframes ls-lamps { from { opacity: .55; } to { opacity: .95; transform: translateY(3px); } }
+.ls-glint { opacity: .2; animation: ls-glint 4s linear infinite; }
+@keyframes ls-glint { 0%, 100% { opacity: .08; } 50% { opacity: .4; transform: translateX(-7px); } }
+.ls-twinkle { animation: ls-twinkle 4s steps(1) infinite; }
+@keyframes ls-twinkle { 0%, 60%, 100% { opacity: 1; } 45% { opacity: .35; } }
+
+.ls-cloud { position: absolute; left: 0; top: 30px; width: 2400px; height: 250px; background-size: 800px 250px; opacity: .55; animation: ls-cloud 80s linear infinite; }
+@keyframes ls-cloud { to { transform: translateX(-800px); } }
+.ls-evening .ls-cloud { opacity: .3; }
+.ls-night .ls-cloud { opacity: .07; }
+
+.ls-light { position: absolute; border-radius: 50%; }
+.ls-morning .ls-light { width: 260px; height: 260px; left: -20px; top: 38%; background: radial-gradient(circle, rgba(255,240,214,.95) 0 9%, rgba(255,220,180,.5) 20%, transparent 68%); }
+.ls-evening .ls-light { width: 340px; height: 340px; left: -40px; top: 26%; background: radial-gradient(circle, #ffe9b8 0 8%, rgba(255,190,110,.55) 20%, transparent 66%); }
+.ls-night .ls-light { width: 30px; height: 30px; right: 34px; top: 100px; box-shadow: inset -8px 3px 0 0 #f4e6c2; transform: rotate(-20deg); }
+.ls-stars { position: absolute; inset: 0 0 45%; opacity: .55; background-image: radial-gradient(#fff 0 .8px, transparent 1.3px), radial-gradient(#fff 0 .6px, transparent 1.1px), radial-gradient(#f4e6c2 0 1px, transparent 1.6px); background-size: 83px 71px, 47px 59px, 131px 113px; background-position: 11px 20px, 30px 8px, 70px 40px; }
+
+.ls-gull { position: absolute; left: 0; top: 0; width: 26px; animation: ls-gull 15s linear infinite; }
+.ls-gull svg { display: block; width: 100%; }
+.ls-gull path { fill: #fff; transform-origin: 20px 8px; animation: ls-flap .9s ease-in-out infinite alternate; }
+.ls-evening .ls-gull path { fill: #34385c; }
+@keyframes ls-flap { from { transform: scaleY(1.15); } to { transform: scaleY(-.45); } }
+@keyframes ls-gull { 0% { transform: translate(-60px, 250px); } 50% { transform: translate(180px, 190px) rotate(-4deg); } 100% { transform: translate(480px, 215px); } }
+.ls-gull.g2 { width: 18px; margin-top: 18px; animation-delay: -1.1s; }
+.ls-gull.g3 { width: 15px; margin-top: -6px; animation-delay: -1.9s; }
+.ls-gull.g4 { width: 34px; animation: ls-gull-near 11s linear -5s infinite; }
+.g2 path { animation-delay: -.3s; }
+.g3 path { animation-delay: -.6s; }
+@keyframes ls-gull-near { 0% { transform: translate(480px, 330px); } 50% { transform: translate(190px, 372px) rotate(5deg); } 100% { transform: translate(-60px, 320px); } }
+
+.ls-ferry { position: absolute; left: 0; bottom: 40px; width: 120px; animation: ls-ferry 34s linear -12s infinite; }
+.ls-ferry svg { display: block; overflow: visible; animation: ls-bob 3.4s ease-in-out infinite alternate; }
+@keyframes ls-ferry { from { transform: translateX(480px); } to { transform: translateX(-160px); } }
+@keyframes ls-bob { from { transform: rotate(-.4deg); } to { transform: translateY(1.5px) rotate(.5deg); } }
+.ls-deck { fill: #f6f1e6; }
+.ls-deck2 { fill: #ece5d6; }
+.ls-win { fill: #46587c; }
+.ls-refl { opacity: .22; }
+.ls-foam { fill: #fff; opacity: .6; }
+.ls-evening .ls-deck { fill: #f0cdb0; }
+.ls-evening .ls-deck2 { fill: #d9ab98; }
+.ls-evening .ls-win, .ls-night .ls-win { fill: #ffd98e; }
+.ls-night .ls-deck { fill: #6b7596; }
+.ls-night .ls-deck2 { fill: #57618a; }
+.ls-night .ls-foam { opacity: .2; }
+
+.ls-shade { position: absolute; inset: 0; background: linear-gradient(rgba(20,28,54,.38), rgba(20,28,54,.14) 38%, transparent 55%); }
+/* Hareket azaltılmışsa vapur ve martılar kadrajda sabit durur */
+.calm .ls-ferry { transform: translateX(56px); }
+.calm .ls-gull { transform: translate(150px, 200px); }
+.calm .ls-gull.g4 { display: none; }
+@media (prefers-reduced-motion: reduce) { .ls-ferry { transform: translateX(56px); } .ls-gull { transform: translate(150px, 200px); } .ls-gull.g4 { display: none; } }
