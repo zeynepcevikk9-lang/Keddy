@@ -25,11 +25,15 @@ describe('yorum süzgeci', () => {
     expect(sqlList('phrases')).toEqual(F.PHRASES);
     expect(sqlList('leet')).toEqual(F.LEET_EXACT);
   });
+  it('SQL ile aynı iletişim desenleri', () => {
+    const inSql = sql.split('\n').filter((l) => l.endsWith('-- text-filter:contact')).map((l) => l.slice(l.indexOf("'") + 1, l.lastIndexOf("'")));
+    expect(inSql).toEqual(F.CONTACT.map((r) => r.source.replaceAll('\\/', '/')));
+  });
   it('liste sözcükleri katlanmış biçimde (tekrar eden harf yok)', () => {
     for (const w of [...F.EXACT, ...F.EXACT_TR, ...F.PREFIX, ...F.PREFIX_TR, ...F.CONTAINS]) expect(w).not.toMatch(/(.)\1/);
     for (const w of [...F.EXACT, ...F.PREFIX, ...F.CONTAINS, ...F.PHRASES]) expect(w).toMatch(/^[a-zı ]+$/);
   });
-  it.each(['bad_words', 'address', 'ok'])('örnekler: %s', (want) => {
+  it.each(['bad_words', 'address', 'contact', 'ok'])('örnekler: %s', (want) => {
     const list = samples(want);
     expect(list.length).toBeGreaterThan(5);
     for (const s of list) expect(F.textProblem(s) ?? 'ok', s).toBe(want);

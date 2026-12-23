@@ -18,7 +18,7 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Takma ad (bağ seviyesi 2'de açılır, yalnızca kullanıcıda görünür) | ✓ |
 | Yorum + hızlı durum etiketleri + fotoğraf (`0011` ile hesabı olan herkes okur/yazar, öncesinde yalnızca kediyi görenler; fotoğraflar gizli depoda, en çok 1 MB) | ✓ (fotoğraf için `0004_comment_photos.sql`) |
 | Instagram tarzı yorumlar: avatar, @ad etiketleme, kalp (çift dokunma), tek seviye yanıtlar, en yeni / en beğenilen sıralama, kötüye kullanım sınırı | ✓ (beğeni/yanıt için `0006_comment_likes_replies.sql`; deneme modunda yalnızca cihazda) |
-| Yorum süzgeci: küfür/hakaret ve açık adres yayınlanmaz, eski kötü yorumlar gizlenir, yorum bildirme (3 kişide gizlenir) | ✓ (sunucuda zorunlu olması ve "Bildir" için `0017_comment_filter.sql`) |
+| Yorum süzgeci: küfür/hakaret, açık adres, telefon numarası ve e-posta yayınlanmaz (sosyal medya hesabı serbest), eski kötü yorumlar gizlenir, yorum bildirme (3 kişide gizlenir) | ✓ (sunucuda zorunlu olması ve "Bildir" için `0017_comment_filter.sql`) |
 | Benzer kediler: renk/desen etiketi, yakındaki adaylar "Bu kedi mi?" listesinde (aynı renk önce), çift kayıt / "kedi değil" bildirimi ve birleştirme, aynı kediyi 30 dk'da bir sayma | ✓ (sunucu kuralları için `0005_cat_matching.sql`; yerel modda bildirim hemen uygulanır) |
 | Misafir mod, kullanıcı adı + şifreyle hesap (e-posta istemez), Google ile giriş | ✓ (sunucu gerekli) |
 | Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |

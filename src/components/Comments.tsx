@@ -1,4 +1,4 @@
-import { type JSX, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../AppContext';
 import { store } from '../data/store';
@@ -10,7 +10,6 @@ import {
   applyLike,
   avatarIndex,
   buildThreads,
-  type CommentSort,
   initialOf,
   relativeTime,
   replyPrefix,
@@ -261,48 +260,6 @@ function Skeleton() {
   );
 }
 
-const HOUR = 3600_000;
-const STATUS_ART: Record<'fed_today' | 'here_now', JSX.Element> = {
-  // mama kabı
-  fed_today: <path d="M3.5 12h17l-1.6 6.2a2 2 0 0 1-1.9 1.5H7a2 2 0 0 1-1.9-1.5zM7 12c0-2.6 2.2-4.5 5-4.5s5 1.9 5 4.5" />,
-  // pati
-  here_now: <path d="M12 12.5c2.6 0 4.6 2.2 4.6 4.3 0 1.7-1.3 2.7-2.8 2.7-.7 0-1.2-.3-1.8-.3s-1.1.3-1.8.3c-1.5 0-2.8-1-2.8-2.7 0-2.1 2-4.3 4.6-4.3zM5.8 10.2v1.2M9.5 6v1.5M14.5 6v1.5M18.2 10.2v1.2" />,
-};
-/** Kedinin son durumu (yorum etiketlerinden): son mama ve son "şu an burada"; dokununca bildirilir. */
-function CatStatus({ items, canWrite, busy, onQuick }: { items: Comment[]; canWrite: boolean; busy: boolean; onQuick: (tag: StatusTag) => void }) {
-  const t = useT();
-  const when = useRelativeTime();
-  const last = (tag: StatusTag) => items.filter((c) => c.tags.includes(tag)).reduce<string | null>((m, c) => (!m || c.createdAt > m ? c.createdAt : m), null);
-  const tiles = [
-    { tag: 'fed_today' as const, title: canWrite ? t('status.quickFed') : t('status.fed'), at: last('fed_today'), hours: 48 },
-    { tag: 'here_now' as const, title: canWrite ? t('status.quickHere') : t('status.here'), at: last('here_now'), hours: 24 },
-  ];
-  return (
-    <div className="cat-status">
-      {tiles.map(({ tag, title, at, hours }) => {
-        const fresh = !!at && Date.now() - new Date(at).getTime() < hours * HOUR;
-        const inner = (
-          <>
-            <span className="cs-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{STATUS_ART[tag]}</svg>
-            </span>
-            <span className="cs-text">
-              <strong>{title}</strong>
-              <small>{fresh ? t('status.last', { when: when(at!) }) : t('status.none')}</small>
-            </span>
-          </>
-        );
-        const cls = `cs-tile cs-${tag === 'fed_today' ? 'fed' : 'here'}${fresh ? ' fresh' : ''}`;
-        return canWrite ? (
-          <button key={tag} type="button" className={cls} disabled={busy} onClick={() => onQuick(tag)}>{inner}</button>
-        ) : (
-          <div key={tag} className={cls}>{inner}</div>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Kedi kartındaki yorumlar: konuşma balonları, kalp, yanıtlar, altta sabit yazma çubuğu.
  *  compact: haritadaki kedi kartında kısa liste (ilk birkaç yorum + "tümünü gör"). */
 export function Comments({ catId, hasSeen = true, compact = false }: { catId: string; hasSeen?: boolean; compact?: boolean }) {
@@ -311,7 +268,6 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
   const [showAll, setShowAll] = useState(false);
   const { session } = useApp();
   const [items, setItems] = useState<Comment[] | null>(null);
-  const [sort, setSort] = useState<CommentSort>('newest');
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [replyTo, setReplyTo] = useState<{ parentId: string; who: string } | null>(null);
   const [body, setBody] = useState('');
@@ -372,7 +328,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
     el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
   }, [body, replyTo, preview]);
 
-  const threads = useMemo(() => buildThreads(items ?? [], sort), [items, sort]);
+  const threads = useMemo(() => buildThreads(items ?? []), [items]);
   const total = visibleCount(threads);
   const COMPACT_N = 2;
   const shown = compact && !showAll ? threads.slice(0, COMPACT_N) : threads;
@@ -437,20 +393,6 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
     setBusy(false);
   };
 
-  // Tek dokunuşla durum: "Mama verdim" / "Şu an burada" (yalnızca etiketli, metinsiz yorum).
-  const quick = async (tag: StatusTag) => {
-    if (busy) return;
-    setBusy(true);
-    setErr('');
-    try {
-      await store.addComment(catId, '', [tag], null, null);
-      await reload();
-    } catch (e2) {
-      setErr(errText(t, e2));
-    }
-    setBusy(false);
-  };
-
   const like = async (c: Comment, liked: boolean) => {
     setItems((cur) => cur && applyLike(cur, c.id, liked));
     try {
@@ -501,17 +443,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
         <h2 id={titleId}>
           {t('comments.title')} {total > 0 && <span className="ig-count">{total}</span>}
         </h2>
-        {social && threads.length > 1 && (!compact || showAll) && (
-          <div className="ig-sort" role="group" aria-label={t('ig.sortLabel')}>
-            {(['newest', 'top'] as const).map((s) => (
-              <button key={s} type="button" aria-pressed={sort === s} className={sort === s ? 'on' : ''} onClick={() => setSort(s)}>
-                {s === 'newest' ? t('ig.sortNewest') : t('ig.sortTop')}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
-      {compact && allowed && items && <CatStatus items={items} canWrite={can} busy={busy} onQuick={quick} />}
       {!compact && <p className="muted tiny">{store.mode === 'local' ? t('ig.localNote') : openToAll ? t('comments.openToAll') : t('comments.onlySeen')}</p>}
 
       {!allowed ? (
@@ -626,7 +558,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
                 placeholder={replyTo ? t('ig.addReply', { who: replyTo.who }) : t('ig.addComment')}
                 aria-label={replyTo ? t('ig.addReply', { who: replyTo.who }) : t('ig.addComment')}
               />
-              {/* Haritadaki kısa listede durum kutuları yeter. */}
+              {/* Haritadaki kart sade kalsın: durum etiketleri kedinin kendi sayfasında. */}
               {!compact && <button
                 type="button"
                 className={`ig-tool${showTags || tags.length ? ' on' : ''}`}
