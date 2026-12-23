@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameProblem, usernameToEmail } from '../src/lib/username';
+import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, RESERVED_USERNAMES, usernameBlocked, usernameFromEmail, usernameProblem, usernameToEmail } from '../src/lib/username';
 
 describe('kullanıcı adı', () => {
   it('normalize eder', () => {
@@ -42,5 +43,22 @@ describe('e-posta ile giriş ve kurtarma', () => {
     expect(readAuthRedirect('#access_token=x&type=signup')).toBe('none');
     expect(readAuthRedirect('#/map')).toBe('none');
     expect(readAuthRedirect('')).toBe('none');
+  });
+});
+
+describe('kullanılamayan adlar', () => {
+  // Örnekler ve ad listesi sunucudakiyle aynı olmalı (0019_security_hardening.sql ve SQL testi).
+  const migration = readFileSync(new URL('../supabase/migrations/0019_security_hardening.sql', import.meta.url), 'utf8');
+  const sqlTest = readFileSync(new URL('../supabase/tests/97_security_hardening.sql', import.meta.url), 'utf8');
+  const words = (text: string, tag: string) => {
+    const line = text.split('\n').find((l) => l.includes(tag))!;
+    return [...line.slice(line.indexOf('array['), line.lastIndexOf(']')).matchAll(/'([^']*)'/g)].map((m) => m[1]);
+  };
+  it('resmî adlar SQL ile aynı', () => expect(words(migration, '-- username:reserved')).toEqual(RESERVED_USERNAMES));
+  it('resmî görünen ve küfürlü adlar engellenir', () => {
+    for (const n of words(sqlTest, '-- username:blocked')) expect(usernameBlocked(n), n).toBe(true);
+  });
+  it('sıradan adlar serbest', () => {
+    for (const n of words(sqlTest, '-- username:ok')) expect(usernameBlocked(n), n).toBe(false);
   });
 });
