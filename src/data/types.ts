@@ -162,6 +162,9 @@ export interface Store {
    *  Sunucuda fonksiyon yoksa null döner (bölümler gizlenir). */
   popularCats(days: number, limit: number): Promise<import('../lib/popular').PopularCat[] | null>;
 
+  /** Son 24 saatte başkalarının gördüğü kediler, kaba zamanla (0018_recent_activity.sql). Yoksa boş. */
+  recentActivity(): Promise<import('../lib/liveFeed').RecentSighting[]>;
+
   /** Kedi takibi sunucuda var mı (0014_cat_follows.sql)? Yoksa takip düğmesi gizlenir. */
   followsEnabled(): Promise<boolean>;
   /** Takip ettiğin kediler ve haberleri (başkası yeniden gördü mü). Desteklenmiyorsa boş. */
