@@ -1,4 +1,6 @@
 // Twitter gibi benzersiz kullanıcı adı. Kurallar sunucudaki kontrolle aynı (supabase/migrations/0002_usernames.sql).
+import { hasBadWords } from './textFilter';
+
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
 export const PASSWORD_MIN = 8;
@@ -27,6 +29,14 @@ export function usernameProblem(name: string): UsernameProblem | null {
   if (name.length > USERNAME_MAX) return 'long';
   if (!/^[a-z0-9_]+$/.test(name)) return 'chars';
   return null;
+}
+
+/** Kimsenin alamayacağı adlar (Keddy'yi taklit etmesin). Sunucudaki listeyle aynı: 0019_week_board.sql */
+export const RESERVED_USERNAMES = ['keddy', 'admin', 'moderator', 'destek', 'support', 'yonetici'];
+
+/** Yeni hesapta alınamayacak ad: küfür, hakaret ya da taklit. Girişte bakılmaz (var olan hesaplar açılabilsin). */
+export function usernameBlocked(name: string): boolean {
+  return RESERVED_USERNAMES.includes(name) || [name, name.replace(/_/g, ' '), name.replace(/_/g, '')].some(hasBadWords);
 }
 
 export function usernameToEmail(name: string): string {

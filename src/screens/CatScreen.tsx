@@ -16,14 +16,15 @@ import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
 import { BOND_KEYS, bondDays, bondLevel, bondProgress, unlocksFor, userLevelNumber } from '../lib/levels';
-import { cardNumbers, nextRarity, rarityFor } from '../lib/cardRarity';
+import { isCalm } from '../lib/motion';
+import { cardNumbers, nextRarity, rarityFor, rarityUp } from '../lib/cardRarity';
 import { useCardTheme } from '../lib/cardTheme';
 import { CatCardBig } from '../components/CatCard';
 import { CatGalleryPanel } from '../components/CatGallery';
 import { quoteForCat } from '../lib/quotes';
 import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
-import { momentKey, PostcardFront, useFmtDate } from '../components/Postcard';
-import { allPostcards, sightingContribution } from '../lib/postcards';
+import { PostcardFront, useFmtDate } from '../components/Postcard';
+import { allPostcards } from '../lib/postcards';
 
 // Kedi kimlikleri UUID'dir; elle bozulmuş bir bağlantı sunucuya gitmeden "bulunamadı" olur.
 const CAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,20 +46,11 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const progress = bondProgress(mine);
   const unlocks = unlocksFor(level);
   const myPhoto = usePhoto(mine[0]?.photoPath ?? cat?.photoPath);
-  // İlçe kartpostalları: bu kedinin anları hangi kartpostala sayıldı?
+  // İlçe kartpostalları: bu kedi hangi ilçelerin kartpostalına sayıldı?
   const postcards = useMemo(() => allPostcards(sightings), [sightings]);
-  const moments = useMemo(
-    () =>
-      mine
-        .filter((s) => s.moment)
-        .map((s) => {
-          const p = postcards.find((x) => x.district.id === s.district);
-          return { s, p, how: sightingContribution(s, p) };
-        }),
-    [mine, postcards],
-  );
+  const counted = useMemo(() => postcards.filter((p) => p.cats.some((c) => c.catId === id)), [postcards, id]);
   // Bu görme bir kartpostalı açtıysa kutla.
-  const justUnlocked = fresh && mine[0] ? postcards.find((p) => p.unlocked && p.unlockedAt === mine[0].createdAt && p.district.id === mine[0].district) : undefined;
+  const justUnlocked = fresh && mine[0] ? postcards.find((p) => (p.unlockedAt === mine[0].createdAt || p.goldAt === mine[0].createdAt) && p.district.id === mine[0].district) : undefined;
   const [nick, setNick] = useState(nicknames[id] ?? '');
   const [stickerUrl, setStickerUrl] = useState('');
   const [stickerBlob, setStickerBlob] = useState<Blob | null>(null);
@@ -90,6 +82,15 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const [theme] = useCardTheme(userLevel);
   const fmtDate = useFmtDate();
   const days = bondDays(mine);
+  // Büyülü açılış yalnızca iki durumda: kart ilk oluştuğunda ve kart bir üst nadirliğe çıktığında.
+  const grew = fresh === 'again' && rarityUp(bondLevel(mine.slice(1)), level);
+  const [revealed, setRevealed] = useState(isCalm);
+  const reveal = !revealed && (fresh === 'new' || grew);
+  useEffect(() => {
+    if (!reveal) return;
+    const timer = window.setTimeout(() => setRevealed(true), 4300);
+    return () => window.clearTimeout(timer);
+  }, [reveal]);
   const cardNo = useMemo(() => cardNumbers(sightings).get(id) ?? 0, [sightings, id]);
 
   // Birleşmiş bir kaydın eski bağlantısı açılırsa güncel karta geç.
@@ -187,7 +188,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
       {fresh && <Celebrate seed={id.length + level} />}
       {fresh && (
         <div className="hero-text">
-          <div className="kicker">{fresh === 'new' ? t('card.newCat') : t('card.level', { n: level })}</div>
+          <div className="kicker">{fresh === 'new' ? t(isFirst ? 'card.firstEver' : 'card.newCat') : grew ? t('card.rarityUp', { rarity: t(`kc.rarity.${rarity}` as TKey) }) : t('card.level', { n: level })}</div>
           <h1>{fresh === 'new' ? t('card.metYou', { name: displayName }) : t('card.seenAgain', { name: displayName })}</h1>
         </div>
       )}
@@ -198,7 +199,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         <a className="pc-unlocked-banner" href={`#/collection/postcards/${justUnlocked.district.id}`}>
           <PostcardFront p={justUnlocked} />
           <span className="grow">
-            <strong>{t('pc.unlockedNow', { district: justUnlocked.district.name })}</strong>
+            <strong>{t(justUnlocked.gold ? 'pc.goldNow' : 'pc.unlockedNow', { district: justUnlocked.district.name })}</strong>
             <span className="muted small">{t('pc.unlockedNowSub')}</span>
           </span>
           <span aria-hidden="true">›</span>
@@ -226,9 +227,12 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         stats={{ seen: mine.length, days, people: Math.max(cat.sighterCount, mine.length ? 1 : 0) }}
         discoverer={firstWho}
         since={mine.length ? fmtDate(mine[mine.length - 1].createdAt) : fmtDate(cat.createdAt)}
-        progress={{ frac: progress, text: next ? t('kc.next', { days: next.days, rarity: t(`kc.rarity.${next.rarity}` as TKey) }) : t('kc.max') }}
+        progress={{ frac: progress, text: next ? t('kc.next', { n: days, need: next.need, rarity: t(`kc.rarity.${next.rarity}` as TKey) }) : t('kc.max') }}
         theme={theme}
         ariaLabel={cat.name}
+        coat={cat.coat ?? undefined}
+        reveal={reveal}
+        onSkip={() => setRevealed(true)}
       />
       {isFirst && <p className="muted center small">{t('kc.firstEditionHint')}</p>}
 
@@ -269,22 +273,16 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
       <CatGalleryPanel cat={cat} name={displayName} />
 
-      {moments.length > 0 && (
+      {counted.length > 0 && (
         <section className="panel">
           <h2>{t('moment.cardTitle')}</h2>
           <ul className="moment-list">
-            {moments.map(({ s, p, how }) => {
-              const district = p?.district.name ?? '';
-              const m = t(momentKey(s.moment!)).toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en');
-              return (
-                <li key={s.id}>
-                  <span className={`moment-dot ${how}`} aria-hidden="true" />
-                  <a href={p ? `#/collection/postcards/${p.district.id}` : '#/collection/postcards'}>
-                    {t(`moment.${how}` as TKey, { district, moment: m })}
-                  </a>
-                </li>
-              );
-            })}
+            {counted.map((p) => (
+              <li key={p.district.id}>
+                <span className="moment-dot counted" aria-hidden="true" />
+                <a href={`#/collection/postcards/${p.district.id}`}>{t('moment.counted', { district: p.district.name, n: p.done, total: p.total })}</a>
+              </li>
+            ))}
           </ul>
         </section>
       )}

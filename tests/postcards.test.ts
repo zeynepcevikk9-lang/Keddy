@@ -6,7 +6,8 @@ import { translate } from '../src/i18n';
 import { snapToCell } from '../src/lib/geo';
 import { isMoment, istanbulDay, MOMENTS, type MomentId } from '../src/lib/moments';
 import { postcardArtSvg } from '../src/lib/postcardArt';
-import { albumOrder, allPostcards, type MomentSighting, postcardProgress, sightingContribution } from '../src/lib/postcards';
+import { albumOrder, allPostcards, type MomentSighting, postcardProgress } from '../src/lib/postcards';
+import { LEGACY_UNTIL } from '../src/lib/postcardsLegacy';
 import { postcardsEn, postcardsTr } from '../src/locales/postcards';
 
 const MIGRATION = readFileSync('supabase/migrations/0010_district_postcards.sql', 'utf8');
@@ -124,118 +125,66 @@ describe('konumdan ilçe', () => {
 // ---------------------------------------------------------------
 const beyoglu = districtById('beyoglu')!; // stairs, window, shop, sleeping
 let seq = 0;
-const s = (catId: string, moment: MomentId | null, at: string, district = 'beyoglu'): MomentSighting => ({
-  id: `s${++seq}`,
-  catId,
-  moment,
-  createdAt: at,
-  district,
-});
-const DAY1 = '2026-12-10T09:00:00Z';
-const DAY1b = '2026-12-10T15:00:00Z';
-const DAY2 = '2026-12-11T09:00:00Z';
-const DAY2b = '2026-12-11T12:00:00Z';
+const s = (catId: string, at: string, moment: MomentId | null = null, district = 'beyoglu'): MomentSighting => ({ id: `s${++seq}`, catId, moment, createdAt: at, district });
+/** Yeni kural döneminden (2027) `n` farklı kedi. */
+const many = (n: number, at: string, from = 0) => Array.from({ length: n }, (_, i) => s(`k${from + i}`, at));
+const DAY1 = '2027-03-10T09:00:00Z';
+const DAY2 = '2027-03-11T09:00:00Z';
 
 describe('kartpostal kilidi', () => {
-  it('tek kedi görmek kartpostalı açmaz', () => {
-    const p = postcardProgress(beyoglu, [s('a', null, DAY1)]);
-    expect(p.unlocked).toBe(false);
-    expect(p.done).toBe(0);
-    expect(p.started).toBe(false);
+  it('iki ayrı günde 10 farklı kedi açar; 9 kedi açmaz', () => {
+    const nine = [...many(5, DAY1), ...many(4, DAY2, 5)];
+    expect(postcardProgress(beyoglu, nine)).toMatchObject({ done: 9, total: 10, unlocked: false, started: true, needsAnotherDay: false });
+    const last = s('son', '2027-03-11T12:00:00Z');
+    expect(postcardProgress(beyoglu, [...nine, last])).toMatchObject({ done: 10, unlocked: true, unlockedAt: last.createdAt, gold: false });
   });
 
-  it('dört an, dört farklı kedi, iki gün: açılır; açılış anı tamamlayan görme', () => {
-    const list = [s('a', 'stairs', DAY1), s('b', 'window', DAY1b), s('c', 'shop', DAY2), s('d', 'sleeping', DAY2b)];
-    const p = postcardProgress(beyoglu, list);
-    expect(p.done).toBe(4);
-    expect(p.unlocked).toBe(true);
-    expect(p.unlockedAt).toBe(DAY2b);
-    expect(p.slots.map((x) => x.sighting?.catId)).toEqual(['a', 'b', 'c', 'd']);
+  it('hile: aynı kedi bir kez sayılır', () => {
+    const p = postcardProgress(beyoglu, [...many(5, DAY1), ...many(5, DAY2), ...many(5, '2027-03-12T09:00:00Z')]);
+    expect(p.done).toBe(5);
+    expect(p.unlocked).toBe(false);
   });
 
-  it('hile: aynı kedi iki anı dolduramaz', () => {
-    const list = [s('a', 'stairs', DAY1), s('a', 'window', DAY1b), s('c', 'shop', DAY2), s('d', 'sleeping', DAY2b)];
-    const p = postcardProgress(beyoglu, list);
-    expect(p.done).toBe(3);
-    expect(p.unlocked).toBe(false);
-    const catUsed = list[1];
-    expect(sightingContribution(catUsed, p)).toBe('catUsed');
-    expect(sightingContribution(list[0], p)).toBe('counted');
-  });
-
-  it('hile: hepsi aynı gün olursa açılmaz, başka gün bir an daha gelince açılır', () => {
-    const sameDay = [s('a', 'stairs', '2026-12-10T06:00:00Z'), s('b', 'window', '2026-12-10T07:00:00Z'), s('c', 'shop', '2026-12-10T08:00:00Z'), s('d', 'sleeping', '2026-12-10T09:00:00Z')];
-    const p = postcardProgress(beyoglu, sameDay);
-    expect(p.done).toBe(4);
-    expect(p.needsAnotherDay).toBe(true);
-    expect(p.unlocked).toBe(false);
-    // ertesi gün aynı kediyle tekrar "merdivende" → iki gün kuralı tutar
-    const later = s('a', 'stairs', DAY2);
-    const q = postcardProgress(beyoglu, [...sameDay, later]);
-    expect(q.unlocked).toBe(true);
-    expect(q.needsAnotherDay).toBe(false);
-    expect(q.unlockedAt).toBe(DAY2);
+  it('hile: hepsi aynı gün olursa açılmaz; başka gün tanıdık bir kedi de yeter', () => {
+    const p = postcardProgress(beyoglu, many(12, DAY1));
+    expect(p).toMatchObject({ done: 10, unlocked: false, needsAnotherDay: true });
+    const q = postcardProgress(beyoglu, [...many(12, DAY1), s('k0', DAY2)]);
+    expect(q).toMatchObject({ unlocked: true, unlockedAt: DAY2, needsAnotherDay: false });
   });
 
   it('gün İstanbul saatine göre: 23:30 ile 00:30 (TSİ) iki farklı gün', () => {
-    expect(istanbulDay('2026-12-10T20:30:00Z')).toBe('2026-12-10');
-    expect(istanbulDay('2026-12-10T21:30:00Z')).toBe('2026-12-11');
-    const list = [s('a', 'stairs', '2026-12-10T20:00:00Z'), s('b', 'window', '2026-12-10T20:10:00Z'), s('c', 'shop', '2026-12-10T20:20:00Z'), s('d', 'sleeping', '2026-12-10T21:30:00Z')];
-    expect(postcardProgress(beyoglu, list).unlocked).toBe(true);
-    const utcSame = [s('a', 'stairs', '2026-12-10T10:00:00Z'), s('b', 'window', '2026-12-10T11:00:00Z'), s('c', 'shop', '2026-12-10T12:00:00Z'), s('d', 'sleeping', '2026-12-10T20:59:00Z')];
-    expect(postcardProgress(beyoglu, utcSame).unlocked).toBe(false);
+    expect(istanbulDay('2027-03-10T20:30:00Z')).toBe('2027-03-10');
+    expect(istanbulDay('2027-03-10T21:30:00Z')).toBe('2027-03-11');
+    expect(postcardProgress(beyoglu, [...many(9, '2027-03-10T20:30:00Z'), s('z', '2027-03-10T21:30:00Z')]).unlocked).toBe(true);
+    expect(postcardProgress(beyoglu, [...many(9, '2027-03-10T08:00:00Z'), s('z', '2027-03-10T20:59:00Z')]).unlocked).toBe(false);
   });
 
-  it('başka ilçedeki ve listede olmayan anlar sayılmaz', () => {
-    const list = [
-      s('a', 'stairs', DAY1),
-      s('b', 'window', DAY1),
-      s('c', 'shop', DAY2),
-      s('d', 'sleeping', DAY2, 'kadikoy'), // başka ilçe
-      s('e', 'water', DAY2), // Beyoğlu listesinde yok
-    ];
-    const p = postcardProgress(beyoglu, list);
-    expect(p.done).toBe(3);
+  it('başka ilçedeki ve ilçesi bilinmeyen görmeler sayılmaz', () => {
+    const p = postcardProgress(beyoglu, [...many(9, DAY1), s('x', DAY2, null, 'kadikoy'), { ...s('y', DAY2), district: null }]);
+    expect(p.done).toBe(9);
     expect(p.unlocked).toBe(false);
-    expect(p.slots.find((x) => x.moment === 'sleeping')!.sighting).toBeNull();
-    expect(sightingContribution(list[4], p)).toBe('offList');
   });
 
-  it('en iyi eşleşme: bir kedi iki anda adaysa diğer kediler boşlukları doldurur', () => {
-    // a hem stairs hem window; b yalnız stairs. Doğru eşleşme: b→stairs, a→window.
-    const list = [s('a', 'stairs', DAY1), s('a', 'window', DAY2), s('b', 'stairs', DAY1), s('c', 'shop', DAY2), s('d', 'sleeping', DAY1)];
-    const p = postcardProgress(beyoglu, list);
-    expect(p.done).toBe(4);
-    expect(p.unlocked).toBe(true);
-    const by = Object.fromEntries(p.slots.map((x) => [x.moment, x.sighting?.catId]));
-    expect(by.stairs).toBe('b');
-    expect(by.window).toBe('a');
+  it('20 farklı kedi altın kenar verir', () => {
+    expect(postcardProgress(beyoglu, [...many(10, DAY1), ...many(9, DAY2, 10)]).gold).toBe(false);
+    expect(postcardProgress(beyoglu, [...many(10, DAY1), ...many(10, DAY2, 10)])).toMatchObject({ gold: true, goldAt: DAY2, unlockedAt: DAY2 });
   });
 
-  it('fazladan görmeler "extra" sayılır, sonucu değiştirmez', () => {
-    const list = [s('a', 'stairs', DAY1), s('b', 'stairs', DAY2)];
-    const p = postcardProgress(beyoglu, list);
-    expect(p.done).toBe(1);
-    expect(sightingContribution(list[1], p)).toBe('extra');
-  });
-
-  it('çok sayıda görmede de hızlı ve doğru', () => {
-    const many: MomentSighting[] = [];
-    for (let i = 0; i < 400; i++) many.push(s(`k${i % 37}`, beyoglu.moments[i % 4], new Date(Date.UTC(2026, 10, 1 + (i % 20), 8)).toISOString()));
-    const t0 = Date.now();
-    const p = postcardProgress(beyoglu, many);
-    expect(Date.now() - t0).toBeLessThan(1000);
-    expect(p.unlocked).toBe(true);
+  it('eski kuralla (4 an, 4 kedi, 2 gün) kazanılmış kartpostal geri alınmaz', () => {
+    const old = [s('a', '2026-12-10T09:00:00Z', 'stairs'), s('b', '2026-12-10T10:00:00Z', 'window'), s('c', '2026-12-11T09:00:00Z', 'shop'), s('d', '2026-12-11T12:00:00Z', 'sleeping')];
+    expect(postcardProgress(beyoglu, old)).toMatchObject({ unlocked: true, unlockedAt: '2026-12-11T12:00:00Z', gold: false, done: 4 });
+    // yarım kalan ya da geçişten sonra tamamlanan eski yol açmaz
+    expect(postcardProgress(beyoglu, old.slice(0, 3)).unlocked).toBe(false);
+    expect(postcardProgress(beyoglu, [...old.slice(0, 3), s('d', LEGACY_UNTIL, 'sleeping')]).unlocked).toBe(false);
+    // aynı kedi iki anı dolduramazdı
+    expect(postcardProgress(beyoglu, [...old.slice(0, 3), s('a', '2026-12-12T09:00:00Z', 'sleeping')]).unlocked).toBe(false);
   });
 
   it('bütün ilçeler ve albüm sırası', () => {
-    const list = [s('a', 'stairs', DAY1), s('b', 'window', DAY1b), s('c', 'shop', DAY2), s('d', 'sleeping', DAY2b), s('e', 'water', DAY1, 'kadikoy')];
-    const all = allPostcards(list);
+    const all = allPostcards([...many(5, DAY1), ...many(5, DAY2, 5), s('e', DAY1, null, 'kadikoy')]);
     expect(all).toHaveLength(39);
     const order = albumOrder(all);
-    expect(order[0].district.id).toBe('beyoglu');
-    expect(order[1].district.id).toBe('kadikoy');
-    expect(order[1].started).toBe(true);
+    expect(order.slice(0, 2).map((x) => x.district.id)).toEqual(['beyoglu', 'kadikoy']);
     expect(order.slice(2).every((x) => !x.started)).toBe(true);
   });
 });
@@ -245,12 +194,11 @@ describe('metinler', () => {
     expect(Object.keys(postcardsEn).sort()).toEqual(Object.keys(postcardsTr).sort());
     for (const [k, v] of Object.entries(postcardsEn)) expect(v.trim(), k).not.toBe('');
   });
-  it('her anın, her yaka adının ve katkı türünün iki dilde metni var', () => {
+  it('her anın ve her yaka adının iki dilde metni var', () => {
     const keys = [
       ...MOMENTS.map((m) => `moment.${m}`),
       'pc.side.europe',
       'pc.side.asia',
-      ...['counted', 'catUsed', 'extra', 'offList'].map((c) => `moment.${c}`),
     ];
     for (const k of keys) {
       for (const l of ['tr', 'en'] as const) expect(translate(l, k as never), `${l} ${k}`).not.toBe(k);

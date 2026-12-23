@@ -25,16 +25,19 @@ export function rarityFor(bond: number): Rarity {
   return 'common';
 }
 
+/** Son görme kartı bir üst nadirliğe çıkardı mı? (Açılış o zaman yeniden oynar.) `bonds`: önceki ve şimdiki bağ. */
+export const rarityUp = (before: number, now: number) => before > 0 && rarityRank(rarityFor(now)) > rarityRank(rarityFor(before));
+
 /** Nadirlik sırası (1..4): kartın köşesindeki taş sayısı. */
 export const rarityRank = (r: Rarity) => RARITIES.indexOf(r) + 1;
 
 /** Bir sonraki nadirliğe kaç farklı gün kaldı? En üstteyse null. */
-export function nextRarity(bond: number, distinctDays: number): { rarity: Rarity; days: number } | null {
+export function nextRarity(bond: number, distinctDays: number): { rarity: Rarity; days: number; need: number } | null {
   const cur = rarityFor(bond);
   const next = RARITIES[RARITIES.indexOf(cur) + 1];
   if (!next) return null;
   const need = BOND_DAY_THRESHOLDS[RARITY_MIN_BOND[next] - 1];
-  return { rarity: next, days: Math.max(1, need - distinctDays) };
+  return { rarity: next, days: Math.max(1, need - distinctDays), need };
 }
 
 /**

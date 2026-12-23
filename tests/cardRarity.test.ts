@@ -10,9 +10,9 @@ describe('kart nadirliği', () => {
   });
 
   it('bir sonraki nadirliğe kalan farklı gün sayısı', () => {
-    expect(nextRarity(1, 1)).toEqual({ rarity: 'uncommon', days: 3 }); // bağ 3 = 4 gün
-    expect(nextRarity(4, 7)).toEqual({ rarity: 'rare', days: 5 }); // bağ 5 = 12 gün
-    expect(nextRarity(5, 12)).toEqual({ rarity: 'legendary', days: 8 }); // bağ 6 = 20 gün
+    expect(nextRarity(1, 1)).toEqual({ rarity: 'uncommon', days: 3, need: 4 }); // bağ 3 = 4 gün
+    expect(nextRarity(4, 7)).toEqual({ rarity: 'rare', days: 5, need: 12 }); // bağ 5 = 12 gün
+    expect(nextRarity(5, 12)).toEqual({ rarity: 'legendary', days: 8, need: 20 }); // bağ 6 = 20 gün
     expect(nextRarity(6, 25)).toBeNull();
   });
 });

@@ -64,9 +64,14 @@
 .pcard-slot svg { width: 5.5cqw; height: 5.5cqw; }
 .pcard-slot span { font-size: 2.8cqw; font-weight: 800; letter-spacing: .14em; }
 .pcard-prog { display: inline-flex; align-items: center; gap: 1.6cqw; font-size: 3.6cqw; font-weight: 700; color: var(--ink-2); }
-.pcard-dots { display: inline-flex; gap: .9cqw; }
-.pcard-dots i { width: 2.3cqw; height: 2.3cqw; border-radius: 50%; background: rgba(19,35,63,.16); }
+.pcard-dots { display: inline-flex; gap: .7cqw; }
+.pcard-dots i { width: 1.9cqw; height: 1.9cqw; border-radius: 50%; background: rgba(19,35,63,.16); }
 .pcard-dots i.on { background: var(--pc-accent, var(--ink)); }
+
+/* 20 kedi: kâğıt ve paspartu altına döner */
+.pcard-wrap.gold .pcard:not(.pcard-back) { background: var(--pc-grain) 0 0 / 160px 160px, linear-gradient(135deg, #E3BE72, #D2A044 45%, #F0D79A 60%, #C8953A); background-blend-mode: multiply, normal; }
+.pcard-wrap.gold .pcard-cap { margin: 1.6cqw -1.6cqw 2.4cqw; padding: 2.4cqw 2cqw 2.6cqw; background: #FFFDF8; min-height: 0; }
+.pcard-wrap.gold .pcard-back { box-shadow: inset 0 0 0 1.2cqw var(--gold); }
 
 /* Kilitli: resim gri ve soluk */
 .pcard.locked { background: #F4EFE7; }
@@ -144,20 +149,9 @@
 .pc-line { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.4; margin: 2px 2px 0; }
 .pc-status { margin: -6px 2px 0; }
 .pc-check h2 { font-family: var(--serif); font-size: 20px; }
-.pc-check ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.pc-check li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); }
-.pc-check li:first-child { border-top: 0; }
-.pc-check li .grow { display: flex; flex-direction: column; gap: 1px; }
-.pc-check li strong { font-size: 15px; }
-.pc-check li a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 3px; }
-.pc-check li:not(.done) strong { color: var(--ink-2); font-weight: 600; }
-.task-check-sm { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed var(--hair-2); display: inline-flex; align-items: center; justify-content: center; color: #fff; }
-.pc-check li.done .task-check-sm { background: var(--ink); border: 2px solid var(--ink); }
-.pc-rules { display: flex; flex-wrap: wrap; gap: 6px; }
-.pc-rule { font-size: 12px; font-weight: 700; color: var(--ink-3); background: var(--sand); border-radius: 999px; padding: 4px 10px; }
-.pc-rule::before { content: '○ '; }
-.pc-rule.ok { color: var(--ink); background: var(--sea-bg); }
-.pc-rule.ok::before { content: '✓ '; }
+.pc-goal { margin: 0; color: var(--ink-2); }
+.pc-cats { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.pc-cats .chip { text-decoration: none; }
 .pc-note { background: var(--gold-bg); border-radius: 12px; padding: 10px 12px; }
 
 /* Yakalama ekranı: kedi anı seçici */

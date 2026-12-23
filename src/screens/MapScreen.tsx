@@ -16,10 +16,11 @@ import { useDailyTasks } from '../hooks';
 import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM } from '../lib/baseMap';
+import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM, type WonSeal } from '../lib/baseMap';
 import { MapSearch } from '../components/MapSearch';
 import { addFerries } from '../lib/ferry';
 import type { SearchResult } from '../lib/placeSearch';
+import { allPostcards } from '../lib/postcards';
 import { nearbyPlace } from '../lib/directions';
 import { districtFor } from '../data/istanbulDistricts';
 import { startView, usableView } from '../lib/mapStart';
@@ -288,16 +289,35 @@ export function MapScreen({ focus }: { focus?: string }) {
     mapRef.current?.setView([v.lat, v.lng], v.z);
   }, [loaded, cats]);
 
+  // Kartpostalı kazanılan ilçeler (yalnızca kendi görmelerimden): haritada altın pul.
+  const won = useMemo(
+    () =>
+      new Map<string, WonSeal>(
+        allPostcards(sightings)
+          .filter((p) => p.unlocked)
+          .map((p) => [
+            p.district.name,
+            {
+              gold: p.gold,
+              label: t('map.won', { district: p.district.name }),
+              onClick: () => {
+                window.location.hash = `#/collection/postcards/${p.district.id}`;
+              },
+            },
+          ]),
+      ),
+    [sightings, t],
+  );
   // Yer adları seçili dilde; dil değişince yeniden basılır.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     baseRef.current?.setLang(lang);
-    const labels = addPlaceLabels(map, lang);
+    const labels = addPlaceLabels(map, lang, won);
     return () => {
       labels.remove();
     };
-  }, [lang]);
+  }, [lang, won]);
 
   useEffect(() => {
     const map = mapRef.current;

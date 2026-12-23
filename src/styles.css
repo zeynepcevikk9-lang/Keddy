@@ -232,18 +232,7 @@
 .page-hero .cini-strip { width: 96px; margin-top: 6px; }
 
 /* ---------- Ana ekran ---------- */
-.home-greet { display: flex; flex-direction: column; gap: 4px; }
-.home-greet .display { font-size: 31px; }
-.home-greet p { color: var(--ink-2); font-size: 14.5px; }
-.map-hero { position: relative; display: block; height: min(330px, 44vh); min-height: 250px; border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-2); isolation: isolate; background: #e8e9ef; }
-.map-hero-map { position: absolute; inset: 0; z-index: 0; }
-.map-hero::after { content: ''; position: absolute; inset: 0; z-index: 400; pointer-events: none; background: linear-gradient(rgba(19,35,63,.0) 55%, rgba(19,35,63,.35)); }
-.map-hero .leaflet-control-attribution { font-size: 9px !important; }
-.map-hero-badge { position: absolute; z-index: 500; left: 14px; top: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 12px; border-radius: 999px; background: rgba(255,255,255,.75); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); color: var(--ink); font-size: 13px; font-weight: 800; box-shadow: var(--sh-1); }
-.map-hero-badge .pulse { position: relative; width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
-.map-hero-badge .pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--coral); animation: ping 2.2s ease-out infinite; }
 @keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
-.map-hero-open { position: absolute; z-index: 500; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 999px; background: rgba(255,255,255,.82); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); color: var(--ink); font-weight: 800; font-size: 15px; box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, var(--sh-1); }
 .mini-cat span { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--coral); border: 3px solid #fff; box-shadow: 0 3px 8px rgba(19,35,63,.3); }
 .mini-me span { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--lilac); border: 3px solid #fff; box-shadow: 0 0 0 7px rgba(47,127,216,.22); }
 
@@ -258,22 +247,8 @@
 .empty-cta { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--sh-1); color: var(--ink-2); font-weight: 600; }
 
 /* Hızlı eylemler */
-.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.quick a, .quick button { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; background: none; border: 0; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; line-height: 1.2; }
-.quick span { width: 56px; height: 56px; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--sea); box-shadow: var(--sh-1); transition: transform .15s var(--ease); }
-.quick a:active span, .quick button:active span { transform: scale(.92); }
-.quick .quick-catch span { background: var(--coral); color: #fff; box-shadow: 0 8px 18px rgba(228,106,78,.35); }
-.quick > :nth-child(3) span { color: var(--cobalt); }
-.quick > :nth-child(4) span { color: var(--tulip); }
 
 /* Görev kartı: gün batımı */
-.quest-card { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: var(--r-lg); background: var(--sunset); color: #fff; overflow: hidden; box-shadow: var(--sh-2); }
-.quest-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--cini) 0 0 / 26px 8px repeat-x; }
-.quest-ring { --p: 0%; flex: none; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--gold) var(--p), rgba(255,255,255,.22) 0); }
-.quest-ring span { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); font-weight: 800; font-size: 14px; }
-.quest-title { font-family: var(--serif); font-size: 21px; font-weight: 700; }
-.quest-sub { font-size: 13px; opacity: .9; margin-top: 2px; }
-.quest-streak { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.2); font-weight: 800; font-size: 13px; }
 
 /* Fotoğraf noktaları */
 .spot-card { width: 250px; border-radius: var(--r-lg); overflow: hidden; background: #fff; box-shadow: var(--sh-1); display: flex; flex-direction: column; }
@@ -286,11 +261,6 @@
 .spot-frame { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 
 /* Hikâye kartı */
-.story-card { display: flex; flex-direction: column; border-radius: var(--r-xl); overflow: hidden; background: #fff; box-shadow: var(--sh-2); color: var(--ink); }
-.story-art { position: relative; height: 210px; }
-.story-text { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 6px; }
-.story-text h3 { font-family: var(--serif); font-size: 25px; line-height: 1.12; }
-.story-text p { color: var(--ink-2); font-size: 14px; }
 
 /* Fotoğraf kahramanı (kedi fotoğrafı + şehir) */
 .bosphorus { position: absolute; inset: 0; overflow: hidden; background: var(--sunset); }
@@ -489,7 +459,7 @@
 .tasks-card, .area-card, .passport { display: flex; flex-direction: column; gap: 12px; background: #fff; border-radius: var(--r-lg); padding: 16px 18px; box-shadow: var(--sh-1); }
 .streak { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 16px; }
 .streak > span:nth-child(2) { flex: 1; }
-.streak-icon { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--coral-bg); color: var(--coral); flex: none; }
+.streak-icon { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--gold-bg); color: var(--gold-ink); flex: none; }
 .task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .task-list li { display: flex; align-items: center; gap: 12px; padding: 12px 2px; }
 .task-list li + li { border-top: 1px solid var(--hair); }
@@ -573,6 +543,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Profil › Animasyonları azalt (src/lib/motion.ts) */
+.calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 
 /* Konsta bileşenlerinin uygulama içindeki ayarları */
 .page > h1, .notifications > h1 { font-family: var(--serif); font-weight: 700; font-size: 36px; line-height: 1.08; letter-spacing: -0.01em; }
@@ -587,11 +559,11 @@
 /* =====================================================================
    Oyun hissi (Pokémon GO benzeri ama kendi dilimiz): yumuşak pastel, yuvarlak, zıplayan.
    ===================================================================== */
-h1, h2, h3, .display, .display-sm, .brand, .name, .cat-title, .quest-title, .hood-card-name, .route-card-title, .spot-body h3, .story-text h3, .level-title, .handle-big, .stat .big { font-family: var(--serif); font-weight: 800; letter-spacing: -0.01em; }
+h1, h2, h3, .display, .display-sm, .brand, .name, .cat-title, .hood-card-name, .route-card-title, .spot-body h3, .level-title, .handle-big, .stat .big { font-family: var(--serif); font-weight: 800; letter-spacing: -0.01em; }
 h2 { font-size: 21px; }
 .quote { font-family: var(--sans); font-style: italic; font-weight: 700; font-size: 17px; color: var(--ink-2); }
 .kicker { color: var(--coral); letter-spacing: .12em; font-weight: 900; }
-.panel, .tasks-card, .area-card, .passport, .empty-state, .info-list, .stat-row, .spot-card, .route-card, .story-card { border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--hair), var(--sh-1); }
+.panel, .tasks-card, .area-card, .passport, .empty-state, .info-list, .stat-row, .spot-card, .route-card { border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--hair), var(--sh-1); }
 .chip { box-shadow: inset 0 0 0 2px var(--hair), 0 3px 0 var(--hair); font-weight: 800; }
 .chip-amber { background: var(--sea); box-shadow: 0 3px 0 var(--sea-deep); }
 .iconbtn { box-shadow: 0 3px 0 var(--hair-2), 0 6px 14px rgba(46,58,92,.08); }
@@ -601,7 +573,6 @@ h2 { font-size: 21px; }
 .note-card { background: var(--gold-bg); }
 .reward { background: var(--gold-bg); }
 .level-card { background: var(--sea-grad); box-shadow: 0 5px 0 var(--sea-deep), 0 14px 30px rgba(28,56,171,.25); }
-.quest-ring span { background: #fff; color: var(--ink); }
 .profile .stat { background: var(--sunset); box-shadow: 0 5px 0 #d8907e; }
 .page-hero .cini-strip { width: 120px; height: 12px; border-radius: 6px; }
 
@@ -723,13 +694,13 @@ h2 { font-size: 21px; }
 .reward { background: linear-gradient(120deg, var(--lemon-bg), var(--peach-bg)); }
 
 /* --- Kart temaları (--ct-a/b: kart zemini, --ct-edge: çerçeve, --ct-ink: yazı) --- */
-.ct-cream  { --ct-a: #fffaf3; --ct-b: #ffe9d6; --ct-edge: #f6d6b8; --ct-ink: #6b4a2b; }
-.ct-cotton { --ct-a: #fff0f5; --ct-b: #ffd3e1; --ct-edge: #ffb3c9; --ct-ink: #9a3a5c; }
-.ct-sea    { --ct-a: #eff1fc; --ct-b: #c5cef0; --ct-edge: #8899db; --ct-ink: #102474; }
-.ct-lilac  { --ct-a: #f7f3ff; --ct-b: #e0d6ff; --ct-edge: #c3b2f7; --ct-ink: #5b4fa3; }
-.ct-sunset { --ct-a: #fff4e6; --ct-b: #ffc9b8; --ct-edge: #ffa98f; --ct-ink: #a24a36; }
-.ct-cini   { --ct-a: #f1f6ff; --ct-b: #cfdefd; --ct-edge: #8ea8f0; --ct-ink: #2f4fa8; }
-.ct-gold   { --ct-a: #fffbe8; --ct-b: #ffe39a; --ct-edge: #f2c14e; --ct-ink: #8a5d0c; }
+.ct-cream { --ct-a: #fbf7ee; --ct-b: #f3e6cc; --ct-edge: #dfc79a; --ct-ink: #6e4f14; }
+.ct-cotton { --ct-a: #fbf1ed; --ct-b: #f0d5cb; --ct-edge: #dcae9f; --ct-ink: #8f3c2d; }
+.ct-sea { --ct-a: #eff3f9; --ct-b: #c6d3e9; --ct-edge: #8ba0cb; --ct-ink: #26304a; }
+.ct-lilac { --ct-a: #f2f3f8; --ct-b: #cfd4e4; --ct-edge: #a3abc4; --ct-ink: #3a4568; }
+.ct-sunset { --ct-a: #fbeee4; --ct-b: #e9b6a0; --ct-edge: #bf5a48; --ct-ink: #8f3c2d; }
+.ct-cini { --ct-a: #eef3fb; --ct-b: #9db2da; --ct-edge: #4f6ba8; --ct-ink: #26304a; }
+.ct-gold { --ct-a: #fbf5e2; --ct-b: #ebd096; --ct-edge: #d2a044; --ct-ink: #6e4f14; }
 
 /* --- Koleksiyon kartı (oyun kartı) --- */
 .grid { gap: 10px; }
@@ -857,7 +828,7 @@ h2 { font-size: 21px; }
 /* ===================== İstanbul kartpostal dili, çocuksu olmayan sade pastel (15 Aralık) ===================== */
 
 /* Başlıklar: yumuşak serif (Lora), yuvarlak "oyun" yazısı yerine kartpostal havası */
-h1, h2, h3, .display, .display-sm, .brand, .name, .cat-title, .quest-title, .hood-card-name, .route-card-title, .spot-body h3, .story-text h3, .level-title, .handle-big, .stat .big, .lv-name, .lv-next-name, .levelup h1, .acc-head h2, .theme-pick-head h2 { font-weight: 700; letter-spacing: -0.005em; }
+h1, h2, h3, .display, .display-sm, .brand, .name, .cat-title, .hood-card-name, .route-card-title, .spot-body h3, .level-title, .handle-big, .stat .big, .lv-name, .lv-next-name, .levelup h1, .acc-head h2, .theme-pick-head h2 { font-weight: 700; letter-spacing: -0.005em; }
 .page-hero h1 { -webkit-text-fill-color: initial; }
 
 /* Düğmeler: kalın oyun gölgesi yerine yumuşak, zarif gölge */
@@ -909,8 +880,8 @@ b, strong { font-weight: 600; }
 .chip-level, .chip.chip-level { background: transparent !important; color: var(--ink-2) !important; }
 .iconbtn, .hud-btn { background: #fff !important; box-shadow: inset 0 0 0 1px var(--hair) !important; color: var(--ink) !important; transform: none !important; }
 .hud-btn .hud-badge { background: var(--ink); font: 600 10px/1.5 var(--sans); }
-.bar { height: 3px !important; border-radius: 2px !important; background: var(--hair) !important; }
-.bar > div { border-radius: 2px !important; background: var(--ink) !important; }
+.bar { height: 5px !important; border-radius: 3px !important; background: var(--sea-bg) !important; }
+.bar > div { border-radius: 3px !important; background: var(--sea) !important; }
 
 /* Sayfa başı: dergi başlığı (çizim yok) */
 .ed-hero { position: relative; display: block; padding: 8px 0 14px; margin-bottom: 2px; border-bottom: 1px solid var(--hair); background: none; box-shadow: none; overflow: visible; min-height: 0; border-radius: 0; }
@@ -958,16 +929,8 @@ b, strong { font-weight: 600; }
 .sheet { border-radius: 16px 16px 0 0 !important; box-shadow: 0 -1px 0 var(--hair), 0 -10px 30px rgba(38,48,74,.08) !important; }
 
 /* Ana sayfa hızlı eylemler: ince çizgi kare, renkli dolgu yok */
-.quick span { width: 52px; height: 52px; border-radius: 12px; background: #fff !important; box-shadow: inset 0 0 0 1px var(--hair) !important; color: var(--ink) !important; }
-.quick .quick-catch span { background: var(--ink) !important; color: #fff !important; box-shadow: none !important; }
 /* Bugünün görevleri: ana düğmeyle aynı lacivert, altın halka */
-.quest-card { background: var(--ink) !important; box-shadow: none !important; }
-.quest-card::after { display: none; }
-.quest-ring { background: conic-gradient(var(--gold) var(--p), rgba(255,255,255,.18) 0); }
-.quest-ring span { background: var(--ink); color: #fff; }
-.quest-title { color: #fff; }
 
-.quick a, .quick button { font-weight: 500; font-size: 12px; color: var(--ink-2); }
 
 /* Koleksiyon: seviye kartı düz, ince çizgili */
 .level-card { background: #fff !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--hair) !important; border-radius: 12px !important; }
@@ -999,7 +962,7 @@ b, strong { font-weight: 600; }
 .celebrate-burst { display: none !important; }
 .levelup-badge, .levelup * { animation: none !important; }
 
-.hud-ring { width: 40px; height: 40px; background: conic-gradient(var(--ink) var(--p), var(--hair) 0) !important; }
+.hud-ring { width: 40px; height: 40px; background: conic-gradient(var(--sea) var(--p), var(--sea-bg) 0) !important; }
 .hud-ring span { width: 34px; height: 34px; background: #fff !important; color: var(--ink) !important; font-size: 16px; box-shadow: none !important; }
 .tab-catch-btn { flex: none; width: 34px !important; height: 34px !important; }
 .k-tabbar-wrap .k-toolbar > * { background: transparent !important; }
@@ -1049,7 +1012,7 @@ b, strong { font-weight: 600; }
 .profile-stat .big { font-family: var(--serif); font-weight: 600; color: var(--ink) !important; }
 .profile-stat .muted { color: var(--ink-3) !important; }
 .profile-stat .chip { color: var(--ink) !important; }
-.lv-ring { background: conic-gradient(var(--ink) var(--p), var(--hair) 0) !important; box-shadow: none !important; }
+.lv-ring { background: conic-gradient(var(--sea) var(--p), var(--sea-bg) 0) !important; box-shadow: none !important; }
 .lv-ring b { background: #fff !important; color: var(--ink) !important; font-family: var(--serif); font-weight: 600; box-shadow: none !important; }
 .acc-tab { background: #fff !important; color: var(--ink-2) !important; box-shadow: inset 0 0 0 1px var(--hair) !important; }
 .acc-tab.on { background: var(--ink) !important; color: #fff !important; box-shadow: none !important; }
@@ -1089,8 +1052,7 @@ b, strong { font-weight: 600; }
 .bosphorus .bz-backdrop { animation: bz-drift 24s ease-in-out infinite alternate; transform-origin: 55% 55%; }
 @keyframes bz-drift { from { transform: scale(1.02); } to { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .bosphorus .bz-backdrop { animation: none; } }
-.story-art .bz-place, .route-card-art .bz-place { bottom: 12px; }
-.story-art .bz-credit { bottom: 14px; }
+.route-card-art .bz-place { bottom: 12px; }
 
 /* Açılış kapısı: fotoğraf daha baskın, köşede İstanbul pul damgası */
 .gate-art { height: 52%; min-height: 330px; }
@@ -1116,17 +1078,6 @@ b, strong { font-weight: 600; }
 }
 
 /* Ana sayfa selamlama: Kız Kulesi kartpostalı üstünde */
-.home-postcard { position: relative; min-height: 218px; padding: 18px 18px 64px; border-radius: 22px; overflow: hidden; box-shadow: var(--sh-2); justify-content: flex-start; }
-.home-postcard-art { position: absolute; inset: 0; }
-.home-postcard-art .bosphorus.has-photo::before { background: linear-gradient(180deg, rgba(18,26,50,.62) 0%, rgba(18,26,50,.28) 42%, rgba(18,26,50,0) 62%, rgba(18,26,50,.35) 100%); }
-.home-postcard-art .bz-backdrop { object-position: 50% 58% !important; }
-.home-postcard-art .bz-place { bottom: 22px; }
-.home-postcard-art .bz-credit { bottom: 25px; }
-.home-postcard-art .bosphorus::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; z-index: 2; background: var(--cini) 0 0 / 28px 9px repeat-x; }
-.home-postcard > :not(.home-postcard-art) { position: relative; z-index: 1; }
-.home-postcard .kicker { color: rgba(255,255,255,.82) !important; }
-.home-postcard .display { color: #fff; text-shadow: 0 1px 12px rgba(10,16,34,.35); }
-.home-postcard p { color: rgba(255,255,255,.9) !important; max-width: 26ch; }
 
 /* ---- Masaüstü: telefon çerçevesi ve yan tanıtım yok (Aralık 15) ----
    Uygulama tam yükseklikte, ortada sade bir sütun; giriş ekranı tüm pencereyi kaplar. */
@@ -1223,3 +1174,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); font-weight: 40
 .detail-hero-text .kicker { color: rgba(255,255,255,.85); }
 /* Seçili çip her yerde aynı: lacivert dolgu */
 .chip.chip-amber { background: var(--ink) !important; color: #fff !important; box-shadow: none !important; }
+
+.streak-hint { display: block; margin-top: 2px; font: 500 12.5px/1.35 var(--sans); color: var(--ink-3); }
+.calm-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }

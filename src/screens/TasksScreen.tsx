@@ -4,19 +4,19 @@ import { Header } from '../components/Header';
 import { PageHero } from '../components/Scene';
 import { SimitIcon, TeaIcon } from '../components/Icons';
 import { EventQuest } from '../components/EventQuest';
+import { WeekBoard } from '../components/WeekBoard';
 import { NotifyPrompt } from '../components/NotifyPrompt';
 import { PARTNER_REWARDS } from '../data/rewards';
 import { useDailyTasks } from '../hooks';
 import { LangContext, type TKey, useT } from '../i18n';
 import { passport, type Stamp } from '../lib/passport';
 import { type AreaCollection, AREA_TIERS, areaCollections } from '../lib/tasks';
-import { momentKey, PostcardFront } from '../components/Postcard';
-import { allPostcards, missingMoments, type PostcardProgress } from '../lib/postcards';
+import { PostcardFront } from '../components/Postcard';
+import { allPostcards, type PostcardProgress } from '../lib/postcards';
 
 /** Kartpostal yolu: açılmaya en yakın (başlanmış, henüz açılmamış) üç ilçe ve eksik anları. */
 function PostcardTrail({ cards }: { cards: PostcardProgress[] }) {
   const t = useT();
-  const { lang } = useContext(LangContext);
   const going = cards
     .filter((c) => c.started && !c.unlocked)
     .sort((a, b) => b.done / b.total - a.done / a.total || a.district.name.localeCompare(b.district.name, 'tr'))
@@ -34,9 +34,7 @@ function PostcardTrail({ cards }: { cards: PostcardProgress[] }) {
           <span className="grow">
             <strong>{c.district.name}</strong>
             <span className="muted small">
-              {c.needsAnotherDay
-                ? t('pc.needDay')
-                : t('pc.tasksMissing', { list: missingMoments(c).map((m) => t(momentKey(m)).toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en')).join(', ') })}
+              {c.needsAnotherDay ? t('pc.needDay') : t('pc.tasksMissing', { n: c.total - c.done })}
             </span>
           </span>
         </a>
@@ -204,7 +202,10 @@ export function TasksScreen() {
       <section className="tasks-card">
         <div className="streak">
           <span className="streak-icon"><TeaIcon size={24} /></span>
-          <span>{streak > 0 ? t('tasks.streak', { n: streak }) : t('tasks.streakNone')}</span>
+          <span className="grow">
+            {streak > 0 ? t('tasks.streak', { n: streak }) : t('tasks.streakNone')}
+            <span className="streak-hint">{t('tasks.streakHint')}</span>
+          </span>
           <span className="chip chip-static chip-count-lg">{doneCount}/{tasks.length}</span>
         </div>
         <ul className="task-list">
@@ -221,6 +222,8 @@ export function TasksScreen() {
       </section>
 
       <EventQuest />
+
+      <WeekBoard />
 
       <NotifyPrompt />
 

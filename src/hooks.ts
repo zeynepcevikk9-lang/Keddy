@@ -16,7 +16,7 @@ export function useDailyTasks() {
   const { cats, sightings } = useApp();
   const day = useToday();
   return useMemo(
-    () => ({ day, tasks: dailyTasks(day, sightings, cats), streak: streak(day, sightings, cats) }),
+    () => ({ day, tasks: dailyTasks(day, sightings, cats), streak: streak(day, sightings) }),
     [day, sightings, cats],
   );
 }

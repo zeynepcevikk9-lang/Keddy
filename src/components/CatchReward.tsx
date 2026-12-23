@@ -3,16 +3,17 @@ import { useApp } from '../AppContext';
 import { type TKey, useT } from '../i18n';
 import { catchReward } from '../lib/catchReward';
 import { levelProgress } from '../lib/levels';
+import { atlasFound, catAtlas } from '../lib/catAtlas';
+import { isCalm } from '../lib/motion';
 import './catchreward.css';
 
 const COUNT_MS = 900;
-const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** 0'dan hedefe sayan rakam; hareket azaltılmışsa doğrudan hedefi gösterir. */
 function useCountUp(to: number): number {
-  const [n, setN] = useState(() => (still() ? to : 0));
+  const [n, setN] = useState(() => (isCalm() ? to : 0));
   useEffect(() => {
-    if (still()) {
+    if (isCalm()) {
       setN(to);
       return;
     }
@@ -40,7 +41,7 @@ export function CatchRewardStrip({ catId }: { catId: string }) {
   const was = levelProgress(r?.before ?? 0);
   // Seviye atlandıysa çubuk yeni seviyenin başından dolar.
   const from = was.level === now.level ? was.frac : 0;
-  const [frac, setFrac] = useState(() => (still() ? now.frac : from));
+  const [frac, setFrac] = useState(() => (isCalm() ? now.frac : from));
   useEffect(() => {
     const id = window.setTimeout(() => setFrac(now.frac), 250);
     return () => window.clearTimeout(id);
@@ -48,6 +49,8 @@ export function CatchRewardStrip({ catId }: { catId: string }) {
   useEffect(() => {
     if (gained > 0 && navigator.userActivation?.hasBeenActive) navigator.vibrate?.([18, 60, 30]);
   }, [gained]);
+  const slots = catAtlas(cats, sightings);
+  const slot = slots.find((s) => s.mine === 1 && s.firstCat?.id === catId);
   if (!r || gained <= 0) return null;
   return (
     <section className="catch-reward" aria-label={t('catchReward.label', { n: gained })}>
@@ -61,6 +64,13 @@ export function CatchRewardStrip({ catId }: { catId: string }) {
           <span className="cr-bar"><span style={{ width: `${Math.round(frac * 100)}%` }} /></span>
         </span>
       </div>
+      {slot && (
+        <a className="cr-task" href="#/collection">
+          <span className={`coat-dot coat-${slot.coat}`} aria-hidden="true" />
+          <span className="grow">{t('atlas.new', { coat: t(`coat.${slot.coat}` as TKey) })}</span>
+          <span className="muted">{atlasFound(slots)}/{slots.length}</span>
+        </a>
+      )}
       {r.tasksDone.length > 0 && (
         <a className="cr-task" href="#/tasks">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>

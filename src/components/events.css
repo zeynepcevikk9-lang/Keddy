@@ -6,12 +6,12 @@
 .ev-kicker { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--sea-deep); }
 .ev-kicker .muted { font-weight: 500; }
 .ev-steps { display: flex; gap: 5px; }
-.ev-steps span { flex: 1; max-width: 48px; height: 6px; border-radius: 99px; background: var(--gold-bg); }
-.ev-steps span.on { background: var(--gold); }
+.ev-steps span { flex: 1; max-width: 48px; height: 6px; border-radius: 99px; background: var(--sea-bg); }
+.ev-steps span.on { background: var(--sea); }
 .ev-stamp { flex: none; transform: rotate(-3deg); }
 .ev-now .ev-stamp.on { animation: ev-press .45s var(--ease) both; }
 @keyframes ev-press { from { opacity: 0; transform: rotate(6deg) scale(1.5); } }
-.ev-now + .ev-past { padding-top: 14px; border-top: 1px solid var(--hair); }
+.ev-now + .ev-now, .ev-now + .ev-past { padding-top: 14px; border-top: 1px solid var(--hair); }
 .ev-past h3 { margin: 0 0 8px; font: 700 15px/1.2 var(--serif); }
 .ev-row { display: flex; gap: 10px; margin: 0; padding: 2px; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .ev-row::-webkit-scrollbar { display: none; }

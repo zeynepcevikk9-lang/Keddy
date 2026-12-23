@@ -6,10 +6,12 @@ import { AccountPanel } from '../components/Account';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { Header, useXp } from '../components/Header';
 import { BellIcon, HeartPlusIcon, PawIcon, SparkIcon } from '../components/Icons';
+import { calmPref, setCalmPref } from '../lib/motion';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
 import { levelProgress, profileFrame, userTitle } from '../lib/levels';
 import { AccessoryCloset } from '../components/Accessories';
+import { Switch } from './NotificationsScreen';
 import { NameStatsPanel } from '../components/CatName';
 
 export function ProfileScreen() {
@@ -20,6 +22,7 @@ export function ProfileScreen() {
   const lp = levelProgress(xp);
   const pf = profileFrame(lp.level);
   const [nick, setNick] = useState(session.nickname ?? '');
+  const [calm, setCalm] = useState(calmPref);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
@@ -87,6 +90,14 @@ export function ProfileScreen() {
           <SegmentedButton active={lang === 'tr'} aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>Türkçe</SegmentedButton>
           <SegmentedButton active={lang === 'en'} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</SegmentedButton>
         </Segmented>
+      </section>
+
+      <section className="panel calm-row">
+        <span className="grow">
+          <span className="field-label">{t('profile.calm')}</span>
+          <span className="muted small">{t('profile.calmHint')}</span>
+        </span>
+        <Switch on={calm} onChange={(on) => { setCalmPref(on); setCalm(on); }} label={t('profile.calm')} />
       </section>
 
       <List strong inset className="k-list-card">

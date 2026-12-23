@@ -1,6 +1,7 @@
 // Haritadaki küçük vapurlar: Boğaz'da ağır ağır gidip gelen süs. Gerçek sefer bilgisi değildir.
 import L from 'leaflet';
 import { istanbulHour } from './catClock';
+import { isCalm } from './motion';
 import './ferry.css';
 
 type P = [number, number];
@@ -53,7 +54,7 @@ export function addFerries(map: L.Map): () => void {
   const pane = map.getPane('ferries') ?? map.createPane('ferries');
   pane.style.zIndex = '350'; // kedi işaretlerinin ve seçili alanın altında
   pane.style.pointerEvents = 'none';
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = isCalm();
   const boats = FERRY_LINES.map((line) => ({
     line,
     marker: L.marker(line.path[0], {

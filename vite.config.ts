@@ -74,10 +74,10 @@ export default defineConfig(({ mode }) => {
           // Yazı tiplerinin yalnızca Türkçe/İngilizce alt kümeleri önbelleğe girer.
           // Yer fotoğrafları (public/photos/places/, kartlarda) önbelleğe ilk kurulumda girmez:
           // görüldükçe aşağıdaki CacheFirst kuralıyla saklanır. Kapak fotoğrafları (photos/*.webp) önbellekte kalır.
-          globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'photos/places/**'],
+          globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'photos/places/**', 'photos/sahne/**'],
           runtimeCaching: [
             {
-              urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/photos/places/'),
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/photos\/(places|sahne)\//.test(url.pathname),
               handler: 'CacheFirst',
               options: {
                 cacheName: 'keddy-place-photos',

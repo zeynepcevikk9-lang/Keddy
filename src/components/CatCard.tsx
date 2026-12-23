@@ -19,6 +19,58 @@ const EBRU: Record<Rarity | 'back', { colors: string[]; fleck?: string }> = {
   back: { colors: ['#26304a', '#34406a', '#1f2840', '#c9a24c', '#26304a', '#3b4a78', '#e9d7a6'] },
 };
 
+/** Kedinin tüy rengine göre uyumlu boya takımları. */
+const COAT_INK: Record<string, string[]> = {
+  tabby: ['#5b4632', '#e9d9bd', '#a98357', '#f4ead6', '#7d5f41', '#d2a044', '#3a2c22'],
+  ginger: ['#a8482f', '#f6e3c4', '#d98a3d', '#fbf0dc', '#c2643a', '#e9b968', '#6e2a24'],
+  black: ['#1c2136', '#d2a044', '#2f3658', '#0f1322', '#4a4f78', '#e9d7a6', '#26304a'],
+  blackWhite: ['#26304a', '#f4efe6', '#8f98b0', '#ffffff', '#3a4568', '#dfe3ec', '#bf5a48'],
+  calico: ['#bf5a48', '#f7ecdc', '#2b2f45', '#e0a35a', '#fbf4e8', '#7a2e3a', '#d2a044'],
+  grey: ['#4f6ba8', '#e7ecf5', '#8e9ab5', '#c9d3e6', '#3d5490', '#f3f5fa', '#a9c3da'],
+  white: ['#cfd6e6', '#fffaf0', '#e3c9c0', '#ffffff', '#a9b6d3', '#f7efdc', '#d2a044'],
+  tortie: ['#4a2622', '#d98a3d', '#2a1a1c', '#bf5a48', '#7a3b2a', '#f0d4a0', '#5c2430'],
+  cream: ['#e6cfa6', '#fffaf0', '#d2a98a', '#f7efdc', '#c58f7e', '#ffffff', '#d2a044'],
+};
+const MEDAL: Record<string, string> = { tabby: '#3a2c22', ginger: '#6e2a24', black: '#0f1322', blackWhite: '#26304a', calico: '#7a2e3a', grey: '#3d5490', white: '#545d74', tortie: '#2a1a1c', cream: '#8a5a4a' };
+
+/** Altın toz: kart dönerken saçılan küçük ışıklar. */
+export function Dust({ n = 30, seedKey }: { n?: number; seedKey: string }) {
+  const s = hashSeed(seedKey);
+  return (
+    <span className="mg-dust" aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => {
+        const r = (k: number) => (((s >> (i % 13)) + i * 7919 * (k + 1)) % 1000) / 1000;
+        const a = (i / n) * 6.283 + r(1);
+        const d = 0.55 + r(2) * 0.75;
+        return <i key={i} style={{ ['--x' as string]: `${Math.cos(a) * d * 190}px`, ['--y' as string]: `${Math.sin(a) * d * 260 - 30}px`, ['--s' as string]: `${8 + r(3) * 16}px`, animationDelay: `calc(var(--d0, 0s) + ${(r(4) * 0.22).toFixed(2)}s)` }} />;
+      })}
+    </span>
+  );
+}
+
+/** Kartın arkası; `ink` ise desen suya düşen boya damlalarından açılır. */
+export function MagicCover({ id, coat, ink, big }: { id: string; coat?: string; ink?: boolean; big?: boolean }) {
+  const uid = useId().replace(/:/g, '');
+  const medal = (coat && MEDAL[coat]) || '#26304a';
+  const drops = [[0.5, 0.42, 0], [0.22, 0.2, 0.3], [0.8, 0.26, 0.45], [0.24, 0.74, 0.6], [0.78, 0.76, 0.72]];
+  return (
+    <span className={`mg-cover${ink ? ' ink' : ''}${big ? ' big' : ''}`} aria-hidden="true">
+      <span className="mg-ebru" style={ink ? { clipPath: `url(#d${uid})` } : undefined}><Ebru seedKey={`b${id}`} kind="back" coat={coat} /></span>
+      {ink && (
+        <>
+          <svg width="0" height="0" style={{ position: 'absolute' }}>
+            <clipPath id={`d${uid}`} clipPathUnits="objectBoundingBox">
+              {drops.map(([x, y, d], i) => <circle key={i} className="mg-drop" cx={x} cy={y} r="0" style={{ animationDelay: `${d}s` }} />)}
+            </clipPath>
+          </svg>
+          {drops.map(([x, y, d], i) => <b key={i} className="mg-ring" style={{ left: `${x * 100}%`, top: `${y * 100}%`, animationDelay: `${d}s` }} />)}
+        </>
+      )}
+      <span className="mg-medal" style={{ background: medal }}><CatSilhouette size={big ? 64 : 26} body="#F4E3B4" bg={medal} /></span>
+    </span>
+  );
+}
+
 /** Kimlikten sayı: aynı kedinin ebrusu her açılışta aynı. */
 function hashSeed(id: string): number {
   let h = 2166136261;
@@ -27,10 +79,11 @@ function hashSeed(id: string): number {
 }
 
 /** Kartın kenarındaki ebru: renk bantları türbülansla bükülür, nadir kartlarda yaldız tozu serpilir. */
-export function Ebru({ seedKey, kind }: { seedKey: string; kind: Rarity | 'back' }) {
+export function Ebru({ seedKey, kind, coat }: { seedKey: string; kind: Rarity | 'back'; coat?: string }) {
   const uid = useId().replace(/:/g, '');
   const seed = hashSeed(seedKey);
-  const { colors, fleck } = EBRU[kind];
+  const { fleck } = EBRU[kind];
+  const colors = (coat && COAT_INK[coat]) || EBRU[kind].colors;
   // bant sırası ve kalınlığı da kediye göre kayar
   const bands = useMemo(() => {
     const out: { c: string; h: number }[] = [];
@@ -184,16 +237,21 @@ type SmallProps = {
   rarity: Rarity;
   first: boolean;
   overlay?: ReactNode;
+  coat?: string;
+  /** Koleksiyon açılışı: kart kapalı gelir, sırası gelince döner. */
+  dealing?: boolean;
+  order?: number;
 };
 
 /** Koleksiyon ızgarasındaki kart. */
-export function CollectCard({ id, href, no, name, area, lat, lng, photoUrl, loading, bond, rarity, first, overlay }: SmallProps) {
+export function CollectCard({ id, href, no, name, area, lat, lng, photoUrl, loading, bond, rarity, first, overlay, coat, dealing = false, order = 0 }: SmallProps) {
   const t = useT();
   const place = placeLine(area, lat, lng);
   const rar = t(`kc.rarity.${rarity}` as TKey);
   return (
-    <a className={`eb eb-${rarity}`} href={href} aria-label={`${name}, ${rar}, ${t('kc.no', { n: fmtCardNo(no) })}`}>
-      <Ebru seedKey={id} kind={rarity} />
+    <a className={`eb eb-${rarity}${dealing ? ' mg-deal' : ''}`} style={{ ['--i' as string]: order }} href={href} aria-label={`${name}, ${rar}, ${t('kc.no', { n: fmtCardNo(no) })}`}>
+      {dealing && <MagicCover id={id} coat={coat} />}
+      <Ebru seedKey={id} kind={rarity} coat={coat} />
       <span className="eb-page">
         <span className="eb-top">
           <span>{t('kc.no', { n: fmtCardNo(no) })}</span>
@@ -261,6 +319,10 @@ type BigProps = {
   progress: { frac: number; text: string };
   theme: string;
   ariaLabel: string;
+  coat?: string;
+  reveal?: boolean;
+  /** Açılış sürerken karta dokununca */
+  onSkip?: () => void;
 };
 
 /** Kedi sayfasındaki büyük koleksiyon kartı. */
@@ -272,13 +334,14 @@ export function CatCardBig(p: BigProps) {
   return (
     <article
       ref={tilt.ref as React.Ref<HTMLElement>}
-      className={`eb eb-big eb-${p.rarity} ct-${p.theme}`}
+      className={`eb eb-big eb-${p.rarity} ct-${p.theme}${p.reveal ? ' eb-reveal' : ''}`}
+      onClickCapture={p.reveal ? (e) => { e.stopPropagation(); p.onSkip?.(); } : undefined}
       onPointerMove={tilt.onPointerMove}
       onPointerLeave={tilt.onPointerLeave}
       onPointerCancel={tilt.onPointerCancel}
     >
       <div className="eb-tilt">
-        <Ebru seedKey={p.id} kind={p.rarity} />
+        <Ebru seedKey={p.id} kind={p.rarity} coat={p.coat} />
         <div className="eb-page">
           <div className="eb-top">
             <span>{t('kc.no', { n: fmtCardNo(p.no) })}</span>
@@ -347,7 +410,9 @@ export function CatCardBig(p: BigProps) {
             </span>
           </footer>
         </div>
+        {p.reveal && <MagicCover id={p.id} coat={p.coat} ink big />}
       </div>
+      {p.reveal && <Dust seedKey={p.id} n={44} />}
     </article>
   );
 }

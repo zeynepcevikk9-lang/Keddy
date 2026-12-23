@@ -5,7 +5,7 @@ import { type Coat, isCoat } from '../lib/matching';
 import { isMoment, type MomentId } from '../lib/moments';
 import { safeArea } from '../lib/textFilter';
 import { districtById, districtFor } from './istanbulDistricts';
-import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
+import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameBlocked, usernameProblem, usernameToEmail } from '../lib/username';
 import { UserError } from './errors';
 import type { FollowedCat } from '../lib/follows';
 import type { CatNames, NameEvent, NameStats } from '../lib/catNames';
@@ -212,7 +212,7 @@ export class SupabaseStore implements Store {
   async register(raw: string, rawEmail: string, password: string): Promise<'ok' | 'checkEmail'> {
     const name = normalizeUsername(raw);
     const email = rawEmail.trim().toLowerCase();
-    if (usernameProblem(name)) throw new UserError('invalid');
+    if (usernameProblem(name) || usernameBlocked(name)) throw new UserError('invalid');
     if (!isValidEmail(email)) throw new UserError('badEmail');
     if (this.session && !this.session.isGuest) throw new UserError('notGuest');
     if (!(await this.usernameAvailable(name))) throw new UserError('taken');
@@ -636,6 +636,16 @@ export class SupabaseStore implements Store {
     const { data, error } = await this.sb.rpc('recent_activity', { p_limit: 5 });
     if (error || !data) return [];
     return (data as { cat_id: string; bucket: string }[]).map((r) => ({ catId: r.cat_id, bucket: r.bucket === 'soon' ? 'soon' : 'today' }));
+  }
+
+  async weekBoard(): Promise<import('../lib/weekBoard').WeekBoard | null> {
+    // 0019_week_board.sql çalıştırılmadıysa null: sıralama görünmez.
+    const { data, error } = await this.sb.rpc('week_board');
+    return error || !data ? null : (data as import('../lib/weekBoard').WeekBoard);
+  }
+  async setBoardMember(on: boolean) {
+    const { error } = await this.sb.rpc('set_board_member', { p_on: on });
+    if (error) throw new Error(error.message.includes('keddy:bad_username') ? 'bad_username' : error.message);
   }
 
   private follows: Promise<boolean> | null = null;

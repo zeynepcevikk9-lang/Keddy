@@ -5,8 +5,8 @@
 .cr-points { flex: none; min-width: 64px; font: 700 34px/1 var(--serif); color: var(--gold-ink, #6e4f14); font-variant-numeric: tabular-nums; }
 .cr-level { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; font-size: 13px; }
 .cr-level > * { white-space: nowrap; }
-.cr-bar { display: block; height: 8px; border-radius: 99px; background: var(--gold-bg); overflow: hidden; }
-.cr-bar span { display: block; height: 100%; border-radius: 99px; background: var(--gold); transition: width 1s var(--ease); }
+.cr-bar { display: block; height: 8px; border-radius: 99px; background: var(--sea-bg); overflow: hidden; }
+.cr-bar span { display: block; height: 100%; border-radius: 99px; background: var(--sea); transition: width 1s var(--ease); }
 .cr-task { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--hair); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
 .cr-task svg { flex: none; color: var(--sea); }
 @keyframes cr-in { from { opacity: 0; transform: translateY(10px); } }
