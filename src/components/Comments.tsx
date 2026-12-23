@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type JSX, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../AppContext';
 import { store } from '../data/store';
@@ -17,6 +17,9 @@ import {
   splitMentions,
   visibleCount,
 } from '../lib/comments';
+import { ruleError } from '../lib/matching';
+import { textProblem } from '../lib/textFilter';
+import { CatSilhouette } from './Art';
 import { CameraIcon } from './Icons';
 import './comments.css';
 
@@ -34,6 +37,8 @@ function useRelativeTime() {
 }
 
 const errText = (t: T, e: unknown) => {
+  const code = ruleError(e);
+  if (code) return t(`rule.${code}` as TKey);
   const msg = (e as Error).message;
   return msg === 'rate_limited' ? t('ig.rateLimited') : t('common.error', { msg });
 };
@@ -123,14 +128,21 @@ type RowProps = {
   onLike: (c: Comment, liked: boolean) => void;
   onReply: (c: Comment) => void;
   onDelete: (c: Comment) => Promise<void>;
+  /** Yoksa "Bildir" gösterilmez. */
+  onReport?: (c: Comment) => Promise<void>;
   hasReplies: boolean;
 };
 
-function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelete, hasReplies }: RowProps) {
+function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelete, onReport, hasReplies }: RowProps) {
   const t = useT();
   const rel = useRelativeTime();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [reported, setReported] = useState(false);
+  const act = async (f: () => Promise<void>) => {
+    setBusy(true);
+    await f().finally(() => setBusy(false));
+  };
   const [pop, setPop] = useState(0);
   const lastTap = useRef(0);
   const who = c.authorNickname ?? (mine ? t('comments.you') : t('ig.someone'));
@@ -157,58 +169,72 @@ function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelet
     >
       <Avatar id={c.userId} name={who} size={reply ? 26 : 34} />
       <div className="ig-main">
-        <p className="ig-text">
-          <strong className="ig-author">{who}</strong> <Body text={c.body} />
-        </p>
-        {c.tags.length > 0 && (
-          <div className="ig-tags">
-            {c.tags.map((tag) => (
-              <span key={tag} className="ig-tag">{t(`tag.${tag}` as TKey)}</span>
-            ))}
+        <div className={`ig-bubble${mine ? ' mine' : ''}${c.hidden ? ' is-hidden' : ''}`}>
+          <div className="ig-head">
+            <strong className="ig-author">{who}</strong>
+            <time dateTime={c.createdAt} title={new Date(c.createdAt).toLocaleString()}>{rel(c.createdAt)}</time>
           </div>
-        )}
-        {c.photoPath && <CommentPhoto path={c.photoPath} who={who} />}
-        <div className="ig-meta">
-          <time dateTime={c.createdAt} title={new Date(c.createdAt).toLocaleString()}>{rel(c.createdAt)}</time>
-          {social && c.likeCount > 0 && <span className="ig-likes">{c.likeCount === 1 ? t('ig.likes1') : t('ig.likes', { n: c.likeCount })}</span>}
-          {social && canWrite && (
-            <button type="button" className="ig-link" onClick={() => onReply(c)}>{t('ig.reply')}</button>
+          {c.body && (
+            <p className="ig-text">
+              <Body text={c.body} />
+            </p>
           )}
-          {mine &&
-            (confirm ? (
-              <span className="ig-confirm">
-                <span>{hasReplies ? t('ig.deleteThread') : t('comments.deleteConfirm')}</span>
-                <button
-                  type="button"
-                  className="ig-link danger"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    await onDelete(c).finally(() => setBusy(false));
-                  }}
-                >
-                  {t('comments.deleteYes')}
-                </button>
-                <button type="button" className="ig-link" onClick={() => setConfirm(false)}>{t('comments.cancel')}</button>
-              </span>
-            ) : (
-              <button type="button" className="ig-link" onClick={() => setConfirm(true)}>{t('comments.delete')}</button>
-            ))}
+          {c.tags.length > 0 && (
+            <div className="ig-tags">
+              {c.tags.map((tag) => (
+                <span key={tag} className="ig-tag">{t(`tag.${tag}` as TKey)}</span>
+              ))}
+            </div>
+          )}
+          {c.photoPath && <CommentPhoto path={c.photoPath} who={who} />}
+        </div>
+        {c.hidden && <p className="ig-hidden-note">{t('ig.hiddenMine')}</p>}
+        <div className="ig-meta">
+          {social && !c.hidden && (
+            <button
+              type="button"
+              className={`ig-heart${c.likedByMe ? ' on' : ''}`}
+              aria-pressed={c.likedByMe}
+              aria-label={c.likedByMe ? t('ig.unlike') : t('ig.like', { who })}
+              title={canLike ? t('ig.doubleTap') : undefined}
+              disabled={!canLike}
+              onClick={() => onLike(c, !c.likedByMe)}
+            >
+              <HeartIcon filled={c.likedByMe} size={15} />
+              {c.likeCount > 0 && <span className="ig-likes" aria-label={c.likeCount === 1 ? t('ig.likes1') : t('ig.likes', { n: c.likeCount })}>{c.likeCount}</span>}
+            </button>
+          )}
+          {confirm ? (
+            <span className="ig-confirm">
+              <span>{!mine ? t('ig.reportAsk') : hasReplies ? t('ig.deleteThread') : t('comments.deleteConfirm')}</span>
+              <button
+                type="button"
+                className="ig-link danger"
+                disabled={busy}
+                onClick={() =>
+                  act(async () => {
+                    if (mine) return onDelete(c);
+                    await onReport?.(c);
+                    setConfirm(false);
+                    setReported(true);
+                  })
+                }
+              >
+                {mine ? t('comments.deleteYes') : t('ig.reportYes')}
+              </button>
+              <button type="button" className="ig-link" onClick={() => setConfirm(false)}>{t('comments.cancel')}</button>
+            </span>
+          ) : (
+            <>
+              {social && canWrite && !c.hidden && (
+                <button type="button" className="ig-link" onClick={() => onReply(c)}>{t('ig.reply')}</button>
+              )}
+              {mine && <button type="button" className="ig-link" onClick={() => setConfirm(true)}>{t('comments.delete')}</button>}
+              {!mine && onReport && (reported ? <span role="status">{t('ig.reported')}</span> : <button type="button" className="ig-link" onClick={() => setConfirm(true)}>{t('ig.report')}</button>)}
+            </>
+          )}
         </div>
       </div>
-      {social && (
-        <button
-          type="button"
-          className={`ig-heart${c.likedByMe ? ' on' : ''}`}
-          aria-pressed={c.likedByMe}
-          aria-label={c.likedByMe ? t('ig.unlike') : t('ig.like', { who })}
-          title={canLike ? t('ig.doubleTap') : undefined}
-          disabled={!canLike}
-          onClick={() => onLike(c, !c.likedByMe)}
-        >
-          <HeartIcon filled={c.likedByMe} size={reply ? 13 : 15} />
-        </button>
-      )}
       {pop > 0 && (
         <span key={pop} className="ig-pop" aria-hidden="true" onAnimationEnd={() => setPop(0)}>
           <HeartIcon filled size={56} />
@@ -235,43 +261,50 @@ function Skeleton() {
   );
 }
 
-/** Kedi kartındaki yorumlar (Instagram tarzı): avatar, @ad + metin, kalp, yanıtlar, altta sabit yazma çubuğu. */
 const HOUR = 3600_000;
-/** Kedinin son durumu (yorum etiketlerinden): son mama ve son "şu an burada", ve tek dokunuşla bildirme. */
+const STATUS_ART: Record<'fed_today' | 'here_now', JSX.Element> = {
+  // mama kabı
+  fed_today: <path d="M3.5 12h17l-1.6 6.2a2 2 0 0 1-1.9 1.5H7a2 2 0 0 1-1.9-1.5zM7 12c0-2.6 2.2-4.5 5-4.5s5 1.9 5 4.5" />,
+  // pati
+  here_now: <path d="M12 12.5c2.6 0 4.6 2.2 4.6 4.3 0 1.7-1.3 2.7-2.8 2.7-.7 0-1.2-.3-1.8-.3s-1.1.3-1.8.3c-1.5 0-2.8-1-2.8-2.7 0-2.1 2-4.3 4.6-4.3zM5.8 10.2v1.2M9.5 6v1.5M14.5 6v1.5M18.2 10.2v1.2" />,
+};
+/** Kedinin son durumu (yorum etiketlerinden): son mama ve son "şu an burada"; dokununca bildirilir. */
 function CatStatus({ items, canWrite, busy, onQuick }: { items: Comment[]; canWrite: boolean; busy: boolean; onQuick: (tag: StatusTag) => void }) {
   const t = useT();
   const when = useRelativeTime();
   const last = (tag: StatusTag) => items.filter((c) => c.tags.includes(tag)).reduce<string | null>((m, c) => (!m || c.createdAt > m ? c.createdAt : m), null);
-  const fed = last('fed_today');
-  const here = last('here_now');
-  const fresh = (iso: string | null, h: number) => !!iso && Date.now() - new Date(iso).getTime() < h * HOUR;
+  const tiles = [
+    { tag: 'fed_today' as const, title: canWrite ? t('status.quickFed') : t('status.fed'), at: last('fed_today'), hours: 48 },
+    { tag: 'here_now' as const, title: canWrite ? t('status.quickHere') : t('status.here'), at: last('here_now'), hours: 24 },
+  ];
   return (
     <div className="cat-status">
-      {(fresh(fed, 48) || fresh(here, 24)) && (
-        <div className="cat-status-badges">
-          {fresh(here, 24) && (
-            <span className={`cs-badge cs-here${fresh(here, 2) ? ' live' : ''}`}>
-              <span className="cs-dot" aria-hidden="true" /> {t('status.hereAgo', { when: when(here!) })}
+      {tiles.map(({ tag, title, at, hours }) => {
+        const fresh = !!at && Date.now() - new Date(at).getTime() < hours * HOUR;
+        const inner = (
+          <>
+            <span className="cs-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{STATUS_ART[tag]}</svg>
             </span>
-          )}
-          {fresh(fed, 48) && <span className="cs-badge cs-fed">{t('status.fedAgo', { when: when(fed!) })}</span>}
-        </div>
-      )}
-      {canWrite && (
-        <div className="cat-status-actions">
-          <button type="button" className="chip" disabled={busy} onClick={() => onQuick('fed_today')}>
-            {t('status.quickFed')}
-          </button>
-          <button type="button" className="chip" disabled={busy} onClick={() => onQuick('here_now')}>
-            {t('status.quickHere')}
-          </button>
-        </div>
-      )}
+            <span className="cs-text">
+              <strong>{title}</strong>
+              <small>{fresh ? t('status.last', { when: when(at!) }) : t('status.none')}</small>
+            </span>
+          </>
+        );
+        const cls = `cs-tile cs-${tag === 'fed_today' ? 'fed' : 'here'}${fresh ? ' fresh' : ''}`;
+        return canWrite ? (
+          <button key={tag} type="button" className={cls} disabled={busy} onClick={() => onQuick(tag)}>{inner}</button>
+        ) : (
+          <div key={tag} className={cls}>{inner}</div>
+        );
+      })}
     </div>
   );
 }
 
-/** compact: haritadaki kedi kartında kısa liste (ilk birkaç yorum + "tümünü gör"). */
+/** Kedi kartındaki yorumlar: konuşma balonları, kalp, yanıtlar, altta sabit yazma çubuğu.
+ *  compact: haritadaki kedi kartında kısa liste (ilk birkaç yorum + "tümünü gör"). */
 export function Comments({ catId, hasSeen = true, compact = false }: { catId: string; hasSeen?: boolean; compact?: boolean }) {
   const t = useT();
   const titleId = useId();
@@ -289,6 +322,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
   const [photoState, setPhotoState] = useState<'idle' | 'preparing'>('idle');
   const [photosOn, setPhotosOn] = useState(false);
   const [social, setSocial] = useState(false);
+  const [reports, setReports] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -304,9 +338,15 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
     };
   }, []);
   const allowed = hasSeen || openToAll;
-  const me = session.username ? `@${session.username}` : session.nickname ?? t('comments.you');
 
-  const reload = useCallback(() => store.listComments(catId).then(setItems), [catId]);
+  // Sunucudaki süzgeç (0017) henüz yoksa da kötü yorum görünmesin: başkasınınki atılır, kendininki gizli işaretlenir.
+  const reload = useCallback(
+    () =>
+      store.listComments(catId).then((all) =>
+        setItems(all.map((c) => (!c.hidden && textProblem(c.body) ? { ...c, hidden: true } : c)).filter((c) => !c.hidden || c.userId === session.userId)),
+      ),
+    [catId, session.userId],
+  );
 
   useEffect(() => {
     if (!allowed) return; // eski kuralda kediyi görmeyen yorumları istemez bile
@@ -317,6 +357,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
     });
     store.commentPhotosEnabled().then(setPhotosOn);
     store.commentSocialEnabled().then(setSocial);
+    store.commentReportsEnabled().then(setReports);
   }, [reload, allowed]);
 
   useEffect(() => () => {
@@ -378,6 +419,8 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (empty || busy) return;
+    const problem = textProblem(body);
+    if (problem) return setErr(t(`rule.${problem}` as TKey));
     setBusy(true);
     setErr('');
     try {
@@ -428,6 +471,15 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
     }
   };
 
+  const report = async (c: Comment) => {
+    setErr('');
+    try {
+      if ((await store.reportComment(c.id)) === 'hidden') setItems((cur) => cur && cur.filter((x) => x.id !== c.id && x.parentId !== c.id));
+    } catch (e) {
+      setErr(errText(t, e));
+    }
+  };
+
   const row = (c: Comment, reply: boolean, hasReplies = false) => (
     <CommentRow
       c={c}
@@ -438,6 +490,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
       onLike={like}
       onReply={startReply}
       onDelete={remove}
+      onReport={can && reports ? report : undefined}
       hasReplies={hasReplies}
     />
   );
@@ -468,9 +521,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
       ) : threads.length === 0 ? (
         <div className="ig-empty">
           <span className="ig-empty-art" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-              <path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z" />
-            </svg>
+            <CatSilhouette size={34} body="#d98e76" bg="#fdece6" />
           </span>
           <strong>{t('ig.emptyTitle')}</strong>
           <span className="muted small">{t('ig.emptyBody')}</span>
@@ -518,10 +569,11 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
         </button>
       )}
 
-      {err && <p className="error small" role="alert">{err}</p>}
+      {err && (!allowed || !can) && <p className="error small" role="alert">{err}</p>}
 
       {!allowed ? null : can ? (
         <form onSubmit={submit} className="ig-composer">
+          {err && <p className="ig-err" role="alert">{err}</p>}
           {replyTo && (
             <div className="ig-replying">
               <span>{t('ig.replyingTo', { who: replyTo.who })}</span>
@@ -555,12 +607,14 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
           )}
           {photosOn && preview && <p className="muted tiny">{t('cphoto.rules')}</p>}
           <div className="ig-bar">
-            <Avatar id={session.userId} name={me} size={32} />
             <div className="ig-input">
               <textarea
                 ref={inputRef}
                 value={body}
-                onChange={(e) => setBody(e.target.value)}
+                onChange={(e) => {
+                  setBody(e.target.value);
+                  if (err) setErr('');
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
@@ -601,8 +655,8 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
                 </>
               )}
             </div>
-            <button className="ig-send" disabled={busy || empty || photoState === 'preparing'} aria-busy={busy} title={busy ? t('cphoto.sending') : undefined}>
-              {t('ig.post')}
+            <button className="ig-send" disabled={busy || empty || photoState === 'preparing'} aria-busy={busy} aria-label={t('ig.post')} title={busy ? t('cphoto.sending') : t('ig.post')}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
             </button>
           </div>
           {body.length > 200 && <span className="ig-chars muted tiny" aria-live="polite">{t('comments.chars', { n: body.length })}</span>}

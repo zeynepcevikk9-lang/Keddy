@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient, type User } from '@supabase/supabase
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, isCoat } from '../lib/matching';
 import { isMoment, type MomentId } from '../lib/moments';
+import { safeArea } from '../lib/textFilter';
 import { districtById, districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
 import { UserError } from './errors';
@@ -41,7 +42,7 @@ type SightingRow = {
 const toCat = (r: CatRow): Cat => ({
   id: r.id,
   name: r.name,
-  area: r.area ?? '',
+  area: safeArea(r.area),
   lat: r.lat,
   lng: r.lng,
   photoPath: r.photo_path,
@@ -76,6 +77,7 @@ type CommentRow = {
   parent_id?: string | null;
   like_count?: number | null;
   liked_by_me?: boolean | null;
+  hidden?: boolean | null; // 0017_comment_filter.sql
 };
 const toComment = (r: CommentRow): Comment => ({
   id: r.id,
@@ -89,6 +91,7 @@ const toComment = (r: CommentRow): Comment => ({
   parentId: r.parent_id ?? null,
   likeCount: r.like_count ?? 0,
   likedByMe: !!r.liked_by_me,
+  hidden: !!r.hidden,
 });
 /** Sunucunun sınır hatasını ekranın tanıdığı kısa koda çevirir. */
 const friendly = (msg: string) => new Error(msg.includes('rate_limited') ? 'rate_limited' : msg);
@@ -533,6 +536,18 @@ export class SupabaseStore implements Store {
       ? await q.upsert({ comment_id: commentId, user_id: this.uid }, { onConflict: 'comment_id,user_id', ignoreDuplicates: true })
       : await q.delete().eq('comment_id', commentId).eq('user_id', this.uid);
     if (res.error) throw friendly(res.error.message);
+  }
+  async reportComment(commentId: string) {
+    return check(await this.sb.rpc('report_comment', { p_comment: commentId })) as 'recorded' | 'hidden';
+  }
+  private reportsEnabled: Promise<boolean> | null = null;
+  commentReportsEnabled() {
+    // 0017 çalıştırılmadıysa "Bildir" gizlenir.
+    this.reportsEnabled ??= Promise.resolve(this.sb.from('comments_public').select('hidden').limit(0)).then(
+      (r) => !r.error,
+      () => false,
+    );
+    return this.reportsEnabled;
   }
   private socialEnabled: Promise<boolean> | null = null;
   commentSocialEnabled() {

@@ -6,6 +6,7 @@ import { LIMITS, overLimit } from '../lib/comments';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, cooldownLeft, mergeDirection, mergeSightings } from '../lib/matching';
 import { isMoment, type MomentId } from '../lib/moments';
+import { safeArea, textProblem } from '../lib/textFilter';
 import { districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, usernameProblem } from '../lib/username';
 import { UserError } from './errors';
@@ -211,7 +212,7 @@ export class LocalStore implements Store {
     const cat: Cat = {
       id: uid(),
       name: cleanName(input.name),
-      area: input.area.trim(),
+      area: safeArea(input.area.trim()),
       lat: p.lat,
       lng: p.lng,
       photoPath,
@@ -366,6 +367,8 @@ export class LocalStore implements Store {
     const all = this.comments();
     const text = body.trim().slice(0, LIMITS.bodyMax);
     if (!text && tags.length === 0 && !photo) throw new Error('empty');
+    const problem = textProblem(text);
+    if (problem) throw new Error(`keddy:${problem}`);
     // 0011 gibi: kediyi görmemiş kişi de yazar; yalnızca gizlenmiş/katılmış ya da olmayan kediye yazılmaz.
     const target = this.allCats().find((c) => c.id === catId);
     if (!target || target.hidden || target.mergedInto) throw new Error('not_found');
@@ -409,6 +412,13 @@ export class LocalStore implements Store {
     if (!this.comments().some((c) => c.id === commentId)) throw new Error('not_found');
     if (overLimit(likes.map((l) => l.at), Date.now(), [[10 * MIN, LIMITS.likesPer10Min]])) throw new Error('rate_limited');
     write(K.commentLikes, [...likes, { commentId, at: Date.now() }]);
+  }
+  // Yerel modda başkasının yorumu yoktur; bildirilecek bir şey olmaz.
+  async reportComment(): Promise<'recorded' | 'hidden'> {
+    throw new Error('keddy:not_yours');
+  }
+  async commentReportsEnabled() {
+    return false;
   }
   async commentSocialEnabled() {
     return true;
@@ -465,7 +475,7 @@ export class LocalStore implements Store {
     return rankPopular(
       {
         cats: await this.listCats(),
-        comments: this.comments(),
+        comments: this.comments().filter((c) => !textProblem(c.body)),
         likes: this.likes().map((l) => ({ ...l, userId: me })),
         sightings: read<Sighting[]>(K.sightings, []),
       },

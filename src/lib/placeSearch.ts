@@ -99,7 +99,7 @@ export function searchLocal(
   for (const c of cats) {
     if (!c.name) continue;
     const s = score(c.name, q);
-    if (s > 0) scored.push({ r: { id: `c-${c.id}`, kind: 'cat', catId: c.id, label: c.name, sub: c.area, lat: c.lat, lng: c.lng, zoom: 17 }, s: s * 10 + 5 });
+    if (s > 0) scored.push({ r: { id: `c-${c.id}`, kind: 'cat', catId: c.id, label: c.name, sub: c.area, lat: c.lat, lng: c.lng, zoom: 16 }, s: s * 10 + 5 });
   }
   scored.sort((a, b) => b.s - a.s || a.r.label.localeCompare(b.r.label, 'tr'));
   const out: SearchResult[] = [];

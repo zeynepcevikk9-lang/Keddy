@@ -50,8 +50,8 @@ export const PRIVACY: LegalDoc = {
           en: 'Your location is used only if you allow it and while the app is open: to show where you are on the map, sort nearby cats and routes, and record where a photo was taken.',
         },
         {
-          tr: 'Sunucuya hiçbir zaman tam konumun gitmez. Bir kedi kaydedilirken konum önce telefonunda, sonra sunucuda yaklaşık 150 metrelik bir kareye yuvarlanır; haritada kediler bu yaklaşık alanda görünür.',
-          en: 'Your exact location is never sent to our server. When a cat is saved, the position is rounded to a roughly 150-metre square, first on your phone and again on the server; cats appear on the map within that approximate area.',
+          tr: 'Sunucuya hiçbir zaman tam konumun gitmez. Bir kedi kaydedilirken konum önce telefonunda, sonra sunucuda yaklaşık 150 metrelik bir kareye yuvarlanır; haritada kediler bu yaklaşık alanda görünür. Yol tarifi de kedinin noktasını ya da adresini değil, yakındaki bilinen bir yeri açar.',
+          en: 'Your exact location is never sent to our server. When a cat is saved, the position is rounded to a roughly 150-metre square, first on your phone and again on the server; cats appear on the map within that approximate area. Directions open a well-known place nearby, never the cat’s spot or an address.',
         },
         {
           tr: 'Haritanın son konumdan açılması için son konumun yalnızca bu cihazda saklanır. Bildirim hatırlatmaları da konumu yalnızca cihazında kullanır.',
@@ -184,12 +184,12 @@ export const TERMS: LegalDoc = {
       title: { tr: 'Yorumlar ve adlar', en: 'Comments and names' },
       body: [
         {
-          tr: 'Nazik ol. Hakaret, taciz, nefret söylemi, kişisel bilgi paylaşımı, reklam ve spam yasak. Kedilere verdiğin adlar ve kullanıcı adın da bu kurallara uymalı; uygunsuz isimler süzgeçten geçmez, kediyi sık görenler ismini değiştirebilir.',
-          en: 'Be kind. Insults, harassment, hate speech, sharing personal information, ads and spam are not allowed. Cat names and your username must follow these rules too; unsuitable names are filtered out, and people who see a cat often can rename it.',
+          tr: 'Nazik ol. Küfür, hakaret, taciz, nefret söylemi, kişisel bilgi paylaşımı, reklam ve spam yasak. Kedilere verdiğin adlar ve kullanıcı adın da bu kurallara uymalı; uygunsuz isimler süzgeçten geçmez, kediyi sık görenler ismini değiştirebilir.',
+          en: 'Be kind. Swearing, insults, harassment, hate speech, sharing personal information, ads and spam are not allowed. Cat names and your username must follow these rules too; unsuitable names are filtered out, and people who see a cat often can rename it.',
         },
         {
-          tr: 'Uygulamada gördüğün yanlış ya da çift kayıtları bildir. Kurallara uymayan içerikleri ve hesapları haber vermeden kaldırabiliriz.',
-          en: 'Report wrong or duplicate records you see in the app. We may remove content and accounts that break the rules without notice.',
+          tr: 'Küfür, hakaret ya da açık adres içeren yorumlar yayınlanmaz; süzgeçten kaçan bir yorumu “Bildir” ile bildirebilirsin, 3 kişi bildirince gizlenir. Uygulamada gördüğün yanlış ya da çift kayıtları bildir. Kurallara uymayan içerikleri ve hesapları haber vermeden kaldırabiliriz.',
+          en: 'Comments with swearing, insults or street addresses aren’t published; if one slips through, tap “Report” and it’s hidden after 3 people report it. Report wrong or duplicate records you see in the app. We may remove content and accounts that break the rules without notice.',
         },
       ],
     },

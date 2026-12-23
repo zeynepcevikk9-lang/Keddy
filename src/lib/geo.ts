@@ -25,6 +25,13 @@ export function distanceMeters(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/** Kediye uzaklık, yaklaşık: 200 m'nin altında sayı verilmez (null → "yakınında"), üstünde 100 m'ye yuvarlanır. */
+export function approxDistance(m: number): string | null {
+  if (m < 200) return null;
+  const r = Math.round(m / 100) * 100;
+  return r < 1000 ? `~${r} m` : `~${(r / 1000).toFixed(1)} km`;
+}
+
 /** Aynı kedi adaylarını bulurken kullanılan yarıçap (yaklaşık alan + kedinin gezinmesi). */
 export const MATCH_RADIUS_M = 350;
 
