@@ -21,6 +21,46 @@
   - `kiz-kulesi.webp`: Üsküdar semti, Salacak köşesi, Üsküdar rotaları ve Eminönü → Kadıköy vapur rotası.
   - `balat.webp` (`places/`): "Balat houses", Antoloji, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Balat_houses.jpg
     (kırpıldı, küçültüldü, WebP'ye çevrildi). Balat semti, Balat köşesi, Fener–Balat ve Kariye rotaları.
+  - `kadikoy-iskele.webp` (`places/`): "KadıköyOldFerryPier", CeeGee, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kad%C4%B1k%C3%B6yOldFerryPier.jpg
+    (Kadıköy iskelesi köşesi).
+  - `kadikoy-kedi.webp` (`places/`): "Kadıköy Kedisi cropped", Kadı, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Kad%C4%B1k%C3%B6y_Kedisi_cropped.jpg
+    (Kadıköy semti ve Kadıköy rotaları).
+  - `moda-iskele.webp` (`places/`): "2021 09 15 Moda Iskelesi", HalitBaris, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2021_09_15_Moda_Iskelesi.jpg
+    (Moda semti, Kadıköy–Moda rotası).
+  - `moda-sahil.webp` (`places/`): "Moda İskelesi-2 31.10.2025", Özgür Arda Bayram, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Moda_%C4%B0skelesi-2_31.10.2025.jpg
+    (Moda sahili köşesi).
+  - `kalamis.webp` (`places/`): "Kalamış sahilden yat limanı 01", Çokiyi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kalam%C4%B1%C5%9F_sahilden_yat_liman%C4%B1_01.jpg
+    (Moda–Kalamış rotası).
+  - `kadikoy-mural.webp` (`places/`): "A Mural in Kadıköy in Istanbul", Sebnem Gulfidan, CC BY 2.0, https://commons.wikimedia.org/wiki/File:A_Mural_in_Kad%C4%B1k%C3%B6y_in_Istanbul.jpg
+    (Kadıköy duvar resimleri rotası).
+  - `ortakoy-evler.webp` (`places/`): "Istanbul - Ortaköy - 2025", Jorge Franganillo, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Istanbul_-_Ortak%C3%B6y_-_2025.jpg
+    (Ortaköy semti).
+  - `ortakoy-iskele.webp` (`places/`): "Beşiktaş - Ortaköy Pier - 20230401153433", Canercangul, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Be%C5%9Fikta%C5%9F_-_Ortak%C3%B6y_Pier_-_20230401153433.jpg
+    (Ortaköy meydanı köşesi).
+  - `ortakoy-cadde.webp` (`places/`): "Ortaköy Cadde", Ollios, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Ortak%C3%B6y_Cadde.JPG
+    (Beşiktaş–Ortaköy rotası).
+  - `bebek.webp` (`places/`): "Bicycle on Bebek waterfront Istanbul 2021", Furkan Akkurt, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bicycle_on_Bebek_waterfront_Istanbul_2021.jpg
+    (Ortaköy–Bebek rotası).
+  - `cihangir-kedi.webp` (`places/`): "Cat sits in the doorway of an antique shop in Cihanghir, Istanbul", Jwslubbock, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cat_sits_in_the_doorway_of_an_antique_shop_in_Cihanghir%2C_Istanbul.jpg
+    (Cihangir semti ve köşesi).
+  - `cukurcuma.webp` (`places/`): "Çukurcuma Caddesi with Galata tower", Jokesolid, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:%C3%87ukurcuma_Caddesi_with_Galata_tower.jpg
+    (Cihangir–Çukurcuma rotası).
+  - `sultanahmet-kedi.webp` (`places/`): "Cat on a bench near Sultanahmet Meydanı, Istanbul, 20260605 0902 0926", Jakub Hałun, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Cat_on_a_bench_near_Sultanahmet_Meydan%C4%B1%2C_Istanbul%2C_20260605_0902_0926.jpg
+    (Sultanahmet semti ve sakin Sultanahmet rotası).
+  - `topkapi-avlu.webp` (`places/`): "First Courtyard (Topkapı Palace)", Yair Haklai, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:First_Courtyard_%28Topkap%C4%B1_Palace%29.jpg
+    (Tarihi yarımada rotası).
+  - `topkapi-kedi.webp` (`places/`): "Topkapı-Palast, Dritter Hof, Sitzbank im Gartenbereich", Tim Adams, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Topkap%C4%B1-Palast%2C_Dritter_Hof%2C_Sitzbank_im_Gartenbereich.jpg
+    (Topkapı–Sirkeci rotası).
+  - `kapalicarsi.webp` (`places/`): "Istanbul - Grand Bazaar (55106527962)", Jorge Franganillo, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Istanbul_-_Grand_Bazaar_%2855106527962%29.jpg
+    (Çarşılar rotası).
+  - `pierre-loti.webp` (`places/`): "Golden Horn panorama from Pierre Loti Hill", Kurmanbek, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Golden_Horn_panorama_from_Pierre_Loti_Hill.jpg
+    (Eyüp–Pierre Loti rotası).
+  - `buyukada-kedi.webp` (`places/`): "A cat in Büyükada", Maurice Flesier, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_cat_in_B%C3%BCy%C3%BCkada.jpg
+    (Büyükada rotası).
+  - `dolmabahce.webp` (`places/`): "Imperial Gate of Dolmabahçe Palace, Istanbul", Julian Lupyan, CC0, https://commons.wikimedia.org/wiki/File:Imperial_Gate_of_Dolmabah%C3%A7e_Palace%2C_Istanbul.jpg
+    (Dolmabahçe–Beşiktaş rotası).
+  - Bu fotoğrafların hepsi Wikimedia Commons’tan; küçültülüp WebP’ye çevrildi, değiştirilmiş hâlleri aynı lisansla paylaşılır.
+    CC BY 2.0/3.0/4.0: https://creativecommons.org/licenses/by/4.0/ , CC0: https://creativecommons.org/publicdomain/zero/1.0/
   - Fotoğrafı henüz olmayan kartlar, o yerin ilçesinin kartpostal resmini gösterir (`src/lib/postcardArt.ts`, bu projede çizildi).
 
 # Yazılım ve modeller
