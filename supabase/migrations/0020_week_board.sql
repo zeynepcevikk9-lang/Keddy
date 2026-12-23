@@ -1,5 +1,5 @@
--- 0019: "Haftanın kedi kaşifi" sıralaması ve kullanıcı adında küfür / taklit engeli.
--- 0001 → 0018 sonrasında çalıştırın. Tekrar çalıştırmak güvenlidir.
+-- 0020: "Haftanın kedi kaşifi" sıralaması.
+-- 0001 → 0019 sonrasında çalıştırın. Tekrar çalıştırmak güvenlidir.
 -- Çalıştırılmazsa uygulama eskisi gibi çalışır: Görevler'de sıralama görünmez.
 --
 -- Kurallar:
@@ -91,15 +91,3 @@ begin
 end $$;
 revoke all on function public.set_board_member(boolean) from public, anon;
 grant execute on function public.set_board_member(boolean) to authenticated;
-
--- Yeni hesaplarda küfürlü ya da Keddy'yi taklit eden ad alınamaz. Var olan hesaplar etkilenmez.
-create or replace function public.username_available(name text)
-returns boolean language sql stable security definer set search_path = public as $$
-  select lower(name) ~ '^[a-z0-9_]{3,20}$'
-     and lower(name) not in ('keddy', 'admin', 'moderator', 'destek', 'support', 'yonetici') -- username:reserved
-     and public.keddy_username_ok(lower(name))
-     and not exists (select 1 from public.profiles where username = lower(name))
-     and not exists (select 1 from auth.users where lower(email) = lower(name) || '@users.catstanbul.invalid');
-$$;
-revoke all on function public.username_available(text) from public;
-grant execute on function public.username_available(text) to anon, authenticated;

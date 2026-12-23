@@ -1,4 +1,4 @@
-// "Haftanın kedi kaşifi" sıralaması (0019_week_board.sql). Sunucudan yalnızca sıra, kullanıcı adı ve kedi sayısı gelir.
+// "Haftanın kedi kaşifi" sıralaması (0020_week_board.sql). Sunucudan yalnızca sıra, kullanıcı adı ve kedi sayısı gelir.
 export type BoardRow = { place: number; username: string; cats: number; me: boolean };
 export type WeekBoard = {
   joined: boolean;

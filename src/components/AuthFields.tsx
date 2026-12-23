@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { UserError } from '../data/errors';
 import { store } from '../data/store';
 import { type TKey, useT } from '../i18n';
-import { normalizeUsername, PASSWORD_MIN, USERNAME_MAX, usernameBlocked, usernameProblem } from '../lib/username';
+import { normalizeUsername, PASSWORD_MIN, USERNAME_MAX, usernameProblem } from '../lib/username';
 
 export type NameCheck = 'idle' | 'checking' | 'free' | 'taken';
 
@@ -30,7 +30,7 @@ export function UsernameField({ value, onChange, onCheck }: { value: string; onC
   const t = useT();
   const [check, setCheck] = useState<NameCheck>('idle');
   const handle = normalizeUsername(value);
-  const problem = value ? (usernameProblem(handle) ?? (usernameBlocked(handle) ? 'blocked' : null)) : null;
+  const problem = value ? usernameProblem(handle) : null;
 
   useEffect(() => {
     if (!value || problem) {

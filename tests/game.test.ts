@@ -1,11 +1,9 @@
 // Atlas, günün sahnesi, haftalık sıralama ve kart yükselmesi.
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '../src/data/guide';
 import { rarityUp } from '../src/lib/cardRarity';
 import { ATLAS_COATS, atlasFound, catAtlas, seldomSeen, untagged } from '../src/lib/catAtlas';
 import { dayPart, routePicks } from '../src/lib/dayPart';
-import { RESERVED_USERNAMES, usernameBlocked } from '../src/lib/username';
 import { boardRows, type WeekBoard } from '../src/lib/weekBoard';
 
 describe('Kedi Atlası', () => {
@@ -56,13 +54,6 @@ describe('haftanın kedi kaşifi', () => {
     expect(boardRows(board(8), false).mine).toEqual({ place: 8, cats: 4 });
     expect(boardRows(board(8), true)).toMatchObject({ rows: { length: 10 }, mine: null });
     expect(boardRows(board(23), true).mine).toEqual({ place: 23, cats: 4 });
-  });
-  it('alınamayan adlar sunucudakiyle aynı', () => {
-    const sql = readFileSync('supabase/migrations/0019_week_board.sql', 'utf8');
-    const list = sql.match(/not in \(([^)]+)\) -- username:reserved/)![1];
-    expect(list.split(',').map((x) => x.trim().replace(/'/g, ''))).toEqual(RESERVED_USERNAMES);
-    for (const n of ['keddy', 'orospu_34', 'oro_spu', 'mal_kedi']) expect(usernameBlocked(n), n).toBe(true);
-    for (const n of ['malatyali_kedi', 'moda_kedicisi', 'ayse', 'sikinti_yok']) expect(usernameBlocked(n), n).toBe(false);
   });
 });
 

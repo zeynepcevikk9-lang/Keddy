@@ -1,4 +1,4 @@
--- Haftanın kedi kaşifi (0019). Kendi kendini denetler: bir beklenti tutmazsa durur; sonunda "tamam" yazar.
+-- Haftanın kedi kaşifi (0020). Kendi kendini denetler: bir beklenti tutmazsa durur; sonunda "tamam" yazar.
 \set ON_ERROR_STOP 1
 reset role;
 create schema t; grant usage on schema t to anon, authenticated;
@@ -24,7 +24,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('a1000000-0000-0000-0000-000000000000', 'a@example.com', '{"username":"ayse"}'),
   ('b1000000-0000-0000-0000-000000000000', 'b@example.com', '{"username":"burak"}'),
   ('c1000000-0000-0000-0000-000000000000', 'c@example.com', '{"username":"ceren"}'),
-  ('d1000000-0000-0000-0000-000000000000', 'd@example.com', '{"username":"orospu_34"}'),
+  ('d1000000-0000-0000-0000-000000000000', 'd@example.com', '{"username":"deniz"}'),
   ('e1000000-0000-0000-0000-000000000000', null, '{}');
 select t.expect('alınmış ad boş değil', username_available('ayse')::text, 'false');
 select t.expect('büyük harfle de boş değil', username_available('AYSE')::text, 'false');
@@ -32,9 +32,10 @@ select t.expect('yeni ad boş', username_available('ayse_2')::text, 'true');
 select t.fails('uygulamayı atlayıp aynı adla kayıt', $$insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'z@example.com', '{"username":"ayse"}')$$, 'duplicate key');
 select t.fails('büyük harfle aynı ad', $$insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'z@example.com', '{"username":"AySe"}')$$, 'duplicate key');
 select t.expect('başarısız kayıttan hesap kalmaz', (select count(*)::text from auth.users where email = 'z@example.com'), '0');
-select t.expect('küfürlü ad alınamaz', username_available('orospu_cocugu')::text, 'false');
-select t.expect('taklit ad alınamaz', username_available('Keddy')::text, 'false');
-select t.expect('masum ad alınır', username_available('malatyali_kedi')::text, 'true');
+-- Süzgeçten önce alınmış küfürlü bir ad (0019 varsa yeni kayıtta zaten alınamaz)
+alter table public.profiles disable trigger user;
+update public.profiles set username = 'orospu_34' where username = 'deniz';
+alter table public.profiles enable trigger user;
 
 -- Bu haftanın pazartesisi (İstanbul)
 create function t.monday() returns timestamptz language sql stable as $$
