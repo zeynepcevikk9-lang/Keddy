@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import type { GeoJSONSource } from 'maplibre-gl';
 
 const ATTRIBUTION =
   '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
@@ -17,6 +18,9 @@ const SEARCH_POI_CLASSES = new Set([
   'cafe', 'restaurant', 'bakery', 'ice_cream', 'fast_food', 'bar', 'town_hall', 'veterinary', 'lodging',
 ]);
 export type NamedFeature = { name: string; kind: 'place' | 'poi' | 'street'; lat: number; lng: number };
+/** addPlaceLabels'ın ekrana bastığı ilçe/su adları; vektör altlık mahalle adlarını bunların üstüne yazmaz. */
+const LABELS_EVENT = 'keddy:labels';
+type PlacedLabel = { text: string; lat: number; lng: number };
 export type BaseLayer = {
   setLang: (lang: 'tr' | 'en') => void;
   /** Haritada şu an yüklü karolardaki mahalle, yer ve sokak adları (çevrimdışı arama için). */
@@ -27,18 +31,33 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
   let current = lang;
   let apply: ((l: 'tr' | 'en') => void) | null = null;
   let names: (() => NamedFeature[]) | null = null;
+  let reserved: PlacedLabel[] = [];
+  let reserve: (() => void) | null = null;
+  map.on(LABELS_EVENT, (e) => {
+    reserved = (e as unknown as { labels: PlacedLabel[] }).labels;
+    reserve?.();
+  });
   const fallback = () => {
     if (!alive()) return;
     // OSM'nin kendi karoları (kendi yazılarıyla); hafifçe ısıtılır ama okunurluğu korunur (.raster-soft)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'raster-soft' }).addTo(map);
   };
   Promise.all([import('@maplibre/maplibre-gl-leaflet'), import('./mapStyle'), import('maplibre-gl/dist/maplibre-gl.css')])
-    .then(([{ maplibreGL }, { softStyle, nameField, LABEL_LAYERS }]) => {
+    .then(([{ maplibreGL }, { softStyle, nameField, LABEL_LAYERS, RESERVED_SOURCE }]) => {
       if (!alive()) return;
       const gl = maplibreGL({ style: softStyle(current), attributionControl: false } as Parameters<typeof maplibreGL>[0]);
       gl.addTo(map);
       const glMap = gl.getMaplibreMap();
       if (!glMap) throw new Error('no-gl');
+      reserve = () => {
+        const source = glMap.getSource<GeoJSONSource>(RESERVED_SOURCE);
+        source?.setData({
+          type: 'FeatureCollection',
+          features: reserved.map((p) => ({ type: 'Feature', properties: { text: p.text }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })),
+        });
+      };
+      if (glMap.getSource(RESERVED_SOURCE)) reserve();
+      else glMap.once('style.load', () => reserve?.());
       apply = (l) => {
         if (!glMap.isStyleLoaded()) {
           glMap.once('styledata', () => apply?.(l));
@@ -100,6 +119,14 @@ const INSET = { top: 172, bottom: 150 };
 export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
   const group = L.layerGroup();
   const placed: { marker: L.Marker; text: string; kind: 'district' | 'water' }[] = [];
+  let sent = '';
+  /** Görünen adları altlığa bildirir (yalnızca değiştiyse). */
+  const announce = (labels: PlacedLabel[]) => {
+    const key = JSON.stringify(labels);
+    if (key === sent) return;
+    sent = key;
+    map.fire(LABELS_EVENT, { labels });
+  };
   const layout = () => {
     const z = map.getZoom();
     const el = map.getContainer();
@@ -107,6 +134,7 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
     el.classList.toggle('labels-near', z >= 16);
     if (z >= 16) {
       for (const p of placed) p.marker.getElement()?.classList.add('map-label-hidden');
+      announce([]);
       return;
     }
     const size = map.getSize();
@@ -117,9 +145,11 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
       const r = c.getBoundingClientRect();
       if (r.width) boxes.push({ x0: r.left - cr.left - 4, y0: r.top - cr.top - 4, x1: r.right - cr.left + 4, y1: r.bottom - cr.top + 4 });
     }
+    const shown: PlacedLabel[] = [];
     const font = z < 12 ? 12 : 14;
     for (const p of placed) {
-      const pt = map.latLngToContainerPoint(p.marker.getLatLng());
+      const at = p.marker.getLatLng();
+      const pt = map.latLngToContainerPoint(at);
       const w = p.text.length * font * (p.kind === 'water' ? 0.68 : 0.64) + 10;
       const h = font + 6;
       // Önce tam yerinde dene; doluysa biraz yukarı ya da aşağı kaydır (sıkışık ilçeler de görünsün).
@@ -134,11 +164,24 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
         dy = cand;
         break;
       }
+      if (dy !== null) {
+        const c = dy ? map.containerPointToLatLng([pt.x, pt.y + dy]) : at;
+        shown.push({ text: p.text, lat: +c.lat.toFixed(5), lng: +c.lng.toFixed(5) });
+      }
       const el = p.marker.getElement();
       el?.classList.toggle('map-label-hidden', dy === null);
       const span = el?.firstElementChild as HTMLElement | null;
       if (span) span.style.marginTop = dy ? `${Math.round(dy)}px` : '';
     }
+    announce(shown);
+  };
+  // Parmak kalkmadan da yeni bölgenin adları gelsin: sürüklerken seyrek aralıkla yeniden yerleştir.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const whileDragging = () => {
+    timer ??= setTimeout(() => {
+      timer = undefined;
+      layout();
+    }, 150);
   };
   import('../data/districts').then(({ MAP_LABELS }) => {
     // Önce turistin bildiği ilçeler, sonra diğer ilçeler (listedeki sırayla), en son su adları:
@@ -161,7 +204,12 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
     layout();
   });
   map.on('zoomend moveend resize', layout);
-  group.on('remove', () => map.off('zoomend moveend resize', layout));
+  map.on('drag', whileDragging);
+  group.on('remove', () => {
+    clearTimeout(timer);
+    map.off('zoomend moveend resize', layout);
+    map.off('drag', whileDragging);
+  });
   group.addTo(map);
   layout();
   return group;

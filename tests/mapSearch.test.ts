@@ -53,6 +53,14 @@ describe('harita stili', () => {
     for (const id of LABEL_LAYERS) expect(ids.has(id)).toBe(true);
   });
 
+  it('merkez dışında da adsız kalmaz: resmî mahalle adları ilçe adları seyrekleşince (zum 13) başlar', () => {
+    const layers = softStyle('tr').layers;
+    const far = layers.find((l) => l.id === 'place-neighbourhood-far')!;
+    const near = layers.find((l) => l.id === 'place-neighbourhood')!;
+    expect(far.minzoom! + 1).toBeLessThanOrEqual(13); // GL zumu = Leaflet zumu - 1
+    expect(far.maxzoom).toBe(near.minzoom); // arada boşluk yok
+  });
+
   it('yer adları için yazı tipi kaynağı tanımlı', () => {
     expect(softStyle('tr').glyphs).toMatch(/\{fontstack\}/);
   });
