@@ -1,5 +1,6 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 import { MAP_LABELS } from '../data/districts';
+import { mapLight } from './daylight';
 import { ISTANBUL_RING } from '../data/istanbulBorder';
 
 // Keddy harita stili (OpenFreeMap vektör karoları, OpenMapTiles şeması).
@@ -65,6 +66,7 @@ export function nameField(lang: MapLang): ExpressionSpecification {
 }
 
 /** Dil değişince text-field'ı güncellenecek katmanlar. */
+export const LIGHT_LAYER = 'daylight';
 export const LABEL_LAYERS = ['water-name', 'park-name', 'street-name', 'street-name-minor', 'poi-name', 'poi-name-minor', 'poi-landmark', 'place-quarter', 'place-neighbourhood-far', 'place-neighbourhood'];
 
 /** Uygulama yalnızca İstanbul için: il sınırının dışındaki yer, sokak ve mekân adları (Gebze, Çorlu…) yazılmaz. */
@@ -134,6 +136,7 @@ export function softStyle(lang: MapLang): StyleSpecification {
 }
 
 function buildStyle(lang: MapLang): StyleSpecification {
+  const light = mapLight(new Date());
   const name = nameField(lang);
   const halo = { 'text-halo-color': C.halo, 'text-halo-width': 1.6, 'text-halo-blur': 0.4 };
   return {
@@ -289,6 +292,8 @@ function buildStyle(lang: MapLang): StyleSpecification {
         paint: { 'line-color': C.motorway, 'line-width': lineWidth([[8, 1.1], [14, 3.8], [18, 19]]) },
       },
       { id: 'outside-istanbul', type: 'fill', source: OUTSIDE_SOURCE, paint: { 'fill-color': C.land, 'fill-opacity': 0.8 } },
+      // Günün ışığı (src/lib/daylight.ts): zemini hafifçe tonlar, üstündeki yazılara dokunmaz.
+      { id: LIGHT_LAYER, type: 'background', paint: { 'background-color': light.color, 'background-opacity': light.opacity } },
       // ---- Yazılar ----
       {
         id: 'water-name',

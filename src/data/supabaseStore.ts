@@ -631,6 +631,13 @@ export class SupabaseStore implements Store {
     }));
   }
 
+  async recentActivity(): Promise<import('../lib/liveFeed').RecentSighting[]> {
+    // 0018_recent_activity.sql çalıştırılmadıysa boş: satırda yalnızca yeni eklenen kediler görünür.
+    const { data, error } = await this.sb.rpc('recent_activity', { p_limit: 5 });
+    if (error || !data) return [];
+    return (data as { cat_id: string; bucket: string }[]).map((r) => ({ catId: r.cat_id, bucket: r.bucket === 'soon' ? 'soon' : 'today' }));
+  }
+
   private follows: Promise<boolean> | null = null;
   followsEnabled() {
     // 0014 çalıştırılmadıysa takip düğmesi gizlenir.

@@ -1,3 +1,5 @@
+import { LiveLine } from '../components/LiveLine';
+import { WeekCard } from '../components/WeekCard';
 import { PopularCats } from '../components/PopularCats';
 import L from 'leaflet';
 import { Segmented, SegmentedButton } from 'konsta/react';
@@ -355,6 +357,7 @@ function ExploreHome() {
         <p>{me ? t('home.subNear') : t('home.sub')}</p>
       </section>
       <MapHero me={me} cats={cats} focus={nearCats.slice(0, 4).map((n) => n.cat)} />
+      <LiveLine />
 
       <nav className="quick" aria-label="Keddy">
         <a href="#/catch" className="quick-catch"><span><CameraIcon size={22} /></span>{t('home.qCatch')}</a>
@@ -387,6 +390,8 @@ function ExploreHome() {
         )}
       </section>
 
+
+      <WeekCard />
 
       <PopularCats />
 

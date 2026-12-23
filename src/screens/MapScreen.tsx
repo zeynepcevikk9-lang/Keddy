@@ -18,6 +18,7 @@ import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
 import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM } from '../lib/baseMap';
 import { MapSearch } from '../components/MapSearch';
+import { addFerries } from '../lib/ferry';
 import type { SearchResult } from '../lib/placeSearch';
 import { nearbyPlace } from '../lib/directions';
 import { districtFor } from '../data/istanbulDistricts';
@@ -246,6 +247,8 @@ export function MapScreen({ focus }: { focus?: string }) {
       }
     });
     baseRef.current = addBaseLayer(map, () => mapRef.current === map, lang);
+    const removeFerries = addFerries(map);
+    const lightTimer = window.setInterval(() => baseRef.current?.refreshLight(), 5 * 60_000);
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
     mapRef.current = map;
@@ -270,6 +273,8 @@ export function MapScreen({ focus }: { focus?: string }) {
         .catch(() => {});
     });
     return () => {
+      removeFerries();
+      window.clearInterval(lightTimer);
       map.remove();
       mapRef.current = null;
     };

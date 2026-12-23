@@ -4,13 +4,18 @@ import { type Daypart, emptyHistogram, favoriteDaypart, type Histogram, istanbul
 import { passport } from './passport';
 import { localDayKey, normalizeArea } from './tasks';
 
-export type PeriodKind = 'month' | 'lastMonth' | 'year';
+export type PeriodKind = 'week' | 'month' | 'lastMonth' | 'year';
 export type Period = { kind: PeriodKind; start: Date; end: Date; year: number; month: number | null };
 
 /** Dönem sınırları (yerel saat; bitiş hariç). */
 export function periodFor(kind: PeriodKind, now: Date): Period {
   const y = now.getFullYear();
   const m = now.getMonth();
+  // Son yedi gün (bugün dahil): haftanın hangi günü bakılırsa bakılsın dolu bir hafta görünür.
+  if (kind === 'week') {
+    const d = now.getDate();
+    return { kind, start: new Date(y, m, d - 6), end: new Date(y, m, d + 1), year: y, month: null };
+  }
   if (kind === 'year') return { kind, start: new Date(y, 0, 1), end: new Date(y + 1, 0, 1), year: y, month: null };
   const mm = kind === 'month' ? m : m - 1;
   const start = new Date(y, mm, 1);
