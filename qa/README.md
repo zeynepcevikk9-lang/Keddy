@@ -7,11 +7,35 @@ Keşfet (semt, rota, geri düğmesi), koleksiyon ve kartpostallar, Yardım'daki 
 İngilizce, çıkış/giriş, konum izni kapalıyken harita/Yakala/veteriner, masaüstü 1280 ve sonunda test hesabını silme.
 Canlı veriye kedi eklemez; kedi, görme, fotoğraf ve isim yazan istekler betikte ayrıca engellenir.
 
+Yalnız "açılıyor mu" değil, "doğru görünüyor mu" diye de bakar:
+
+- **Harita yazıları:** merkez dışındaki 6 ilçede, iki uzaklıkta, ekranda gerçekten görünen yer adlarını sayar (en az 5).
+- **Keşfet görselleri:** fotoğraf yerine çizim gösteren ya da fotoğrafı yüklenmeyen kartları bildirir.
+- **Yorum süzgeci:** küfürlü yorum ve açık adres yazmayı dener. İstek tarayıcıdan çıkmadan kesilir, canlıya hiç gitmez.
+  Yayındaki yorumları da uygulamanın kendi süzgecinden geçirir.
+- **Eski sürüm (`eski-surum.cjs`):** canlı dosyaları önce "eski" işaretiyle, sonra gerçek hâliyle sunar; "Yeni sürüm" şeridi
+  çıkmalı ve Yenile yeni sürümü açmalı.
+
+`gezgin.cjs` bütün sayfalara girer ve gördüğü her düğmeye basar (telefon + masaüstü). JavaScript ve sunucu hatası, boş ekran,
+kırık görsel, bozuk metin, yana taşma, tepki vermeyen ya da üstü kapalı düğme arar. Dış bağlantıları açmaz; pasif düğmeleri
+listeler. Yazma istekleri kesildiği için canlıda bir şey değişmez. Harita karolarını yüklemez, onlara `canli-test.cjs` bakar.
+
 `surekli.cjs` saatlik çağrılır: yeni yükleme (index-*.js değişti) varsa ya da son tam testten ~2 saat geçtiyse
-testi çalıştırır, hata çıkarsa bir kez daha dener ve yalnız tekrarlayan sorunları bildirir.
-Durum: `/mnt/project-files/keddy/otomatik-test/durum.json`.
+`canli-test.cjs`'yi çalıştırır, hata çıkarsa bir kez daha dener ve yalnız tekrarlayan sorunları bildirir. Aradaki saatlerde
+gezgini 7 dakika çalıştırır; gezgin kaldığı yerden sürer, tur bitince baştan başlar. Çıktıdaki `action`:
+
+| action | anlamı |
+|---|---|
+| `temiz` | sorun yok |
+| `sorun` | yeni bir sorun var (`failed`) |
+| `suruyor` | bilinen sorunlar duruyor (`stillOpen`), yenisi yok |
+| `duzeldi` | bazı sorunlar düzeldi (`solved`) |
+
+`waitingForUpload`: birleşmiş ama canlıya yüklenmemiş PR'lar. Sorun orada düzeltilmiş olabilir.
+Durum: `/mnt/project-files/keddy/otomatik-test/durum.json` ve `gezgin-durum.json`.
 
     node qa/canli-test.cjs --out /tmp/keddy-qa [--comment]
+    node qa/gezgin.cjs --out /tmp/keddy-gezgin [--sure 8] [--durum durum.json]
     node qa/surekli.cjs [--force]
 
 Playwright ve Chromium Claude bulut ortamında hazır gelir (`require('playwright')`).
