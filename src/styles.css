@@ -1212,6 +1212,10 @@ b, strong { font-weight: 600; }
 .page .k-list-card > ul { overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); }
 .empty-art { background: var(--sand-2); border-radius: 50%; }
 .coll-tabs .seg-btn { padding: 0 8px; gap: 5px; }
+/* Altın zeminde ikincil yazı yeterince koyu olsun */
+.lv-next .kicker, .lv-next .muted { color: var(--ink-2); }
+/* Dar telefon: üç sekme taşmadan sığsın */
+@media (max-width: 359px) { .coll-tabs .seg-btn { padding: 0 4px; gap: 3px; font-size: 12px; min-width: 0; } .coll-tabs .seg-n { padding: 1px 4px; font-size: 10.5px; } }
 .field, .field-label { font-weight: 600; }
 .field .hint { font-weight: 400; }
 input::placeholder, textarea::placeholder { color: var(--ink-3); font-weight: 400; opacity: 1; }

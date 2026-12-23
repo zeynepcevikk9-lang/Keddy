@@ -8,7 +8,7 @@ import { type Coat, cooldownLeft, mergeDirection, mergeSightings } from '../lib/
 import { isMoment, type MomentId } from '../lib/moments';
 import { safeArea, textProblem } from '../lib/textFilter';
 import { districtFor } from './istanbulDistricts';
-import { isEmailLogin, isValidEmail, normalizeUsername, usernameProblem } from '../lib/username';
+import { isEmailLogin, isValidEmail, normalizeUsername, usernameBlocked, usernameProblem } from '../lib/username';
 import { UserError } from './errors';
 import { ackLocal, FOLLOW_LIMIT, type FollowedCat, toggleLocal } from '../lib/follows';
 import { type CatNames, cleanName, istanbulDays, type NameEvent, type NameStats, nameProblem, renameBlock, type RenameStatus } from '../lib/catNames';
@@ -91,11 +91,13 @@ export class LocalStore implements Store {
   async continueAsGuest() {}
   // Deneme modunda tek bir cihaz hesabı vardır: kullanıcı adı bu cihaza ayrılır.
   async usernameAvailable(raw: string) {
-    return !usernameProblem(normalizeUsername(raw));
+    const name = normalizeUsername(raw);
+    return !usernameProblem(name) && !usernameBlocked(name);
   }
   async register(raw: string, email: string, password: string): Promise<'ok'> {
     const name = normalizeUsername(raw);
     if (usernameProblem(name)) throw new UserError('invalid');
+    if (usernameBlocked(name)) throw new UserError('blocked');
     if (!isValidEmail(email)) throw new UserError('badEmail');
     if (!this.session.isGuest) throw new UserError('notGuest');
     write(K.password, await hashPassword(this.session.userId, password));

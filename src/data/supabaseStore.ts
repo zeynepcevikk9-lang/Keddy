@@ -1,11 +1,12 @@
 import { clearDeviceData } from './deviceData';
+import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, isCoat } from '../lib/matching';
 import { isMoment, type MomentId } from '../lib/moments';
 import { safeArea } from '../lib/textFilter';
 import { districtById, districtFor } from './istanbulDistricts';
-import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
+import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameBlocked, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
 import { UserError } from './errors';
 import type { FollowedCat } from '../lib/follows';
 import type { CatNames, NameEvent, NameStats } from '../lib/catNames';
@@ -97,6 +98,9 @@ const toComment = (r: CommentRow): Comment => ({
 const friendly = (msg: string) => new Error(msg.includes('rate_limited') ? 'rate_limited' : msg);
 
 function authError(e: { message: string; code?: string; status?: number }): Error {
+  // Kayıt tetikleyicisinin hataları: ad bu arada alınmış ya da kullanılamayan bir ad (0019).
+  if (/duplicate key|profiles_username_key/i.test(e.message)) return new UserError('taken');
+  if (/username_blocked/.test(e.message)) return new UserError('blocked');
   switch (e.code) {
     case 'email_exists':
     case 'user_already_exists':
@@ -127,6 +131,23 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
   return res.data;
 }
 
+// Çevrimdışı açılış: son bilinen oturum ve koleksiyon bu cihazda tutulur (çıkışta ve hesap silinince silinir).
+const CACHE_KEY = 'keddy.offline';
+type OfflineCopy = { session?: Session; cats?: Cat[]; sightings?: Sighting[]; nicknames?: Record<string, string> };
+const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+const isNetworkError = (e: unknown) => /failed to fetch|networkerror|load failed|network request failed/i.test(String((e as Error)?.message ?? e));
+/** Sunucu bir istekte en çok 1000 satır döndürür; hepsini almak için sayfa sayfa okunur. */
+const PAGE = 1000;
+async function readPages<T>(max: number, page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const out: T[] = [];
+  while (out.length < max) {
+    const rows = check(await page(out.length, Math.min(out.length + PAGE, max) - 1)) as T[];
+    out.push(...rows);
+    if (rows.length < PAGE) break;
+  }
+  return out;
+}
+
 export class SupabaseStore implements Store {
   readonly mode = 'supabase' as const;
   private sb: SupabaseClient;
@@ -150,7 +171,8 @@ export class SupabaseStore implements Store {
   }
 
   private async toSession(user: User): Promise<Session> {
-    const { data } = await this.sb.from('profiles').select('nickname, username').eq('id', user.id).maybeSingle();
+    const { data, error } = await this.sb.from('profiles').select('nickname, username').eq('id', user.id).maybeSingle();
+    if (error && this.offline.session?.userId === user.id) return this.offline.session; // ağ hatası: ad kaybolmasın
     const p = data as { nickname: string | null; username: string | null } | null;
     const fromEmail = usernameFromEmail(user.email);
     return {
@@ -163,23 +185,55 @@ export class SupabaseStore implements Store {
       googleLinked: (user.identities ?? []).some((i) => i.provider === 'google'),
     };
   }
+  // --- Çevrimdışı kopya -------------------------------------------------
+  private offline: OfflineCopy = {};
+  private saveOffline(part: OfflineCopy) {
+    this.offline = { ...this.offline, ...part };
+    idbSet(CACHE_KEY, this.offline).catch(() => {}); // gizli sekme / dolu disk: kopya tutulmaz
+  }
+  /** Ağdan okur ve kopyasını saklar; bağlantı yoksa son kopyayı döndürür. */
+  private async withOffline<K extends 'cats' | 'sightings' | 'nicknames'>(key: K, load: () => Promise<NonNullable<OfflineCopy[K]>>): Promise<NonNullable<OfflineCopy[K]>> {
+    const copy = () => (this.offline.session?.userId === this.session?.userId ? this.offline[key] : undefined);
+    if (isOffline() && copy()) return copy()!;
+    try {
+      const fresh = await load();
+      this.saveOffline({ [key]: fresh });
+      return fresh;
+    } catch (e) {
+      if (isNetworkError(e) && copy()) return copy()!;
+      throw e;
+    }
+  }
+
   private emit() {
     this.listeners.forEach((l) => l(this.session!));
   }
   private async setUser(user: User) {
-    this.session = await this.toSession(user);
+    const next = await this.toSession(user);
+    // Başka bir hesaba geçildiyse öncekinin kopyası kalmasın.
+    if (this.offline.session && this.offline.session.userId !== next.userId) this.offline = {};
+    this.session = next;
+    this.saveOffline({ session: next });
     this.emit();
   }
 
   async init(): Promise<Session | null> {
-    const { data } = await this.sb.auth.getSession();
+    this.offline = (await idbGet<OfflineCopy>(CACHE_KEY).catch(() => undefined)) ?? {};
     this.sb.auth.onAuthStateChange((_event, s) => {
-      if (!s) return;
+      if (!s || isOffline()) return;
       // Supabase, onAuthStateChange içinde başka bir Supabase çağrısını beklemeyi önermez.
       setTimeout(() => void this.setUser(s.user), 0);
     });
-    if (!data.session) return null; // açılışta giriş/kayıt ekranı
+    // Bağlantı yokken oturum yenilenmeye çalışılıp beklenmez: son bilinen oturumla hemen açılır.
+    if (isOffline() && this.offline.session) return (this.session = this.offline.session);
+    const { data, error } = await this.sb.auth.getSession();
+    if (!data.session) {
+      if (error && isNetworkError(error) && this.offline.session) return (this.session = this.offline.session);
+      return null; // açılışta giriş/kayıt ekranı
+    }
     this.session = await this.toSession(data.session.user);
+    if (this.offline.session && this.offline.session.userId !== this.session.userId) this.offline = {};
+    this.saveOffline({ session: this.session });
     return this.session;
   }
   onSessionChange(cb: (s: Session) => void) {
@@ -204,7 +258,7 @@ export class SupabaseStore implements Store {
 
   async usernameAvailable(raw: string) {
     const name = normalizeUsername(raw);
-    if (usernameProblem(name)) return false;
+    if (usernameProblem(name) || usernameBlocked(name)) return false;
     const { data, error } = await this.sb.rpc('username_available', { name });
     if (error) throw new Error(error.message);
     return data === true;
@@ -213,6 +267,7 @@ export class SupabaseStore implements Store {
     const name = normalizeUsername(raw);
     const email = rawEmail.trim().toLowerCase();
     if (usernameProblem(name)) throw new UserError('invalid');
+    if (usernameBlocked(name)) throw new UserError('blocked');
     if (!isValidEmail(email)) throw new UserError('badEmail');
     if (this.session && !this.session.isGuest) throw new UserError('notGuest');
     if (!(await this.usernameAvailable(name))) throw new UserError('taken');
@@ -221,6 +276,8 @@ export class SupabaseStore implements Store {
       // Misafir (anonim) hesap aynı kimlikle kalıcı hesaba döner; toplanan kartlar ve keşifler korunur.
       const { data, error } = await this.sb.auth.updateUser({ email, password, data: { username: name } }, { emailRedirectTo: this.redirectTo() });
       if (error) throw authError(error);
+      // Eldeki anahtar hâlâ "misafir" diyor; yenilenmezse yeni hesap 1 saate kadar yorum yazamaz, bildirim yapamaz.
+      await this.sb.auth.refreshSession().catch(() => {});
       await this.setUser(data.user);
       return data.user.email?.toLowerCase() === email ? 'ok' : 'checkEmail';
     }
@@ -299,6 +356,7 @@ export class SupabaseStore implements Store {
     return this.googleCheck;
   }
   async signOut() {
+    await idbDel(CACHE_KEY).catch(() => {});
     await this.sb.auth.signOut();
     window.location.reload();
   }
@@ -334,8 +392,12 @@ export class SupabaseStore implements Store {
   }
 
   async listCats(): Promise<Cat[]> {
-    const rows = check(await this.sb.from('cats_public').select('*').order('created_at', { ascending: false }).limit(2000));
-    return (rows as CatRow[]).map(toCat);
+    return this.withOffline('cats', async () => {
+      const rows = await readPages<CatRow>(2000, (from, to) =>
+        this.sb.from('cats_public').select('*').order('created_at', { ascending: false }).order('id').range(from, to),
+      );
+      return rows.map(toCat);
+    });
   }
   async getCat(id: string) {
     const row = check(await this.sb.from('cats_public').select('*').eq('id', id).maybeSingle());
@@ -431,8 +493,12 @@ export class SupabaseStore implements Store {
     return (data as string | null) ?? null;
   }
   async mySightings() {
-    const rows = check(await this.sb.from('sightings').select('*').eq('user_id', this.uid));
-    return (rows as SightingRow[]).map(toSighting);
+    return this.withOffline('sightings', async () => {
+      const rows = await readPages<SightingRow>(50_000, (from, to) =>
+        this.sb.from('sightings').select('*').eq('user_id', this.uid).order('created_at').order('id').range(from, to),
+      );
+      return rows.map(toSighting);
+    });
   }
   async catNames(catId: string): Promise<CatNames | null> {
     // 0016_cat_renames.sql çalıştırılmadıysa null: isim bölümü gizlenir. Kedi gizlendiyse de null.
@@ -477,8 +543,12 @@ export class SupabaseStore implements Store {
     return { held: d.held, taken: d.taken, lost: d.lost };
   }
   async myNicknames() {
-    const rows = check(await this.sb.from('bonds').select('cat_id, nickname').eq('user_id', this.uid)) as { cat_id: string; nickname: string | null }[];
-    return Object.fromEntries(rows.filter((r) => r.nickname).map((r) => [r.cat_id, r.nickname!]));
+    return this.withOffline('nicknames', async () => {
+      const rows = await readPages<{ cat_id: string; nickname: string | null }>(50_000, (from, to) =>
+        this.sb.from('bonds').select('cat_id, nickname').eq('user_id', this.uid).order('cat_id').range(from, to),
+      );
+      return Object.fromEntries(rows.filter((r) => r.nickname).map((r) => [r.cat_id, r.nickname!]));
+    });
   }
   async setCatNickname(catId: string, nickname: string) {
     check(await this.sb.from('bonds').upsert({ user_id: this.uid, cat_id: catId, nickname: nickname.trim() }));

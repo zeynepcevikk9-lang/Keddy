@@ -1,0 +1,28 @@
+# Keddy (Plesk / Apache)
+# Her zaman https: konum ve kamera yalnızca güvenli bağlantıda çalışır.
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  # Keddy başka bir sitenin içinde (iframe) açılamasın: sahte sayfa üstünden tıklatma engellenir.
+  Header always set X-Frame-Options "DENY"
+  Header always set Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Kamera ve konumu yalnızca Keddy'nin kendisi isteyebilir.
+  Header always set Permissions-Policy "camera=(self), geolocation=(self), microphone=(), payment=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Service worker ve giriş sayfası önbelleğe alınmasın (telefonlar eski sürümde kalmasın).
+  <FilesMatch "^(sw\.js|workbox-.*\.js|notify-sw\.js|index\.html|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+  # Adında özet (hash) olan dosyalar uzun süre önbellekte kalabilir.
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+AddType application/manifest+json .webmanifest
