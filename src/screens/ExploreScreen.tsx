@@ -1,3 +1,4 @@
+import { WeekCard } from '../components/WeekCard';
 import { PopularCats } from '../components/PopularCats';
 import L from 'leaflet';
 import { Segmented, SegmentedButton } from 'konsta/react';
@@ -387,6 +388,8 @@ function ExploreHome() {
         )}
       </section>
 
+
+      <WeekCard />
 
       <PopularCats />
 

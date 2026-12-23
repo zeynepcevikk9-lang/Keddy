@@ -2,7 +2,7 @@
 export const wrappedTr = {
   'wrapped.title': 'Keddy özetin',
   'wrapped.profileLink': 'Keddy özetin',
-  'wrapped.profileHint': 'Bu ayın ve bu yılın kedileri, paylaşılabilir kart',
+  'wrapped.profileHint': 'Haftanın, ayın ve yılın kedileri, paylaşılabilir kart',
   'wrapped.period.month': 'Bu ay',
   'wrapped.period.lastMonth': 'Geçen ay',
   'wrapped.period.year': 'Bu yıl',
@@ -58,7 +58,7 @@ export const wrappedTr = {
 export const wrappedEn: Record<keyof typeof wrappedTr, string> = {
   'wrapped.title': 'Your Keddy recap',
   'wrapped.profileLink': 'Your Keddy recap',
-  'wrapped.profileHint': 'This month’s and this year’s cats, as a shareable card',
+  'wrapped.profileHint': 'Cats of your week, month and year, as a shareable card',
   'wrapped.period.month': 'This month',
   'wrapped.period.lastMonth': 'Last month',
   'wrapped.period.year': 'This year',

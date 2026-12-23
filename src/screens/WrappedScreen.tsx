@@ -7,16 +7,30 @@ import { fmtHour } from '../lib/catClock';
 import { shareOrDownload } from '../lib/image';
 import { computeWrapped, defaultPeriod, inPeriod, type Period, periodFor, type PeriodKind, type Wrapped } from '../lib/wrapped';
 import { renderWrappedCard } from '../lib/wrappedCard';
+import { useWeekMoments } from '../components/WeekCard';
+import { momentKey } from '../components/Postcard';
+import { store } from '../data/store';
+import type { WeekMoment } from '../lib/weekMoments';
+import { renderWeekCard } from '../lib/weekCard';
 import './wrapped.css';
 
-const KINDS: PeriodKind[] = ['month', 'lastMonth', 'year'];
+const KINDS: PeriodKind[] = ['week', 'month', 'lastMonth', 'year'];
 
 function usePeriodLabel() {
   const { lang } = useContext(LangContext);
-  return (p: Period) =>
-    p.month === null
+  const locale = lang === 'tr' ? 'tr-TR' : 'en-GB';
+  return (p: Period) => {
+    if (p.kind !== 'week') return monthOrYear(p);
+    const last = new Date(p.end.getTime() - 1);
+    const sameMonth = p.start.getMonth() === last.getMonth();
+    const from = p.start.toLocaleDateString(locale, sameMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' });
+    return `${from} – ${last.toLocaleDateString(locale, { day: 'numeric', month: sameMonth ? 'long' : 'short' })}`;
+  };
+  function monthOrYear(p: Period) {
+    return p.month === null
       ? String(p.year)
       : p.start.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { month: 'long', year: 'numeric' });
+  }
 }
 
 function PeriodChips({ kind, onChange }: { kind: PeriodKind; onChange: (k: PeriodKind) => void }) {
@@ -50,6 +64,19 @@ function TopCatPhoto({ path }: { path: string | null }) {
   );
 }
 
+function WeekShot({ m, name }: { m: WeekMoment; name: string }) {
+  const t = useT();
+  const url = usePhoto(m.photoPath);
+  return (
+    <figure className="week-shot" style={url ? { backgroundImage: `url(${url})` } : undefined}>
+      <figcaption>
+        <strong>{name}</strong>
+        <span>{m.moment ? t(momentKey(m.moment)) : t(m.isNew ? 'week.new' : 'week.again')}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function WrappedScreen({ initial }: { initial?: string }) {
   const t = useT();
   const { lang } = useContext(LangContext);
@@ -64,6 +91,10 @@ export function WrappedScreen({ initial }: { initial?: string }) {
   });
   const period = useMemo(() => periodFor(kind, now), [kind, now]);
   const w: Wrapped = useMemo(() => computeWrapped(sightings, cats, session.userId, period, nicknames), [sightings, cats, session.userId, period, nicknames]);
+  const week = useWeekMoments();
+  const isWeek = kind === 'week';
+  const catName = (id: string) => nicknames[id] || cats.find((c) => c.id === id)?.name || '—';
+  const kicker = isWeek ? t('week.title') : t('wrapped.intro.kicker');
   const [i, setI] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -92,12 +123,27 @@ export function WrappedScreen({ initial }: { initial?: string }) {
       tone: 'tone-tile',
       body: (
         <>
-          <div className="wr-kicker">{t('wrapped.intro.kicker')}</div>
+          <div className="wr-kicker">{kicker}</div>
           <h1 className="wr-period">{label(period)}</h1>
           <p className="wr-sub">{t('wrapped.intro.sub')}</p>
         </>
       ),
     });
+    if (isWeek && week.length > 0)
+      slides.push({
+        key: 'moments',
+        tone: 'tone-mist',
+        body: (
+          <>
+            <div className="wr-kicker">{t('week.title')}</div>
+            <div className={`week-grid n${week.length}`}>
+              {week.map((m) => (
+                <WeekShot key={m.sightingId} m={m} name={catName(m.catId)} />
+              ))}
+            </div>
+          </>
+        ),
+      });
     slides.push({
       key: 'numbers',
       tone: 'tone-blue',
@@ -121,7 +167,8 @@ export function WrappedScreen({ initial }: { initial?: string }) {
         </>
       ),
     });
-    if (w.topCat)
+    // Haftalık özet kısa kalsın: fotoğraflar, sayılar, paylaş.
+    if (w.topCat && !isWeek)
       slides.push({
         key: 'top',
         tone: 'tone-mist',
@@ -141,7 +188,7 @@ export function WrappedScreen({ initial }: { initial?: string }) {
           </>
         ),
       });
-    if (w.persona)
+    if (w.persona && !isWeek)
       slides.push({
         key: 'time',
         tone: 'tone-turq',
@@ -157,7 +204,7 @@ export function WrappedScreen({ initial }: { initial?: string }) {
           </>
         ),
       });
-    slides.push({
+    if (!isWeek) slides.push({
       key: 'places',
       tone: 'tone-tile',
       body: (
@@ -195,7 +242,13 @@ export function WrappedScreen({ initial }: { initial?: string }) {
     setBusy(true);
     setErr('');
     try {
-      const blob = await renderWrappedCard({
+      const blob = isWeek && week.length > 0 ? await renderWeekCard({
+        title: t('week.title'),
+        period: label(period),
+        line: t('week.line', { cats: w.cats, areas: Math.max(1, w.areas) }),
+        photos: await Promise.all(week.map(async (m) => ({ url: await store.photoUrl(m.photoPath), name: catName(m.catId) }))),
+        footer: t('wrapped.cardFooter'),
+      }) : await renderWrappedCard({
         kicker: t('wrapped.intro.kicker'),
         period: label(period),
         persona: w.persona ? t(`wrapped.persona.${w.persona}` as TKey) : '',
@@ -216,7 +269,7 @@ export function WrappedScreen({ initial }: { initial?: string }) {
           : null,
         footer: t('wrapped.cardFooter'),
       });
-      const slug = label(period).toLocaleLowerCase('tr').replace(/\s+/g, '-');
+      const slug = label(period).toLocaleLowerCase('tr').replace(/[^\p{L}\d]+/gu, '-');
       await shareOrDownload(blob, `keddy-ozet-${slug}.png`, `${t('wrapped.title')} · ${label(period)}`);
     } catch (e) {
       setErr(t('common.error', { msg: (e as Error).message }));
@@ -277,7 +330,7 @@ export function WrappedScreen({ initial }: { initial?: string }) {
               <h1 className="wr-persona">{t('wrapped.outro.title')}</h1>
               <div className="wr-mini">
                 <div className="wr-mini-period">{label(period)}</div>
-                {w.persona && <div className="wr-mini-persona">{t(`wrapped.persona.${w.persona}` as TKey)}</div>}
+                {w.persona && !isWeek && <div className="wr-mini-persona">{t(`wrapped.persona.${w.persona}` as TKey)}</div>}
                 <div className="wr-mini-stats">
                   <span><b>{w.cats}</b> {t('wrapped.numbers.cats')}</span>
                   <span><b>{w.areas}</b> {t('wrapped.numbers.areas')}</span>
