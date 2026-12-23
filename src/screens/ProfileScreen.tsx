@@ -74,7 +74,7 @@ export function ProfileScreen() {
               <span>{t('profile.nickname')}</span>
               <div className="inline">
                 <input value={nick} onChange={(e) => setNick(e.target.value)} minLength={2} maxLength={24} />
-                <button className="btn btn-small btn-ghost">{t('profile.save')}</button>
+                <button className="btn btn-small btn-ghost" disabled={nick.trim().length < 2}>{t('profile.save')}</button>
               </div>
             </label>
           </form>
