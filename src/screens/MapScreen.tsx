@@ -102,8 +102,8 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
           <div className="cat-title">{cat.name}</div>
           <div className="sheet-sub">{[t('sheet.around', { area: cat.area || districtFor(cat).name }), far].filter(Boolean).join(' · ')}</div>
           <div className="sheet-pills">
-            <span className="sheet-pill">{verified ? `${t('map.verified')} · ${t('map.seenBy', { n: cat.sighterCount })}` : t('map.unverified')}</span>
-            {clock && <SheetClock clock={clock} hour={hour} />}
+            {/* Sade kalsın: tek bilgi; ayrıntılar kedinin kartında. */}
+            {clock ? <SheetClock clock={clock} hour={hour} /> : <span className="sheet-pill">{verified ? t('map.seenBy', { n: cat.sighterCount }) : t('map.unverified')}</span>}
           </div>
         </div>
       </div>
@@ -125,7 +125,7 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
           )}
         </div>
       </div>
-      <p className="sheet-privacy">{t('sheet.privacy', { place: place.name })}</p>
+      <p className="sheet-privacy">{t('sheet.privacy')}</p>
     </div>
   );
 }

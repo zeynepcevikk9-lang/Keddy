@@ -501,7 +501,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
         <h2 id={titleId}>
           {t('comments.title')} {total > 0 && <span className="ig-count">{total}</span>}
         </h2>
-        {social && threads.length > 1 && (
+        {social && threads.length > 1 && (!compact || showAll) && (
           <div className="ig-sort" role="group" aria-label={t('ig.sortLabel')}>
             {(['newest', 'top'] as const).map((s) => (
               <button key={s} type="button" aria-pressed={sort === s} className={sort === s ? 'on' : ''} onClick={() => setSort(s)}>
@@ -626,7 +626,8 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
                 placeholder={replyTo ? t('ig.addReply', { who: replyTo.who }) : t('ig.addComment')}
                 aria-label={replyTo ? t('ig.addReply', { who: replyTo.who }) : t('ig.addComment')}
               />
-              <button
+              {/* Haritadaki kısa listede durum kutuları yeter. */}
+              {!compact && <button
                 type="button"
                 className={`ig-tool${showTags || tags.length ? ' on' : ''}`}
                 aria-pressed={showTags}
@@ -638,7 +639,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
                   <path d="M3 12V4h8l10 10-8 8z" />
                   <circle cx="7.5" cy="8.5" r="1.3" />
                 </svg>
-              </button>
+              </button>}
               {photosOn && !preview && (
                 <>
                   <input ref={fileRef} type="file" accept={ACCEPTED_TYPES.join(',')} hidden onChange={(e) => onFile(e.target.files?.[0])} />
