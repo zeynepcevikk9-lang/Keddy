@@ -153,8 +153,10 @@ async function liveFeatureSteps({ browser, contextOptions, site, step, skip, wat
       await page.clock.setFixedTime(date);
       await go('/tasks');
       await page.locator('.task-list').waitFor({ timeout: 8000 });
-      const now = page.locator('.ev-now');
-      return (await now.count()) ? (await now.innerText()).replace(/\s+/g, ' ') : null;
+      // PR 66'dan beri "Haftanın semti" görevi her gün var; yalnız özel gün görevlerine bak.
+      const texts = (await page.locator('.ev-now').allInnerTexts()).map((x) => x.replace(/\s+/g, ' '));
+      const special = texts.filter((x) => !/Haftanın semti/.test(x));
+      return special.length ? special.join(' | ') : null;
     };
     try {
       const weekday = await questOn(tuesday);
