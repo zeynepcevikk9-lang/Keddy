@@ -29,9 +29,6 @@
 .ig { gap: 12px; }
 .ig h2 { display: flex; align-items: baseline; gap: 6px; }
 .ig-count { font-size: 14px; font-weight: 500; color: var(--muted); }
-.ig-sort { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bg-2); }
-.ig-sort button { border: 0; background: none; padding: 5px 11px; min-height: 30px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
-.ig-sort button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 14%, transparent); }
 
 .ig-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .ig-thread { display: flex; flex-direction: column; gap: 8px; }

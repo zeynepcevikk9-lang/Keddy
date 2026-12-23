@@ -9,17 +9,16 @@ export const LIMITS = {
   bodyMax: 280,
 } as const;
 
-export type CommentSort = 'newest' | 'top';
 export type Thread = { comment: Comment; replies: Comment[] };
 
 const time = (c: Comment) => new Date(c.createdAt).getTime();
 
 /**
  * Düz yorum listesini ana yorum + yanıtları biçimine getirir.
- * Ana yorumlar: en yeni ya da en çok beğenilen (eşitlikte yeni olan) önce.
+ * Ana yorumlar: en yeni üstte, en eski altta.
  * Yanıtlar: Instagram gibi eskiden yeniye. Ana yorumu görünmeyen (silinmiş) yanıtlar gösterilmez.
  */
-export function buildThreads(items: Comment[], sort: CommentSort): Thread[] {
+export function buildThreads(items: Comment[]): Thread[] {
   const tops = items.filter((c) => !c.parentId);
   const byParent = new Map<string, Comment[]>();
   for (const c of items) {
@@ -28,7 +27,7 @@ export function buildThreads(items: Comment[], sort: CommentSort): Thread[] {
     arr.push(c);
     byParent.set(c.parentId, arr);
   }
-  tops.sort((a, b) => (sort === 'top' ? b.likeCount - a.likeCount : 0) || time(b) - time(a));
+  tops.sort((a, b) => time(b) - time(a));
   return tops.map((c) => ({ comment: c, replies: (byParent.get(c.id) ?? []).sort((a, b) => time(a) - time(b)) }));
 }
 

@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { navigate, useApp, usePhoto } from '../AppContext';
+import { useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
 import { Comments } from '../components/Comments';
 import { DirectionsButton, SheetPhoto } from '../components/CatSheet';
@@ -10,7 +10,7 @@ import { useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { store } from '../data/store';
 import { levelProgress, profileFrame } from '../lib/levels';
-import { CameraIcon, CardsIcon, HeartPlusIcon, PawIcon, RouteIcon } from '../components/Icons';
+import { CardsIcon, HeartPlusIcon, PawIcon, RouteIcon } from '../components/Icons';
 import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
@@ -102,8 +102,8 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
           <div className="cat-title">{cat.name}</div>
           <div className="sheet-sub">{[t('sheet.around', { area: cat.area || districtFor(cat).name }), far].filter(Boolean).join(' · ')}</div>
           <div className="sheet-pills">
-            <span className="sheet-pill">{verified ? `${t('map.verified')} · ${t('map.seenBy', { n: cat.sighterCount })}` : t('map.unverified')}</span>
-            {clock && <SheetClock clock={clock} hour={hour} />}
+            {/* Sade kalsın: tek bilgi; ayrıntılar kedinin kartında. */}
+            {clock ? <SheetClock clock={clock} hour={hour} /> : <span className="sheet-pill">{verified ? t('map.seenBy', { n: cat.sighterCount }) : t('map.unverified')}</span>}
           </div>
         </div>
       </div>
@@ -111,9 +111,6 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
       {gallery.items.length > 1 && <GalleryStrip g={gallery} name={cat.name} onOpen={setGalleryAt} compact />}
       {galleryAt !== null && <GalleryLightbox g={gallery} name={cat.name} start={galleryAt} onClose={() => setGalleryAt(null)} />}
       <div className="sheet-actions">
-        <button className="btn btn-primary" onClick={() => navigate('/catch')}>
-          <CameraIcon /> {t('map.catch')}
-        </button>
         <div className="sheet-tiles">
           <DirectionsButton to={place} />
           <FollowButton catId={cat.id} name={cat.name} />
@@ -125,7 +122,6 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
           )}
         </div>
       </div>
-      <p className="sheet-privacy">{t('sheet.privacy', { place: place.name })}</p>
     </div>
   );
 }

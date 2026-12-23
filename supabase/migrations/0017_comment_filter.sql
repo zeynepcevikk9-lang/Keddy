@@ -1,10 +1,11 @@
--- 0017: Yorumlarda küfür/hakaret ve açık adres süzgeci, yorum bildirme, semt alanında açık adres temizliği.
+-- 0017: Yorumlarda küfür/hakaret, açık adres ve telefon numarası süzgeci, yorum bildirme, semt alanında açık adres temizliği.
 -- 0001 → 0016 sonrasında Supabase panelinde SQL Editor'e yapıştırıp çalıştırın. Tekrar çalıştırmak güvenlidir.
 -- Çalıştırılmazsa uygulama kendi süzgeciyle yetinir (kötü yorumu göndermez ve göstermez), "Bildir" gizli kalır.
 --
 -- Ne yapar:
 --   * Yeni yorum küfür, hakaret, kapı numaralı adres, koordinat ya da harita bağlantısı içeriyorsa reddedilir
---     (keddy:bad_words / keddy:address). Kurallar ve listeler src/lib/textFilter.ts ile birebir aynıdır.
+--     (keddy:bad_words / keddy:address); telefon numarası, IBAN, WhatsApp bağlantısı ya da e-posta içeriyorsa da
+--     (keddy:contact). Sosyal medya hesabı serbesttir. Kurallar ve listeler src/lib/textFilter.ts ile birebir aynıdır.
 --   * ESKİ yorumlardan süzgece takılanlar silinmez, GİZLENİR: yalnızca yazan görür. Yanlış gizlenen bir yorumu açmak için:
 --       update public.comments set hidden = false where id = '...';
 --   * Hesabı olan herkes başkasının yorumunu bildirebilir (günde 20); 3 farklı kişi bildirince yorum gizlenir (galerideki kural).
@@ -122,17 +123,30 @@ returns boolean language sql immutable set search_path = public as $$
       or s ~ '\y(sokak|sokagi|sok|sk|caddesi|cad|cd)\y\.?\s*[0-9]{1,4}\s*(/\s*[0-9]+|$|[,.])'
   from (select translate(public.keddy_plain(public.keddy_soften(p)), 'ı', 'i') as s) x
 $$;
+-- Telefon numarası, IBAN, WhatsApp bağlantısı ya da e-posta var mı? Sosyal medya hesabı serbesttir.
+create or replace function public.keddy_has_contact(p text)
+returns boolean language sql immutable set search_path = public as $$
+  select s ~ '(^|[^0-9])((\+|00)?[^0-9a-z:]{0,3}90)?[^0-9a-z:]{0,3}0?[^0-9a-z:]{0,3}5([^0-9a-z:]{0,3}[0-9]){9}([^0-9]|$)' -- text-filter:contact
+      or s ~ '(^|[^0-9])((\+|00)?[^0-9a-z:]{0,3}90[^0-9a-z:]{0,3})?0?[^0-9a-z:]{0,3}[2-4][0-9]{2}[^0-9a-z:]{0,3}[0-9]{3}[^0-9a-z:]{0,3}[0-9]{2}[^0-9a-z:]{0,3}[0-9]{2}([^0-9]|$)' -- text-filter:contact
+      or s ~ '\+[^0-9a-z:]{0,3}[1-9]([^0-9a-z:]{0,3}[0-9]){7,}' -- text-filter:contact
+      or s ~ '(^|[^0-9a-z_.])[0-9]{10,}' -- text-filter:contact
+      or s ~ '(^|[^a-z])tr[^0-9a-z:]{0,3}[0-9]{2}([^0-9a-z:]{0,3}[0-9]){20}' -- text-filter:contact
+      or s ~ '(wa\.me|whatsapp\.com)/' -- text-filter:contact
+      or s ~ '[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}' -- text-filter:contact
+  from (select translate(public.keddy_plain(public.keddy_soften(p)), 'ı', 'i') as s) x
+$$;
 create or replace function public.keddy_area_is_address(p text)
 returns boolean language sql immutable set search_path = public as $$
-  select public.keddy_has_address(p)
+  select public.keddy_has_address(p) or public.keddy_has_contact(p)
       or translate(public.keddy_plain(public.keddy_soften(p)), 'ı', 'i')
          ~ '\y(sokak|sokagi|sok|sk|apt|apartman|apartmani|daire)\y|\yno\s*[:.]?\s*[0-9]|[0-9]+\s*/\s*[0-9]+'
 $$;
 
--- null (uygun), 'bad_words' ya da 'address'.
+-- null (uygun), 'bad_words', 'address' ya da 'contact'.
 create or replace function public.keddy_text_problem(p text)
 returns text language sql immutable set search_path = public as $$
-  select case when public.keddy_has_bad_words(p) then 'bad_words' when public.keddy_has_address(p) then 'address' end
+  select case when public.keddy_has_bad_words(p) then 'bad_words' when public.keddy_has_address(p) then 'address'
+              when public.keddy_has_contact(p) then 'contact' end
 $$;
 
 -- ---------------------------------------------------------------
@@ -219,7 +233,8 @@ grant execute on function public.report_comment(uuid) to authenticated;
 create or replace function public.cats_text_guard()
 returns trigger language plpgsql set search_path = public as $$
 begin
-  if (tg_op = 'INSERT' or new.name is distinct from old.name) and public.keddy_has_bad_words(new.name) then
+  if (tg_op = 'INSERT' or new.name is distinct from old.name) 
+     and (public.keddy_has_bad_words(new.name) or public.keddy_has_contact(new.name)) then
     raise exception 'keddy:bad_name';
   end if;
   if public.keddy_area_is_address(new.area) then new.area := null; end if;

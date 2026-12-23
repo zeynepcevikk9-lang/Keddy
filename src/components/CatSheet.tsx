@@ -24,14 +24,7 @@ export function SheetPhoto({ name, photo, pending, onOpen }: { name: string; pho
         onClick={() => (onOpen ? onOpen() : setOpen(true))}
         aria-label={t('sheet.openPhoto', { name })}
         title={t('sheet.openPhoto', { name })}
-      >
-        <span className="sheet-photo-zoom" aria-hidden="true">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" />
-          </svg>
-        </span>
-      </button>
+      />
       {open && <Lightbox url={photo} alt={t('sheet.photoAlt', { name })} onClose={() => setOpen(false)} />}
     </span>
   );

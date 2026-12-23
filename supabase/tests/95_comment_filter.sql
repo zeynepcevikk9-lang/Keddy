@@ -118,7 +118,51 @@ do $do$
 declare r record;
 begin
   for r in select s from (values
+-- samples:contact
+  ($s$0532 123 45 67$s$),
+  ($s$beni ara 05321234567$s$),
+  ($s$+90 532 123 45 67$s$),
+  ($s$+90 (532) 123-45-67$s$),
+  ($s$532.123.45.67$s$),
+  ($s$0 5 3 2 1 2 3 4 5 6 7$s$),
+  ($s$tel05321234567$s$),
+  ($s$0532-1234567 yaz bana$s$),
+  ($s$0212 123 45 67$s$),
+  ($s$(0216) 345 67 89$s$),
+  ($s$+49 151 23456789$s$),
+  ($s$+1 (212) 555-0199$s$),
+  ($s$00905321234567$s$),
+  ($s$wa.me/905321234567$s$),
+  ($s$https://api.whatsapp.com/send?phone=90$s$),
+  ($s$TR33 0006 1005 1978 6457 8413 26$s$),
+  ($s$ayse@example.com yaz$s$),
+  ($s$５３２ １２３ ４５ ６７$s$)
+-- end
+  ) v(s) loop
+    if coalesce(public.keddy_text_problem(r.s), 'ok') <> 'contact' then
+      raise exception 'BEKLENTI TUTMADI: "%" → % (contact beklenir)', r.s, coalesce(public.keddy_text_problem(r.s), 'ok');
+    end if;
+  end loop;
+  raise notice 'ok: örnekler contact';
+end $do$;
+
+do $do$
+declare r record;
+begin
+  for r in select s from (values
 -- samples:ok
+  ($s$instagram: @kedisever$s$),
+  ($s$instagram.com/kedi_sever34$s$),
+  ($s$beni @ayse.moda diye bul$s$),
+  ($s$tiktok @kedi2024$s$),
+  ($s$instagram.com/kedi1234567890$s$),
+  ($s$23.12.2026 14:30 gibi gördüm$s$),
+  ($s$5.12.2026 9:30 buradaydı$s$),
+  ($s$2 yavru, 5 aylık, 3 kilo$s$),
+  ($s$1500 tl veteriner$s$),
+  ($s$14:00 - 15:30 arası$s$),
+  ($s$10-15 kedi var$s$),
+  ($s$2024 2025 2026$s$),
   ($s$çok tatlı bir kedi$s$),
   ($s$Mama verdim, çok aç değildi$s$),
   ($s$yara kapanmış, iyileşiyor$s$),
@@ -200,6 +244,7 @@ select pg_temp.expect('tablodan da görmez', (select count(*) from comments), 1)
 select pg_temp.expect('gizli yorum popüler sayımına girmez', (select comments from popular_cats(7, 5) where cat_id = '5c000000-0000-0000-0000-00000000005c'), 1);
 select pg_temp.expect_error('küfürlü yorum', $$insert into comments (cat_id, body) values ('5c000000-0000-0000-0000-00000000005c', 'salak kedi')$$, 'keddy:bad_words');
 select pg_temp.expect_error('adresli yorum', $$insert into comments (cat_id, body) values ('5c000000-0000-0000-0000-00000000005c', 'Gül Sokak No 5')$$, 'keddy:address');
+select pg_temp.expect_error('numaralı yorum', $$insert into comments (cat_id, body) values ('5c000000-0000-0000-0000-00000000005c', 'ara beni 0532 123 45 67')$$, 'keddy:contact');
 insert into comments (cat_id, body) values ('5c000000-0000-0000-0000-00000000005c', 'Bugün çok neşeliydi');
 insert into comments (cat_id, tags) values ('5c000000-0000-0000-0000-00000000005c', array['fed_today']);
 select pg_temp.expect('uygun ve yalnızca etiketli yorum eklenir', (select count(*) from comments_public), 3);

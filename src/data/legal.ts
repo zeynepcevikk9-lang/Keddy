@@ -188,8 +188,8 @@ export const TERMS: LegalDoc = {
           en: 'Be kind. Swearing, insults, harassment, hate speech, sharing personal information, ads and spam are not allowed. Cat names and your username must follow these rules too; unsuitable names are filtered out, and people who see a cat often can rename it.',
         },
         {
-          tr: 'Küfür, hakaret ya da açık adres içeren yorumlar yayınlanmaz; süzgeçten kaçan bir yorumu “Bildir” ile bildirebilirsin, 3 kişi bildirince gizlenir. Uygulamada gördüğün yanlış ya da çift kayıtları bildir. Kurallara uymayan içerikleri ve hesapları haber vermeden kaldırabiliriz.',
-          en: 'Comments with swearing, insults or street addresses aren’t published; if one slips through, tap “Report” and it’s hidden after 3 people report it. Report wrong or duplicate records you see in the app. We may remove content and accounts that break the rules without notice.',
+          tr: 'Küfür, hakaret, açık adres, telefon numarası ya da e-posta içeren yorumlar yayınlanmaz; süzgeçten kaçan bir yorumu “Bildir” ile bildirebilirsin, 3 kişi bildirince gizlenir. Uygulamada gördüğün yanlış ya da çift kayıtları bildir. Kurallara uymayan içerikleri ve hesapları haber vermeden kaldırabiliriz.',
+          en: 'Comments with swearing, insults, street addresses, phone numbers or emails aren’t published; if one slips through, tap “Report” and it’s hidden after 3 people report it. Report wrong or duplicate records you see in the app. We may remove content and accounts that break the rules without notice.',
         },
       ],
     },
