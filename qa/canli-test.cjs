@@ -243,7 +243,21 @@ async function mapTilesLoaded(page) {
   });
 
   await step(page, 'Kedi kartı: Yorumlar bölümü görünüyor', async () => {
-    await page.locator('section.sheet').getByText('Yorumlar', { exact: true }).first().waitFor({ timeout: 8000 });
+    await page.locator('section.sheet').getByText(/^\s*Yorumlar(\s*\d+)?\s*$/).first().waitFor({ timeout: 8000 });
+  });
+
+  await step(page, 'Galeri: karttaki fotoğraf büyüyor ve kapanıyor', async () => {
+    await page.locator('section.sheet .sheet-cat-row button').first().click();
+    await lightboxPhotoLoaded(page);
+    await page.locator('.gal-lightbox').getByRole('button', { name: 'Kapat' }).click();
+    await page.locator('.gal-lightbox').waitFor({ state: 'detached', timeout: 5000 });
+  });
+
+  await step(page, 'Takip: karttan takip et', async () => {
+    const btn = page.locator('section.sheet .follow-btn');
+    await btn.scrollIntoViewIfNeeded();
+    await btn.filter({ hasText: 'Takip et' }).click();
+    await btn.filter({ hasText: 'Takiptesin' }).waitFor({ timeout: 10000 });
   });
 
   await step(page, 'Galeri: karttaki fotoğraf büyüyor ve kapanıyor', async () => {
