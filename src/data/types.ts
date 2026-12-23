@@ -97,9 +97,12 @@ export interface Store {
   getCat(id: string): Promise<Cat | null>;
   /** Bir noktanın çevresindeki bütün kediler (listCats sınırından bağımsız; "Bu kedi mi?" için). */
   nearbyCats(p: { lat: number; lng: number }, radiusM: number): Promise<Cat[]>;
-  /** galleryHidden: fotoğraf galeride gizli başlar (kedi kontrolü "kedi yok" deyip kişi yine de devam ettiyse). */
-  createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }): Promise<{ cat: Cat; sighting: Sighting }>;
-  addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }): Promise<Sighting>;
+  /** Oturum anahtarı gerçekten bu kullanıcının mı? (Çevrimdışı açılışta son bilinen oturumla başlanır.) */
+  canUpload(): Promise<boolean>;
+  /** key: kaydın önceden belirlenmiş kimliği (uuid). Aynı key ile yeniden denemek ikinci kayıt oluşturmaz.
+   *  galleryHidden: fotoğraf galeride gizli başlar (kedi kontrolü "kedi yok" deyip kişi yine de devam ettiyse). */
+  createCat(input: { key?: string; name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }): Promise<{ cat: Cat; sighting: Sighting }>;
+  addSighting(input: { key?: string; catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }): Promise<Sighting>;
   /** Kedi anı ve ilçe kartpostalları sunucuda var mı? (migration 0010). Yoksa an seçici gizlenir. */
   postcardsEnabled(): Promise<boolean>;
   mySightings(): Promise<Sighting[]>;

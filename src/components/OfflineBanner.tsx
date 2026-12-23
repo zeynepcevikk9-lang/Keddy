@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 
-/** Bağlantı yokken üstte ince bir şerit: uygulama açılır ama harita ve sunucu verisi gelmez. */
-export function OfflineBanner() {
-  const t = useT();
+export function useOnline(): boolean {
   const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
   useEffect(() => {
     const on = () => setOffline(false);
@@ -15,7 +13,13 @@ export function OfflineBanner() {
       window.removeEventListener('offline', off);
     };
   }, []);
-  if (!offline) return null;
+  return !offline;
+}
+
+/** Bağlantı yokken üstte ince bir şerit: kedi yine yakalanır, harita ve sunucu verisi gelmez. */
+export function OfflineBanner() {
+  const t = useT();
+  if (useOnline()) return null;
   return (
     <p className="offline-banner" role="status">
       {t('offline.banner')}

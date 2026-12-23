@@ -3,6 +3,8 @@ import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, isCoat } from '../lib/matching';
+import { isNetworkError, isOffline } from '../lib/net';
+import { clearOutbox } from '../lib/outbox';
 import { isMoment, type MomentId } from '../lib/moments';
 import { safeArea } from '../lib/textFilter';
 import { districtById, districtFor } from './istanbulDistricts';
@@ -134,8 +136,6 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 // Çevrimdışı açılış: son bilinen oturum ve koleksiyon bu cihazda tutulur (çıkışta ve hesap silinince silinir).
 const CACHE_KEY = 'keddy.offline';
 type OfflineCopy = { session?: Session; cats?: Cat[]; sightings?: Sighting[]; nicknames?: Record<string, string> };
-const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
-const isNetworkError = (e: unknown) => /failed to fetch|networkerror|load failed|network request failed/i.test(String((e as Error)?.message ?? e));
 /** Sunucu bir istekte en çok 1000 satır döndürür; hepsini almak için sayfa sayfa okunur. */
 const PAGE = 1000;
 async function readPages<T>(max: number, page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
@@ -357,6 +357,7 @@ export class SupabaseStore implements Store {
   }
   async signOut() {
     await idbDel(CACHE_KEY).catch(() => {});
+    if (this.session?.isGuest) await clearOutbox(this.session.userId);
     await this.sb.auth.signOut();
     window.location.reload();
   }
@@ -420,66 +421,100 @@ export class SupabaseStore implements Store {
     ) as CatRow[];
     return rows.map(toCat).filter((c) => distanceMeters(p, c) <= radiusM);
   }
-  private async uploadPhoto(photo: Blob): Promise<string> {
-    const path = `${this.uid}/${crypto.randomUUID()}.jpg`;
+  async canUpload() {
+    const { data } = await this.sb.auth.getSession();
+    return !!data.session && data.session.user.id === this.session?.userId;
+  }
+  private async uploadPhoto(photo: Blob, key?: string): Promise<string> {
+    const path = `${this.uid}/${key ?? crypto.randomUUID()}.jpg`;
     const { error } = await this.sb.storage.from(BUCKET).upload(path, photo, { contentType: 'image/jpeg', upsert: false });
-    if (error) throw new Error(error.message);
+    // Önceki deneme fotoğrafı yüklemiş, yanıtı bize ulaşmamış olabilir.
+    if (error && !(key && /already exists|duplicate/i.test(error.message))) throw new Error(error.message);
     return path;
   }
-  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }) {
+  async createCat(input: { key?: string; name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }) {
     const p = snapToCell(input);
-    const photoPath = await this.uploadPhoto(input.photo);
+    const { key } = input;
+    const photoPath = await this.uploadPhoto(input.photo, key);
     // Renk sütunu yalnızca migration 0005 varsa gönderilir.
     const coat = input.coat && (await this.matchingEnabled()) ? { coat: input.coat } : {};
-    const row = check(
-      await this.sb
-        .from('cats')
-        .insert({ name: input.name.trim(), area: input.area.trim(), lat: p.lat, lng: p.lng, photo_path: photoPath, ...coat })
-        .select('id')
-        .single(),
-    ) as { id: string };
-    const sighting = await this.insertSighting(row.id, p.lat, p.lng, photoPath, input.moment, input.galleryHidden);
-    const cat = (await this.getCat(row.id))!;
+    const res = await this.sb
+      .from('cats')
+      .insert({ ...(key ? { id: key } : {}), name: input.name.trim(), area: input.area.trim(), lat: p.lat, lng: p.lng, photo_path: photoPath, ...coat })
+      .select('id')
+      .single();
+    let id = (res.data as { id: string } | null)?.id;
+    // Yeniden denemede kedi zaten açılmışsa yalnızca görmesi eklenir.
+    if (!id && key && (/duplicate key/i.test(res.error?.message ?? '') || (!isNetworkError(res.error) && (await this.getCat(key))))) id = key;
+    if (!id) throw new Error(res.error?.message ?? 'insert failed');
+    const sighting = await this.insertSighting(id, p.lat, p.lng, photoPath, input.moment, input.galleryHidden, key);
+    const cat = (await this.getCat(id))!;
     return { cat, sighting };
   }
-  private async insertSighting(catId: string, lat: number, lng: number, photoPath: string, moment?: MomentId | null, galleryHidden?: boolean) {
+  private async insertSighting(catId: string, lat: number, lng: number, photoPath: string, moment?: MomentId | null, galleryHidden?: boolean, key?: string) {
     // An sütunu yalnızca migration 0010 varsa gönderilir; ilçeyi sunucu kendisi yazar.
     const extra: Record<string, unknown> = isMoment(moment) && (await this.postcardsEnabled()) ? { moment } : {};
     // Galeri sütunu (0015) yalnızca varsa gönderilir.
     if (galleryHidden && (await this.galleryEnabled())) extra.gallery_hidden = true;
-    const r = check(await this.sb.from('sightings').insert({ cat_id: catId, lat, lng, photo_path: photoPath, ...extra }).select('*').single());
-    return toSighting(r as SightingRow);
+    if (key) extra.id = key;
+    const res = await this.sb.from('sightings').insert({ cat_id: catId, lat, lng, photo_path: photoPath, ...extra }).select('*').single();
+    if (res.error && key && !isNetworkError(res.error)) {
+      // Önceki deneme yazmış olabilir (sunucu bunu "bekleme süresi" ya da çift kimlik diye reddeder).
+      const prev = await this.sb.from('sightings').select('*').eq('id', key).maybeSingle();
+      if (prev.data) return toSighting(prev.data as SightingRow);
+    }
+    return toSighting(check(res) as SightingRow);
   }
-  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }) {
+  async addSighting(input: { key?: string; catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }) {
     const p = snapToCell(input);
-    const photoPath = await this.uploadPhoto(input.photo);
-    return this.insertSighting(input.catId, p.lat, p.lng, photoPath, input.moment, input.galleryHidden);
+    const photoPath = await this.uploadPhoto(input.photo, input.key);
+    return this.insertSighting(input.catId, p.lat, p.lng, photoPath, input.moment, input.galleryHidden, input.key);
   }
-  private gallery: Promise<boolean> | null = null;
+  /**
+   * Sunucuda bir özelliğin (sütun/tablo) olup olmadığı. Bağlantı yokken alınan "yok" yanıtı akılda tutulmaz:
+   * tutulsaydı çevrimdışı açılan uygulama bağlantı gelince de rengi, anı ve "galeride gizle"yi göndermezdi.
+   */
+  private features = new Map<string, Promise<boolean>>();
+  private feature(name: string, probe: () => PromiseLike<{ error: { message: string } | null }>): Promise<boolean> {
+    const known = this.features.get(name);
+    if (known) return known;
+    const lastKnown = () => {
+      try {
+        return localStorage.getItem(`keddy.has.${name}`) === '1';
+      } catch {
+        return false;
+      }
+    };
+    const p = Promise.resolve(probe())
+      .then(
+        (r) => r.error,
+        (e: Error) => e,
+      )
+      .then((error) => {
+        if (error && isNetworkError(error)) {
+          this.features.delete(name);
+          return lastKnown();
+        }
+        try {
+          localStorage.setItem(`keddy.has.${name}`, error ? '0' : '1');
+        } catch {
+          /* gizli sekme */
+        }
+        return !error;
+      });
+    this.features.set(name, p);
+    return p;
+  }
   private galleryEnabled() {
-    this.gallery ??= Promise.resolve(this.sb.from('sightings').select('gallery_hidden').limit(0)).then(
-      (r) => !r.error,
-      () => false,
-    );
-    return this.gallery;
+    return this.feature('gallery', () => this.sb.from('sightings').select('gallery_hidden').limit(0));
   }
-  private postcards: Promise<boolean> | null = null;
   postcardsEnabled() {
     // 0010 çalıştırılmadıysa an seçici gizlenir; kartpostallar kilitli görünür, uygulama eskisi gibi çalışır.
-    this.postcards ??= Promise.resolve(this.sb.from('sightings').select('moment,district').limit(0)).then(
-      (r) => !r.error,
-      () => false,
-    );
-    return this.postcards;
+    return this.feature('postcards', () => this.sb.from('sightings').select('moment,district').limit(0));
   }
-  private matching: Promise<boolean> | null = null;
   matchingEnabled() {
     // report_cat yoksa (migration 0005 çalıştırılmadıysa) renk etiketi ve bildirim gizlenir.
-    this.matching ??= Promise.resolve(this.sb.from('cat_reports').select('id').limit(0)).then(
-      (r) => !r.error,
-      () => false,
-    );
-    return this.matching;
+    return this.feature('matching', () => this.sb.from('cat_reports').select('id').limit(0));
   }
   async setCatCoat(catId: string, coat: Coat) {
     check(await this.sb.rpc('set_cat_coat', { p_cat: catId, p_coat: coat }));

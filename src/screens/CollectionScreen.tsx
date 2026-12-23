@@ -20,6 +20,8 @@ import { PostcardAlbum, PostcardDetail } from '../components/Postcard';
 import { allPostcards } from '../lib/postcards';
 import { FollowingList } from '../components/Follow';
 import { withNews } from '../lib/follows';
+import { InstallHint } from '../components/InstallHint';
+import { OutboxPanel, usePending } from '../components/Outbox';
 
 /** Koleksiyon kartı: nadirlik semtte görülen kedi sayısından, çerçeve rengi seçilen temadan; takılı süsler de görünür. */
 function Tile({ order, dealing, cat, sightings, nickname, no, rarity, userLevel, myId }: { rarity: Rarity; cat: Cat; sightings: Sighting[]; nickname?: string; order: number; dealing: boolean; no: number; userLevel: number; myId: string | null }) {
@@ -94,6 +96,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
   // #/collection/following → takip edilen kediler
   const tab = route[1] === 'postcards' ? 'postcards' : route[1] === 'following' && followsOn ? 'following' : 'cats';
   const followNews = withNews(follows).length;
+  const pending = usePending();
   const postcards = useMemo(() => allPostcards(sightings), [sightings]);
   const openCard = route[2] ? postcards.find((p) => p.district.id === route[2]) : undefined;
   const xp = useXp();
@@ -199,6 +202,8 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
       <Header />
       <PageHero title={t('collection.title')} seed={1} />
       {tabs}
+
+      {pending.length > 0 ? <OutboxPanel /> : <InstallHint once />}
 
       <Atlas />
 

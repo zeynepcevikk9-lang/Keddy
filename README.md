@@ -120,7 +120,8 @@ Kodda hazır olanlar:
 - [x] Hesap silme (Profil › Hesabımı sil). Önce kullanıcının fotoğraflarını Storage API ile siler, sonra `delete_my_account()` hesabı ve bağlı bütün satırları siler. Sunucuda `0009` yoksa hiçbir şey silmeden "henüz açılmadı" der.
 - [x] Yardım numaraları resmî kaynaklardan doğrulandı (`src/data/help.ts`, kaynak bağlantıları ekranda görünür). `tests/help.test.ts` kaynaksız numarayı reddeder.
 - [x] 404: uygulama içinde (`#/olmayan-sayfa`) ve GitHub Pages için `404.html` (derlemede üretilir).
-- [x] Çevrimdışı: uygulama kabuğu ve yazı tipleri önbellekte; bağlantı yokken üstte uyarı şeridi.
+- [x] Çevrimdışı: uygulama kabuğu ve yazı tipleri önbellekte; bağlantı yokken üstte uyarı şeridi. Yakalanan kedi telefonda bekler (`src/lib/outbox.ts`), bağlantı gelince uygulama açıkken yüklenir; görme zamanını sunucu yazar.
+- [x] "Telefonuna ekle" ipucu yalnızca kalıcı adreste (keddy.com.tr) görünür: kurulu uygulama ve bekleyen kediler adrese bağlıdır, eski adresten kurulan taşınmaz (`src/lib/install.ts`). Eski adresi yönlendirmeden önce bunu hesaba katın.
 - [x] Paylaşım önizlemesi: açıklama, Open Graph ve Twitter etiketleri, `public/og.png` (yeniden üretmek için `node scripts/og.mjs`). Site adresi farklıysa derlemede `VITE_SITE_URL` verin.
 - [x] PWA manifest: ad, açıklama, ikonlar (maskable dahil), `id`, dikey yön, "Kedi yakala" ve "Keşfet" kısayolları.
 - [x] Yazı tipleri uygulamayla geliyor (Google Fonts'a istek yok).

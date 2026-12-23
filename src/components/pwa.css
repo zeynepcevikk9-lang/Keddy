@@ -1,0 +1,9 @@
+/* Ana ekrana ekleme ipucu ve bekleyen kediler */
+.install-hint { flex-direction: row; align-items: center; }
+.install-hint p { margin: 2px 0 0; }
+.install-hint .btn { flex: none; }
+.install-x { flex: none; align-self: flex-start; width: 32px; height: 32px; margin: -8px -10px 0 -4px; border: 0; background: none; color: var(--ink-3); font-size: 20px; line-height: 1; cursor: pointer; }
+.outbox-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.outbox-row { display: flex; align-items: center; gap: 12px; }
+.outbox-row .grow { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.outbox-photo { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--sand-2) center/cover no-repeat; }

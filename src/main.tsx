@@ -14,9 +14,11 @@ import { watchInkRings } from './lib/inkRing';
 import { applyCalm } from './lib/motion';
 import { registerSW } from 'virtual:pwa-register';
 import { markUpdateReady } from './lib/swUpdate';
+import { watchInstall } from './lib/install';
 
 applyCalm();
 watchInkRings();
+watchInstall();
 
 // Uygulama açıkken saatte bir ve her öne gelişte yeni sürüm var mı bakılır.
 // Yeni sürüm bulunursa indirilir ve beklemeye alınır; kullanıcıya "Yeni sürüm var, yenile" şeridi

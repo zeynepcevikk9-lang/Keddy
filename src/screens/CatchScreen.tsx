@@ -10,6 +10,10 @@ import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
 import { feelShutter, primeSound } from '../lib/feel';
 import { isCalm } from '../lib/motion';
+import { isNetworkError, isOffline, withTimeout } from '../lib/net';
+import { addToOutbox, OUTBOX_MAX, OutboxFullError } from '../lib/outbox';
+import { useOnline } from '../components/OfflineBanner';
+import { usePending } from '../components/Outbox';
 import { checkCatPhoto, warmUpCatCheck } from '../lib/catDetect';
 import { canOverride, recordOverride } from '../lib/catOverride';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
@@ -22,6 +26,8 @@ import { districtFor } from '../data/istanbulDistricts';
 
 const SHOW_FIRST = 5;
 const SHOW_MAX = 20;
+/** Kayıt bu sürede bitmezse kedi telefonda saklanır, arkadan yüklenir. */
+const SEND_WAIT_MS = 20_000;
 
 function Candidate({ c, onPick, label }: { c: Cand<Cat>; onPick: () => void; label: string }) {
   const t = useT();
@@ -47,7 +53,11 @@ function Candidate({ c, onPick, label }: { c: Cand<Cat>; onPick: () => void; lab
 
 export function CatchScreen() {
   const t = useT();
-  const { cats, refresh, sightings } = useApp();
+  const { cats, refresh, sightings, session, toast } = useApp();
+  const online = useOnline();
+  const pending = usePending();
+  // Her fotoğrafın kaydı baştan bir kimlik alır: yarıda kalıp yeniden denenen kayıt iki kez oluşmaz.
+  const keyRef = useRef('');
   // Fotoğraf yalnızca kameradan: canlı vizör (getUserMedia). Galeriden seçme yok (başkasının
   // fotoğrafıyla kart toplanmasın). Tarayıcı canlı kamerayı desteklemiyorsa telefonun kamera
   // uygulaması açılır (capture), o da galeri sunmaz.
@@ -198,6 +208,7 @@ export function CatchScreen() {
     try {
       const small = await resizePhoto(f);
       setPhoto(small);
+      keyRef.current = crypto.randomUUID();
       setPreview(URL.createObjectURL(small));
       if (!pos && locState !== 'loading') locate();
       const run = ++checkRun.current;
@@ -214,6 +225,7 @@ export function CatchScreen() {
     }
   };
 
+  const waiting = useMemo(() => pending.filter((p) => p.catId).map((p) => ({ catId: p.catId!, createdAt: new Date(p.at).toISOString() })), [pending]);
   const seen = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
   // Uygulamadaki liste son 2000 kediyle sınırlı; yakındaki bütün kediler ayrıca sunucudan alınır.
   const [around, setAround] = useState<Cat[]>([]);
@@ -263,12 +275,46 @@ export function CatchScreen() {
     else if (pos) setArea(stopForCat({ area: '', lat: pos.lat, lng: pos.lng })?.name ?? districtFor(pos).name);
   }, [nearby, area, pos]);
 
+  /** Bağlantı yoksa (ya da istek ulaşamadıysa) kedi telefonda saklanır; bağlantı gelince App yükler. */
+  const save = async (send: () => Promise<unknown>, cat: Cat | null): Promise<'sent' | 'queued'> => {
+    const canQueue = store.mode === 'supabase';
+    if (!canQueue || !isOffline()) {
+      try {
+        await (canQueue ? withTimeout(send(), SEND_WAIT_MS) : send());
+        return 'sent';
+      } catch (e) {
+        if (!canQueue || !isNetworkError(e)) throw e;
+      }
+    }
+    try {
+      await addToOutbox({
+        id: keyRef.current,
+        userId: session.userId,
+        catId: cat?.id ?? null,
+        name: cat?.name ?? name.trim(),
+        area: cat?.area ?? area.trim(),
+        lat: pos!.lat,
+        lng: pos!.lng,
+        photo: photo!,
+        coat: cat ? null : coat,
+        moment,
+        galleryHidden: catCheck === 'override',
+        unchecked: catCheck === 'skipped',
+      });
+    } catch (e) {
+      throw new Error(t(e instanceof OutboxFullError ? 'outbox.full' : 'outbox.failed', { n: OUTBOX_MAX }));
+    }
+    toast(t('outbox.saved', { name: cat?.name ?? name.trim() }));
+    navigate('/collection');
+    return 'queued';
+  };
+
   const pick = async (cat: Cat) => {
     if (!photo || !pos || !catReady) return;
     primeSound();
     setErr('');
     // Aynı kediyi 30 dakika içinde tekrar saymak seviye/görev puanı getirmez (sunucu da reddeder).
-    const left = cooldownLeft(sightings, cat.id);
+    const left = cooldownLeft([...sightings, ...waiting], cat.id);
     if (left > 0) {
       setCooldown({ cat, min: Math.ceil(left / 60000) });
       return;
@@ -276,7 +322,8 @@ export function CatchScreen() {
     setBusy(true);
     try {
       const already = sightings.some((s) => s.catId === cat.id);
-      await store.addSighting({ catId: cat.id, lat: pos.lat, lng: pos.lng, photo, moment, galleryHidden: catCheck === 'override' });
+      const how = await save(() => store.addSighting({ key: keyRef.current, catId: cat.id, lat: pos.lat, lng: pos.lng, photo, moment, galleryHidden: catCheck === 'override' }), cat);
+      if (how === 'queued') return;
       await refresh();
       navigate(`/cat/${cat.id}/${already ? 'again' : 'new'}`);
     } catch (e) {
@@ -292,9 +339,12 @@ export function CatchScreen() {
     setBusy(true);
     setErr('');
     try {
-      const { cat } = await store.createCat({ name, area, lat: pos.lat, lng: pos.lng, photo, coat, moment, galleryHidden: catCheck === 'override' });
+      const key = keyRef.current;
+      let catId = '';
+      const how = await save(async () => (catId = (await store.createCat({ key, name, area, lat: pos.lat, lng: pos.lng, photo, coat, moment, galleryHidden: catCheck === 'override' })).cat.id), null);
+      if (how === 'queued') return;
       await refresh();
-      navigate(`/cat/${cat.id}/new`);
+      navigate(`/cat/${catId}/new`);
     } catch (e2) {
       setErr(ruleMsg(e2));
       setBusy(false);
@@ -335,7 +385,7 @@ export function CatchScreen() {
           </>
         )}
       </div>
-      {!photo && <p className="catch-hint">{t('catch.hint')}</p>}
+      {!photo && <p className="catch-hint">{t(online ? 'catch.hint' : 'offline.banner')}</p>}
 
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       {!photo ? (
@@ -540,7 +590,7 @@ export function CatchScreen() {
           </label>
           {areaIssue && <p className="error small">{t('catch.areaAddress')}</p>}
           <button className="btn btn-primary" type="submit" disabled={busy || !name.trim() || !area.trim() || !!nameIssue || areaIssue}>
-            {busy ? t('catch.saving') : t('catch.save')}
+            {busy ? t('catch.saving') : t(online || store.mode === 'local' ? 'catch.save' : 'outbox.save')}
           </button>
         </form>
       )}
