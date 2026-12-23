@@ -298,6 +298,13 @@ async function mapTilesLoaded(page) {
     await page.locator('.gal-lightbox').waitFor({ state: 'detached', timeout: 5000 });
   });
 
+  await step(page, 'Takip: karttan takip et', async () => {
+    const btn = page.locator('section.sheet .follow-btn');
+    await btn.scrollIntoViewIfNeeded();
+    await btn.filter({ hasText: 'Takip et' }).click();
+    await btn.filter({ hasText: 'Takiptesin' }).waitFor({ timeout: 10000 });
+  });
+
   if (DO_COMMENT) {
     await step(page, 'Yorum yaz, gönder, sonra sil', async () => {
       const ta = page.locator('section.sheet textarea').first();
