@@ -6,10 +6,10 @@
 .wb li .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .wb li b { white-space: nowrap; }
 .wb-n { flex: none; min-width: 28px; height: 28px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; font: 700 14px/1 var(--serif); background: var(--sand-2); }
-.wb li.me { margin: 4px -10px; padding: 10px; border: 0; border-radius: var(--r-md); background: var(--sea-bg); font-weight: 700; }
+.wb li.me { margin: 4px -10px; padding: 10px; border: 0; border-radius: var(--r-md); background: var(--accent-bg); font-weight: 700; }
 .wb li.me + li { border-top: 0; }
-.wb li.me .wb-n { background: var(--sea); color: #fff; }
-.wb li.top .wb-n { background: var(--gold); color: var(--ink); }
-.wb-last { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: var(--r-md); background: var(--gold-bg); color: var(--gold-ink); font-size: 13px; }
+.wb li.me .wb-n { background: var(--accent); color: #fff; }
+.wb li.top .wb-n { background: var(--fog); color: #fff; }
+.wb-last { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: var(--r-md); background: var(--fog-bg); color: var(--fog-ink); font-size: 13px; }
 .wb-last svg { flex: none; }
 .wb-foot { display: flex; justify-content: space-between; gap: 12px; }

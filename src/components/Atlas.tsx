@@ -17,7 +17,7 @@ function Slot({ s, open, onOpen }: { s: AtlasSlot; open: boolean; onOpen: () => 
   return (
     <button type="button" className={`at-slot${found ? ' on' : ''}${open ? ' open' : ''}`} aria-expanded={open} onClick={onOpen}>
       <span className="at-pic" style={url ? { backgroundImage: `url(${url})` } : undefined}>
-        {!url && <CatSilhouette size={40} body={found ? '#A39A88' : '#DDD4C7'} bg="#F3EDE3" />}
+        {!url && <CatSilhouette size={40} body={found ? '#A39585' : '#CFC3B4'} bg="#EBE3D6" />}
         {s.mine > 1 && <span className="at-n" aria-hidden="true">×{s.mine}</span>}
       </span>
       <span className="at-name">{name}</span>

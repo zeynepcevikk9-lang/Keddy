@@ -4,18 +4,18 @@ import { mapLight } from './daylight';
 import { ISTANBUL_RING } from '../data/istanbulBorder';
 
 // Keddy harita stili (OpenFreeMap vektör karoları, OpenMapTiles şeması).
-// Amaç: yumuşak ama OKUNUR bir şehir haritası. Sıcak taş rengi kara, Boğaz mavisi deniz,
-// mavimsi gri parklar (yeşil yok), belirgin binalar, kenar çizgili yollar; mahalle, sokak ve bilinen yer adları.
+// Amaç: yumuşak ama OKUNUR bir şehir haritası. Sıcak taş rengi kara, sis grisi deniz,
+// taş grisi parklar (yeşil yok), belirgin binalar, kenar çizgili yollar; mahalle, sokak ve bilinen yer adları.
 // Bilerek yok: vapur/deniz hatları, ev numaraları, idari sınırlar, mağaza/kafe simgeleri.
 // İlçe ve büyük deniz adlarını uygulama kendisi basar (baseMap.ts addPlaceLabels; yedek haritada da görünsün diye).
 
 export type MapLang = 'tr' | 'en';
 
 const C = {
-  land: '#F5F0E6',
-  residential: '#EEE7DA',
-  water: '#A9C3DA',
-  waterEdge: '#7F9CC4',
+  land: '#F0EAE0',
+  residential: '#E9E1D5',
+  water: '#B3BEC6',
+  waterEdge: '#93A1AB',
   // Yeşil yok (marka kuralı): parklar ve korular yumuşak mavimsi gri, haritada yine ayrı seçilir.
   park: '#E6E3DC',
   wood: '#DEDBD4',
@@ -27,16 +27,16 @@ const C = {
   buildingEdge: '#D6C9B4',
   casing: '#CDBCA2',
   road: '#FFFFFF',
-  primary: '#F7EFDC',
-  primaryCasing: '#D8BC85',
-  motorway: '#EFD6A0',
-  motorwayCasing: '#D2A044',
+  primary: '#F6EEE2',
+  primaryCasing: '#CDB39A',
+  motorway: '#E6D2BC',
+  motorwayCasing: '#B98F72',
   path: '#D3C2A6',
   rail: '#B7B0C6',
-  ink: '#26304A',
-  inkSoft: '#56617F',
+  ink: '#3A2A22',
+  inkSoft: '#6E5C50',
   street: '#6C665C',
-  waterText: '#3D5490',
+  waterText: '#5A6871',
   halo: '#FFFFFF',
 };
 
@@ -91,9 +91,9 @@ const POI_CLASSES = ['attraction', 'museum', 'castle', 'monument', 'park', 'ferr
 const POI_COLOR: ExpressionSpecification = [
   'match',
   ['get', 'class'],
-  ['attraction', 'museum', 'castle', 'monument', 'art_gallery', 'theatre'], '#BF5A48',
+  ['attraction', 'museum', 'castle', 'monument', 'art_gallery', 'theatre'], '#98402B',
   ['park', 'zoo'], '#5A6590',
-  ['ferry_terminal', 'harbor', 'railway'], '#4F6BA8',
+  ['ferry_terminal', 'harbor', 'railway'], '#64727A',
   '#8C93A8',
 ];
 const POI_MAJOR = ['museum', 'castle', 'monument', 'ferry_terminal'];
@@ -467,7 +467,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         'source-layer': 'poi',
         minzoom: 13.5,
         filter: ['in', ['get', 'name'], ['literal', LANDMARKS]],
-        paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 4.5, 17, 7], 'circle-color': '#BF5A48', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.5 },
+        paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 4.5, 17, 7], 'circle-color': '#98402B', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.5 },
       },
       {
         id: 'poi-landmark',

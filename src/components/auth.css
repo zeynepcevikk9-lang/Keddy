@@ -16,7 +16,7 @@
 .gate-back span { font-size: 20px; line-height: 1; }
 .gate-langs { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.7); backdrop-filter: blur(12px); margin-left: auto; }
 .gate-langs button { background: transparent; border: 0; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 800; color: var(--soft); cursor: pointer; min-height: 30px; }
-.gate-langs button.on { background: #fff; color: var(--text); box-shadow: var(--sh-1); }
+.gate-langs button.on { background: var(--card); color: var(--text); box-shadow: var(--sh-1); }
 
 /* Karşılama: üstte tam genişlik kartpostal (gün batımı + silüet), altında çini şeridi */
 .gate-art { position: absolute; left: 0; right: 0; top: 0; height: 46%; min-height: 300px; overflow: hidden; border-radius: 0 0 36px 36px; }
@@ -29,12 +29,12 @@
 
 .gate-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
 .gate-or { text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px !important; }
-.gate-guest { align-self: center; background: none; border: 0; padding: 10px 8px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--accent-text); cursor: pointer; }
+.gate-guest { align-self: center; background: none; border: 0; padding: 10px 8px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--accent-deep); cursor: pointer; }
 
 .gate-form { display: flex; flex-direction: column; gap: 14px; padding-top: 12px; }
 .gate-form h1 { margin-bottom: 4px; }
 .gate-form input { width: 100%; }
-.gate-link { align-self: center; background: none; border: 0; padding: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--accent-text); cursor: pointer; }
+.gate-link { align-self: center; background: none; border: 0; padding: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--accent-deep); cursor: pointer; }
 .gate-forgot { align-self: flex-end; margin-top: -8px; padding: 4px 0; font-size: 13px; }
 .gate .error.small, .gate .warning.small { font-size: 13px; }
 
@@ -47,18 +47,18 @@
 /* ---- Kedili giriş ekranı ---- */
 .gate-main { display: flex; flex-direction: column; flex: 1 0 auto; }
 .gate-side { display: none; }
-.polaroid { margin: 0; background: #fff; padding: 6px 6px 22px; border-radius: 4px; box-shadow: 0 10px 28px rgba(20,28,52,.28); }
+.polaroid { margin: 0; background: var(--card); padding: 6px 6px 22px; border-radius: 4px; box-shadow: 0 10px 28px rgba(43,34,29,.28); }
 .polaroid img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; }
 .polaroid figcaption { font: 500 12px/1.2 var(--serif); font-style: italic; color: var(--ink-2); text-align: center; padding-top: 6px; }
 .gate-mini-polaroid { position: absolute; z-index: 3; right: 16px; bottom: 58px; width: 92px; transform: rotate(6deg); padding-bottom: 14px; }
-.gate-art .bosphorus .bz-credit { right: auto; left: 18px; bottom: 12px; font-size: 9px; }
+.gate-art .photo-credit { bottom: 34px; }
 .gate-art .bz-place { bottom: 34px !important; }
 
 @media (min-width: 900px) {
   .gate { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(400px, 1fr); padding: 0; }
   .gate-side { display: block; position: relative; overflow: hidden; min-height: 100%; }
   .gate-side-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .gate-side::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(20,28,52,.18), rgba(20,28,52,0) 30%, rgba(20,28,52,0) 60%, rgba(20,28,52,.45)); }
+  .gate-side::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(43,34,29,.18), rgba(43,34,29,0) 30%, rgba(43,34,29,0) 60%, rgba(43,34,29,.45)); }
   .gate-side .bz-place { left: 36px; bottom: 40px; font-size: 13px; padding: 7px 13px 7px 9px; }
   .gate-side-stamp { position: absolute; z-index: 2; top: 32px; left: 32px; width: 130px; color: rgba(255,255,255,.9); transform: rotate(-8deg); }
   .gate-polaroids { position: absolute; z-index: 2; right: 52px; bottom: 56px; display: flex; gap: 0; align-items: flex-end; }

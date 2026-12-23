@@ -112,8 +112,8 @@ export function AuthGate({
         <GateSide />
         <div className="gate-main">
         {top}
-        <div className="gate-art" aria-hidden="true">
-          <Bosphorus scene={GATE_PHOTOS[0]} />
+        <div className="gate-art">
+          <Bosphorus scene={{ ...GATE_PHOTOS[0], credit: `${GATE_PHOTOS[0].credit} / ${GATE_PHOTOS[1].credit.replace(/^Foto: /, '')}` }} />
           <Postmark className="gate-stamp" />
           <figure className="polaroid gate-mini-polaroid">
             <img src={import.meta.env.BASE_URL + GATE_PHOTOS[1].src} alt="" style={{ objectPosition: GATE_PHOTOS[1].focus }} />

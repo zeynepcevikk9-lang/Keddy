@@ -14,7 +14,7 @@
 .week-shot:nth-child(2) { animation-delay: .12s; }
 .week-shot:nth-child(3) { animation-delay: .24s; }
 .week-shot:nth-child(4) { animation-delay: .36s; }
-.week-shot figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 12px 10px; display: flex; flex-direction: column; text-align: left; color: #fff; background: linear-gradient(rgba(38,48,74,0), rgba(38,48,74,.82)); }
+.week-shot figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 12px 10px; display: flex; flex-direction: column; text-align: left; color: #fff; background: linear-gradient(rgba(64,53,48,0), rgba(64,53,48,.82)); }
 .week-shot strong { font: 700 19px/1.15 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .week-shot figcaption span { font-size: 12.5px; }
 @keyframes week-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }

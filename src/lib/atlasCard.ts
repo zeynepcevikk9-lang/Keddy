@@ -3,11 +3,11 @@ import { canvasToBlob, drawLogo, loadImage } from './image';
 import { svgDataUrl } from './accessories';
 import { CAT_VIEWBOX, catShape } from './logo';
 
-const PAPER = '#FAF7F2';
-const INK = '#26304A';
-const INK_2 = '#545D74';
-const EMPTY = '#F3EDE3';
-const SHADE = '#DDD4C7';
+const PAPER = '#F8F2E7';
+const INK = '#35261F';
+const INK_2 = '#66544A';
+const EMPTY = '#EBE3D6';
+const SHADE = '#CFC3B4';
 const SERIF = "'Playfair Display', Georgia, serif";
 const SANS = "'DM Sans Variable', 'DM Sans', system-ui, sans-serif";
 

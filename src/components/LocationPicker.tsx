@@ -53,7 +53,7 @@ export function LocationPicker({ start, onPick, onClose }: { start?: LatLng | nu
       <div className="picker-map">
         <div ref={el} className="map" />
         <svg className="picker-pin" width="40" height="52" viewBox="0 0 40 52" aria-hidden="true">
-          <path d="M20 50C20 50 4 31 4 19a16 16 0 0 1 32 0c0 12-16 31-16 31Z" fill="var(--primary)" stroke="#fff" strokeWidth="3" />
+          <path d="M20 50C20 50 4 31 4 19a16 16 0 0 1 32 0c0 12-16 31-16 31Z" fill="var(--accent)" stroke="#fff" strokeWidth="3" />
           <circle cx="20" cy="19" r="6" fill="#fff" />
         </svg>
         <span className="picker-shadow" aria-hidden="true" />

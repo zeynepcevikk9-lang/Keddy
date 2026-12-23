@@ -1,5 +1,6 @@
 // Keşfet ana ekranı.
 export const homeTr = {
+  'photo.credit': 'Fotoğraf bilgisi',
   'home.pick.morning': 'Bu sabah ne yapsan?',
   'home.pick.day': 'Bugün ne yapsan?',
   'home.pick.evening': 'Gün batımı için',
@@ -23,6 +24,7 @@ export const homeTr = {
   'home.spotHere': 'Fotoğraf noktası',
 };
 export const homeEn: Record<keyof typeof homeTr, string> = {
+  'photo.credit': 'Photo credit',
   'home.pick.morning': 'This morning, how about',
   'home.pick.day': 'Today, how about',
   'home.pick.evening': 'For the sunset',

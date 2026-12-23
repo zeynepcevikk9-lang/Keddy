@@ -14,14 +14,14 @@ import './catcards.css';
 const EBRU: Record<Rarity | 'back', { colors: string[]; fleck?: string }> = {
   common: { colors: ['#cfc4b2', '#efe6d6', '#a9a08f', '#e2d8c6', '#bdb29f', '#f4ede0', '#968c7b'] },
   uncommon: { colors: ['#7a2e3a', '#efe2cc', '#b9664f', '#f6ecdc', '#8f4a3c', '#e9d7a6', '#5c2430'] },
-  rare: { colors: ['#26304a', '#dfe5f0', '#3f5f9a', '#f4ead6', '#8a9bbd', '#1f2840', '#c9d3e6'], fleck: '0 0 0 0 .86  0 0 0 0 .88  0 0 0 0 .92' },
-  legendary: { colors: ['#26304a', '#7a2e3a', '#e9d7a6', '#3f5f9a', '#f4ead6', '#7a2e3a', '#1f2840', '#c9a24c'], fleck: '0 0 0 0 .82  0 0 0 0 .64  0 0 0 0 .26' },
-  back: { colors: ['#26304a', '#34406a', '#1f2840', '#c9a24c', '#26304a', '#3b4a78', '#e9d7a6'] },
+  rare: { colors: ['#3f4a50', '#dfe2e1', '#64727a', '#f4ead6', '#93a1ab', '#35261f', '#c3cacc'], fleck: '0 0 0 0 .86  0 0 0 0 .88  0 0 0 0 .92' },
+  legendary: { colors: ['#3a2b23', '#98402b', '#ecd9c4', '#64727a', '#f4ead6', '#7a3a2a', '#2a1e18', '#c98a6a'], fleck: '0 0 0 0 .82  0 0 0 0 .64  0 0 0 0 .26' },
+  back: { colors: ['#3a2b23', '#5a4234', '#2a1e18', '#98402b', '#3a2b23', '#6b4f3f', '#ecd9c4'] },
 };
 
 /** Kedinin tüy rengine göre uyumlu boya takımları. */
 const COAT_INK: Record<string, string[]> = {
-  tabby: ['#5b4632', '#e9d9bd', '#a98357', '#f4ead6', '#7d5f41', '#d2a044', '#3a2c22'],
+  tabby: ['#5b4632', '#e9d9bd', '#a98357', '#f4ead6', '#7d5f41', '#bb8a55', '#3a2c22'],
   ginger: ['#a8482f', '#f6e3c4', '#d98a3d', '#fbf0dc', '#c2643a', '#e9b968', '#6e2a24'],
   black: ['#1c2136', '#d2a044', '#2f3658', '#0f1322', '#4a4f78', '#e9d7a6', '#26304a'],
   blackWhite: ['#26304a', '#f4efe6', '#8f98b0', '#ffffff', '#3a4568', '#dfe3ec', '#bf5a48'],
@@ -51,7 +51,7 @@ export function Dust({ n = 30, seedKey }: { n?: number; seedKey: string }) {
 /** Kartın arkası; `ink` ise desen suya düşen boya damlalarından açılır. */
 export function MagicCover({ id, coat, ink, big }: { id: string; coat?: string; ink?: boolean; big?: boolean }) {
   const uid = useId().replace(/:/g, '');
-  const medal = (coat && MEDAL[coat]) || '#26304a';
+  const medal = (coat && MEDAL[coat]) || '#3a2b23';
   const drops = [[0.5, 0.42, 0], [0.22, 0.2, 0.3], [0.8, 0.26, 0.45], [0.24, 0.74, 0.6], [0.78, 0.76, 0.72]];
   return (
     <span className={`mg-cover${ink ? ' ink' : ''}${big ? ' big' : ''}`} aria-hidden="true">
@@ -278,7 +278,7 @@ export function CollectCard({ id, href, no, name, area, lat, lng, photoUrl, load
   );
 }
 
-/** Henüz tanışılmamış kedi: kartın arkası (lacivert-altın ebru, ortada kedili madalyon). */
+/** Henüz tanışılmamış kedi: kartın arkası (kahve-kiremit ebru, ortada kedili madalyon). */
 export function CardBack({ id, hint }: { id: string; hint: string }) {
   const t = useT();
   return (
@@ -286,7 +286,7 @@ export function CardBack({ id, hint }: { id: string; hint: string }) {
       <Ebru seedKey={`back${id}`} kind="back" />
       <span className="eb-medal">
         <span className="eb-medal-ring" aria-hidden="true">
-          <CatSilhouette size={30} body="#E9D7A6" bg="#26304A" />
+          <CatSilhouette size={30} body="#F4EAD6" bg="#3A2B23" />
         </span>
         <span className="eb-medal-q" aria-hidden="true">?</span>
         <span className="eb-medal-hint">{hint}</span>

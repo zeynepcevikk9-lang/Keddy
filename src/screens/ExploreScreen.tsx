@@ -1,5 +1,6 @@
 import { LiveLine } from '../components/LiveLine';
-import { LiveScene } from '../components/LiveScene';
+import { PhotoStack } from '../components/PhotoStack';
+import { HOME_PHOTOS } from '../data/homePhotos';
 import { WeekCard } from '../components/WeekCard';
 import { CatStar } from '../components/CatStar';
 import './home.css';
@@ -205,7 +206,7 @@ function SpotCard({ spot, meters }: { spot: PhotoSpot; meters?: number }) {
   return (
     <article className="spot-card" style={{ ['--hue' as string]: spot.hue }}>
       <div className="spot-photo has-photo">
-        <PlaceImage photo={photo} at={spot} />
+        <PlaceImage photo={photo} at={spot} credit="on-photo" />
         <span className="spot-light">{t(LIGHT_KEYS[spot.light])}</span>
       </div>
       <div className="spot-body">
@@ -313,15 +314,14 @@ function ExploreHome() {
 
   return (
     <div className="page home">
-      <LiveScene part={part} />
       <div className="home-top">
+        <PhotoStack key={part} photos={HOME_PHOTOS[part]} />
         <Header />
         <h1>
           {t(greetingKey(now.getHours()))}
           {name && <>,<br />{name}</>}
         </h1>
         <LiveLine />
-        <span className="home-credit">{lang === 'tr' ? 'Foto: Arild Vågen, düzenlendi · CC BY-SA 3.0' : 'Photo: Arild Vågen, edited · CC BY-SA 3.0'}</span>
       </div>
 
       <section className="home-pick">
@@ -478,7 +478,7 @@ function HoodPage({ id }: { id: string }) {
     <div className="page page-detail">
       <BackBar />
       <section className="detail-hero">
-        <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} eager />
+        <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} credit="at-top" eager />
         <div className="detail-hero-text">
           <span className="kicker kicker-light">{hood.side === 'asia' ? t('explore.asia') : t('explore.europe')}</span>
           <h1 className="display">{hood.name}</h1>
@@ -554,7 +554,7 @@ function RouteMap({ route }: { route: WalkRoute }) {
       const leg = [pts[i - 1], pts[i]];
       const ferry = route.stops[i].by === 'ferry';
       L.polyline(leg, { color: '#FFFFFF', weight: 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
-      L.polyline(leg, ferry ? { color: '#4F6BA8', weight: 3, opacity: 0.9, dashArray: '8 8' } : { color: '#26304A', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
+      L.polyline(leg, ferry ? { color: '#64727A', weight: 3, opacity: 0.9, dashArray: '8 8' } : { color: '#35261F', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
     }
     route.stops.forEach((s, i) => L.marker([s.lat, s.lng], { icon: stopIcon(i + 1, i === 0), title: s.name }).addTo(map));
     map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 17 });
@@ -585,7 +585,7 @@ function RoutePage({ id }: { id: string }) {
       <RouteMap route={route} />
       <div className="detail-body route-body">
         <figure className="route-photo">
-          <PlaceImage photo={photo} tint={routeHue(route)} at={route.stops[0]} eager />
+          <PlaceImage photo={photo} tint={routeHue(route)} at={route.stops[0]} credit="at-top" eager />
         </figure>
         <span className="kicker">{routeArea(route)}</span>
         <h1 className="display-sm">{route.title[lang]}</h1>

@@ -75,13 +75,13 @@ async function drawAccessories(ctx: CanvasRenderingContext2D, worn: Worn[], x: n
   }
 }
 
-// Açık İstanbul teması (styles.css ile aynı): gece mavisi metin, Boğaz mavisi, turkuaz, Boğaz sisi.
-const INK = '#13233F';
-const PRIMARY = '#0B7A86'; // Boğaz turkuazı
-const COBALT = '#E46A4E'; // gün batımı mercanı
-const MIST = '#E3E6F2';
-const PAPER = '#FBF6EF';
-const MUTED = '#7A8499';
+// Açık İstanbul teması (styles.css ile aynı): kahve metin, kiremit, taş.
+const INK = '#35261F';
+const PRIMARY = '#98402B'; // kiremit
+const COBALT = '#7A3A2A'; // koyu kiremit
+const MIST = '#EBE3D6';
+const PAPER = '#F8F2E7';
+const MUTED = '#66544A';
 const SERIF = '"DM Serif Display", Georgia, serif';
 const SANS = '"DM Sans Variable", "DM Sans", system-ui, sans-serif';
 
@@ -275,7 +275,7 @@ export async function shareOrDownload(blob: Blob, filename: string, text?: strin
 /**
  * "İstanbul'dan selamlar" kartpostalı (1600×1040, yatay).
  * Solda kedinin fotoğrafı, sağda selam yazısı, kedinin adı, semt, tarih ve İznik yıldızlı pul.
- * Renkler açık İstanbul temasından: taş zemin, Boğaz mavisi, turkuaz damga.
+ * Renkler açık İstanbul temasından: taş zemin, kiremit damga.
  */
 export async function renderPostcard(opts: {
   photoUrl: string;
@@ -295,7 +295,7 @@ export async function renderPostcard(opts: {
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, W, H);
-  // ince Boğaz mavisi çerçeve
+  // ince kiremit çerçeve
   ctx.strokeStyle = PRIMARY;
   ctx.lineWidth = 6;
   ctx.strokeRect(28, 28, W - 56, H - 56);
@@ -321,7 +321,7 @@ export async function renderPostcard(opts: {
 
   // pul: tırtıklı kenar + İznik yıldızı
   const sw = 150, sh = 180, sx = W - 70 - sw - 10, sy = 80;
-  ctx.fillStyle = '#E3E6F2';
+  ctx.fillStyle = '#EBE3D6';
   ctx.fillRect(sx, sy, sw, sh);
   ctx.fillStyle = PAPER;
   for (let x = sx; x <= sx + sw; x += 15) {

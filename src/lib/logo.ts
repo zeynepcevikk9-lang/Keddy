@@ -1,4 +1,4 @@
-// Keddy logosu: kendi çizimimiz (lisans sorunu yok). Tek renk (Boğaz laciverdi), sade, gerçekçi
+// Keddy logosu: kendi çizimimiz (lisans sorunu yok). kahve mürekkebi, sade, gerçekçi
 // oranlı oturan sokak kedisi silüeti; harita işaretleri ve başlıktaki işaret de aynı silüeti kullanır.
 // Tek kaynak: React bileşenleri (components/Logo.tsx, Art.tsx), açılış animasyonu (vite.config.ts
 // index.html'e basar), tuval çizimleri (image.ts) ve public/ altındaki ikonlar (scripts/icons.mjs).
@@ -15,13 +15,12 @@ export const BRAND = {
   sea: '#6C7F8E', // Boğaz mavisi: yalnızca küçük işaretler
 } as const;
 
-/** Arayüz paleti (src/styles.css :root, Konsta UI görünümü): deniz turkuazı, kum, gece laciverdi, gün batımı mercanı. */
+/** Arayüz paleti (src/styles.css :root, Konsta UI görünümü): kiremit, taş, kahve mürekkebi, Boğaz sisi. */
 export const PALETTE = {
-  sea: '#4f6ba8',
-  sand: '#faf7f2',
-  ink: '#26304a',
-  coral: '#bf5a48',
-  gold: '#d2a044',
+  accent: '#98402b',
+  sand: '#e2d9cc',
+  ink: '#35261f',
+  fog: '#64727a',
 } as const;
 
 // ---- Oturan kedi (yandan, sağa bakıyor). Görünüm kutusu 0 0 512 512, taban y = 420. ----
@@ -48,8 +47,8 @@ export function catShape(color: string, bg: string): string {
   );
 }
 
-/** Logonun tek rengi: Boğaz lacivert. */
-export const LOGO_INK = '#24304F';
+/** Logonun tek rengi: kahve mürekkebi. */
+export const LOGO_INK = '#3A2B23';
 
 /**
  * Logo: tek renk, sade bir sokak kedisi silüeti (yandan oturan, kuyruğu öne dolanmış). Dış <svg>

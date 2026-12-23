@@ -232,6 +232,7 @@ export default function App() {
     <LangContext.Provider value={{ lang, setLang }}>
       <KonstaApp theme="ios" dark={false} safeAreas>
       <div className={`app-frame${overlay && (overlay.type === AuthGate || overlay.type === NewPasswordScreen) ? ' gate-open' : ''}`}>
+      <div className="ebru-ground" aria-hidden="true" />
       <OfflineBanner />
       {overlay}
       {toastText && !overlay && (

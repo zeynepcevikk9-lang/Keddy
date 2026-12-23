@@ -7,12 +7,12 @@
 .gal-strip li { flex: none; scroll-snap-align: start; }
 .gal-thumb { position: relative; display: block; width: 112px; height: 140px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--bg-2); cursor: zoom-in; box-shadow: 0 2px 8px color-mix(in srgb, var(--text) 12%, transparent); }
 .gal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gal-thumb:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.gal-thumb:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .gal-thumb:active { transform: scale(.97); }
 .gal-thumb.is-hidden img { opacity: .45; filter: grayscale(.6); }
 .gal-thumb .shimmer { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--bg-2), var(--surface), var(--bg-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
-.gal-tag { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 11px; font-weight: 700; }
-.gal-tag.mine { background: var(--gold-bg); color: var(--gold-ink); }
+.gal-tag { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: 11px; font-weight: 700; }
+.gal-tag.mine { background: var(--fog-bg); color: var(--fog-ink); }
 
 /* Haritadaki kedi kartında daha küçük */
 .gal-strip.compact { margin: 0; padding: 0 0 4px; gap: 8px; scroll-padding: 0; }
@@ -35,7 +35,7 @@
 .gal-caption-row, .gal-confirm { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .gal-count { flex: none; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.16); font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .gal-note { margin: 0; font-size: 13px; color: rgba(255,255,255,.82); }
-.gal-act { flex: none; background: #fff; color: var(--ink); border: 0; }
+.gal-act { flex: none; background: var(--card); color: var(--ink); border: 0; }
 .gal-act.ghost { background: rgba(255,255,255,.14); color: #fff; }
 .gal-confirm { flex-wrap: wrap; background: rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; }
 @media (prefers-reduced-motion: reduce) { .gal-thumb .shimmer { animation: none; } }

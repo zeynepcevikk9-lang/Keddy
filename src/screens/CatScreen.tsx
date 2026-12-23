@@ -6,7 +6,6 @@ import { FollowButton } from '../components/Follow';
 import { CatNamePanel } from '../components/CatName';
 import { Comments } from '../components/Comments';
 import { CatFixPanel } from '../components/Matching';
-import { IznikBand } from '../components/Art';
 import { Celebrate } from '../components/Celebrate';
 import { CatchRewardStrip } from '../components/CatchReward';
 import { AccessoryEditor, AccessoryPanel } from '../components/Accessories';
@@ -180,7 +179,6 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
   return (
     <div className={`page cat-page ${fresh ? 'celebrate' : ''}`}>
-      {fresh && <IznikBand />}
       <div className="pagebar">
         <a className="iconbtn" href="#/collection" aria-label={t('common.back')}>
           <BackIcon />

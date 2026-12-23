@@ -27,13 +27,13 @@ const STYLE = `
 
 /** Gün batımı + Boğaz renkleri (fotoğrafsız göğün ve renk örtüsünün tonları). */
 export const SKY = {
-  top: '#3E5A8C',
-  mid: '#C98A8E',
-  low: '#F4B183',
-  sea: ['#2D8A9A', '#173F66'],
-  sun: '#FFE4B0',
-  ink: '#24304F', // yakın silüet (lacivert-mürdüm)
-  far: '#6E6A99', // uzak, soluk silüet
+  top: '#3A2B23',
+  mid: '#98402B',
+  low: '#DDA27F',
+  sea: ['#7E8B92', '#3F4A50'],
+  sun: '#F6DFC8',
+  ink: '#2A1E18', // yakın silüet (kahve)
+  far: '#7D5A4B', // uzak, soluk silüet
 } as const;
 
 // Silüet parçaları skyline.ts ölçeğinde (taban y = G) çizilir, sonra 800'lük sahneye yerleştirilir.
