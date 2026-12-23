@@ -3,7 +3,7 @@
 /* Koleksiyon sekmeleri */
 .coll-tabs { margin: 4px 0 2px; }
 .coll-tabs .seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; min-height: 40px; font-size: 14px; }
-.seg-n { font-size: 11.5px; font-weight: 800; color: var(--ink-3); background: rgba(58,43,35,.06); border-radius: 999px; padding: 1px 7px; }
+.seg-n { font-size: 11.5px; font-weight: 800; color: var(--ink-2); background: rgba(58,43,35,.06); border-radius: 999px; padding: 1px 7px; }
 .seg-btn.on .seg-n { color: var(--ink-2); }
 
 /* Kartpostal önyüzü: üstte 3:2 resim, altta kâğıt künye. Ölçüler kabın genişliğine göre (cqw). */

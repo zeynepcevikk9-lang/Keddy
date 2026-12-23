@@ -391,7 +391,7 @@ export function CatCardBig(p: BigProps) {
           </dl>
           <div className="eb-progress">
             <Hearts level={p.bond} />
-            <div className="eb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.progress.frac * 100)}>
+            <div className="eb-bar" role="progressbar" aria-label={p.bondLabel || t('kc.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.progress.frac * 100)}>
               <div style={{ width: `${Math.max(4, p.progress.frac * 100)}%` }} />
             </div>
             <span className="eb-next">

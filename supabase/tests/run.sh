@@ -41,7 +41,7 @@ echo "ok  0010 yükseltme: eski görmenin ilçesi dolduruldu, iki kez çalışt�
 psql -v ON_ERROR_STOP=1 -q -d postgres -c "drop database if exists catstanbul_test" -c "create database catstanbul_test"
 psql -v ON_ERROR_STOP=1 -q -d catstanbul_test -f tests/00_supabase_stub.sql
 for m in migrations/*.sql; do
-  case "$m" in migrations/0015_*) continue ;; esac
+  case "$m" in migrations/0015_* | migrations/0019_*) continue ;; esac # 0019, 0015'in tablosunu ister
   psql -v ON_ERROR_STOP=1 -q -d catstanbul_test -f "$m"
 done
 psql -v ON_ERROR_STOP=1 -q -d catstanbul_test <<'SQL'
@@ -56,3 +56,8 @@ got=$(psql -tA -d catstanbul_test -c "select string_agg(photo_path || '=' || gal
 want="a0000000-0000-0000-0000-00000000000a/eski.jpg=true,a0000000-0000-0000-0000-00000000000a/yeni.jpg=false"
 [ "$got" = "$want" ] || { echo "FAIL 0015 yükseltme: '$got' ($want beklenir)"; exit 1; }
 echo "ok  0015 yükseltme: eski fotoğraflar gizli, yeniler görünür, iki kez çalıştırmak zararsız"
+
+# 0019'u ikinci kez çalıştırmak da hata vermemeli.
+fresh
+psql -v ON_ERROR_STOP=1 -q -d catstanbul_test -f migrations/0019_security_hardening.sql
+echo "ok  0019 iki kez çalıştırmak zararsız"

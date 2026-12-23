@@ -117,8 +117,8 @@ export const PRIVACY: LegalDoc = {
       title: { tr: 'Bu cihazda tutulanlar', en: 'Stored on this device' },
       body: [
         {
-          tr: 'Dil, tema, aksesuarlar, bildirim tercihleri, son konum ve çevrimdışı kullanım için uygulama dosyaları tarayıcının deposunda tutulur. Reklam ya da takip çerezi kullanmayız.',
-          en: 'Language, theme, accessories, notification settings, last position and app files for offline use are kept in your browser’s storage. We use no advertising or tracking cookies.',
+          tr: 'Dil, tema, aksesuarlar, bildirim tercihleri, son konum ve çevrimdışı kullanım için uygulama dosyaları ile koleksiyonunun son kopyası (adın, e-postan ve görmelerin) tarayıcının deposunda tutulur; çıkış yapınca bu kopya silinir. Reklam ya da takip çerezi kullanmayız.',
+          en: 'Language, theme, accessories, notification settings, last position and, for offline use, app files and the latest copy of your collection (your name, email and sightings) are kept in your browser’s storage; that copy is removed when you sign out. We use no advertising or tracking cookies.',
         },
       ],
     },

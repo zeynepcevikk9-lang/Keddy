@@ -370,7 +370,7 @@
 .corner.bl { left: 16px; bottom: 16px; border-right: 0; border-top: 0; border-radius: 0 0 0 18px; }
 .corner.br { right: 16px; bottom: 16px; border-left: 0; border-top: 0; border-radius: 0 0 18px 0; }
 .catch-hint { text-align: center; font-size: 14px; color: rgba(255,255,255,.75); }
-.shutter-row { display: flex; align-items: center; justify-content: space-around; padding: 4px 16px; }
+.shutter-row { display: flex; align-items: center; justify-content: space-around; padding: 4px 16px; scroll-margin-top: 12px; }
 .sidebtn { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.14); border: 0; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .sidebtn.ghost { visibility: hidden; }
 .shutter { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
@@ -1126,6 +1126,10 @@ b, strong { font-weight: 600; }
 .k-list-card svg { color: var(--ink-2); }
 .page .k-list-card > ul { overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); }
 .coll-tabs .seg-btn { padding: 0 8px; gap: 5px; }
+/* Altın zeminde ikincil yazı yeterince koyu olsun */
+.lv-next .kicker, .lv-next .muted { color: var(--ink-2); }
+/* Dar telefon: üç sekme taşmadan sığsın */
+@media (max-width: 359px) { .coll-tabs .seg-btn { padding: 0 4px; gap: 3px; font-size: 12px; min-width: 0; } .coll-tabs .seg-n { padding: 1px 4px; font-size: 10.5px; } }
 .field, .field-label { font-weight: 600; }
 .field .hint { font-weight: 400; }
 input::placeholder, textarea::placeholder { color: var(--ink-3); font-weight: 400; opacity: 1; }

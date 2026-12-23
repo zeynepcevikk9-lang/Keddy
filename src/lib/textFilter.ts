@@ -1,5 +1,5 @@
 // Yorum süzgeci: küfür, hakaret (TR + EN) açık adres / kesin konum ve telefon numarası paylaşımı.
-// Sunucu aynı kuralları zorunlu kılar (supabase/migrations/0017_comment_filter.sql, keddy_text_problem);
+// Sunucu aynı kuralları zorunlu kılar (supabase/migrations/0017_comment_filter.sql, keddy_text_problem; küfür listesi 0019_security_hardening.sql);
 // listeler SQL ile birebir aynıdır (tests/textFilter.test.ts karşılaştırır).
 //
 // Sözcükler "katlanmış" yazılır: küçük harf, tekrar eden harfler tek ("salllak" → "salak"), ı her zaman i'den ayrı.
@@ -10,6 +10,7 @@
 export const EXACT = [
   'amk', 'amq', 'aq', 'mk', 'mq', 'oc', 'skm', 'amını', 'amın', 'ipne', 'pust', 'mal', 'malsin', 'malsın', 'malmisin', 'malmısın',
   'sex', 'seks', 'dick', 'cock', 'pusy', 'niger', 'niga', 'fag', 'rape', 'twat', 'penis', 'vagina', 'kys', 'dumb', 'moron', 'morons', 'gotune', 'gotunu', 'gotun',
+  'fck', 'fuk',
 ];
 /** Sözcüğün tamamı (Türkçe harfli). */
 export const EXACT_TR = ['göt', 'götü', 'götüm', 'götün', 'götüne', 'götünü', 'götüme', 'götler', 'götoş', 'sik', 'sikis', 'sikiş', 'sikin', 'sikini', 'sikine', 'sıktır'];
@@ -20,6 +21,7 @@ export const PREFIX = [
   'avradini', 'avradını', 'boktan', 'gebersin', 'geberin',
   'salak', 'aptal', 'gerizekal', 'gerzek', 'serefsiz', 'namusuz', 'haysiyetsiz', 'dangalak', 'ahmak', 'embesil', 'beyinsiz', 'lavuk', 'hoduk', 'andaval', 'denyo', 'soysuz',
   'fuck', 'motherf', 'bitch', 'shit', 'cunt', 'whore', 'slut', 'porn', 'fagot', 'nigers', 'hitler', 'rapist', 'ashole', 'bastard', 'wanker', 'retard', 'idiot', 'stupid',
+  'siqt', 'kahbe', 'salaq', 'ibine',
 ];
 /** Sözcüğün başı (Türkçe harfli). */
 export const PREFIX_TR = ['sikt', 'siker', 'sikey', 'sikec', 'sikim', 'sikik', 'sikiyo', 'sikise', 'sikişe', 'sikişm', 'sıktir', 'piç'];

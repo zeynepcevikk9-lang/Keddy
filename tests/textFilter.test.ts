@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import * as F from '../src/lib/textFilter';
 
 const sql = readFileSync(new URL('../supabase/migrations/0017_comment_filter.sql', import.meta.url), 'utf8');
+// Küfür listelerinin son hâli 0019'da; iletişim desenleri 0017'de.
+const sqlWords = readFileSync(new URL('../supabase/migrations/0019_security_hardening.sql', import.meta.url), 'utf8');
 const corpus = readFileSync(new URL('../supabase/tests/95_comment_filter.sql', import.meta.url), 'utf8');
 function sqlList(tag: string): string[] {
-  const line = sql.split('\n').find((l) => l.includes(`-- text-filter:${tag}`));
+  const line = sqlWords.split('\n').find((l) => l.includes(`-- text-filter:${tag}`));
   if (!line) throw new Error(`no ${tag} list in SQL`);
   return [...line.slice(line.indexOf('array['), line.lastIndexOf(']')).matchAll(/'([^']*)'/g)].map((m) => m[1]);
 }
