@@ -168,6 +168,7 @@ function compare(state, kind, current, complete) {
     newBuild,
     commentTested: newBuild,
     passed: `${r.passed}/${r.total}`,
+    skipped: r.skipped || [],
     failed: confirmed.failed.filter((f) => fresh.has(f.name)).map((f) => `${f.name}: ${f.error}`),
     consoleErrors: confirmed.consoleErrors.filter((e) => fresh.has(e)),
     solved: c.solved,

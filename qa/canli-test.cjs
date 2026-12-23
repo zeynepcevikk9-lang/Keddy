@@ -6,8 +6,9 @@
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { installMapFinder, loadTextFilter, mapNamesAt } = require('./ortak.cjs');
+const { installMapFinder, loadTextFilter, mapNamesAt, supabaseGet } = require('./ortak.cjs');
 const { staleUpdateCheck } = require('./eski-surum.cjs');
+const { liveFeatureSteps } = require('./canlilik.cjs');
 
 const SITE = process.env.KEDDY_URL || 'https://keddy.pointcraft.com.tr/';
 const args = process.argv.slice(2);
@@ -51,12 +52,20 @@ function watch(page, label) {
   });
 }
 
+/** Adımı atlar (ör. canlıdaki sürümde henüz olmayan bir özellik): geçti sayılmaz, raporda nedeniyle görünür. */
+class Skipped extends Error {}
+const skip = (why) => { throw new Skipped(why); };
+
 async function step(page, name, fn) {
   const t0 = Date.now();
   try {
     await fn();
     results.push({ name, ok: true, ms: Date.now() - t0 });
   } catch (e) {
+    if (e instanceof Skipped) {
+      results.push({ name, ok: true, skipped: e.message, ms: Date.now() - t0 });
+      return;
+    }
     const file = path.join(OUT, `hata-${String(++shot).padStart(2, '0')}.png`);
     try { await page.screenshot({ path: file }); } catch {}
     results.push({ name, ok: false, ms: Date.now() - t0, error: String(e.message || e).split('\n')[0].slice(0, 300), screenshot: file });
@@ -270,7 +279,8 @@ async function mapTilesLoaded(page) {
   });
 
   await step(page, 'Kedi kartı: Yorumlar bölümü görünüyor', async () => {
-    await page.locator('section.sheet').getByText(/^\s*Yorumlar(\s*\d+)?\s*$/).first().waitFor({ timeout: 8000 });
+    // Yorum varsa başlıkta sayı da yazar: "Yorumlar 3"
+    await page.locator('section.sheet').getByRole('heading', { name: /^Yorumlar/ }).waitFor({ timeout: 8000 });
   });
 
   await step(page, 'Yayındaki yorumlarda küfür ya da açık adres görünmüyor', async () => {
@@ -341,18 +351,9 @@ async function mapTilesLoaded(page) {
 
   await step(page, 'Yorum süzgeci sunucuda da açık (0017)', async () => {
     const before = consoleErrors.length;
-    const status = await page.evaluate(async () => {
-      const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k));
-      const src = [...document.scripts].map((x) => x.src).find((x) => /index-.*\.js/.test(x));
-      const js = await (await fetch(src)).text();
-      const url = js.match(/https:\/\/[a-z0-9]+\.supabase\.co/)[0];
-      const apikey = js.match(/sb_publishable_[\w-]{10,}|eyJ[\w.-]{60,}/)[0];
-      const token = JSON.parse(localStorage.getItem(key)).access_token;
-      const res = await fetch(url + '/rest/v1/comments_public?select=hidden&limit=1', { headers: { apikey, authorization: 'Bearer ' + token } });
-      return res.ok ? 'var' : (await res.json()).message;
-    });
+    const { error } = await supabaseGet(page, 'comments_public?select=hidden&limit=1');
     consoleErrors.splice(before, consoleErrors.length, ...consoleErrors.slice(before).filter((e) => !/select=hidden&limit=1/.test(e))); // bu isteği test attı
-    if (status !== 'var') throw new Error('Yorumları gizleyen sunucu kuralı veritabanında yok: ' + status);
+    if (error) throw new Error('Yorumları gizleyen sunucu kuralı veritabanında yok: ' + error);
   });
 
   await step(page, 'Kedi kartı kapanıyor', async () => {
@@ -494,7 +495,7 @@ async function mapTilesLoaded(page) {
   await step(page, 'Yardım: numaralar ve yakındaki veterinerler listesi', async () => {
     await page.goto(SITE + '#/help');
     await page.waitForTimeout(1500);
-    if (!(await page.locator('.help-call').count())) return; // canlıda henüz eski Yardım ekranı var
+    if (!(await page.locator('.help-call').count())) skip('canlıda henüz eski Yardım ekranı var');
     await page.locator('.vet-list li').first().waitFor({ timeout: 20000 }); // izin verilmiş: liste kendiliğinden gelir
     const href = await page.locator('.vet-main').first().getAttribute('href');
     if (!/google\.[a-z.]+\/maps|maps\.apple/.test(href || '')) throw new Error('Veteriner bağlantısı beklenmedik: ' + href);
@@ -580,7 +581,7 @@ async function mapTilesLoaded(page) {
   await step(p2, 'Konum izni kapalı: ilçe seçince veterinerler listeleniyor', async () => {
     await p2.goto(SITE + '#/help');
     await p2.waitForTimeout(1500);
-    if (!(await p2.locator('.help-call').count())) return; // canlıda henüz eski Yardım ekranı var
+    if (!(await p2.locator('.help-call').count())) skip('canlıda henüz eski Yardım ekranı var');
     await p2.locator('.help select').selectOption({ label: 'Kadıköy' });
     await p2.locator('.vet-list li').first().waitFor({ timeout: 5000 });
   });
@@ -607,13 +608,16 @@ async function mapTilesLoaded(page) {
   });
   await ctx3.close();
 
-  // ---------- 4) Telefonda eski sürüm kalmışsa yenisine geçebiliyor mu ----------
+  // ---------- 4) Canlı harita, haftalık özet, özel görevler, "Şimdi İstanbul'da" ----------
+  await liveFeatureSteps({ browser, contextOptions: { ...devices['Pixel 7'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul' }, site: SITE, step, skip, watch, dismissWelcome });
+
+  // ---------- 5) Telefonda eski sürüm kalmışsa yenisine geçebiliyor mu ----------
   const ctx4 = await browser.newContext({ ...devices['Pixel 7'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
   const p4 = await ctx4.newPage();
   await step(p4, 'Eski sürüm açık kalınca "Yeni sürüm" şeridi çıkıyor, Yenile yeni sürümü açıyor', () => staleUpdateCheck(p4, SITE));
   await ctx4.close();
 
-  // ---------- 5) Test hesabını sil ----------
+  // ---------- 6) Test hesabını sil ----------
   if (registered) {
     await step(page, 'Test hesabı uygulamadan siliniyor', async () => {
       await page.goto(SITE + '#/profile');
@@ -638,8 +642,8 @@ async function mapTilesLoaded(page) {
 
   if (blockedWrites.length) results.push({ name: 'Canlıya kedi yazma denemesi', ok: false, error: 'Engellendi: ' + blockedWrites.join(' | ') });
   const failed = results.filter((r) => !r.ok);
-  const summary = { when: new Date().toISOString(), site: SITE, build: indexJs.split('/').pop(), testUser: user, accountDeleted: registered ? !failed.some((f) => f.name.startsWith('Test hesabı')) : null, passed: results.length - failed.length, total: results.length, failed, consoleErrors, warnings, results };
+  const summary = { when: new Date().toISOString(), site: SITE, build: indexJs.split('/').pop(), testUser: user, accountDeleted: registered ? !failed.some((f) => f.name.startsWith('Test hesabı')) : null, passed: results.filter((r) => r.ok && !r.skipped).length, total: results.length, skipped: results.filter((r) => r.skipped).map((r) => `${r.name}: ${r.skipped}`), failed, consoleErrors, warnings, results };
   fs.writeFileSync(path.join(OUT, 'sonuc.json'), JSON.stringify(summary, null, 2));
-  console.log(JSON.stringify({ build: summary.build, passed: summary.passed, total: summary.total, failed: failed.map((f) => `${f.name}: ${f.error}`), consoleErrors, warnings, testUser: user, accountDeleted: summary.accountDeleted }, null, 2));
+  console.log(JSON.stringify({ build: summary.build, passed: summary.passed, total: summary.total, skipped: summary.skipped, failed: failed.map((f) => `${f.name}: ${f.error}`), consoleErrors, warnings, testUser: user, accountDeleted: summary.accountDeleted }, null, 2));
   process.exit(failed.length || consoleErrors.length ? 1 : 0);
 })();
