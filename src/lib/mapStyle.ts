@@ -1,4 +1,5 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
+import { MAP_LABELS } from '../data/districts';
 
 // Keddy harita stili (OpenFreeMap vektör karoları, OpenMapTiles şeması).
 // Amaç: yumuşak ama OKUNUR bir şehir haritası. Sıcak taş rengi kara, Boğaz mavisi deniz,
@@ -47,6 +48,14 @@ const FAMOUS = [
   'Yeşilköy', 'Florya', 'Hasköy', 'Eyüp', 'Büyükada', 'Heybeliada', 'Burgazada', 'Kınalıada',
 ];
 
+/** Uzak zumda mahalle adı olarak yazılmaz: ilçeyle aynı adlı (ör. Esenyurt'taki Fatih Mah.) ya da yer belirtmeyen adlar yanıltır. */
+const AMBIGUOUS = [...MAP_LABELS.filter((l) => l.kind === 'district').map((l) => l.name), 'Merkez'];
+/** Birçok ilçede tekrarlanan mahalle adları: yer varsa yazılır, ayırt edici adlara öncelik verilir. */
+const COMMON = ['Cumhuriyet', 'Atatürk', 'Hürriyet', 'İstiklal', 'İnönü', 'Zafer', 'Barış', 'Yenimahalle', 'Mehmet Akif', 'Mehmet Akif Ersoy', 'Yunus Emre', 'Yavuz Selim', 'Fevzi Çakmak', 'Mevlana', '19 Mayıs', '15 Temmuz'];
+
+/** Uygulamanın kendi bastığı ilçe/su adlarının yeri: görünmez, yalnızca diğer yazıları uzak tutar (baseMap.ts doldurur). */
+export const RESERVED_SOURCE = 'reserved-labels';
+
 const FONT = { regular: ['Noto Sans Regular'], bold: ['Noto Sans Bold'], italic: ['Noto Sans Italic'] };
 
 /** Seçili dilde yer adı: İngilizcede İngilizce ad varsa o, yoksa yerel (Türkçe) ad. */
@@ -55,7 +64,7 @@ export function nameField(lang: MapLang): ExpressionSpecification {
 }
 
 /** Dil değişince text-field'ı güncellenecek katmanlar. */
-export const LABEL_LAYERS = ['water-name', 'park-name', 'street-name', 'street-name-minor', 'poi-name', 'poi-name-minor', 'poi-landmark', 'place-quarter', 'place-neighbourhood'];
+export const LABEL_LAYERS = ['water-name', 'park-name', 'street-name', 'street-name-minor', 'poi-name', 'poi-name-minor', 'poi-landmark', 'place-quarter', 'place-neighbourhood-far', 'place-neighbourhood'];
 
 const notTunnel: ExpressionSpecification = ['!=', ['get', 'brunnel'], 'tunnel'];
 const roadClass = (...c: string[]): ExpressionSpecification => ['all', ['in', ['get', 'class'], ['literal', c]], notTunnel];
@@ -122,6 +131,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         attribution:
           '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
       },
+      [RESERVED_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     layers: [
       { id: 'land', type: 'background', paint: { 'background-color': C.land } },
@@ -317,14 +327,34 @@ function buildStyle(lang: MapLang): StyleSpecification {
         layout: { 'text-field': name, 'text-font': FONT.italic, 'text-size': 12, 'text-max-width': 8, 'symbol-placement': 'point' },
         paint: { 'text-color': '#5E5AA8', ...halo },
       },
-      // Mahalle adları iki kademede: herkesin bildiği semtler erken ve belirgin, resmî küçük mahalleler yalnızca yakında.
+      // Mahalle adları: herkesin bildiği semtler erken ve belirgin. Resmî mahalleler de aynı zumda başlar ama küçük ve
+      // seyrek yazılır; yoksa merkez dışında (ör. Küçükçekmece, Pendik) harita tamamen adsız kalır. Yakında hepsi yazılır.
+      {
+        id: 'place-neighbourhood-far',
+        type: 'symbol',
+        source: 'omt',
+        'source-layer': 'place',
+        minzoom: 12.5,
+        maxzoom: 15.5,
+        filter: ['all', ['in', ['get', 'class'], ['literal', ['neighbourhood', 'quarter', 'suburb', 'village', 'hamlet']]], ['!', ['in', ['get', 'name'], ['literal', [...FAMOUS, ...AMBIGUOUS]]]]],
+        layout: {
+          'text-field': name,
+          'text-font': FONT.bold,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 11, 14.5, 12],
+          'text-letter-spacing': 0.04,
+          'text-max-width': 7,
+          'text-padding': ['interpolate', ['linear'], ['zoom'], 11.5, 26, 14.5, 12],
+          'symbol-sort-key': ['+', ['coalesce', ['get', 'rank'], 50], ['case', ['in', ['get', 'name'], ['literal', COMMON]], 100, 0]],
+        },
+        paint: { 'text-color': '#69718B', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.8 },
+      },
       {
         id: 'place-neighbourhood',
         type: 'symbol',
         source: 'omt',
         'source-layer': 'place',
         minzoom: 15.5,
-        filter: ['all', ['in', ['get', 'class'], ['literal', ['neighbourhood', 'quarter', 'suburb', 'hamlet']]], ['!', ['in', ['get', 'name'], ['literal', FAMOUS]]]],
+        filter: ['all', ['in', ['get', 'class'], ['literal', ['neighbourhood', 'quarter', 'suburb', 'village', 'hamlet']]], ['!', ['in', ['get', 'name'], ['literal', FAMOUS]]]],
         layout: {
           'text-field': name,
           'text-font': FONT.bold,
@@ -433,6 +463,14 @@ function buildStyle(lang: MapLang): StyleSpecification {
           'text-justify': 'left',
         },
         paint: { 'text-color': '#C2512F', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2, 'text-halo-blur': 0.4 },
+      },
+      // En üstte: yerleşimde ilk sırayı alır, böylece mahalle/sokak adları ilçe adlarının üstüne binmez.
+      {
+        id: 'reserved-labels',
+        type: 'symbol',
+        source: RESERVED_SOURCE,
+        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.bold, 'text-size': 14, 'text-letter-spacing': 0.05, 'text-max-width': 40, 'text-padding': 6, 'text-allow-overlap': true },
+        paint: { 'text-opacity': 0 },
       },
     ],
   };
