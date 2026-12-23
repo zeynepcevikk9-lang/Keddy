@@ -39,7 +39,7 @@
 .g3 path { animation-delay: -.6s; }
 @keyframes ls-gull-near { 0% { transform: translate(480px, 330px); } 50% { transform: translate(190px, 372px) rotate(5deg); } 100% { transform: translate(-60px, 320px); } }
 
-.ls-ferry { position: absolute; left: 0; bottom: 40px; width: 120px; animation: ls-ferry 34s linear -12s infinite; }
+.ls-ferry { position: absolute; left: 0; bottom: 62px; width: 120px; animation: ls-ferry 34s linear -12s infinite; }
 .ls-ferry svg { display: block; overflow: visible; animation: ls-bob 3.4s ease-in-out infinite alternate; }
 @keyframes ls-ferry { from { transform: translateX(480px); } to { transform: translateX(-160px); } }
 @keyframes ls-bob { from { transform: rotate(-.4deg); } to { transform: translateY(1.5px) rotate(.5deg); } }
