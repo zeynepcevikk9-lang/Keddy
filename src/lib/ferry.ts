@@ -1,6 +1,7 @@
 // Haritadaki küçük vapurlar: Boğaz'da ağır ağır gidip gelen süs. Gerçek sefer bilgisi değildir.
 import L from 'leaflet';
 import { istanbulHour } from './catClock';
+import './ferry.css';
 
 type P = [number, number];
 type Line = { path: P[]; crossS: number; dockS: number; offsetS: number };

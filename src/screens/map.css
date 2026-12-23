@@ -78,7 +78,3 @@
 /* Yakındaki kediler: görülmemiş kediler bulanık değil, net silüet rengiyle */
 .map-screen .nearby-cat.mystery .nearby-photo { filter: none; background: linear-gradient(150deg, #b9a5f2, #8c78c8); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #8c78c8; }
 .msearch .msearch-bar input:focus, .msearch .msearch-bar input:focus-visible { outline: none !important; box-shadow: none !important; }
-
-/* Boğaz'daki küçük vapurlar */
-.ferry-pin { background: none; border: 0; filter: drop-shadow(0 2px 3px rgba(38,48,74,.3)); }
-.ferry-pin.west svg { transform: scaleX(-1); }
