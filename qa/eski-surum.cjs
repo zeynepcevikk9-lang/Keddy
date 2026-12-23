@@ -1,0 +1,58 @@
+// "Telefonumda eski sürüm kalıyor" denemesi.
+// Canlı dosyaları localhost'tan sunan küçük bir vekil önce siteyi "eski" (işaretli) hâliyle verir, tarayıcı onu
+// önbelleğe alır; sonra gerçek hâline döner. Uygulama yeni sürümü fark edip şeridi göstermeli, "Yenile" onu açmalı.
+const http = require('http');
+
+const MARK = '<meta name="keddy-qa-eski" content="1">';
+
+async function serveSite(site) {
+  let old = true;
+  const cache = new Map();
+  const server = http.createServer(async (req, res) => {
+    try {
+      const path = new URL(req.url, 'http://x').pathname;
+      if (!cache.has(path)) {
+        const r = await fetch(new URL(path.replace(/^\//, ''), site), { cache: 'no-store' });
+        cache.set(path, { status: r.status, type: r.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await r.arrayBuffer()) });
+      }
+      const { status, type } = cache.get(path);
+      let { body } = cache.get(path);
+      if (old && (path === '/' || path === '/index.html')) body = Buffer.from(String(body).replace('<head>', '<head>' + MARK));
+      if (old && path === '/sw.js') body = Buffer.from(String(body).replace(/(url:"index\.html",revision:")[^"]+/, '$1qa-eski'));
+      res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
+      res.end(body);
+    } catch (e) {
+      res.writeHead(502);
+      res.end(String(e.message));
+    }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { url: `http://localhost:${server.address().port}/`, publishNew: () => { old = false; }, close: () => server.close() };
+}
+
+async function staleUpdateCheck(page, site) {
+  const proxy = await serveSite(site);
+  const isOld = () => page.evaluate(() => !!document.querySelector('meta[name="keddy-qa-eski"]'));
+  try {
+    await page.goto(proxy.url);
+    await page.getByText('Hesap açmadan göz at').click({ timeout: 20000 });
+    await page.locator('.k-tabbar-wrap').waitFor({ timeout: 15000 });
+    const start = page.getByRole('button', { name: 'Başla', exact: true });
+    if (await start.isVisible().catch(() => false)) await start.click();
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 });
+    if (!(await isOld())) throw new Error('Deneme kurulamadı: eski sürüm açılmadı');
+
+    proxy.publishNew();
+    // Uygulamaya geri dönünce (sekme öne gelince) yeni sürüm aranır.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const banner = page.locator('.update-banner');
+    await banner.waitFor({ timeout: 30000 }).catch(() => { throw new Error('Yeni sürüm yüklendi ama "Yeni sürüm hazır" şeridi çıkmadı'); });
+    await banner.locator('.update-go').click();
+    await page.waitForFunction(() => !document.querySelector('meta[name="keddy-qa-eski"]') && document.querySelector('#root')?.children.length, null, { timeout: 15000 })
+      .catch(() => { throw new Error('"Yenile"ye basıldı ama hâlâ eski sürüm açık'); });
+  } finally {
+    proxy.close();
+  }
+}
+
+module.exports = { staleUpdateCheck };

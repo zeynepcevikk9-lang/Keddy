@@ -145,7 +145,7 @@ export function NotificationsScreen() {
               <div>{t('notify.followed')}</div>
               <p className="muted small">{t('notify.followedHint')}</p>
             </div>
-            <Switch on={prefs.followed} onChange={(v) => set({ followed: v })} label={t('notify.followed')} />
+            <Switch on={prefs.followed} onChange={(v) => set({ followed: v })} label={t('notify.followed')} disabled={!on} />
           </div>
         )}
 

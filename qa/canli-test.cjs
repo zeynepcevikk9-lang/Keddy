@@ -6,6 +6,8 @@
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { installMapFinder, loadTextFilter, mapNamesAt } = require('./ortak.cjs');
+const { staleUpdateCheck } = require('./eski-surum.cjs');
 
 const SITE = process.env.KEDDY_URL || 'https://keddy.pointcraft.com.tr/';
 const args = process.argv.slice(2);
@@ -14,14 +16,25 @@ const DO_COMMENT = args.includes('--comment');
 fs.mkdirSync(OUT, { recursive: true });
 
 const GALATA = { latitude: 41.0256, longitude: 28.9741 };
+/** Merkez dışından örnek noktalar. Bu ilçelerde zum 13-14'te en az MIN_MAP_NAMES ad beklenir
+ *  (23 Aralık ölçümü: yazıların kaybolduğu sürümde 1-3, düzeltilmiş sürümde 10 ve üstü). */
+const OUTER_DISTRICTS = {
+  Küçükçekmece: [41.0, 28.78],
+  Esenyurt: [41.034, 28.68],
+  Kartal: [40.93, 29.17],
+  Pendik: [40.89, 29.26],
+  Sancaktepe: [41.0, 29.23],
+  Sultangazi: [41.1, 28.87],
+};
+const MIN_MAP_NAMES = 5;
 const results = [];
 const consoleErrors = [];
 const warnings = []; // üçüncü taraf (Photon arama servisi vb.) ara sıra hata verir; uygulama bunu tolere ediyorsa sorun sayılmaz
-const THIRD_PARTY = [/photon\.komoot\.io/];
+const THIRD_PARTY = [/photon\.komoot\.io/, /tiles\.openfreemap|openmaptiles/i]; // karolar gelmezse "Harita yazıları" adımı zaten kalır
 let shot = 0;
 
 // Gürültü: üçüncü taraf kaynaklarda bilinen, uygulamayı bozmayan mesajlar.
-const IGNORE = [/logout\?scope=local/, /favicon/i, /ERR_BLOCKED_BY_CLIENT/i, /tiles\.openfreemap|openmaptiles/i];
+const IGNORE = [/logout\?scope=local/, /favicon/i, /ERR_BLOCKED_BY_CLIENT/i];
 
 function watch(page, label) {
   page.on('console', (m) => {
@@ -124,7 +137,7 @@ async function mapTilesLoaded(page) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader'] });
   const user = 'qa' + Date.now().toString(36).slice(-6);
   const password = 'Kd!' + Math.random().toString(36).slice(2, 12) + '9x';
   let registered = false;
@@ -133,6 +146,7 @@ async function mapTilesLoaded(page) {
   // ---------- 1) Telefon, konum izni AÇIK, Türkçe ----------
   const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul', geolocation: GALATA, permissions: ['geolocation'] });
   await guardWrites(ctx);
+  await ctx.addInitScript(installMapFinder);
   const page = await ctx.newPage();
   watch(page, 'telefon');
 
@@ -202,6 +216,19 @@ async function mapTilesLoaded(page) {
     await page.mouse.up();
   });
 
+  // Haritanın çizilmesi yetmez: merkez dışında, orta uzaklıkta da yer adı görünmeli.
+  await step(page, 'Harita yazıları: merkez dışındaki ilçelerde yer adları görünüyor', async () => {
+    const poor = [];
+    for (const [name, center] of Object.entries(OUTER_DISTRICTS)) {
+      for (const zoom of [13, 14]) {
+        const names = await mapNamesAt(page, center, zoom);
+        if (names.length < MIN_MAP_NAMES) poor.push(`${name} (zum ${zoom}): ${names.length} ad${names.length ? ' [' + names.join(', ') + ']' : ''}`);
+        if (names.length < MIN_MAP_NAMES && poor.length === 1) await page.screenshot({ path: path.join(OUT, 'harita-yazisiz.png') });
+      }
+    }
+    if (poor.length) throw new Error(`${poor.length} görünümde ${MIN_MAP_NAMES} addan az yazı var: ${poor.join('; ')}`);
+  });
+
   await step(page, 'Konumuma git (izin açık) beni Galata’da gösteriyor', async () => {
     await page.getByRole('button', { name: 'Konumuma git' }).click();
     await page.locator('.you-marker').waitFor({ timeout: 15000 });
@@ -210,7 +237,7 @@ async function mapTilesLoaded(page) {
   });
 
   await step(page, 'Arama: "Moda" yazınca sonuç çıkıyor ve seçilebiliyor', async () => {
-    const box = page.getByRole('combobox').or(page.getByPlaceholder('Semt, yer, sokak ya da kedi ara')).first();
+    const box = page.getByRole('combobox').first();
     await box.click();
     await box.pressSequentially('Moda', { delay: 90 });
     const first = page.locator('#msearch-list [role=option]').first();
@@ -220,7 +247,7 @@ async function mapTilesLoaded(page) {
   });
 
   await step(page, 'Arama: saçma bir kelime "sonuç yok" diyor', async () => {
-    const box = page.getByPlaceholder('Semt, yer, sokak ya da kedi ara');
+    const box = page.getByRole('combobox').first();
     await box.fill('');
     await box.pressSequentially('qzxqzxqzx', { delay: 60 });
     await page.getByText('Sonuç yok', { exact: false }).waitFor({ timeout: 15000 });
@@ -246,18 +273,12 @@ async function mapTilesLoaded(page) {
     await page.locator('section.sheet').getByText(/^\s*Yorumlar(\s*\d+)?\s*$/).first().waitFor({ timeout: 8000 });
   });
 
-  await step(page, 'Galeri: karttaki fotoğraf büyüyor ve kapanıyor', async () => {
-    await page.locator('section.sheet .sheet-cat-row button').first().click();
-    await lightboxPhotoLoaded(page);
-    await page.locator('.gal-lightbox').getByRole('button', { name: 'Kapat' }).click();
-    await page.locator('.gal-lightbox').waitFor({ state: 'detached', timeout: 5000 });
-  });
-
-  await step(page, 'Takip: karttan takip et', async () => {
-    const btn = page.locator('section.sheet .follow-btn');
-    await btn.scrollIntoViewIfNeeded();
-    await btn.filter({ hasText: 'Takip et' }).click();
-    await btn.filter({ hasText: 'Takiptesin' }).waitFor({ timeout: 10000 });
+  await step(page, 'Yayındaki yorumlarda küfür ya da açık adres görünmüyor', async () => {
+    const textProblem = loadTextFilter();
+    await page.waitForTimeout(1000);
+    const texts = await page.locator('section.sheet .ig-row .ig-text').allInnerTexts();
+    const bad = texts.filter((x) => textProblem(x));
+    if (bad.length) throw new Error(`${catName} kartında herkese görünüyor: ${bad.join(' | ')}`);
   });
 
   await step(page, 'Galeri: karttaki fotoğraf büyüyor ve kapanıyor', async () => {
@@ -290,6 +311,50 @@ async function mapTilesLoaded(page) {
     });
   }
 
+  // Küfür canlıya hiç gitmez: gönderme isteği tarayıcıdan çıkmadan kesilir. İstek oluşmuşsa uygulama süzmüyor demektir.
+  await step(page, 'Yorum süzgeci: küfür ve açık adres gönderilmiyor, uyarı çıkıyor', async () => {
+    const sent = [];
+    const catchComment = (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      sent.push(JSON.parse(route.request().postData() || '{}').body);
+      return route.abort();
+    };
+    await page.route(/\/rest\/v1\/comments(\?|$)/, catchComment);
+    const ta = page.locator('section.sheet textarea').first();
+    await ta.scrollIntoViewIfNeeded();
+    const silent = [];
+    const before = consoleErrors.length;
+    for (const text of ['mal kedi', 's1kt1r git', 'stupid cat', 'Lale Sokak no 12 kapısında']) {
+      const n = sent.length;
+      await ta.fill(text);
+      await page.locator('section.sheet button.ig-send').click();
+      await page.waitForTimeout(900);
+      const warned = await page.locator('section.sheet .comments-panel').locator('.error, [role=alert]').first().isVisible().catch(() => false);
+      if (sent.length === n && !warned) silent.push(text);
+      await ta.fill('');
+    }
+    consoleErrors.splice(before, consoleErrors.length, ...consoleErrors.slice(before).filter((e) => !/rest\/v1\/comments|ERR_FAILED/.test(e)));
+    await page.unroute(/\/rest\/v1\/comments(\?|$)/, catchComment);
+    if (sent.length) throw new Error('Uygulama bunları yayınlamaya çalıştı (test engelledi): ' + sent.join(' | '));
+    if (silent.length) throw new Error('Gönderilmedi ama uyarı da çıkmadı: ' + silent.join(' | '));
+  });
+
+  await step(page, 'Yorum süzgeci sunucuda da açık (0017)', async () => {
+    const before = consoleErrors.length;
+    const status = await page.evaluate(async () => {
+      const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k));
+      const src = [...document.scripts].map((x) => x.src).find((x) => /index-.*\.js/.test(x));
+      const js = await (await fetch(src)).text();
+      const url = js.match(/https:\/\/[a-z0-9]+\.supabase\.co/)[0];
+      const apikey = js.match(/sb_publishable_[\w-]{10,}|eyJ[\w.-]{60,}/)[0];
+      const token = JSON.parse(localStorage.getItem(key)).access_token;
+      const res = await fetch(url + '/rest/v1/comments_public?select=hidden&limit=1', { headers: { apikey, authorization: 'Bearer ' + token } });
+      return res.ok ? 'var' : (await res.json()).message;
+    });
+    consoleErrors.splice(before, consoleErrors.length, ...consoleErrors.slice(before).filter((e) => !/select=hidden&limit=1/.test(e))); // bu isteği test attı
+    if (status !== 'var') throw new Error('Yorumları gizleyen sunucu kuralı veritabanında yok: ' + status);
+  });
+
   await step(page, 'Kedi kartı kapanıyor', async () => {
     await page.keyboard.press('Escape');
     await human(page);
@@ -316,6 +381,33 @@ async function mapTilesLoaded(page) {
       const back = page.locator('a.iconbtn[href^="#/explore"]').first();
       await back.waitFor({ timeout: 8000 });
       await back.click();
+    }
+  });
+
+  await step(page, 'Keşfet görselleri: bütün kartlarda gerçek fotoğraf var, kırık görsel yok', async () => {
+    await page.goto(SITE + '#/explore');
+    await page.locator('a.hood-card').first().waitFor({ timeout: 8000 });
+    // Görseller görününce yükleniyor: her kartı bir kez ekrana getir.
+    for (const card of await page.locator('.spot-card, .route-card, .hood-card').all()) await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    const cards = await page.evaluate(() =>
+      [...document.querySelectorAll('.spot-card, .route-card, .hood-card')].map((c) => {
+        const img = c.querySelector('.place-img img');
+        return {
+          group: c.classList.contains('spot-card') ? 'Fotoğraf noktaları' : c.classList.contains('route-card') ? 'Rotalar' : 'Semtler',
+          title: (c.querySelector('h3, .route-card-title, .hood-card-name') || c).textContent.trim(),
+          state: !img ? 'çizim' : img.complete && img.naturalWidth === 0 ? 'kırık' : 'foto',
+        };
+      }),
+    );
+    if (cards.length < 30) throw new Error(`Keşfet'te yalnız ${cards.length} kart var`);
+    const broken = cards.filter((c) => c.state === 'kırık');
+    if (broken.length) throw new Error('Yüklenmeyen fotoğraf: ' + broken.map((c) => c.title).join(', '));
+    const drawn = cards.filter((c) => c.state === 'çizim');
+    if (drawn.length) {
+      const by = ['Fotoğraf noktaları', 'Rotalar', 'Semtler'].map((g) => `${g} ${drawn.filter((c) => c.group === g).length}/${cards.filter((c) => c.group === g).length}`);
+      await page.locator('.spot-card, .route-card, .hood-card').filter({ has: page.locator('.place-art') }).first().scrollIntoViewIfNeeded();
+      throw new Error(`Fotoğraf yerine çizim gösteren kartlar: ${by.join(', ')}`);
     }
   });
 
@@ -515,7 +607,13 @@ async function mapTilesLoaded(page) {
   });
   await ctx3.close();
 
-  // ---------- 4) Test hesabını sil ----------
+  // ---------- 4) Telefonda eski sürüm kalmışsa yenisine geçebiliyor mu ----------
+  const ctx4 = await browser.newContext({ ...devices['Pixel 7'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
+  const p4 = await ctx4.newPage();
+  await step(p4, 'Eski sürüm açık kalınca "Yeni sürüm" şeridi çıkıyor, Yenile yeni sürümü açıyor', () => staleUpdateCheck(p4, SITE));
+  await ctx4.close();
+
+  // ---------- 5) Test hesabını sil ----------
   if (registered) {
     await step(page, 'Test hesabı uygulamadan siliniyor', async () => {
       await page.goto(SITE + '#/profile');
