@@ -5,6 +5,7 @@ import { catchReward } from '../lib/catchReward';
 import { hoodRaised } from '../lib/cardRarity';
 import { levelProgress } from '../lib/levels';
 import { atlasFound, catAtlas } from '../lib/catAtlas';
+import { buzz } from '../lib/feel';
 import { isCalm } from '../lib/motion';
 import './catchreward.css';
 
@@ -32,11 +33,12 @@ function useCountUp(to: number): number {
 }
 
 /** Yakalamadan hemen sonra: kazanılan puan, dolan seviye çubuğu ve bu kareyle biten görev. */
-export function CatchRewardStrip({ catId }: { catId: string }) {
+export function CatchRewardStrip({ catId, quiet = false }: { catId: string; quiet?: boolean }) {
   const t = useT();
   const { cats, sightings, session } = useApp();
   const r = useMemo(() => catchReward(sightings, cats, session.userId, catId), [sightings, cats, session.userId, catId]);
   const gained = r?.gained ?? 0;
+  const [silent] = useState(quiet); // kart açılışı varsa titreşim kart dönerken gelir
   const n = useCountUp(gained);
   const now = levelProgress(r?.after ?? 0);
   const was = levelProgress(r?.before ?? 0);
@@ -48,8 +50,8 @@ export function CatchRewardStrip({ catId }: { catId: string }) {
     return () => window.clearTimeout(id);
   }, [now.frac]);
   useEffect(() => {
-    if (gained > 0 && navigator.userActivation?.hasBeenActive) navigator.vibrate?.([18, 60, 30]);
-  }, [gained]);
+    if (gained > 0 && !silent) buzz([18, 60, 30]);
+  }, [gained, silent]);
   const slots = catAtlas(cats, sightings);
   const slot = slots.find((s) => s.mine === 1 && s.firstCat?.id === catId);
   const raised = useMemo(() => hoodRaised(cats, sightings, catId), [cats, sightings, catId]);

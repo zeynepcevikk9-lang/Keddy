@@ -3,6 +3,8 @@ import { navigate, useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
 import { FollowButton } from '../components/Follow';
+import { EmptyState } from '../components/CatDetails';
+import { feelCard } from '../lib/feel';
 import { CatNamePanel } from '../components/CatName';
 import { Comments } from '../components/Comments';
 import { CatFixPanel } from '../components/Matching';
@@ -27,6 +29,8 @@ import { PostcardFront, useFmtDate } from '../components/Postcard';
 import { allPostcards } from '../lib/postcards';
 
 // Kedi kimlikleri UUID'dir; elle bozulmuş bir bağlantı sunucuya gitmeden "bulunamadı" olur.
+/** Kapalı kartın yüzünü döndüğü an (catcards.css eb-open, 3,1 sn'nin %76'sı). */
+const CARD_TURNS_MS = 2350;
 const CAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
@@ -88,7 +92,11 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   useEffect(() => {
     if (!reveal) return;
     const timer = window.setTimeout(() => setRevealed(true), 4300);
-    return () => window.clearTimeout(timer);
+    const turn = window.setTimeout(feelCard, CARD_TURNS_MS); // dokunup geçilirse çalmaz
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(turn);
+    };
   }, [reveal]);
   const cardNo = useMemo(() => cardNumbers(sightings).get(id) ?? 0, [sightings, id]);
 
@@ -117,7 +125,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
     };
   }, [cat, loaded, id]);
 
-  if (!cat && gone) return <div className="page"><p className="muted">{t('rule.cat_gone')}</p><a className="btn btn-ghost" href="#/collection">{t('card.toCollection')}</a></div>;
+  if (!cat && gone) return <div className="page"><EmptyState pose="peek" text={t('rule.cat_gone')}><a className="btn btn-ghost" href="#/collection">{t('card.toCollection')}</a></EmptyState></div>;
   if (!cat) return <div className="page"><p className="muted">…</p></div>;
 
   const worn = visibleWorn(wornAll, level, userLevel);
@@ -194,7 +202,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         </div>
       )}
 
-      {fresh && <CatchRewardStrip catId={id} />}
+      {fresh && <CatchRewardStrip catId={id} quiet={reveal} />}
 
       {justUnlocked && (
         <a className="pc-unlocked-banner" href={`#/collection/postcards/${justUnlocked.district.id}`}>
