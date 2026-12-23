@@ -1,5 +1,6 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 import { MAP_LABELS } from '../data/districts';
+import { ISTANBUL_RING } from '../data/istanbulBorder';
 
 // Keddy harita stili (OpenFreeMap vektör karoları, OpenMapTiles şeması).
 // Amaç: yumuşak ama OKUNUR bir şehir haritası. Sıcak taş rengi kara, Boğaz mavisi deniz,
@@ -66,6 +67,17 @@ export function nameField(lang: MapLang): ExpressionSpecification {
 /** Dil değişince text-field'ı güncellenecek katmanlar. */
 export const LABEL_LAYERS = ['water-name', 'park-name', 'street-name', 'street-name-minor', 'poi-name', 'poi-name-minor', 'poi-landmark', 'place-quarter', 'place-neighbourhood-far', 'place-neighbourhood'];
 
+/** Uygulama yalnızca İstanbul için: il sınırının dışındaki yer, sokak ve mekân adları (Gebze, Çorlu…) yazılmaz. */
+const OUTSIDE_SOURCE = 'outside-istanbul';
+const IN_ISTANBUL: ExpressionSpecification = ['within', { type: 'Polygon', coordinates: [ISTANBUL_RING] }];
+const NAMED_LAYERS = ['place', 'transportation_name', 'poi'];
+/** Büyük bir dikdörtgenden İstanbul'un çıkarılmış hâli: dışarısı tek renk boyanır. */
+const OUTSIDE: GeoJSON.Feature<GeoJSON.Polygon> = {
+  type: 'Feature',
+  properties: {},
+  geometry: { type: 'Polygon', coordinates: [[[24, 38], [34, 38], [34, 44], [24, 44], [24, 38]], ISTANBUL_RING] },
+};
+
 const notTunnel: ExpressionSpecification = ['!=', ['get', 'brunnel'], 'tunnel'];
 const roadClass = (...c: string[]): ExpressionSpecification => ['all', ['in', ['get', 'class'], ['literal', c]], notTunnel];
 const lineWidth = (stops: [number, number][]): ExpressionSpecification =>
@@ -114,6 +126,9 @@ export function softStyle(lang: MapLang): StyleSpecification {
     ...l,
     ...(l.minzoom !== undefined ? { minzoom: Math.max(0, l.minzoom - GL_ZOOM_OFFSET) } : {}),
     ...(l.maxzoom !== undefined ? { maxzoom: l.maxzoom - GL_ZOOM_OFFSET } : {}),
+    ...('source-layer' in l && l['source-layer'] && NAMED_LAYERS.includes(l['source-layer'])
+      ? { filter: ['all', l.filter as ExpressionSpecification, IN_ISTANBUL] as ExpressionSpecification }
+      : {}),
   }));
   return style;
 }
@@ -131,6 +146,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         attribution:
           '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
       },
+      [OUTSIDE_SOURCE]: { type: 'geojson', data: OUTSIDE },
       [RESERVED_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     layers: [
@@ -272,6 +288,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': C.motorway, 'line-width': lineWidth([[8, 0.6], [14, 3.4], [18, 19]]) },
       },
+      { id: 'outside-istanbul', type: 'fill', source: OUTSIDE_SOURCE, paint: { 'fill-color': C.land, 'fill-opacity': 0.8 } },
       // ---- Yazılar ----
       {
         id: 'water-name',
@@ -323,7 +340,8 @@ function buildStyle(lang: MapLang): StyleSpecification {
         source: 'omt',
         'source-layer': 'park',
         minzoom: 14,
-        filter: ['has', 'name'],
+        // denizi de kaplayan yönetim alanları (ör. Adalar Özel Çevre Koruma Bölgesi) park değildir
+        filter: ['all', ['has', 'name'], ['!', ['in', 'Koruma Bölgesi', ['get', 'name']]]],
         layout: { 'text-field': name, 'text-font': FONT.italic, 'text-size': 12, 'text-max-width': 8, 'symbol-placement': 'point' },
         paint: { 'text-color': '#5E5AA8', ...halo },
       },
