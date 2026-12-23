@@ -131,18 +131,6 @@ export function ClockDial({ hist, hour, label }: { hist: Histogram; hour: number
   );
 }
 
-/** Harita kartı için ince şerit: 24 küçük çubuk ve şimdiki saat işareti. */
-export function ClockStrip({ hist, hour }: { hist: Histogram; hour: number }) {
-  const max = Math.max(1, ...hist);
-  return (
-    <div className="clock-strip" aria-hidden="true">
-      {hist.map((n, h) => (
-        <span key={h} className={h === hour ? 'now' : ''} style={{ height: `${n === 0 ? 8 : 20 + (80 * n) / max}%` }} />
-      ))}
-    </div>
-  );
-}
-
 /** Kedi kartındaki bölüm. */
 export function CatClockPanel({ catId, name }: { catId: string; name: string }) {
   const t = useT();

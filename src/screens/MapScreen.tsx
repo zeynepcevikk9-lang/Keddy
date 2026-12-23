@@ -6,11 +6,11 @@ import { Comments } from '../components/Comments';
 import { DirectionsButton, SheetPhoto } from '../components/CatSheet';
 import { GalleryLightbox, GalleryStrip, useGallery } from '../components/CatGallery';
 import { FollowButton, FollowNews } from '../components/Follow';
-import { ClockStrip, useCatClocks, useClockSummary } from '../components/CatClock';
+import { useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { store } from '../data/store';
 import { levelProgress, profileFrame } from '../lib/levels';
-import { CameraIcon, HeartPlusIcon, PawIcon, RouteIcon } from '../components/Icons';
+import { CameraIcon, CardsIcon, HeartPlusIcon, PawIcon, RouteIcon } from '../components/Icons';
 import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
@@ -20,17 +20,24 @@ import { type CatClock, likelyAround } from '../lib/catClock';
 import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM } from '../lib/baseMap';
 import { MapSearch } from '../components/MapSearch';
 import type { SearchResult } from '../lib/placeSearch';
+import { nearbyPlace } from '../lib/directions';
+import { districtFor } from '../data/istanbulDistricts';
 import './map.css';
-import { distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, shouldAutoLocate, watchLivePosition } from '../lib/geo';
+import { approxDistance, distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, shouldAutoLocate, watchLivePosition } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
 
-// Haritadaki kedi işaretleri: kedinin gerçek fotoğrafı yuvarlak, net bir rozette; altında küçük bir sivri uç.
+// Haritadaki kedi işaretleri: kedinin gerçek fotoğrafı yuvarlak bir rozette. Sivri uç yok: rozet bir noktayı
+// değil, ~150 m'lik alanın ortasını gösterir.
 // Henüz görmediğin kediler fotoğrafsız, net bir kedi silüeti ve "?" ile görünür (bulanık fotoğraf yok).
 // Seçilen kedi büyür ve etrafında halka döner.
 const esc = (u: string) => u.replace(/"/g, '');
 const MYSTERY_ART = `<svg viewBox="${CAT_VIEWBOX}" width="62%" height="62%">${catShape('#FFFFFF', '#8C78C8')}</svg>`;
+/** Seçilen kedinin çevresinde gösterilen yaklaşık alan (hücre köşegeninin yarısından geniş). */
+const AREA_RADIUS_M = 130;
+/** Üst şeridin (oyuncu + arama + çipler) alt kenarı. */
+const HUD_BOTTOM_PX = 178;
 function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null = null, photo = '', delay = 0) {
   const size = selected ? 58 : 44;
   const img = known
@@ -40,9 +47,9 @@ function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null
     : MYSTERY_ART;
   return L.divIcon({
     className: `cat-pin${known ? ' known' : ' mystery'}${selected ? ' selected' : ''}${now ? ` ${now}` : ''}`,
-    html: `<div class="cp-body" style="animation-delay:${delay}ms"><span class="cp-photo">${img}</span>${known ? '' : '<span class="cp-q">?</span>'}<span class="cp-tip"></span></div>`,
-    iconSize: [size, size + 10],
-    iconAnchor: [size / 2, size + 8],
+    html: `<div class="cp-body" style="animation-delay:${delay}ms"><span class="cp-photo">${img}</span>${known ? '' : '<span class="cp-q">?</span>'}</div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 }
 const searchIcon = (label: string) =>
@@ -53,64 +60,72 @@ const searchIcon = (label: string) =>
   });
 const youIcon = L.divIcon({ className: 'you-marker', html: '<span class="radar"></span><span class="radar r2"></span><span class="you-dot"></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
 
-function formatDistance(m: number) {
-  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
-}
-
+/** Kedinin en sık görüldüğü saatler: tek satır. */
 function SheetClock({ clock, hour }: { clock: CatClock; hour: number }) {
   const t = useT();
   const s = useClockSummary()(clock);
+  const now = likelyAround(clock.hist, hour);
+  const text = now ? t('clock.aroundNow') : s.usually || s.peak;
+  if (!text) return null;
   return (
-    <div className="sheet-clock">
-      <div className="sheet-clock-text">
-        <strong>{s.usually}</strong>
-        <span>{likelyAround(clock.hist, hour) ? t('clock.aroundNow') : s.peak}</span>
-      </div>
-      <ClockStrip hist={clock.hist} hour={hour} />
-    </div>
+    <span className={`sheet-pill${now ? ' now' : ''}`} title={s.peak || undefined}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+      {text}
+    </span>
   );
 }
 
-function SelectedCat({ cat, known, me, clock, hour }: { cat: Cat; known: boolean; me: LatLng | null; clock: CatClock | null; hour: number }) {
+function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat; known: boolean; me: LatLng | null; clock: CatClock | null; hour: number; hoods: () => (LatLng & { name: string })[]; onClose: () => void }) {
   const t = useT();
   const photo = usePhoto(cat.photoPath);
   const verified = cat.sighterCount >= 2;
   const gallery = useGallery(cat);
   const [galleryAt, setGalleryAt] = useState<number | null>(null);
+  // Mahalle adları harita karolarıyla gelir: kart açılınca ve karolar yüklendikten sonra bakılır.
+  const [place, setPlace] = useState(() => nearbyPlace(cat, hoods()));
+  useEffect(() => {
+    const id = window.setTimeout(() => setPlace(nearbyPlace(cat, hoods())), 1800);
+    return () => window.clearTimeout(id);
+  }, [cat, hoods]);
+  const far = me ? approxDistance(distanceMeters(me, cat)) ?? t('map.near') : '';
   return (
     <div className="sheet-cat">
+      <button type="button" className="sheet-close" onClick={onClose} aria-label={t('common.close')}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
       <div className="sheet-cat-row">
         <SheetPhoto name={cat.name} photo={photo} pending={!photo && !!cat.photoPath} onOpen={gallery.items.length ? () => setGalleryAt(0) : undefined} />
         <div className="grow">
-          <div className="cat-title">
-            {cat.name}
-            <span className={`badge ${verified ? 'badge-ok' : ''}`}>{verified ? t('map.verified') : t('map.unverified')}</span>
-          </div>
-          <div className="muted small">
-            {[cat.area, t('map.seenBy', { n: cat.sighterCount })].filter(Boolean).join(' · ')}
+          <div className="cat-title">{cat.name}</div>
+          <div className="sheet-sub">{[t('sheet.around', { area: cat.area || districtFor(cat).name }), far].filter(Boolean).join(' · ')}</div>
+          <div className="sheet-pills">
+            <span className="sheet-pill">{verified ? `${t('map.verified')} · ${t('map.seenBy', { n: cat.sighterCount })}` : t('map.unverified')}</span>
+            {clock && <SheetClock clock={clock} hour={hour} />}
           </div>
         </div>
-        {me && (
-          <div className="dist">
-            <div className="dist-num">{formatDistance(distanceMeters(me, cat))}</div>
-          </div>
-        )}
       </div>
-      {gallery.items.length > 1 && (
-        <div className="sheet-gallery">
-          <span className="muted tiny">{t('gal.photos', { n: gallery.items.length })}</span>
-          <GalleryStrip g={gallery} name={cat.name} onOpen={setGalleryAt} compact />
-        </div>
-      )}
-      {galleryAt !== null && <GalleryLightbox g={gallery} name={cat.name} start={galleryAt} onClose={() => setGalleryAt(null)} />}
       <FollowNews catId={cat.id} />
-      {clock && <SheetClock clock={clock} hour={hour} />}
-      <p className="muted tiny">{t('map.approx')}</p>
-      {known && (
-        <a className="btn btn-ghost" href={`#/cat/${cat.id}`}>
-          {t('map.open')}
-        </a>
-      )}
+      {gallery.items.length > 1 && <GalleryStrip g={gallery} name={cat.name} onOpen={setGalleryAt} compact />}
+      {galleryAt !== null && <GalleryLightbox g={gallery} name={cat.name} start={galleryAt} onClose={() => setGalleryAt(null)} />}
+      <div className="sheet-actions">
+        <button className="btn btn-primary" onClick={() => navigate('/catch')}>
+          <CameraIcon /> {t('map.catch')}
+        </button>
+        <div className="sheet-tiles">
+          <DirectionsButton to={place} />
+          <FollowButton catId={cat.id} name={cat.name} />
+          {known && (
+            <a className="btn btn-ghost" href={`#/cat/${cat.id}`}>
+              <CardsIcon size={18} />
+              <span>{t('map.open')}</span>
+            </a>
+          )}
+        </div>
+      </div>
+      <p className="sheet-privacy">{t('sheet.privacy', { place: place.name })}</p>
     </div>
   );
 }
@@ -300,7 +315,7 @@ export function MapScreen({ focus }: { focus?: string }) {
     layer.clearLayers();
     cats.forEach((c, i) => {
       const isSel = selected?.id === c.id;
-      if (isSel) L.circle([c.lat, c.lng], { radius: 120, color: '#FF8B6E', weight: 2, opacity: 0.6, fillColor: '#FFC44D', fillOpacity: 0.12, dashArray: '2 8' }).addTo(layer);
+      if (isSel) L.circle([c.lat, c.lng], { radius: AREA_RADIUS_M, color: '#FF8B6E', weight: 1.5, opacity: 0.55, fillColor: '#FF8B6E', fillOpacity: 0.16, interactive: false }).addTo(layer);
       const now = nowOnly ? (around.has(c.id) ? 'around' : 'dim') : null;
       L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel, now, photos[c.id] ?? '', (i % 5) * 180), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : now === 'around' ? 500 : 0 })
         .on('click', (e) => {
@@ -316,8 +331,24 @@ export function MapScreen({ focus }: { focus?: string }) {
   useEffect(() => {
     if (!focusCat || !mapRef.current) return;
     setSelected(focusCat);
-    mapRef.current.setView([focusCat.lat, focusCat.lng], 17);
+    mapRef.current.setView([focusCat.lat, focusCat.lng], 16);
   }, [focusCat]);
+
+  // Seçilen kedinin alanı, kartın üstünde kalan harita şeridinin ortasına gelsin.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selected) return;
+    const id = requestAnimationFrame(() => {
+      const top = map.getContainer().parentElement?.querySelector<HTMLElement>('.sheet')?.offsetTop ?? map.getSize().y;
+      const zoom = Math.min(Math.max(map.getZoom(), 15), 16);
+      const y = (HUD_BOTTOM_PX + top) / 2;
+      const center = map.project([selected.lat, selected.lng], zoom).add([0, map.getSize().y / 2 - y]);
+      movedRef.current = true;
+      followRef.current = false;
+      map.flyTo(map.unproject(center, zoom), zoom, { duration: 0.6 });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [selected]);
 
   // Seçilen kedi takip ediliyorsa haberi okunmuş sayılır.
   useEffect(() => {
@@ -362,6 +393,7 @@ export function MapScreen({ focus }: { focus?: string }) {
   };
 
   const tileNames = useCallback(() => baseRef.current?.names() ?? [], []);
+  const hoodNames = useCallback(() => tileNames().filter((n) => n.kind === 'place'), [tileNames]);
   const pickResult = (r: SearchResult) => {
     const map = mapRef.current;
     if (!map) return;
@@ -459,14 +491,7 @@ export function MapScreen({ focus }: { focus?: string }) {
       {selected ? (
         <section className="sheet sheet-scroll" aria-live="polite">
           <div className="sheet-handle" />
-          <SelectedCat key={selected.id} cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} />
-          <div className="sheet-actions">
-            <button className="btn btn-primary" onClick={() => navigate('/catch')}>
-              <CameraIcon /> {t('map.catch')}
-            </button>
-            <DirectionsButton to={selected} />
-          </div>
-          <FollowButton catId={selected.id} name={selected.name} />
+          <SelectedCat key={selected.id} cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} hoods={hoodNames} onClose={() => setSelected(null)} />
           <Comments key={selected.id} catId={selected.id} hasSeen={mine.has(selected.id)} compact />
         </section>
       ) : cats.length === 0 ? (
@@ -491,14 +516,11 @@ export function MapScreen({ focus }: { focus?: string }) {
               <button
                 key={cat.id}
                 className={`nearby-cat ${mine.has(cat.id) ? '' : 'mystery'}`}
-                onClick={() => {
-                  setSelected(cat);
-                  mapRef.current?.flyTo([cat.lat, cat.lng], 17);
-                }}
+                onClick={() => setSelected(cat)}
               >
                 <span className="nearby-photo" style={photos[cat.id] ? { backgroundImage: `url(${photos[cat.id]})` } : undefined} />
                 <span className="nearby-name">{mine.has(cat.id) ? cat.name : '?'}</span>
-                {m !== null && <span className="nearby-dist">{formatDistance(m)}</span>}
+                {m !== null && <span className="nearby-dist">{approxDistance(m) ?? t('map.near')}</span>}
               </button>
             ))}
           </div>

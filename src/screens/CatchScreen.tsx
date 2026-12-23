@@ -5,7 +5,7 @@ import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { nameProblem } from '../lib/catNames';
-import { getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
+import { approxDistance, getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
 import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
 import { checkCatPhoto, warmUpCatCheck } from '../lib/catDetect';
@@ -14,6 +14,7 @@ import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from 
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
 import { MomentPicker, usePostcardsEnabled } from '../components/Postcard';
 import type { MomentId } from '../lib/moments';
+import { areaIsAddress } from '../lib/textFilter';
 import { stopForCat } from '../lib/passport';
 import { districtFor } from '../data/istanbulDistricts';
 
@@ -29,7 +30,7 @@ function Candidate({ c, onPick, label }: { c: Cand<Cat>; onPick: () => void; lab
       <div className="candidate-photo" style={url ? { backgroundImage: `url(${url})` } : undefined} />
       <div className="grow">
         <div className="cat-title small-title">{cat.name}</div>
-        <div className="muted small">{[cat.area, t('match.dist', { m: Math.round(c.distance / 10) * 10 })].filter(Boolean).join(' · ')}</div>
+        <div className="muted small">{[cat.area, approxDistance(c.distance) ?? t('map.near')].filter(Boolean).join(' · ')}</div>
         <div className="candidate-tags">
           {cat.coat && <CoatBadge coat={cat.coat} />}
           {c.mine && <span className="mini-tag">{t('match.yours')}</span>}
@@ -65,6 +66,7 @@ export function CatchScreen() {
   // Uygunsuz isim süzgeci (sunucu da aynısını uygular, 0016_cat_renames.sql).
   const nameIssue = name.trim() ? nameProblem(name, 40) : null;
   const [area, setArea] = useState('');
+  const areaIssue = areaIsAddress(area);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [coat, setCoat] = useState<Coat | null>(null);
@@ -276,7 +278,7 @@ export function CatchScreen() {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!photo || !pos || !catReady || !name.trim() || !area.trim() || nameIssue) return;
+    if (!photo || !pos || !catReady || !name.trim() || !area.trim() || nameIssue || areaIssue) return;
     setBusy(true);
     setErr('');
     try {
@@ -513,7 +515,8 @@ export function CatchScreen() {
             <span>{t('catch.area')}</span>
             <input value={area} onChange={(e) => setArea(e.target.value)} placeholder={t('catch.areaPh')} maxLength={40} required />
           </label>
-          <button className="btn btn-primary" type="submit" disabled={busy || !name.trim() || !area.trim() || !!nameIssue}>
+          {areaIssue && <p className="error small">{t('catch.areaAddress')}</p>}
+          <button className="btn btn-primary" type="submit" disabled={busy || !name.trim() || !area.trim() || !!nameIssue || areaIssue}>
             {busy ? t('catch.saving') : t('catch.save')}
           </button>
         </form>

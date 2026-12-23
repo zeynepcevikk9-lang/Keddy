@@ -48,6 +48,7 @@ export type Comment = {
   parentId: string | null; // yanıtsa ana yorumun kimliği (0006_comment_likes_replies.sql)
   likeCount: number;
   likedByMe: boolean;
+  hidden?: boolean; // gizlenmiş (0017_comment_filter.sql); yalnızca yazana gelir
 };
 
 export type AuthRedirect = 'none' | 'recovery' | 'expired';
@@ -131,6 +132,10 @@ export interface Store {
   deleteComment(comment: Comment): Promise<void>;
   /** Kalp: bir kişi bir yorumu bir kez beğenir. */
   setCommentLike(commentId: string, liked: boolean): Promise<void>;
+  /** Başkasının yorumunu bildirir (hesap gerekir); 3 farklı kişide yorum gizlenir. */
+  reportComment(commentId: string): Promise<'recorded' | 'hidden'>;
+  /** Yorum bildirme sunucuda var mı (0017_comment_filter.sql)? */
+  commentReportsEnabled(): Promise<boolean>;
   /** Sunucuda beğeni ve yanıt desteği (migration 0006) var mı? */
   commentSocialEnabled(): Promise<boolean>;
   /** Yorumlar kediyi görmemiş hesaplı kişilere de açık mı (migration 0011)? */

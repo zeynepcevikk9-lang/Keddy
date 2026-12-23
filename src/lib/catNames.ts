@@ -4,6 +4,8 @@
 //
 // Uygunsuz isim süzgeci SQL'deki listelerle birebir aynıdır (tests/catNames.test.ts karşılaştırır).
 
+import { hasBadWords } from './textFilter';
+
 /** "5'ten fazla gün": aynı kediyle en az bu kadar farklı günde karşılaşmak gerekir. */
 export const RENAME_MIN_DAYS = 6;
 /** Yeni isim bu kadar gün korunur; bu sürede kimse değiştiremez. */
@@ -78,7 +80,9 @@ export function nameProblem(raw: string, max = NAME_MAX): NameProblem | null {
   return null;
 }
 
+/** Bu listeler ya da yorum süzgeci (textFilter.ts; sunucuda 0017) takılıyorsa isim uygunsuzdur. */
 export function isBadName(raw: string): boolean {
+  if (hasBadWords(raw)) return true;
   const f = foldName(raw);
   const words = f.split(/[^a-zı]+/u).filter(Boolean);
   if (words.some((w) => BAD_EXACT.includes(w) || BAD_PREFIX.some((p) => w.startsWith(p)))) return true;
