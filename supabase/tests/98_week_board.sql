@@ -74,6 +74,15 @@ select t.expect('yalnızca dört alan döner', (select string_agg(k, ',' order b
 select t.login('c');
 select t.expect('katılmayan listede değil', week_board() ->> 'joined' || coalesce(week_board() ->> 'me', '-'), 'false-');
 reset role;
+-- Ceren: Moda, 2 saniye sonra Silivri (sayılmaz), 3 saat sonra Sarıyer (olabilir)
+begin;
+delete from sightings where user_id = 'c1000000-0000-0000-0000-000000000000';
+insert into board_members (user_id) values ('c1000000-0000-0000-0000-000000000000');
+select t.see('c', 1, t.monday()), t.see('c', 2, t.monday() + interval '2 seconds'), t.see('c', 3, t.monday() + interval '3 hours');
+update sightings set lat = 41.07, lng = 28.25 where user_id = 'c1000000-0000-0000-0000-000000000000' and cat_id = '20000000-0000-0000-0000-000000000002';
+update sightings set lat = 41.17, lng = 29.05 where user_id = 'c1000000-0000-0000-0000-000000000000' and cat_id = '20000000-0000-0000-0000-000000000003';
+select t.expect('imkânsız hızla gidilen kedi sayılmaz', (select cats::text from board_week(t.monday()) where username = 'ceren'), '2');
+rollback;
 update cats set hidden = true where id = '20000000-0000-0000-0000-000000000001';
 select t.login('a');
 select t.expect('kedi değil denen düşer', week_board() -> 'me' ->> 'cats', '2');

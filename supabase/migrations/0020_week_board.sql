@@ -6,6 +6,7 @@
 --   * Listeye yalnızca "Katıl" diyen, kullanıcı adı olan kişiler girer; istediği an çıkar.
 --   * Hafta İstanbul saatiyle pazartesi 00:00'da başlar, zaman sunucunundur (0005).
 --   * Aynı kedi haftada bir kez sayılır; bir günde ilk kez görülen en çok 10 kedi sayılır.
+--   * Bir önceki görmeden imkânsız hızla (150 km/sa üstü, 1 km pay) gelinen görme sayılmaz: konum tarayıcıdan gelir, uydurulabilir.
 --   * Fotoğrafsız görmeler, gizlenen ("kedi değil") ve katılmış kediler sayılmaz.
 --   * Dönen bilgi yalnızca sıra, kullanıcı adı ve kedi sayısıdır; yer, saat, fotoğraf ve kullanıcı kimliği dönmez.
 
@@ -33,13 +34,21 @@ revoke all on function public.keddy_username_ok(text) from public, anon, authent
 create or replace function public.board_week(p_from timestamptz)
 returns table (user_id uuid, username text, cats integer, place integer)
 language sql stable security definer set search_path = public as $$
-  with firsts as (
-    select s.user_id, s.cat_id, min(s.created_at) as at
+  with steps as (
+    select s.*,
+           sqrt(power((s.lat - lag(s.lat) over w) * 111.2, 2) + power((s.lng - lag(s.lng) over w) * 83.9, 2)) as km,
+           extract(epoch from s.created_at - lag(s.created_at) over w) / 3600 as hours
     from public.sightings s
     join public.board_members m on m.user_id = s.user_id
+    where s.created_at >= p_from - interval '1 day' and s.created_at < p_from + interval '7 days'
+    window w as (partition by s.user_id order by s.created_at, s.id)
+  ), firsts as (
+    select s.user_id, s.cat_id, min(s.created_at) as at
+    from steps s
     join public.cats k on k.id = s.cat_id and k.merged_into is null and not k.hidden
     where s.created_at >= p_from and s.created_at < p_from + interval '7 days'
       and s.photo_path is not null
+      and (s.km is null or s.km - 1 <= s.hours * 150)
     group by s.user_id, s.cat_id
   ), daily as (
     select f.*, row_number() over (partition by f.user_id, (f.at at time zone 'Europe/Istanbul')::date order by f.at, f.cat_id) as n
