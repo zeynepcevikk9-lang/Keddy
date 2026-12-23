@@ -3,6 +3,7 @@ import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
 import { PageHero } from '../components/Scene';
 import { SimitIcon, TeaIcon } from '../components/Icons';
+import { EventQuest } from '../components/EventQuest';
 import { NotifyPrompt } from '../components/NotifyPrompt';
 import { PARTNER_REWARDS } from '../data/rewards';
 import { useDailyTasks } from '../hooks';
@@ -218,6 +219,8 @@ export function TasksScreen() {
         {doneCount === tasks.length && <p className="all-done">{t('tasks.allDone')}</p>}
         <a className="btn btn-primary" href="#/catch">{t('map.catch')}</a>
       </section>
+
+      <EventQuest />
 
       <NotifyPrompt />
 
