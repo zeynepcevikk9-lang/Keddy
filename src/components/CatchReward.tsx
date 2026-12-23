@@ -46,7 +46,7 @@ export function CatchRewardStrip({ catId }: { catId: string }) {
     return () => window.clearTimeout(id);
   }, [now.frac]);
   useEffect(() => {
-    if (gained > 0) navigator.vibrate?.([18, 60, 30]);
+    if (gained > 0 && navigator.userActivation?.hasBeenActive) navigator.vibrate?.([18, 60, 30]);
   }, [gained]);
   if (!r || gained <= 0) return null;
   return (

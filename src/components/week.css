@@ -2,11 +2,11 @@
 .week-card { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: var(--r-lg); background: var(--card); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--hair), var(--sh-1); }
 .week-card:active { transform: scale(.985); }
 .week-card .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.week-card strong { font: 700 17px/1.2 var(--serif); }
+.week-card strong { font: 700 16px/1.2 var(--serif); }
 .week-card > svg { flex: none; color: var(--ink-3); }
 .week-thumbs { flex: none; display: flex; }
-.week-thumb { width: 52px; height: 52px; border-radius: 50%; background: var(--sand-2) center / cover no-repeat; border: 3px solid var(--card); }
-.week-thumb + .week-thumb { margin-left: -20px; }
+.week-thumb { width: 46px; height: 46px; border-radius: 50%; background: var(--sand-2) center / cover no-repeat; border: 3px solid var(--card); }
+.week-thumb + .week-thumb { margin-left: -22px; }
 
 .week-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .week-shot { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: var(--r-lg); overflow: hidden; background: var(--sand-2) center / cover no-repeat; animation: week-in .5s var(--ease) both; }

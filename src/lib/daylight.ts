@@ -20,12 +20,13 @@ export function sunAltitude(d: Date): number {
 
 export type MapLight = { color: string; opacity: number };
 
-const GOLD = [210, 160, 68];
+// Altın rengi mavi suyu yeşile çeviriyordu; kiremit suyu morumsu bir akşam rengine çeker.
+const DUSK = [191, 90, 72];
 const NAVY = [38, 48, 74];
 /** [güneş yüksekliği, renk, opaklık]; aradaki değerler yumuşak geçer. */
 const STOPS: [number, number[], number][] = [
-  [12, GOLD, 0],
-  [2, GOLD, 0.1],
+  [12, DUSK, 0],
+  [2, DUSK, 0.1],
   [-5, NAVY, 0.1],
   [-12, NAVY, 0.2],
 ];

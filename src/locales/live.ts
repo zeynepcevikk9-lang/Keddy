@@ -26,7 +26,7 @@ export const liveTr = {
 };
 export const liveEn: Record<keyof typeof liveTr, string> = {
   'catchReward.label': 'You earned {n} points',
-  'catchReward.left': '{xp} points to next',
+  'catchReward.left': '{xp} to next',
   'catchReward.task': 'Quest done',
   'event.weekend': 'Weekend quest',
   'event.newyear': 'New Year quest',
