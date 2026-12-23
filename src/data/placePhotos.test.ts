@@ -12,14 +12,10 @@ const credits = readFileSync(resolve(root, 'CREDITS.md'), 'utf8');
  * Henüz fotoğrafı eklenmemiş yerler (Wikimedia Commons'tan indirilmeyi bekliyor). Fotoğraf eklenince
  * buradan çıkar; listede kalıp fotoğrafı olan bir kimlik testi bozar (liste yalnızca küçülür).
  */
-const PENDING = {
-  hoods: ['sultanahmet', 'cihangir', 'kadikoy', 'moda', 'ortakoy'],
-  spots: ['cihangir', 'moda', 'kadikoy-pier', 'ortakoy'],
-  routes: [
-    'peninsula', 'cihangir-cukurcuma', 'kadikoy-moda', 'besiktas-ortakoy', 'bazaars', 'topkapi-sirkeci',
-    'sultanahmet-quiet', 'kadikoy-murals', 'moda-kalamis', 'dolmabahce-besiktas', 'ortakoy-bebek',
-    'eyup-pierre-loti', 'buyukada',
-  ],
+const PENDING: Record<'hoods' | 'spots' | 'routes', string[]> = {
+  hoods: [],
+  spots: [],
+  routes: [],
 };
 
 describe('place photos', () => {
