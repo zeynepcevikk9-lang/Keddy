@@ -1,6 +1,6 @@
 // Harita arama kutusu ve harita düğmeleri.
 export const mapSearchTr = {
-  'msearch.placeholder': 'Semt, yer, sokak ya da kedi ara',
+  'msearch.placeholder': 'Semt, yer ya da kedi ara',
   'msearch.clear': 'Aramayı temizle',
   'msearch.close': 'Aramayı kapat',
   'msearch.empty': 'Sonuç yok. Başka bir yazımla dene.',
@@ -18,7 +18,7 @@ export const mapSearchTr = {
 };
 
 export const mapSearchEn: Record<keyof typeof mapSearchTr, string> = {
-  'msearch.placeholder': 'Search areas, places, streets or cats',
+  'msearch.placeholder': 'Search places or cats',
   'msearch.clear': 'Clear search',
   'msearch.close': 'Close search',
   'msearch.empty': 'No results. Try another spelling.',

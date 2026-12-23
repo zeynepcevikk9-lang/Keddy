@@ -15,7 +15,7 @@
 .clock-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .clock-text p { margin: 0; }
 .clock-usually { font-weight: 600; font-size: 16px; }
-.clock-now-chip { align-self: flex-start; background: var(--mint); border-color: #ccd0e0; color: #343c5b; min-height: 28px; padding: 4px 10px; font-size: 12px; margin: 2px 0; }
+.clock-now-chip { align-self: flex-start; background: var(--mint); border-color: #ccd0e0; color: var(--sea-deep); min-height: 28px; padding: 4px 10px; font-size: 12px; margin: 2px 0; }
 @media (max-width: 360px) { .clock-body { flex-direction: column; align-items: flex-start; } }
 
 

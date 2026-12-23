@@ -30,10 +30,10 @@
 
 .perm-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
 .perm-state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.perm-state.granted { color: #28397c; }
+.perm-state.granted { color: var(--sea-deep); }
 .perm-state.granted::before { background: #7a2e3a; }
-.perm-state.denied { color: #b3261e; }
-.perm-state.denied::before { background: #b3261e; }
+.perm-state.denied { color: var(--danger); }
+.perm-state.denied::before { background: var(--danger); }
 .hour-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
 .hour-row .chip { justify-content: center; padding: 7px 4px; }
 .hour-row .chip:disabled { opacity: .5; cursor: default; }

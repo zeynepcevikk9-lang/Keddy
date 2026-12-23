@@ -4,38 +4,38 @@ import { ISTANBUL_RING } from '../data/istanbulBorder';
 
 // Keddy harita stili (OpenFreeMap vektör karoları, OpenMapTiles şeması).
 // Amaç: yumuşak ama OKUNUR bir şehir haritası. Sıcak taş rengi kara, Boğaz mavisi deniz,
-// lavanta parklar (yeşil yok), belirgin binalar, kenar çizgili yollar; mahalle, sokak ve bilinen yer adları.
+// mavimsi gri parklar (yeşil yok), belirgin binalar, kenar çizgili yollar; mahalle, sokak ve bilinen yer adları.
 // Bilerek yok: vapur/deniz hatları, ev numaraları, idari sınırlar, mağaza/kafe simgeleri.
 // İlçe ve büyük deniz adlarını uygulama kendisi basar (baseMap.ts addPlaceLabels; yedek haritada da görünsün diye).
 
 export type MapLang = 'tr' | 'en';
 
 const C = {
-  land: '#F3EEE4',
+  land: '#F5F0E6',
   residential: '#EEE7DA',
-  water: '#8FCDEB',
-  waterEdge: '#6DB6DD',
-  // Yeşil yok (marka kuralı): parklar ve korular yumuşak lavanta, haritada yine ayrı seçilir.
-  park: '#E1DEF4',
-  wood: '#D5D1F0',
-  grass: '#E6E3F6',
+  water: '#8DBBD9',
+  waterEdge: '#5F94BA',
+  // Yeşil yok (marka kuralı): parklar ve korular yumuşak mavimsi gri, haritada yine ayrı seçilir.
+  park: '#DFE0EE',
+  wood: '#D3D6E8',
+  grass: '#E6E7F1',
   sand: '#F2E3B6',
   hospital: '#F3E1DF',
-  school: '#ECE5F3',
+  school: '#ECE8EC',
   building: '#E8E0D2',
   buildingEdge: '#D6C9B4',
-  casing: '#DCCDB8',
+  casing: '#CDBCA2',
   road: '#FFFFFF',
-  primary: '#FFF3D3',
-  primaryCasing: '#E3C88C',
-  motorway: '#FFD889',
-  motorwayCasing: '#D8A64A',
+  primary: '#FBE7B8',
+  primaryCasing: '#CFAA62',
+  motorway: '#F2C878',
+  motorwayCasing: '#B98A3A',
   path: '#D3C2A6',
   rail: '#B7B0C6',
-  ink: '#2E3A5C',
+  ink: '#26304A',
   inkSoft: '#56617F',
   street: '#6C665C',
-  waterText: '#2F6E9E',
+  waterText: '#2F5F8A',
   halo: '#FFFFFF',
 };
 
@@ -83,15 +83,15 @@ const roadClass = (...c: string[]): ExpressionSpecification => ['all', ['in', ['
 const lineWidth = (stops: [number, number][]): ExpressionSpecification =>
   ['interpolate', ['exponential', 1.5], ['zoom'], ...stops.flat()] as ExpressionSpecification;
 
-// Haritada gösterilen bilinen yer türleri ve renk noktaları (müze/tarihî yer mercan, park lavanta, iskele/istasyon mavi).
+// Haritada gösterilen bilinen yer türleri ve renk noktaları (müze/tarihî yer kiremit, park gri-mavi, iskele/istasyon mavi).
 // İbadet yerleri gösterilmez (uygulamanın görsel kuralı: cami/kilise simgesi yok).
 const POI_CLASSES = ['attraction', 'museum', 'castle', 'monument', 'park', 'ferry_terminal', 'railway', 'harbor', 'zoo', 'stadium', 'library', 'theatre', 'art_gallery'];
 const POI_COLOR: ExpressionSpecification = [
   'match',
   ['get', 'class'],
-  ['attraction', 'museum', 'castle', 'monument', 'art_gallery', 'theatre'], '#E4704F',
-  ['park', 'zoo'], '#6A68B8',
-  ['ferry_terminal', 'harbor', 'railway'], '#3D73B5',
+  ['attraction', 'museum', 'castle', 'monument', 'art_gallery', 'theatre'], '#BF5A48',
+  ['park', 'zoo'], '#5A6590',
+  ['ferry_terminal', 'harbor', 'railway'], '#4F6BA8',
   '#8C93A8',
 ];
 const POI_MAJOR = ['museum', 'castle', 'monument', 'ferry_terminal'];
@@ -246,7 +246,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         minzoom: 10,
         filter: roadClass('primary', 'secondary', 'tertiary', 'trunk'),
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': C.primaryCasing, 'line-width': lineWidth([[10, 1], [14, 4], [18, 20]]) },
+        paint: { 'line-color': C.primaryCasing, 'line-width': lineWidth([[10, 1.6], [14, 4.4], [18, 20]]) },
       },
       {
         id: 'road-motorway-casing',
@@ -256,7 +256,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         minzoom: 8,
         filter: roadClass('motorway'),
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': C.motorwayCasing, 'line-width': lineWidth([[8, 1.2], [14, 5], [18, 24]]) },
+        paint: { 'line-color': C.motorwayCasing, 'line-width': lineWidth([[8, 1.8], [14, 5.4], [18, 24]]) },
       },
       {
         id: 'road-minor',
@@ -276,7 +276,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         minzoom: 10,
         filter: roadClass('primary', 'secondary', 'tertiary', 'trunk'),
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': C.primary, 'line-width': lineWidth([[10, 0.5], [14, 2.8], [18, 16]]) },
+        paint: { 'line-color': C.primary, 'line-width': lineWidth([[10, 0.9], [14, 3.1], [18, 16]]) },
       },
       {
         id: 'road-motorway',
@@ -286,7 +286,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         minzoom: 8,
         filter: roadClass('motorway'),
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': C.motorway, 'line-width': lineWidth([[8, 0.6], [14, 3.4], [18, 19]]) },
+        paint: { 'line-color': C.motorway, 'line-width': lineWidth([[8, 1.1], [14, 3.8], [18, 19]]) },
       },
       { id: 'outside-istanbul', type: 'fill', source: OUTSIDE_SOURCE, paint: { 'fill-color': C.land, 'fill-opacity': 0.8 } },
       // ---- Yazılar ----
@@ -343,7 +343,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         // denizi de kaplayan yönetim alanları (ör. Adalar Özel Çevre Koruma Bölgesi) park değildir
         filter: ['all', ['has', 'name'], ['!', ['in', 'Koruma Bölgesi', ['get', 'name']]]],
         layout: { 'text-field': name, 'text-font': FONT.italic, 'text-size': 12, 'text-max-width': 8, 'symbol-placement': 'point' },
-        paint: { 'text-color': '#5E5AA8', ...halo },
+        paint: { 'text-color': '#5A6590', ...halo },
       },
       // Mahalle adları: herkesin bildiği semtler erken ve belirgin. Resmî mahalleler de aynı zumda başlar ama küçük ve
       // seyrek yazılır; yoksa merkez dışında (ör. Küçükçekmece, Pendik) harita tamamen adsız kalır. Yakında hepsi yazılır.
@@ -462,7 +462,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
         'source-layer': 'poi',
         minzoom: 13.5,
         filter: ['in', ['get', 'name'], ['literal', LANDMARKS]],
-        paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 4.5, 17, 7], 'circle-color': '#E4704F', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.5 },
+        paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 4.5, 17, 7], 'circle-color': '#BF5A48', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.5 },
       },
       {
         id: 'poi-landmark',
@@ -480,7 +480,7 @@ function buildStyle(lang: MapLang): StyleSpecification {
           'text-max-width': 9,
           'text-justify': 'left',
         },
-        paint: { 'text-color': '#C2512F', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2, 'text-halo-blur': 0.4 },
+        paint: { 'text-color': '#A34735', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2, 'text-halo-blur': 0.4 },
       },
       // En üstte: yerleşimde ilk sırayı alır, böylece mahalle/sokak adları ilçe adlarının üstüne binmez.
       {

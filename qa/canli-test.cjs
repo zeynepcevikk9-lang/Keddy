@@ -413,10 +413,16 @@ async function mapTilesLoaded(page) {
   await step(page, 'Dil İngilizce’ye geçiyor (alt menü, harita)', async () => {
     await page.goto(SITE + '#/');
     await page.waitForTimeout(1500);
-    await page.getByRole('button', { name: 'Dili İngilizce yap' }).click();
+    const old = page.getByRole('button', { name: 'Dili İngilizce yap' }); // eski sürümde dil düğmesi haritadaydı
+    if (await old.isVisible().catch(() => false)) await old.click();
+    else {
+      await nav(page, 'Profil').click();
+      await page.getByRole('button', { name: 'English', exact: true }).click();
+      await page.goto(SITE + '#/');
+    }
     await nav(page, 'Explore').waitFor({ timeout: 5000 });
     await nav(page, 'Collection').waitFor();
-    await page.getByPlaceholder('Search areas, places, streets or cats').waitFor();
+    await page.getByPlaceholder(/^Search/).waitFor();
     const body = await page.locator('body').innerText();
     for (const tr of ['Koleksiyon', 'Yakınındaki kediler', 'Keşfet']) if (body.includes(tr)) throw new Error('İngilizcede Türkçe kalmış: ' + tr);
     await nav(page, 'Explore').click();
@@ -425,9 +431,12 @@ async function mapTilesLoaded(page) {
     if (/\{\w+\}|undefined/.test(ex)) throw new Error('İngilizce Keşfet’te bozuk metin');
     await page.goto(SITE + '#/');
     await page.waitForTimeout(1000);
-    const back = page.getByRole('button', { name: /Switch language|Türkçe|Turkish/ }).first();
+    const back = page.getByRole('button', { name: /Switch language/ }).first();
     if (await back.isVisible().catch(() => false)) await back.click();
-    else await page.locator('.hud-lang').click();
+    else {
+      await nav(page, 'Profile').click();
+      await page.getByRole('button', { name: 'Türkçe', exact: true }).click();
+    }
     await nav(page, 'Keşfet').waitFor({ timeout: 5000 });
   });
 

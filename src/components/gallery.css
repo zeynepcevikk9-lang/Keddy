@@ -12,7 +12,7 @@
 .gal-thumb.is-hidden img { opacity: .45; filter: grayscale(.6); }
 .gal-thumb .shimmer { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--bg-2), var(--surface), var(--bg-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 .gal-tag { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 11px; font-weight: 700; }
-.gal-tag.mine { background: var(--gold-bg); color: #8a5d0c; }
+.gal-tag.mine { background: var(--gold-bg); color: var(--gold-ink); }
 
 /* Haritadaki kedi kartında daha küçük */
 .gal-strip.compact { margin: 0; padding: 0 0 4px; gap: 8px; scroll-padding: 0; }
