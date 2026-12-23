@@ -428,7 +428,6 @@
 .soon { font-size: 11px; font-weight: 800; color: var(--fog-ink); background: var(--card); border-radius: 999px; padding: 3px 9px; }
 .empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 26px 18px; background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-1); }
 .empty-state .btn { align-self: stretch; }
-.empty-art { width: 110px; height: 110px; border-radius: 30px; background: var(--iznik) 0 0 / 36px 36px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
 
 /* ---------- Görevler, pasaport ---------- */
 .tasks-card, .area-card, .passport { display: flex; flex-direction: column; gap: 12px; background: var(--card); border-radius: var(--r-lg); padding: 16px 18px; box-shadow: var(--sh-1); }
@@ -1126,7 +1125,6 @@ b, strong { font-weight: 600; }
 .k-list-card [class*='text-black'] { color: var(--ink-3); }
 .k-list-card svg { color: var(--ink-2); }
 .page .k-list-card > ul { overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); }
-.empty-art { background: var(--sand-2); border-radius: 50%; }
 .coll-tabs .seg-btn { padding: 0 8px; gap: 5px; }
 .field, .field-label { font-weight: 600; }
 .field .hint { font-weight: 400; }

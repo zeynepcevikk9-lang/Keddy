@@ -9,6 +9,8 @@ import { Segmented, SegmentedButton } from 'konsta/react';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
+import { EmptyState, ListEnd, PawTrail, StreakPaw } from '../components/CatDetails';
+import { greetingKey } from '../lib/greetings';
 import type { Cat } from '../data/types';
 import { useDailyTasks, useToday } from '../hooks';
 import { Header } from '../components/Header';
@@ -153,13 +155,6 @@ export function ExploreScreen({ route }: { route: string[] }) {
   return <ExploreHome />;
 }
 
-function greetingKey(h: number) {
-  if (h >= 5 && h < 12) return 'home.morning' as const;
-  if (h >= 12 && h < 18) return 'home.day' as const;
-  if (h >= 18 && h < 23) return 'home.evening' as const;
-  return 'home.night' as const;
-}
-
 function useAgo() {
   const t = useT();
   return (iso: string) => {
@@ -289,7 +284,7 @@ function ExploreHome() {
   const dur = useDuration();
   const now = useNow();
   const today = useToday();
-  const { cats, sightings, session } = useApp();
+  const { cats, sightings } = useApp();
   const catsIn = useCatsInHood();
   const { tasks, streak } = useDailyTasks();
   const { me, ask, busy, err } = useMyPosition();
@@ -310,17 +305,14 @@ function ExploreHome() {
     return [...cats].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((cat) => ({ cat, meters: undefined as number | undefined }));
   }, [cats, me]);
   const done = tasks.filter((x) => x.done).length;
-  const name = session.username ? `@${session.username}` : session.nickname;
 
   return (
     <div className="page home">
+      <PawTrail />
       <div className="home-top">
         <PhotoStack key={part} photos={HOME_PHOTOS[part]} />
         <Header />
-        <h1>
-          {t(greetingKey(now.getHours()))}
-          {name && <>,<br />{name}</>}
-        </h1>
+        <h1>{t(greetingKey(now.getHours(), today))}</h1>
         <LiveLine />
       </div>
 
@@ -341,7 +333,7 @@ function ExploreHome() {
       <div className="home-row">
         <a href="#/tasks">
           {t('home.quests')} <b>{done}/{tasks.length}</b>
-          {streak > 0 && <span className="home-streak">{t('home.streak', { n: streak })}</span>}
+          {streak > 0 && <span className="home-streak"><StreakPaw days={streak} size={16} />{t('home.streak', { n: streak })}</span>}
         </a>
         {picks.length > 1 && (
           <button type="button" className="linkbtn" onClick={() => setSkip((n) => n + 1)}>{t('home.pick.another')}</button>
@@ -389,6 +381,7 @@ function ExploreHome() {
 
       <CatStar />
       <WeekCard />
+      <ListEnd />
     </div>
   );
 }
@@ -437,6 +430,7 @@ function AllPage({ tab }: { tab: 'routes' | 'hoods' }) {
         </>
       )}
       <p className="tiny muted center">{t('home.guideNote')}</p>
+      <ListEnd />
     </div>
   );
 }
@@ -457,8 +451,8 @@ function NotFound() {
   return (
     <div className="page">
       <BackBar />
-      <div className="empty-state" style={{ marginTop: 60 }}>
-        <p>{t('explore.notFound')}</p>
+      <div style={{ marginTop: 60 }}>
+        <EmptyState pose="peek" text={t('explore.notFound')} />
       </div>
     </div>
   );

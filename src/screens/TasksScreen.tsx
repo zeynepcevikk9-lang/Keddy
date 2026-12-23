@@ -2,7 +2,8 @@ import { useContext, useMemo, useState } from 'react';
 import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
 import { PageHero } from '../components/Scene';
-import { SimitIcon, TeaIcon } from '../components/Icons';
+import { StreakPaw } from '../components/CatDetails';
+import { SimitIcon } from '../components/Icons';
 import { EventQuest } from '../components/EventQuest';
 import { WeekBoard } from '../components/WeekBoard';
 import { NotifyPrompt } from '../components/NotifyPrompt';
@@ -201,7 +202,7 @@ export function TasksScreen() {
 
       <section className="tasks-card">
         <div className="streak">
-          <span className="streak-icon"><TeaIcon size={24} /></span>
+          <span className="streak-icon"><StreakPaw days={streak} size={26} /></span>
           <span className="grow">
             {streak > 0 ? t('tasks.streak', { n: streak }) : t('tasks.streakNone')}
             <span className="streak-hint">{t('tasks.streakHint')}</span>

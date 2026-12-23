@@ -6,7 +6,8 @@ import { AccountPanel } from '../components/Account';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { Header, useXp } from '../components/Header';
 import { BellIcon, HeartPlusIcon, PawIcon, SparkIcon } from '../components/Icons';
-import { calmPref, setCalmPref } from '../lib/motion';
+import { setSoundPref, soundPref } from '../lib/feel';
+import { calmPref, isCalm, setCalmPref } from '../lib/motion';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
 import { levelProgress, profileFrame, userTitle } from '../lib/levels';
@@ -23,6 +24,7 @@ export function ProfileScreen() {
   const pf = profileFrame(lp.level);
   const [nick, setNick] = useState(session.nickname ?? '');
   const [calm, setCalm] = useState(calmPref);
+  const [sound, setSound] = useState(soundPref);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
@@ -92,12 +94,18 @@ export function ProfileScreen() {
         </Segmented>
       </section>
 
-      <section className="panel calm-row">
-        <span className="grow">
-          <span className="field-label">{t('profile.calm')}</span>
-          <span className="muted small">{t('profile.calmHint')}</span>
-        </span>
-        <Switch on={calm} onChange={(on) => { setCalmPref(on); setCalm(on); }} label={t('profile.calm')} />
+      <section className="panel">
+        <div className="calm-row">
+          <span className="grow">
+            <span className="field-label">{t('profile.calm')}</span>
+            <span className="muted small">{t('profile.calmHint')}</span>
+          </span>
+          <Switch on={calm} onChange={(on) => { setCalmPref(on); setCalm(on); }} label={t('profile.calm')} />
+        </div>
+        <div className="calm-row">
+          <span className="field-label grow">{t('profile.sound')}</span>
+          <Switch on={sound && !isCalm()} disabled={isCalm()} onChange={(on) => { setSoundPref(on); setSound(on); }} label={t('profile.sound')} />
+        </div>
       </section>
 
       <List strong inset className="k-list-card">

@@ -18,7 +18,6 @@
 .follow-row.fresh { box-shadow: inset 0 0 0 2px rgba(228,106,78,.45); background: #fff8f5; }
 .follow-avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--accent-bg) center / cover no-repeat; display: flex; align-items: center; justify-content: center; }
 .follow-new { font-size: 11.5px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 8px; }
-.follow-empty-art { color: var(--accent); }
 
 /* Koleksiyon sekmesindeki ve alt menüdeki küçük rozet */
 .seg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }

@@ -6,6 +6,7 @@ import { store } from './data/store';
 import type { Cat, Session, Sighting } from './data/types';
 import { ackLocal, FOLLOW_POLL_MS, type FollowedCat, toggleLocal } from './lib/follows';
 import { detectLang, LangContext, type Lang, translate } from './i18n';
+import { CatDoodle } from './components/CatDetails';
 import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
 import { OfflineBanner } from './components/OfflineBanner';
@@ -114,7 +115,10 @@ export default function App() {
         setSession(s);
         if (s) await refresh();
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        console.error('Keddy açılamadı:', e);
+        setError(e.message);
+      });
     return store.onSessionChange((s) => {
       setSession(s);
       refresh();
@@ -252,9 +256,19 @@ export default function App() {
         </AppCtx.Provider>
       ) : (
         <div className="splash">
-          <LogoMark size={88} className="splash-mark" />
-          <div className="brand">Keddy</div>
-          {error && <p className="error">{translate(lang, 'common.error', { msg: error })}</p>}
+          {error ? (
+            <div className="load-fail" role="alert">
+              <CatDoodle pose="peek" />
+              <strong>{translate(lang, 'load.failTitle')}</strong>
+              <p className="small">{translate(lang, 'load.failBody')}</p>
+              <button className="btn btn-primary" onClick={() => location.reload()}>{translate(lang, 'load.retry')}</button>
+            </div>
+          ) : (
+            <>
+              <LogoMark size={88} className="splash-mark" />
+              <div className="brand">Keddy</div>
+            </>
+          )}
         </div>
       )}
       </div>

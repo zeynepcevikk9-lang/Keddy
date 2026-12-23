@@ -5,6 +5,7 @@ import type { Cat } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { type FollowedCat, seenLabel, withNews } from '../lib/follows';
 import { CatSilhouette } from './Art';
+import { EmptyState, ListEnd } from './CatDetails';
 import './follow.css';
 
 export function BellIcon({ on, size = 18 }: { on: boolean; size?: number }) {
@@ -155,18 +156,14 @@ export function FollowingList() {
 
   if (follows.length === 0)
     return (
-      <section className="empty-state follow-empty">
-        <div className="empty-art follow-empty-art">
-          <BellIcon on={false} size={54} />
-        </div>
-        <h2>{t('follow.emptyTitle')}</h2>
-        <p className="muted">{t('follow.emptyBody')}</p>
+      <EmptyState title={t('follow.emptyTitle')} text={t('follow.emptyBody')}>
         <a className="btn btn-primary" href="#/map">
           {t('follow.emptyCta')}
         </a>
-      </section>
+      </EmptyState>
     );
   return (
+    <>
     <section className="panel follow-list">
       <p className="muted small">{t('follow.listIntro')}</p>
       <ul>
@@ -176,5 +173,7 @@ export function FollowingList() {
       </ul>
       <p className="muted tiny">{t('follow.privacy')}</p>
     </section>
+    <ListEnd />
+    </>
   );
 }

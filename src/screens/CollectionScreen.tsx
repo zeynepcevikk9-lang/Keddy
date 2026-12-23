@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
-import { CatSilhouette } from '../components/Art';
+import { EmptyState, ListEnd } from '../components/CatDetails';
 import { PageHero } from '../components/Scene';
 import { SimitIcon } from '../components/Icons';
 import { Header, useXp } from '../components/Header';
@@ -189,6 +189,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
         <PageHero title={t('collection.title')} seed={1} />
         {tabs}
         <PostcardAlbum cards={postcards} />
+        <ListEnd />
       </div>
     );
   }
@@ -202,12 +203,9 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
       <Atlas />
 
       {groups.length === 0 && (
-        <section className="empty-state">
-          <div className="empty-art"><CatSilhouette size={90} /></div>
-          <h2>{t('collection.emptyTitle')}</h2>
-          <p className="muted">{t('collection.empty')}</p>
+        <EmptyState title={t('collection.emptyTitle')} text={t('collection.empty')}>
           <a className="btn btn-primary" href="#/catch">{t('map.catch')}</a>
-        </section>
+        </EmptyState>
       )}
 
       {groups.length === 0 && <AccessoryCloset userLevel={lvl} />}
@@ -248,6 +246,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
           <span aria-hidden="true">›</span>
         </a>
       )}
+      {groups.length > 0 && <ListEnd />}
     </div>
   );
 }
