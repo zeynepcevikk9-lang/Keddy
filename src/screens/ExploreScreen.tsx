@@ -1,3 +1,5 @@
+import { LiveLine } from '../components/LiveLine';
+import { WeekCard } from '../components/WeekCard';
 import { PopularCats } from '../components/PopularCats';
 import L from 'leaflet';
 import { Segmented, SegmentedButton } from 'konsta/react';
@@ -7,7 +9,7 @@ import { CatSilhouette } from '../components/Art';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
 import { Header } from '../components/Header';
-import { BackIcon, BulbIcon, CameraIcon, ChevronIcon, ClockIcon, FerryIcon, HeartPlusIcon, PinIcon, RouteIcon, TeaIcon } from '../components/Icons';
+import { BackIcon, BulbIcon, CameraIcon, PictureIcon, ChevronIcon, ClockIcon, FerryIcon, HeartPlusIcon, PinIcon, RouteIcon, TeaIcon } from '../components/Icons';
 import { PlaceImage } from '../components/PlaceImage';
 import { hoodPhoto, routePhoto, spotPhoto } from '../data/placePhotos';
 import { Bosphorus } from '../components/Bosphorus';
@@ -355,10 +357,11 @@ function ExploreHome() {
         <p>{me ? t('home.subNear') : t('home.sub')}</p>
       </section>
       <MapHero me={me} cats={cats} focus={nearCats.slice(0, 4).map((n) => n.cat)} />
+      <LiveLine />
 
       <nav className="quick" aria-label="Keddy">
         <a href="#/catch" className="quick-catch"><span><CameraIcon size={22} /></span>{t('home.qCatch')}</a>
-        <button type="button" onClick={() => document.getElementById('spots')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><CameraIcon size={22} /></span>{t('home.qSpots')}</button>
+        <button type="button" onClick={() => document.getElementById('spots')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><PictureIcon size={22} /></span>{t('home.qSpots')}</button>
         <button type="button" onClick={() => document.getElementById('routes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><RouteIcon size={22} /></span>{t('home.qRoutes')}</button>
         <a href="#/help"><span><HeartPlusIcon size={22} /></span>{t('home.qHelp')}</a>
       </nav>
@@ -387,6 +390,8 @@ function ExploreHome() {
         )}
       </section>
 
+
+      <WeekCard />
 
       <PopularCats />
 
@@ -577,7 +582,7 @@ function RouteMap({ route }: { route: WalkRoute }) {
       const leg = [pts[i - 1], pts[i]];
       const ferry = route.stops[i].by === 'ferry';
       L.polyline(leg, { color: '#FFFFFF', weight: 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
-      L.polyline(leg, ferry ? { color: '#0B7A86', weight: 3, opacity: 0.9, dashArray: '8 8' } : { color: '#1F4E9C', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
+      L.polyline(leg, ferry ? { color: '#4F6BA8', weight: 3, opacity: 0.9, dashArray: '8 8' } : { color: '#26304A', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
     }
     route.stops.forEach((s, i) => L.marker([s.lat, s.lng], { icon: stopIcon(i + 1, i === 0), title: s.name }).addTo(map));
     map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 17 });

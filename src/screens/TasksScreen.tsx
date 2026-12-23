@@ -3,6 +3,7 @@ import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
 import { PageHero } from '../components/Scene';
 import { SimitIcon, TeaIcon } from '../components/Icons';
+import { EventQuest } from '../components/EventQuest';
 import { NotifyPrompt } from '../components/NotifyPrompt';
 import { PARTNER_REWARDS } from '../data/rewards';
 import { useDailyTasks } from '../hooks';
@@ -57,7 +58,7 @@ function Check({ done }: { done: boolean }) {
 
 /** Mahalle rozeti: İznik çinisinden sekiz köşeli yıldız; renk seviyeyi gösterir. */
 export function Medal({ tier, size = 40 }: { tier: string | null; size?: number }) {
-  const tone = tier === 'gold' ? '#B0823A' : tier === 'silver' ? '#8F8B84' : tier === 'bronze' ? '#8A6440' : '#B9B29C';
+  const tone = tier === 'gold' ? '#B0823A' : tier === 'silver' ? '#8F8B84' : tier === 'bronze' ? '#8A6440' : '#B8AE9E';
   const bg = tier === 'gold' ? '#F4EDDF' : tier === 'silver' ? '#EEECE7' : tier === 'bronze' ? '#F1E8DC' : 'none';
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={`medal ${tier ?? 'none'}`}>
@@ -73,12 +74,12 @@ export function Medal({ tier, size = 40 }: { tier: string | null; size?: number 
 
 /** Pasaport pulu: tırtıklı kenar, ortada İznik yıldızı, altta semt adı. */
 function StampArt({ on, name }: { on: boolean; name: string }) {
-  const tone = on ? '#2D334C' : '#B9B29C';
+  const tone = on ? '#26304A' : '#B8AE9E';
   return (
     <svg viewBox="0 0 80 96" className={`stamp-art ${on ? 'on' : ''}`} aria-hidden="true">
       <path
         d="M4 4h72v88H4z"
-        fill={on ? '#EDECE0' : '#FFFFFF'}
+        fill={on ? '#F3EDE3' : '#FFFFFF'}
         stroke={tone}
         strokeWidth="1.4"
         strokeDasharray={on ? '0.1 6' : '3 3'}
@@ -218,6 +219,8 @@ export function TasksScreen() {
         {doneCount === tasks.length && <p className="all-done">{t('tasks.allDone')}</p>}
         <a className="btn btn-primary" href="#/catch">{t('map.catch')}</a>
       </section>
+
+      <EventQuest />
 
       <NotifyPrompt />
 

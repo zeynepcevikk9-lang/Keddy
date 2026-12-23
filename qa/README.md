@@ -15,6 +15,8 @@ Yalnız "açılıyor mu" değil, "doğru görünüyor mu" diye de bakar:
   Yayındaki yorumları da uygulamanın kendi süzgecinden geçirir.
 - **Eski sürüm (`eski-surum.cjs`):** canlı dosyaları önce "eski" işaretiyle, sonra gerçek hâliyle sunar; "Yeni sürüm" şeridi
   çıkmalı ve Yenile yeni sürümü açmalı.
+- **Canlılık (`canlilik.cjs`):** vapurlar ve gün ışığı, haftalık özet ve paylaşım görseli, özel gün görevleri, "Şimdi İstanbul'da".
+  Görmeler yalnızca tarayıcıda taklit edilir. Canlıdaki sürümde özellik yoksa adım geçti sayılmaz, `skipped` listesine girer.
 
 `gezgin.cjs` bütün sayfalara girer ve gördüğü her düğmeye basar (telefon + masaüstü). JavaScript ve sunucu hatası, boş ekran,
 kırık görsel, bozuk metin, yana taşma, tepki vermeyen ya da üstü kapalı düğme arar. Dış bağlantıları açmaz; pasif düğmeleri

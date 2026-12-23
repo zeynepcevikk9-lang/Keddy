@@ -4,7 +4,7 @@
 .nt-head h2 { margin: 0; }
 .nt-head .crown { color: var(--gold); flex: none; }
 .nt-hands { margin-left: auto; font-size: 12px; }
-.nt-king { margin-left: auto; background: var(--gold); color: #5a3d05; font-weight: 800; }
+.nt-king { margin-left: auto; background: var(--gold); color: var(--gold-ink); font-weight: 800; }
 
 .nt-current { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-md, 14px); background: var(--gold-bg); }
 .nt-name { font-family: var(--serif); font-size: 26px; line-height: 1.1; color: var(--ink); }

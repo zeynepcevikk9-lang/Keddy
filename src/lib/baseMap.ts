@@ -1,6 +1,8 @@
 import L from 'leaflet';
 import type { GeoJSONSource } from 'maplibre-gl';
 
+import { mapLight } from './daylight';
+
 const ATTRIBUTION =
   '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
@@ -23,6 +25,8 @@ const LABELS_EVENT = 'keddy:labels';
 type PlacedLabel = { text: string; lat: number; lng: number };
 export type BaseLayer = {
   setLang: (lang: 'tr' | 'en') => void;
+  /** Günün ışığını şu ana göre tazeler (yalnızca vektör haritada). */
+  refreshLight: () => void;
   /** Haritada şu an yüklü karolardaki mahalle, yer ve sokak adları (çevrimdışı arama için). */
   names: () => NamedFeature[];
 };
@@ -30,6 +34,7 @@ export type BaseLayer = {
 export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en' = 'tr'): BaseLayer {
   let current = lang;
   let apply: ((l: 'tr' | 'en') => void) | null = null;
+  let light: (() => void) | null = null;
   let names: (() => NamedFeature[]) | null = null;
   let reserved: PlacedLabel[] = [];
   let reserve: (() => void) | null = null;
@@ -43,7 +48,7 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'raster-soft' }).addTo(map);
   };
   Promise.all([import('@maplibre/maplibre-gl-leaflet'), import('./mapStyle'), import('maplibre-gl/dist/maplibre-gl.css')])
-    .then(([{ maplibreGL }, { softStyle, nameField, LABEL_LAYERS, RESERVED_SOURCE }]) => {
+    .then(([{ maplibreGL }, { softStyle, nameField, LABEL_LAYERS, LIGHT_LAYER, RESERVED_SOURCE }]) => {
       if (!alive()) return;
       const gl = maplibreGL({ style: softStyle(current), attributionControl: false } as Parameters<typeof maplibreGL>[0]);
       gl.addTo(map);
@@ -58,6 +63,12 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
       };
       if (glMap.getSource(RESERVED_SOURCE)) reserve();
       else glMap.once('style.load', () => reserve?.());
+      light = () => {
+        if (!glMap.getLayer(LIGHT_LAYER)) return;
+        const { color, opacity } = mapLight(new Date());
+        glMap.setPaintProperty(LIGHT_LAYER, 'background-color', color);
+        glMap.setPaintProperty(LIGHT_LAYER, 'background-opacity', opacity);
+      };
       apply = (l) => {
         if (!glMap.isStyleLoaded()) {
           glMap.once('styledata', () => apply?.(l));
@@ -87,13 +98,14 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
       };
     })
     .catch(fallback);
-  map.attributionControl?.addAttribution(ATTRIBUTION);
+  map.attributionControl?.setPrefix(false).addAttribution(ATTRIBUTION);
   return {
     setLang: (l) => {
       if (l === current) return;
       current = l;
       apply?.(l);
     },
+    refreshLight: () => light?.(),
     names: () => {
       try {
         return names?.() ?? [];
@@ -109,7 +121,7 @@ export const ISTANBUL_BOUNDS = L.latLngBounds([40.75, 28.2], [41.4, 29.9]);
 export const MIN_ZOOM = 11;
 const MAJOR = ['Beyoğlu', 'Fatih', 'Kadıköy', 'Üsküdar', 'Beşiktaş'];
 /** Harita ekranında üstte oyuncu+çip şeridi, altta kart/tepsi var: adlar bu alanlara yerleşmez. */
-const INSET = { top: 172, bottom: 150 };
+const INSET = { top: 112, bottom: 130 };
 
 /**
  * İlçe ve büyük su adları (mahalle adı yok). Vektör ve yedek haritada aynı görünür.
@@ -141,7 +153,7 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
     const boxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
     // Zum/konum düğmeleri, harita künyesi ve alttaki kartın altına ad yazılmasın.
     const cr = el.getBoundingClientRect();
-    for (const c of document.querySelectorAll('.map-zoom, .fab-locate, .leaflet-control-attribution, .screen-map .sheet')) {
+    for (const c of document.querySelectorAll('.map-zoom, .fab-locate, .leaflet-control-attribution, .screen-map .sheet, .nearby-tray, .map-tip')) {
       const r = c.getBoundingClientRect();
       if (r.width) boxes.push({ x0: r.left - cr.left - 4, y0: r.top - cr.top - 4, x1: r.right - cr.left + 4, y1: r.bottom - cr.top + 4 });
     }

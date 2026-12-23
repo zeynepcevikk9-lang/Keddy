@@ -484,6 +484,11 @@ export class LocalStore implements Store {
     );
   }
 
+  // Yerel modda başkasının görmesi yoktur.
+  async recentActivity() {
+    return [];
+  }
+
   // Takip: yerel modda ortak veri yok; takip listesi tutulur ama başkasının görmesi olmadığı için haber gelmez.
   async followsEnabled() {
     return true;

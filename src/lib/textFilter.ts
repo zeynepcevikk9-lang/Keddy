@@ -1,4 +1,4 @@
-// Yorum süzgeci: küfür, hakaret (TR + EN) ve açık adres / kesin konum paylaşımı.
+// Yorum süzgeci: küfür, hakaret (TR + EN) açık adres / kesin konum ve telefon numarası paylaşımı.
 // Sunucu aynı kuralları zorunlu kılar (supabase/migrations/0017_comment_filter.sql, keddy_text_problem);
 // listeler SQL ile birebir aynıdır (tests/textFilter.test.ts karşılaştırır).
 //
@@ -125,17 +125,35 @@ export function hasAddress(raw: string): boolean {
 
 /** Semt alanına yazılmış açık adres (sokak, kapı no, apartman). Cadde adı tek başına semt sayılır (İstiklal Caddesi). */
 export function areaIsAddress(raw: string): boolean {
-  return hasAddress(raw) || /\b(sokak|sokagi|sok|sk|apt|apartman|apartmani|daire)\b|\bno\s*[:.]?\s*[0-9]|[0-9]+\s*\/\s*[0-9]+/.test(flat(raw));
+  return hasAddress(raw) || hasContact(raw) || /\b(sokak|sokagi|sok|sk|apt|apartman|apartmani|daire)\b|\bno\s*[:.]?\s*[0-9]|[0-9]+\s*\/\s*[0-9]+/.test(flat(raw));
 }
 /** Ekranda gösterilecek semt: açık adres yazılmışsa boş (yerine ilçe adı görünür). */
 export function safeArea(raw: string | null | undefined): string {
   return raw && !areaIsAddress(raw) ? raw : '';
 }
 
-export type TextProblem = 'bad_words' | 'address';
+// --- Kişisel iletişim bilgisi ---
+// Sosyal medya hesabı (@ad, instagram.com/ad) serbesttir; numara, IBAN ve e-posta değildir.
+// ":" ayraç sayılmaz, yoksa "5.12.2026 9:30" numara sanılırdı. Desenler SQL'deki keddy_has_contact ile birebir aynıdır.
+export const CONTACT = [
+  /(^|[^0-9])((\+|00)?[^0-9a-z:]{0,3}90)?[^0-9a-z:]{0,3}0?[^0-9a-z:]{0,3}5([^0-9a-z:]{0,3}[0-9]){9}([^0-9]|$)/, // cep: 0532 123 45 67, +90 (532)…
+  /(^|[^0-9])((\+|00)?[^0-9a-z:]{0,3}90[^0-9a-z:]{0,3})?0?[^0-9a-z:]{0,3}[2-4][0-9]{2}[^0-9a-z:]{0,3}[0-9]{3}[^0-9a-z:]{0,3}[0-9]{2}[^0-9a-z:]{0,3}[0-9]{2}([^0-9]|$)/, // sabit hat: 0212 123 45 67
+  /\+[^0-9a-z:]{0,3}[1-9]([^0-9a-z:]{0,3}[0-9]){7,}/, // yurt dışı: +49 151 …
+  /(^|[^0-9a-z_.])[0-9]{10,}/, // bitişik uzun numara
+  /(^|[^a-z])tr[^0-9a-z:]{0,3}[0-9]{2}([^0-9a-z:]{0,3}[0-9]){20}/, // IBAN
+  /(wa\.me|whatsapp\.com)\//, // WhatsApp bağlantısı
+  /[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}/, // e-posta
+];
+export function hasContact(raw: string): boolean {
+  const s = flat(raw);
+  return CONTACT.some((r) => r.test(s));
+}
+
+export type TextProblem = 'bad_words' | 'address' | 'contact';
 /** Yorum yayınlanamıyorsa nedeni; uygunsa null. */
 export function textProblem(raw: string): TextProblem | null {
   if (hasBadWords(raw)) return 'bad_words';
   if (hasAddress(raw)) return 'address';
+  if (hasContact(raw)) return 'contact';
   return null;
 }

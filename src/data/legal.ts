@@ -6,7 +6,7 @@ type L10n = { tr: string; en: string };
 export type LegalSection = { title: L10n; body: L10n[] };
 export type LegalDoc = { title: L10n; intro: L10n; sections: LegalSection[] };
 
-export const LEGAL_UPDATED = '2026-12-21';
+export const LEGAL_UPDATED = '2026-12-23';
 
 /** İletişim. E-posta boşsa yalnızca GitHub bağlantısı gösterilir (yayından önce bir adres eklenmesi önerilir). */
 export const CONTACT = {
@@ -58,8 +58,8 @@ export const PRIVACY: LegalDoc = {
           en: 'Your last position is kept on this device only, so the map can open there. Notification reminders also use your location on the device only.',
         },
         {
-          tr: 'Yardım ekranında “yakındaki veterinerler” düğmesine basarsan konumun, açılan Google ya da Apple Haritalar sayfasına gider (konum paylaşmadıysan yalnızca İstanbul geneli açılır). Konum iznini istediğin an telefonunun ayarlarından kapatabilirsin.',
-          en: 'If you tap “nearby vets” on the Help screen, your location is sent to the Google or Apple Maps page that opens (without your location it only opens Istanbul as a whole). You can turn location access off at any time in your phone’s settings.',
+          tr: 'Yardım ekranındaki veteriner listesi konumunu yalnızca cihazında kullanır. Bir kliniği haritada açarsan Google ya da Apple Haritalar’a konumun değil, kliniğin ve ilçenin adı gider. Konum iznini istediğin an telefonunun ayarlarından kapatabilirsin.',
+          en: 'The vet list on the Help screen uses your location only on your device. If you open a clinic on a map, the clinic and district names go to Google or Apple Maps, not your location. You can turn location access off at any time in your phone’s settings.',
         },
         {
           tr: 'Fotoğrafta kedi olup olmadığı telefonunda, uygulamanın içindeki küçük bir modelle kontrol edilir. Bu kontrol için fotoğraf hiçbir yere gönderilmez.',
@@ -188,8 +188,8 @@ export const TERMS: LegalDoc = {
           en: 'Be kind. Swearing, insults, harassment, hate speech, sharing personal information, ads and spam are not allowed. Cat names and your username must follow these rules too; unsuitable names are filtered out, and people who see a cat often can rename it.',
         },
         {
-          tr: 'Küfür, hakaret ya da açık adres içeren yorumlar yayınlanmaz; süzgeçten kaçan bir yorumu “Bildir” ile bildirebilirsin, 3 kişi bildirince gizlenir. Uygulamada gördüğün yanlış ya da çift kayıtları bildir. Kurallara uymayan içerikleri ve hesapları haber vermeden kaldırabiliriz.',
-          en: 'Comments with swearing, insults or street addresses aren’t published; if one slips through, tap “Report” and it’s hidden after 3 people report it. Report wrong or duplicate records you see in the app. We may remove content and accounts that break the rules without notice.',
+          tr: 'Küfür, hakaret, açık adres, telefon numarası ya da e-posta içeren yorumlar yayınlanmaz; süzgeçten kaçan bir yorumu “Bildir” ile bildirebilirsin, 3 kişi bildirince gizlenir. Uygulamada gördüğün yanlış ya da çift kayıtları bildir. Kurallara uymayan içerikleri ve hesapları haber vermeden kaldırabiliriz.',
+          en: 'Comments with swearing, insults, street addresses, phone numbers or emails aren’t published; if one slips through, tap “Report” and it’s hidden after 3 people report it. Report wrong or duplicate records you see in the app. We may remove content and accounts that break the rules without notice.',
         },
       ],
     },

@@ -81,7 +81,7 @@ export const RULE_ERRORS = ['cooldown', 'too_far', 'rate_limit', 'cat_gone', 'ne
   // 0016_cat_renames.sql
   'bad_name', 'same_name', 'need_days', 'need_recent', 'already_namer', 'name_fresh', 'rename_cooldown',
   // 0017_comment_filter.sql
-  'bad_words', 'address', 'comment_gone'] as const;
+  'bad_words', 'address', 'contact', 'comment_gone'] as const;
 export type RuleError = (typeof RULE_ERRORS)[number];
 export function ruleError(e: unknown): RuleError | null {
   const msg = e instanceof Error ? e.message : String(e ?? '');

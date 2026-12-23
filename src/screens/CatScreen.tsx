@@ -8,6 +8,7 @@ import { Comments } from '../components/Comments';
 import { CatFixPanel } from '../components/Matching';
 import { IznikBand } from '../components/Art';
 import { Celebrate } from '../components/Celebrate';
+import { CatchRewardStrip } from '../components/CatchReward';
 import { AccessoryEditor, AccessoryPanel } from '../components/Accessories';
 import { useXp } from '../components/Header';
 import { loadWorn, resizeWorn, rotateWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
@@ -190,6 +191,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
           <h1>{fresh === 'new' ? t('card.metYou', { name: displayName }) : t('card.seenAgain', { name: displayName })}</h1>
         </div>
       )}
+
+      {fresh && <CatchRewardStrip catId={id} />}
 
       {justUnlocked && (
         <a className="pc-unlocked-banner" href={`#/collection/postcards/${justUnlocked.district.id}`}>

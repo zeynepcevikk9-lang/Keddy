@@ -4,6 +4,7 @@
 
 import { HOODS, ROUTES } from '../data/guide';
 import { DISTRICTS } from '../data/istanbulDistricts';
+import { insideIstanbul } from '../data/istanbulBorder';
 import { PHOTO_SPOTS } from '../data/photoSpots';
 import type { LatLng } from './geo';
 import { stopById } from './passport';
@@ -120,7 +121,7 @@ export function searchTiles(query: string, features: { name: string; kind: 'plac
   if (q.length < 3) return [];
   const best = new Map<string, { r: SearchResult; s: number }>();
   for (const f of features) {
-    if (f.kind === 'poi' && isWorship(f.name)) continue;
+    if ((f.kind === 'poi' && isWorship(f.name)) || !insideIstanbul(f)) continue;
     const base = score(f.name, q);
     if (!base) continue;
     // mahalle ve caddeler dükkân/işletme adlarından önce gelir
@@ -148,7 +149,7 @@ const BBOX = '28.2,40.75,29.9,41.4';
 export async function searchOnline(query: string, lang: 'tr' | 'en', signal?: AbortSignal): Promise<SearchResult[]> {
   const q = query.trim();
   if (q.length < 3) return [];
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&bbox=${BBOX}${lang === 'en' ? '&lang=en' : ''}`;
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=15&bbox=${BBOX}${lang === 'en' ? '&lang=en' : ''}`;
   const res = await fetch(url, { signal });
   if (!res.ok) return [];
   const data = (await res.json()) as { features?: PhotonFeature[] };
@@ -157,7 +158,7 @@ export async function searchOnline(query: string, lang: 'tr' | 'en', signal?: Ab
     const p = f.properties;
     const [lng, lat] = f.geometry.coordinates;
     const label = p.name ?? (p.street ? `${p.street}${p.housenumber ? ` ${p.housenumber}` : ''}` : '');
-    if (!label || isWorship(label, p.osm_value)) continue;
+    if (!label || isWorship(label, p.osm_value) || !insideIstanbul({ lat, lng })) continue;
     const area = [p.locality ?? p.district, p.county].filter((x, i, a) => x && a.indexOf(x) === i && x !== label).join(', ');
     const big = p.type === 'district' || p.type === 'city' || p.osm_value === 'suburb';
     out.push({ id: `o-${p.osm_key}-${p.osm_id}-${out.length}`, kind: p.osm_key === 'highway' ? 'street' : 'place', label, sub: area || undefined, lat, lng, zoom: big ? 15 : 17 });

@@ -45,17 +45,14 @@ describe('yanıt ağacı ve sıralama', () => {
     mk('orphan', { parentId: 'silinmis' }),
   ];
   it('en yeni önce', () => {
-    expect(buildThreads(items, 'newest').map((t) => t.comment.id)).toEqual(['b', 'a', 'c']);
-  });
-  it('en beğenilen önce, eşitlikte yeni olan', () => {
-    expect(buildThreads(items, 'top').map((t) => t.comment.id)).toEqual(['a', 'c', 'b']);
+    expect(buildThreads(items).map((t) => t.comment.id)).toEqual(['b', 'a', 'c']);
   });
   it('yanıtlar ana yorumun altında, eskiden yeniye', () => {
-    const a = buildThreads(items, 'newest').find((t) => t.comment.id === 'a')!;
+    const a = buildThreads(items).find((t) => t.comment.id === 'a')!;
     expect(a.replies.map((r) => r.id)).toEqual(['r1', 'r2']);
   });
   it('ana yorumu olmayan yanıt sayılmaz', () => {
-    expect(visibleCount(buildThreads(items, 'newest'))).toBe(5);
+    expect(visibleCount(buildThreads(items))).toBe(5);
   });
 });
 

@@ -17,7 +17,7 @@ const STATE = opt('--durum', null);
 const DEADLINE = Date.now() + Number(opt('--sure', 8)) * 60000;
 fs.mkdirSync(OUT, { recursive: true });
 
-const START = ['/map', '/explore', '/explore/story', '/collection', '/collection/postcards', '/collection/following', '/tasks', '/levels', '/profile', '/notifications', '/help', '/wrapped', '/privacy', '/terms', '/catch', '/yok-boyle-sayfa'];
+const START = ['/map', '/explore', '/explore/story', '/collection', '/collection/postcards', '/collection/following', '/tasks', '/levels', '/profile', '/notifications', '/help', '/wrapped', '/wrapped/week', '/privacy', '/terms', '/catch', '/yok-boyle-sayfa'];
 const NOISE = [/favicon/i, /photon\.komoot\.io/, /Failed to load resource/, /tiles\.openfreemap|openmaptiles/];
 const CLICKABLE = 'a[href], button, [role=button], [role=tab], [role=switch], summary, input[type=checkbox], input[type=radio], .leaflet-marker-icon.leaflet-interactive';
 

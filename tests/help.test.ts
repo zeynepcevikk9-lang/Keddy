@@ -3,11 +3,11 @@ import { HELP_ENTRIES } from '../src/data/help';
 
 describe('Yardım listesi', () => {
   it('her telefon numarası resmî kaynakla doğrulanmış', () => {
-    for (const h of HELP_ENTRIES.filter((x) => x.phone)) {
-      expect(h.verified, h.id).toBe(true);
+    for (const h of HELP_ENTRIES) {
+      expect(h.phone, h.id).toMatch(/^\d{3}$/);
       expect(h.source, h.id).toBeTruthy();
-      expect(h.sourceUrl ?? '', h.id).toMatch(/^https:\/\/(www\.)?[a-z.]*(ibb\.istanbul|gov\.tr)\//);
-      expect(h.checkedAt ?? '', h.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(h.sourceUrl, h.id).toMatch(/^https:\/\/(www\.)?[a-z.]*(ibb\.istanbul|gov\.tr)\//);
+      expect(h.checkedAt, h.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
   it('iki dilde metin var', () => {

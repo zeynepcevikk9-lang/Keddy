@@ -1,0 +1,3 @@
+/* Boğaz'daki küçük vapurlar */
+.ferry-pin { background: none; border: 0; filter: drop-shadow(0 2px 3px rgba(38,48,74,.3)); }
+.ferry-pin.west svg { transform: scaleX(-1); }
