@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 
 // logo.ts TypeScript; Vite ile yüklenir
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
-const { iconSvg, logoSvg } = await vite.ssrLoadModule('/src/lib/logo.ts');
+const { iconSvg, logoSvg, CAT_VIEWBOX, CAT_BODY, CAT_TAIL } = await vite.ssrLoadModule('/src/lib/logo.ts');
 await vite.close();
 
 const out = (f) => new URL(`../public/${f}`, import.meta.url);
@@ -29,6 +29,8 @@ await png(icon, 192, 'icon-192.png');
 await png(icon, 512, 'icon-512.png');
 await png(maskable, 512, 'icon-maskable-512.png');
 await png(maskable, 180, 'apple-touch-icon.png'); // iOS köşeleri kendisi yuvarlar
+// Android bildirim rozeti: saydam zeminde beyaz silüet
+await png(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CAT_VIEWBOX}"><path fill="#fff" d="${CAT_BODY}"/><path fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" d="${CAT_TAIL}"/></svg>`, 96, 'badge-96.png');
 await png(iconSvg({ small: true }), 32, 'favicon-32.png');
 writeFileSync(out('favicon.svg'), iconSvg({ small: true }) + '\n');
 await browser.close();

@@ -200,12 +200,15 @@ export class LocalStore implements Store {
     write(K.nicknames, nicks);
     return 'merged';
   }
+  async canUpload() {
+    return true;
+  }
   private async savePhoto(photo: Blob): Promise<string> {
     const path = `local/${uid()}.jpg`;
     await idbSet(path, photo);
     return path;
   }
-  async createCat(input: { name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }) {
+  async createCat(input: { key?: string; name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }) {
     const problem = nameProblem(input.name, 40);
     if (problem && problem !== 'short') throw new Error('keddy:bad_name');
     const p = snapToCell(input);
@@ -239,7 +242,7 @@ export class LocalStore implements Store {
     if (input.galleryHidden) await this.setPhotoHidden(sighting.id, true);
     return { cat, sighting };
   }
-  async addSighting(input: { catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }) {
+  async addSighting(input: { key?: string; catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }) {
     // Sunucudaki kuralların aynısı: birleşmiş kediye yönlendir, 30 dakikada bir say.
     const catId = await this.resolveCatId(input.catId);
     if (!catId) throw new Error('keddy:cat_gone');

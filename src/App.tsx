@@ -27,6 +27,9 @@ import { LevelsScreen } from './screens/LevelsScreen';
 import { LevelUp } from './components/LevelUp';
 import { NotifyAgent } from './components/NotifyAgent';
 import { hideIntro } from './lib/intro';
+import { checkCatPhoto } from './lib/catDetect';
+import { isOffline, withTimeout } from './lib/net';
+import { flushOutbox, loadOutbox, outboxItems } from './lib/outbox';
 
 const GUEST_KEY = 'keddy.guestOk';
 const LOGIN_TOAST = '__login';
@@ -133,6 +136,42 @@ export default function App() {
     return () => window.removeEventListener('online', on);
   }, [session, refresh]);
 
+  // Çevrimdışı yakalanan kediler: açılışta, bağlantı gelince, uygulamaya dönünce ve dakikada bir denenir.
+  const userId = session?.userId ?? null;
+  const sendPending = useCallback(async () => {
+    if (!userId || isOffline() || !outboxItems().some((p) => !p.problem)) return;
+    try {
+      if (!(await store.canUpload())) return;
+      const sent = await flushOutbox(userId, {
+        check: async (photo) => (await checkCatPhoto(photo))?.verdict ?? null,
+        send: (p, photo) => {
+          const { id: key, name, area, lat, lng, coat, moment, galleryHidden } = p;
+          const common = { key, lat, lng, photo, moment, galleryHidden };
+          return withTimeout<unknown>(p.catId ? store.addSighting({ ...common, catId: p.catId }) : store.createCat({ ...common, name, area, coat }), 60_000);
+        },
+      });
+      if (!sent.length) return;
+      setToast(sent.length === 1 ? translate(lang, 'outbox.sentOne', { name: sent[0] }) : translate(lang, 'outbox.sentMany', { n: sent.length }));
+      await refresh();
+    } catch (e) {
+      console.warn('Bekleyen kediler yüklenemedi:', e);
+    }
+  }, [userId, lang, refresh]);
+  const sendRef = useRef(sendPending);
+  sendRef.current = sendPending;
+  useEffect(() => {
+    const go = () => document.visibilityState === 'visible' && void sendRef.current();
+    void loadOutbox(userId).then(go);
+    window.addEventListener('online', go);
+    document.addEventListener('visibilitychange', go);
+    const id = window.setInterval(go, 60_000);
+    return () => {
+      window.removeEventListener('online', go);
+      document.removeEventListener('visibilitychange', go);
+      window.clearInterval(id);
+    };
+  }, [userId]);
+
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 4500);
@@ -147,8 +186,8 @@ export default function App() {
 
   const route = useRoute();
   const data = useMemo<AppData | null>(
-    () => (session ? { session, cats, sightings, nicknames, refresh, loaded, follows, followsOn, toggleFollow, ackFollow } : null),
-    [session, cats, sightings, nicknames, refresh, loaded, follows, followsOn, toggleFollow, ackFollow],
+    () => (session ? { session, cats, sightings, nicknames, refresh, loaded, toast: setToast, sendPending, follows, followsOn, toggleFollow, ackFollow } : null),
+    [session, cats, sightings, nicknames, refresh, loaded, sendPending, follows, followsOn, toggleFollow, ackFollow],
   );
 
   // Twitter/X gibi: giriş yapmamış kişi uygulamadan önce "Hesap oluştur / Giriş yap" ekranını görür.
@@ -245,7 +284,8 @@ export default function App() {
       <KonstaApp theme="ios" dark={false} safeAreas>
       <div className={`app-frame${overlay && (overlay.type === AuthGate || overlay.type === NewPasswordScreen) ? ' gate-open' : ''}`}>
       <div className="ebru-ground" aria-hidden="true" />
-      <OfflineBanner />
+      {/* Kamerada şerit kapatma düğmesini örter; orada aynı bilgi ipucu satırında durur. */}
+      {route[0] !== 'catch' && <OfflineBanner />}
       {overlay}
       {toastText && !overlay && (
         <p className="toast" role="status" onClick={() => setToast(null)}>

@@ -5,8 +5,10 @@ import { usePrefs } from '../components/NotifyAgent';
 import { useApp } from '../AppContext';
 import { type TKey, useT } from '../i18n';
 import { getCurrentPosition } from '../lib/geo';
+import { installHost } from '../lib/install';
 import {
   geoPermission,
+  isStandalone,
   type NotifyPrefs,
   permissionView,
   type PermissionView,
@@ -88,8 +90,8 @@ export function NotificationsScreen() {
             <p className="muted small">{t('notify.allowWhy')}</p>
           </>
         )}
-        {view === 'denied' && <p className="warning">{t('notify.deniedHelp')}</p>}
-        {view === 'ios-install' && <p className="warning">{t('notify.iosHelp')}</p>}
+        {view === 'denied' && <p className="warning">{t(isStandalone() ? 'notify.deniedHelpApp' : 'notify.deniedHelp')}</p>}
+        {view === 'ios-install' && <p className="warning">{t(installHost(window.location.hostname) ? 'notify.iosHelp' : 'notify.iosMoving')}</p>}
         {view === 'unsupported' && <p className="warning">{t('notify.unsupportedHelp')}</p>}
       </section>
 

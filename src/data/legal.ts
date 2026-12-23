@@ -117,8 +117,8 @@ export const PRIVACY: LegalDoc = {
       title: { tr: 'Bu cihazda tutulanlar', en: 'Stored on this device' },
       body: [
         {
-          tr: 'Dil, tema, aksesuarlar, bildirim tercihleri, son konum ve çevrimdışı kullanım için uygulama dosyaları ile koleksiyonunun son kopyası (adın, e-postan ve görmelerin) tarayıcının deposunda tutulur; çıkış yapınca bu kopya silinir. Reklam ya da takip çerezi kullanmayız.',
-          en: 'Language, theme, accessories, notification settings, last position and, for offline use, app files and the latest copy of your collection (your name, email and sightings) are kept in your browser’s storage; that copy is removed when you sign out. We use no advertising or tracking cookies.',
+          tr: 'Dil, tema, aksesuarlar, bildirim tercihleri, son konum ve çevrimdışı kullanım için uygulama dosyaları ile koleksiyonunun son kopyası (adın, e-postan ve görmelerin) tarayıcının deposunda tutulur; çıkış yapınca bu kopya silinir. Çevrimdışı yakaladığın kedilerin fotoğrafı, adı ve yaklaşık yeri yüklenene ya da sen silene kadar bu cihazda bekler. Reklam ya da takip çerezi kullanmayız.',
+          en: 'Language, theme, accessories, notification settings, last position and, for offline use, app files and the latest copy of your collection (your name, email and sightings) are kept in your browser’s storage; that copy is removed when you sign out. Cats you catch offline (photo, name and approximate area) wait on this device until they upload or you delete them. We use no advertising or tracking cookies.',
         },
       ],
     },

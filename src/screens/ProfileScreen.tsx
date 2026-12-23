@@ -15,6 +15,7 @@ import { levelProgress, profileFrame, userTitle } from '../lib/levels';
 import { AccessoryCloset } from '../components/Accessories';
 import { Switch } from './NotificationsScreen';
 import { NameStatsPanel } from '../components/CatName';
+import { InstallHint } from '../components/InstallHint';
 
 export function ProfileScreen() {
   const t = useT();
@@ -68,6 +69,8 @@ export function ProfileScreen() {
       <NameStatsPanel />
 
       <AccountPanel onDone={setMsg} onError={setErr} />
+
+      <InstallHint />
 
       {!session.username && (
         <section className="panel">

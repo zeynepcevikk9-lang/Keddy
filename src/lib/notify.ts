@@ -183,10 +183,12 @@ export async function enableNotifications(prefs: NotifyPrefs): Promise<Permissio
 export async function showNotification(title: string, body: string, url: string, tag: string): Promise<boolean> {
   if (permissionView() !== 'granted') return false;
   const icon = `${import.meta.env.BASE_URL}icon-192.png`;
+  // Android durum çubuğu yalnızca saydamlığı kullanır: renkli ikon beyaz kare görünür, bu yüzden ayrı silüet.
+  const badge = `${import.meta.env.BASE_URL}badge-96.png`;
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) {
-      await reg.showNotification(title, { body, icon, badge: icon, tag, data: { url } });
+      await reg.showNotification(title, { body, icon, badge, tag, data: { url } });
       return true;
     }
     const n = new Notification(title, { body, icon, tag });

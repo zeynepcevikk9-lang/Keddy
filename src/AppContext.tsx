@@ -11,6 +11,10 @@ export type AppData = {
   refresh: () => Promise<void>;
   /** İlk veri yüklemesi bitti mi (boş liste "henüz yüklenmedi" mi "gerçekten boş" mu ayırt etmek için). */
   loaded: boolean;
+  /** Altta kısa bir bilgi gösterir. */
+  toast: (msg: string) => void;
+  /** Çevrimdışı yakalanıp bekleyen kedileri yüklemeyi dener. */
+  sendPending: () => void;
   /** Takip ettiğin kediler ve haberleri (0014). followsOn false ise sunucu desteklemiyor: düğme gizlenir. */
   follows: FollowedCat[];
   followsOn: boolean;
