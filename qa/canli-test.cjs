@@ -366,49 +366,49 @@ async function mapTilesLoaded(page) {
   await step(page, 'Keşfet: semtler ve rotalar açılıyor', async () => {
     await nav(page, 'Keşfet').click();
     await page.waitForURL(/#\/explore/, { timeout: 8000 });
-    await page.waitForTimeout(1500);
-    const link = page.locator('a.hood-card').first();
-    await link.waitFor({ timeout: 8000 });
-    await link.click();
-    await page.waitForTimeout(1500);
-    const body = await page.locator('main, body').first().innerText();
-    if (body.trim().length < 80) throw new Error('Semt/rota sayfası boş görünüyor');
-    await page.goBack();
     await human(page);
-    const route = page.locator('a.route-card').first();
-    if (await route.isVisible().catch(() => false)) {
-      await route.click();
+    for (const [tab, href] of [['Semtler', '#/explore/hood/'], ['Rotalar', '#/explore/route/']]) {
+      await page.getByRole('tab', { name: tab }).click();
+      const link = page.locator(`a[href^="${href}"]`).first();
+      await link.waitFor({ timeout: 8000 });
+      await link.click();
+      await page.waitForURL((u) => u.hash.startsWith(href), { timeout: 8000 });
       await page.waitForTimeout(1500);
+      const body = await page.locator('main, body').first().innerText();
+      if (body.trim().length < 80) throw new Error(`${tab}: açılan sayfa boş görünüyor`);
       const back = page.locator('a.iconbtn[href^="#/explore"]').first();
       await back.waitFor({ timeout: 8000 });
       await back.click();
+      await page.waitForURL(/#\/explore/, { timeout: 8000 });
+      await human(page);
     }
   });
 
   await step(page, 'Keşfet görselleri: bütün kartlarda gerçek fotoğraf var, kırık görsel yok', async () => {
-    await page.goto(SITE + '#/explore');
-    await page.locator('a.hood-card').first().waitFor({ timeout: 8000 });
-    // Görseller görününce yükleniyor: her kartı bir kez ekrana getir.
-    for (const card of await page.locator('.spot-card, .route-card, .hood-card').all()) await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1500);
-    const cards = await page.evaluate(() =>
-      [...document.querySelectorAll('.spot-card, .route-card, .hood-card')].map((c) => {
-        const img = c.querySelector('.place-img img');
-        return {
-          group: c.classList.contains('spot-card') ? 'Fotoğraf noktaları' : c.classList.contains('route-card') ? 'Rotalar' : 'Semtler',
-          title: (c.querySelector('h3, .route-card-title, .hood-card-name') || c).textContent.trim(),
-          state: !img ? 'çizim' : img.complete && img.naturalWidth === 0 ? 'kırık' : 'foto',
-        };
-      }),
-    );
+    const cards = [];
+    for (const [path, group] of [['#/explore/all/hoods', 'Semtler'], ['#/explore/all/routes', 'Rotalar']]) {
+      await page.goto(SITE + path);
+      await page.locator('.hood-card, .route-card').first().waitFor({ timeout: 8000 });
+      // Görseller görününce yükleniyor: her kartı bir kez ekrana getir.
+      for (const card of await page.locator('.route-card, .hood-card').all()) await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1500);
+      cards.push(...(await page.evaluate((group) =>
+        [...document.querySelectorAll('.route-card, .hood-card')].map((c) => {
+          const img = c.querySelector('.place-img img');
+          return {
+            group,
+            title: (c.querySelector('.route-card-title, .hood-card-name') || c).textContent.trim(),
+            state: !img ? 'çizim' : img.complete && img.naturalWidth === 0 ? 'kırık' : 'foto',
+          };
+        }), group)));
+    }
     if (cards.length < 30) throw new Error(`Keşfet'te yalnız ${cards.length} kart var`);
     const broken = cards.filter((c) => c.state === 'kırık');
     if (broken.length) throw new Error('Yüklenmeyen fotoğraf: ' + broken.map((c) => c.title).join(', '));
     const drawn = cards.filter((c) => c.state === 'çizim');
     if (drawn.length) {
-      const by = ['Fotoğraf noktaları', 'Rotalar', 'Semtler'].map((g) => `${g} ${drawn.filter((c) => c.group === g).length}/${cards.filter((c) => c.group === g).length}`);
-      await page.locator('.spot-card, .route-card, .hood-card').filter({ has: page.locator('.place-art') }).first().scrollIntoViewIfNeeded();
-      throw new Error(`Fotoğraf yerine çizim gösteren kartlar: ${by.join(', ')}`);
+      const by = ['Rotalar', 'Semtler'].map((g) => `${g} ${drawn.filter((c) => c.group === g).length}/${cards.filter((c) => c.group === g).length}`);
+      throw new Error(`Fotoğraf yerine çizim gösteren kartlar: ${by.join(', ')} (${drawn.map((c) => c.title).join(', ')})`);
     }
   });
 
