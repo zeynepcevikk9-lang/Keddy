@@ -927,7 +927,7 @@ b, strong { font-weight: 600; }
 .scene.scene-tile .scene-pat { position: absolute; inset: 0; background: var(--iznik) 0 0 / 44px 44px; opacity: .08; mix-blend-mode: multiply; }
 
 /* Alt menü: düz, tam genişlik, ince üst çizgi; yakala sekmesi küçük koyu daire */
-.k-tabbar-wrap { background: rgba(250,247,242,.96); border-top: 1px solid var(--hair); }
+.k-tabbar-wrap { background: var(--paper); border-top: 1px solid var(--hair); }
 .k-tabbar-wrap .k-toolbar, .k-tabbar-wrap .k-tabbar { --k-tabbar-bg: transparent; background: transparent !important; box-shadow: none !important; }
 .k-tabbar-wrap .k-toolbar [class*='rounded'], .k-tabbar-wrap .k-toolbar [class*='shadow'], .k-tabbar-wrap .k-toolbar [class*='backdrop'] { box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .k-tabbar-wrap a { font-family: var(--sans); font-weight: 500 !important; font-size: 11px; color: var(--ink-3); }
