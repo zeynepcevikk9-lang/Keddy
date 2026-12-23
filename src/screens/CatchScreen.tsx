@@ -92,6 +92,7 @@ export function CatchScreen() {
       warnRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }, [catCheck]);
   const checkRun = useRef(0);
+  const retakeInPanel = catCheck === 'unsure' || catCheck === 'notcat' || catCheck === 'confirm';
   const catReady = catCheck === 'ok' || catCheck === 'override' || catCheck === 'skipped';
 
   useEffect(() => () => {
@@ -243,10 +244,11 @@ export function CatchScreen() {
     if (pos && anyNearby.length === 0) setMode('new');
   }, [pos, anyNearby.length]);
 
-  // Fotoğraf ve konum hazır olunca isim/eşleştirme paneline kaydır.
+  // Fotoğraf ve konum hazır olunca isim/eşleştirme paneline kaydır; "Yeniden çek" düğmesi de
+  // ekranın üstünde kalsın ki fotoğrafı beğenmeyen yukarı kaydırmadan yeniden çekebilsin.
   useEffect(() => {
     if (photo && pos && catReady)
-      setTimeout(() => document.querySelector('.catch-screen .panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+      setTimeout(() => document.querySelector('.catch-screen .shutter-row')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
   }, [photo, pos, mode, catReady]);
 
   useEffect(() => {
@@ -336,11 +338,23 @@ export function CatchScreen() {
       {!photo && <p className="catch-hint">{t('catch.hint')}</p>}
 
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-      <div className="shutter-row">
-        <button className="shutter" onClick={shutter} disabled={!photo && (cam === 'denied' || cam === 'nocam')} aria-label={photo ? t('catch.retake') : t('catch.shutter')}>
-          <span />
-        </button>
-      </div>
+      {!photo ? (
+        <div className="shutter-row">
+          <button className="shutter" onClick={shutter} disabled={cam === 'denied' || cam === 'nocam'} aria-label={t('catch.shutter')}>
+            <span />
+          </button>
+        </div>
+      ) : (
+        // Kedi kontrolü uyarılarında aynı düğme zaten var; iki kez görünmesin.
+        !retakeInPanel && (
+          <div className="shutter-row">
+            <button className="btn btn-ghost" onClick={shutter} disabled={busy}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" /></svg>
+              {t('catch.retake')}
+            </button>
+          </div>
+        )
+      )}
       <p className="muted tiny center">{t('catch.ownPhoto')}</p>
       {photo && catReady && <p className="muted tiny center">{catCheck === 'override' ? t('catch.galleryOverride') : t('catch.galleryNote')}</p>}
 

@@ -1,4 +1,5 @@
 import { List, ListItem, Segmented, SegmentedButton } from 'konsta/react';
+import { useRuleMessage } from '../components/Matching';
 import { PageHero } from '../components/Scene';
 import { useContext, useState } from 'react';
 import { useApp } from '../AppContext';
@@ -28,6 +29,7 @@ export function ProfileScreen() {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
+  const ruleMsg = useRuleMessage();
   const run = async (fn: () => Promise<void>, ok?: string) => {
     setErr('');
     setMsg('');
@@ -35,7 +37,7 @@ export function ProfileScreen() {
       await fn();
       if (ok) setMsg(ok);
     } catch (e) {
-      setErr(t('common.error', { msg: (e as Error).message }));
+      setErr(ruleMsg(e));
     }
   };
 

@@ -125,6 +125,14 @@ export default function App() {
     });
   }, [refresh]);
 
+  // Bağlantı geri gelince koleksiyon ve harita kendiliğinden yenilensin.
+  useEffect(() => {
+    if (!session) return;
+    const on = () => void refresh().catch(() => {});
+    window.addEventListener('online', on);
+    return () => window.removeEventListener('online', on);
+  }, [session, refresh]);
+
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 4500);

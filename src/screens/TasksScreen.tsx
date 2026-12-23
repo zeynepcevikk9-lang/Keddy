@@ -118,6 +118,7 @@ function Passport({ stamps }: { stamps: Stamp[] }) {
           <button
             key={s.stop.id}
             className={`stamp ${s.cats > 0 ? 'on' : ''} ${open === s.stop.id ? 'open' : ''}`}
+            aria-label={s.stop.name}
             aria-expanded={open === s.stop.id}
             onClick={() => setOpen(open === s.stop.id ? null : s.stop.id)}
           >

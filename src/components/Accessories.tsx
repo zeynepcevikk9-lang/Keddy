@@ -85,7 +85,7 @@ export function AccessoryPanel({
               }}
             >
               <img src={svgDataUrl(a.svg)} alt="" />
-              {!open && <span className="acc-lock" aria-label={t('acc.locked')}><LockIcon size={13} /></span>}
+              {!open && <span className="acc-lock" role="img" aria-label={t('acc.locked')}><LockIcon size={13} /></span>}
               <span className="acc-name">{t(`acc.${a.id}` as TKey)}</span>
               <span className="acc-sub">{open ? (on ? t('acc.wearing') : t('acc.wear')) : userLocked ? t('acc.opensUser', { n: a.minUserLevel! }) : t('acc.opensBond', { n: a.minLevel })}</span>
             </button>
@@ -161,7 +161,7 @@ export function AccessoryCloset({ userLevel }: { userLevel: number }) {
               .map((a) => (
                 <span key={a.id} className={`closet-item ${open(a) ? '' : 'locked'}`} title={t(`acc.${a.id}` as TKey)}>
                   <img src={svgDataUrl(a.svg)} alt={t(`acc.${a.id}` as TKey)} />
-                  {!open(a) && <span className="acc-lock" aria-label={t('acc.locked')}><LockIcon size={12} /></span>}
+                  {!open(a) && <span className="acc-lock" role="img" aria-label={t('acc.locked')}><LockIcon size={12} /></span>}
                   <span className="closet-name">{t(`acc.${a.id}` as TKey)}</span>
                   <small>{open(a) ? t('acc.ready') : !userOk(a) ? t('acc.opensUser', { n: a.minUserLevel! }) : t('acc.opensBond', { n: a.minLevel })}</small>
                 </span>

@@ -5,7 +5,7 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\[object Object\]|\{\w+\}|Invalid Date/;
 
 /** Supabase'e giden ama yalnızca okuyan POST istekleri. Listede olmayan her POST yazma sayılır. */
 const READ_POSTS = [
-  /\/rest\/v1\/rpc\/(cat_gallery|cat_hours|cat_names|comments_open|followed_cats|login_email|my_name_events|my_name_stats|popular_cats|resolve_cat|username_available|keddy_text_problem)(\?|$)/,
+  /\/rest\/v1\/rpc\/(cat_gallery|cat_hours|cat_names|comments_open|followed_cats|login_email|my_name_events|my_name_stats|popular_cats|recent_activity|resolve_cat|username_available|keddy_text_problem)(\?|$)/,
   /\/storage\/v1\/object\/(sign|list)\//,
   /\/auth\/v1\/token/,
 ];
@@ -80,4 +80,18 @@ function loadTextFilter() {
   return require(tmp).textProblem; // Node 22.18+ TypeScript türlerini kendisi atar
 }
 
-module.exports = { BAD_TEXT, isWrite, installMapFinder, loadTextFilter, mapNamesAt };
+/** Sitenin kendi anahtarı ve açık oturumuyla Supabase'den yalnızca okur. Dönüş: { rows } ya da { error }. */
+function supabaseGet(page, query) {
+  return page.evaluate(async (q) => {
+    const src = [...document.scripts].map((x) => x.src).find((x) => /index-.*\.js/.test(x));
+    const js = await (await fetch(src)).text();
+    const url = js.match(/https:\/\/[a-z0-9]+\.supabase\.co/)[0];
+    const apikey = js.match(/sb_publishable_[\w-]{10,}|eyJ[\w.-]{60,}/)[0];
+    const session = localStorage.getItem(Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k)));
+    const res = await fetch(`${url}/rest/v1/${q}`, { headers: { apikey, authorization: 'Bearer ' + JSON.parse(session).access_token } });
+    const body = await res.json();
+    return res.ok ? { rows: body } : { error: body.message };
+  }, query);
+}
+
+module.exports = { BAD_TEXT, isWrite, installMapFinder, loadTextFilter, mapNamesAt, supabaseGet };

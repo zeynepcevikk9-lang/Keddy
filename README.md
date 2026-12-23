@@ -62,7 +62,7 @@ Not: tarayıcıda saklanan ayar anahtarları (`catstanbul.*`) eski kullanıcıla
 ## Sunucu (Supabase) kurulumu
 
 1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje açın. Ücretsiz katmanın güncel sınırlarını [fiyat sayfasından](https://supabase.com/pricing) kontrol edin.
-2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`, `0009_delete_account.sql`, `0010_district_postcards.sql`, `0011_open_comments.sql`, `0012_popular_cats.sql`, `0013_storage_own_photos.sql`, `0014_cat_follows.sql`, `0015_cat_gallery.sql`, `0016_cat_renames.sql`, `0017_comment_filter.sql`, `0018_recent_activity.sql`, `0020_week_board.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
+2. **SQL Editor**'e `supabase/migrations/` klasöründeki dosyaları sırayla (`0001_init.sql`, `0002_usernames.sql`, `0003_cat_clock.sql`, `0004_comment_photos.sql`, `0005_cat_matching.sql`, `0006_comment_likes_replies.sql`, `0007_api_grants.sql`, `0008_email_recovery.sql`, `0009_delete_account.sql`, `0010_district_postcards.sql`, `0011_open_comments.sql`, `0012_popular_cats.sql`, `0013_storage_own_photos.sql`, `0014_cat_follows.sql`, `0015_cat_gallery.sql`, `0016_cat_renames.sql`, `0017_comment_filter.sql`, `0018_recent_activity.sql`, `0019_security_hardening.sql`, `0020_week_board.sql`; numara sırası önemli) yapıştırıp çalıştırın. `0007` yeni Supabase projelerinde şarttır: tablolar uygulamaya artık otomatik açılmıyor, çalıştırılmazsa site "permission denied" alır ve harita boş kalır.
 3. **Authentication** ayarlarında:
    - Anonim girişi açın (misafir mod bununla çalışır).
    - E-posta sağlayıcısını açık bırakın; **"Confirm email" KAPALI**, **"Secure email change" KAPALI** olsun (gerekçesi aşağıda).
@@ -130,6 +130,7 @@ Supabase panelinde yapılacaklar (kod dışı):
 - [x] `0009`–`0012` (hesap silme, ilçe kartpostalları, herkese açık yorumlar, popüler kediler) canlı veritabanında çalıştırıldı (21 Aralık 2026).
 - [ ] `0013_storage_own_photos.sql` dosyasını SQL Editor'de çalıştırın (olmazsa hesap silinince kedi fotoğrafları depoda ve herkese açık adresinde kalır).
 - [ ] `0014_cat_follows.sql` dosyasını SQL Editor'de çalıştırın (kedi takibi; çalıştırılmazsa takip düğmesi görünmez).
+- [ ] `0019_security_hardening.sql` dosyasını SQL Editor'de çalıştırın (sahte takma ad, resmî görünen/küfürlü kullanıcı adı, geçmiş tarihli yorum, taze hesapla toplu bildirim ve sınırsız yükleme kapanır).
 - [ ] Authentication: Confirm email KAPALI, Secure email change KAPALI, Custom SMTP, Site URL ve Redirect URLs (yukarıda).
 - [ ] İletişim e-postası: `src/data/legal.ts` içindeki `CONTACT.email` boş; doldurulursa gizlilik sayfasında görünür. Boşken yalnızca GitHub "Issues" bağlantısı gösterilir.
 

@@ -1,7 +1,7 @@
 import { useCallback, useContext, useState } from 'react';
 import { store } from '../data/store';
 import { LangContext, useT } from '../i18n';
-import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameProblem } from '../lib/username';
+import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameBlocked, usernameProblem } from '../lib/username';
 import { Bosphorus } from './Bosphorus';
 import { Postmark } from './Scene';
 import { GATE_PHOTOS } from '../data/heroPhotos';
@@ -64,7 +64,7 @@ export function AuthGate({
   };
 
   const handle = normalizeUsername(name);
-  const canRegister = !!name && !usernameProblem(handle) && check !== 'taken' && isValidEmail(email) && password.length >= PASSWORD_MIN;
+  const canRegister = !!name && !usernameProblem(handle) && !usernameBlocked(handle) && check !== 'taken' && isValidEmail(email) && password.length >= PASSWORD_MIN;
   const canLogin = login.trim().length > 0 && password.length > 0;
 
   const top = (

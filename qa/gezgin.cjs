@@ -17,7 +17,7 @@ const STATE = opt('--durum', null);
 const DEADLINE = Date.now() + Number(opt('--sure', 8)) * 60000;
 fs.mkdirSync(OUT, { recursive: true });
 
-const START = ['/map', '/explore', '/explore/story', '/collection', '/collection/postcards', '/collection/following', '/tasks', '/levels', '/profile', '/notifications', '/help', '/wrapped', '/privacy', '/terms', '/catch', '/yok-boyle-sayfa'];
+const START = ['/map', '/explore', '/explore/story', '/collection', '/collection/postcards', '/collection/following', '/tasks', '/levels', '/profile', '/notifications', '/help', '/wrapped', '/wrapped/week', '/privacy', '/terms', '/catch', '/yok-boyle-sayfa'];
 const NOISE = [/favicon/i, /photon\.komoot\.io/, /Failed to load resource/, /tiles\.openfreemap|openmaptiles/];
 const CLICKABLE = 'a[href], button, [role=button], [role=tab], [role=switch], summary, input[type=checkbox], input[type=radio], .leaflet-marker-icon.leaflet-interactive';
 
@@ -30,13 +30,22 @@ function listClickable(selector) {
   let i = 0;
   // Açık bir pencere varken arkasında kalan düğmelere basılamaması normaldir.
   const modal = [...document.querySelectorAll('[aria-modal=true]')].filter((m) => m.getClientRects().length).pop();
+  // Açık kedi kartı harita düğmelerini bilerek örter; kart kapanınca (/map) onlara zaten basılır.
+  const sheet = document.querySelector('section.sheet');
+  const box = sheet && sheet.getBoundingClientRect();
+  const underSheet = (el) => {
+    if (!box || sheet.contains(el)) return false;
+    const r = el.getBoundingClientRect();
+    const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+    return x > box.left && x < box.right && y > box.top && y < box.bottom;
+  };
   document.querySelectorAll('[data-qa]').forEach((e) => e.removeAttribute('data-qa'));
   for (const found of document.querySelectorAll(selector)) {
     // Gizli onay kutusuna kullanıcı etiketinden basar.
     const label = found.matches('input') && found.getBoundingClientRect().width < 8 ? found.closest('label') : null;
     const el = label || found;
     const cs = getComputedStyle(el);
-    if (!el.getClientRects().length || cs.visibility === 'hidden' || el.closest('[aria-hidden=true], [inert], .you-marker') || (modal && !modal.contains(el))) continue;
+    if (!el.getClientRects().length || cs.visibility === 'hidden' || el.closest('[aria-hidden=true], [inert], .you-marker') || (modal && !modal.contains(el)) || underSheet(el)) continue;
     const id = String(i++);
     el.setAttribute('data-qa', id);
     const text = (el.getAttribute('aria-label') || el.innerText || el.title || el.value || '').replace(/\s+/g, ' ').trim();
