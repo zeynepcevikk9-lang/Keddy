@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml: (html) =>
           html
             .replaceAll('%KEDDY_SITE%', site)
-            .replace('<!--SCENE-->', `<svg viewBox="${SKYLINE_VIEWBOX}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="420" cy="92" r="34" fill="#FFF1C2" opacity=".95"/><path fill="#6B5FA8" d="${SKYLINE_LAND}"/><path fill="#6B5FA8" opacity=".55" d="${SKYLINE_WATER}"/></svg>`),
+            .replace('<!--SCENE-->', `<svg viewBox="${SKYLINE_VIEWBOX}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="420" cy="92" r="34" fill="#F6E7C4" opacity=".95"/><path fill="#34456F" d="${SKYLINE_LAND}"/><path fill="#34456F" opacity=".55" d="${SKYLINE_WATER}"/></svg>`),
       },
       {
         // GitHub Pages bilinmeyen adreslerde 404.html'i gösterir: Keddy'ye yönlendiren küçük bir sayfa.
@@ -40,8 +40,8 @@ export default defineConfig(({ mode }) => {
           short_name: 'Keddy',
           description: 'İstanbul sokak kedilerini bul, fotoğrafla, koleksiyonuna ekle.',
           lang: 'tr',
-          theme_color: '#FFF7EE',
-          background_color: '#FFF7EE',
+          theme_color: '#FAF7F2',
+          background_color: '#FAF7F2',
           display: 'standalone',
           orientation: 'portrait',
           id: base,
@@ -110,10 +110,10 @@ function notFoundHtml(base: string) {
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml" />
 <style>
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px;
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #2e3a5c; background: #fff7ee; }
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #26304a; background: #faf7f2; }
   h1 { font-family: Georgia, serif; font-size: 28px; margin: 12px 0 6px; }
-  p { color: #5b6684; margin: 4px 0; }
-  a { display: inline-block; margin-top: 18px; padding: 12px 22px; border-radius: 999px; background: #2e3a5c; color: #fff; text-decoration: none; font-weight: 600; }
+  p { color: #545d74; margin: 4px 0; }
+  a { display: inline-block; margin-top: 18px; padding: 12px 22px; border-radius: 999px; background: #26304a; color: #fff; text-decoration: none; font-weight: 600; }
 </style>
 </head>
 <body>

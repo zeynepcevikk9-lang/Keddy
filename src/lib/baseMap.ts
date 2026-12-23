@@ -87,7 +87,7 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
       };
     })
     .catch(fallback);
-  map.attributionControl?.addAttribution(ATTRIBUTION);
+  map.attributionControl?.setPrefix(false).addAttribution(ATTRIBUTION);
   return {
     setLang: (l) => {
       if (l === current) return;
@@ -109,7 +109,7 @@ export const ISTANBUL_BOUNDS = L.latLngBounds([40.75, 28.2], [41.4, 29.9]);
 export const MIN_ZOOM = 11;
 const MAJOR = ['Beyoğlu', 'Fatih', 'Kadıköy', 'Üsküdar', 'Beşiktaş'];
 /** Harita ekranında üstte oyuncu+çip şeridi, altta kart/tepsi var: adlar bu alanlara yerleşmez. */
-const INSET = { top: 172, bottom: 150 };
+const INSET = { top: 112, bottom: 130 };
 
 /**
  * İlçe ve büyük su adları (mahalle adı yok). Vektör ve yedek haritada aynı görünür.
@@ -141,7 +141,7 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
     const boxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
     // Zum/konum düğmeleri, harita künyesi ve alttaki kartın altına ad yazılmasın.
     const cr = el.getBoundingClientRect();
-    for (const c of document.querySelectorAll('.map-zoom, .fab-locate, .leaflet-control-attribution, .screen-map .sheet')) {
+    for (const c of document.querySelectorAll('.map-zoom, .fab-locate, .leaflet-control-attribution, .screen-map .sheet, .nearby-tray, .map-tip')) {
       const r = c.getBoundingClientRect();
       if (r.width) boxes.push({ x0: r.left - cr.left - 4, y0: r.top - cr.top - 4, x1: r.right - cr.left + 4, y1: r.bottom - cr.top + 4 });
     }

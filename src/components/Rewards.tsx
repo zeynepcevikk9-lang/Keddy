@@ -27,8 +27,8 @@ export function RewardIcon({ r, size = 40 }: { r: LevelReward; size?: number }) 
   return (
     <span className="rw-icon rw-title" style={{ width: size, height: size }} aria-hidden="true">
       <svg viewBox="0 0 40 40">
-        <path d="M13 24 9 37l6-3 4 5 3-12M27 24l4 13-6-3-4 5-3-12" fill="#f2707f" />
-        <circle cx="20" cy="17" r="12" fill="#ffc44d" stroke="#e0a21e" strokeWidth="2.5" />
+        <path d="M13 24 9 37l6-3 4 5 3-12M27 24l4 13-6-3-4 5-3-12" fill="#bf5a48" />
+        <circle cx="20" cy="17" r="12" fill="#d2a044" stroke="#a87c2c" strokeWidth="2.5" />
         <path d="m20 10 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff" />
       </svg>
     </span>

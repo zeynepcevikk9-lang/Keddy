@@ -1,7 +1,6 @@
 import L from 'leaflet';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
-import { CatSilhouette } from '../components/Art';
 import { Comments } from '../components/Comments';
 import { DirectionsButton, SheetPhoto } from '../components/CatSheet';
 import { GalleryLightbox, GalleryStrip, useGallery } from '../components/CatGallery';
@@ -10,7 +9,7 @@ import { useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { store } from '../data/store';
 import { levelProgress, profileFrame } from '../lib/levels';
-import { CardsIcon, HeartPlusIcon, PawIcon, RouteIcon } from '../components/Icons';
+import { CameraIcon, CardsIcon, PawIcon } from '../components/Icons';
 import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
@@ -22,8 +21,9 @@ import { MapSearch } from '../components/MapSearch';
 import type { SearchResult } from '../lib/placeSearch';
 import { nearbyPlace } from '../lib/directions';
 import { districtFor } from '../data/istanbulDistricts';
+import { startView, usableView } from '../lib/mapStart';
 import './map.css';
-import { approxDistance, distanceMeters, getCurrentPosition, inIstanbul, ISTANBUL_CENTER, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, shouldAutoLocate, watchLivePosition } from '../lib/geo';
+import { approxDistance, distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, shouldAutoLocate, watchLivePosition } from '../lib/geo';
 
 // Başlangıç semtleri: pasaport durakları (haritada gezinmek için; kedi sayıları gerçek veriden gelir).
 const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
@@ -33,17 +33,17 @@ const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STO
 // Henüz görmediğin kediler fotoğrafsız, net bir kedi silüeti ve "?" ile görünür (bulanık fotoğraf yok).
 // Seçilen kedi büyür ve etrafında halka döner.
 const esc = (u: string) => u.replace(/"/g, '');
-const MYSTERY_ART = `<svg viewBox="${CAT_VIEWBOX}" width="62%" height="62%">${catShape('#FFFFFF', '#8C78C8')}</svg>`;
+const MYSTERY_ART = `<svg viewBox="${CAT_VIEWBOX}" width="62%" height="62%">${catShape('#FFFFFF', '#26304A')}</svg>`;
 /** Seçilen kedinin çevresinde gösterilen yaklaşık alan (hücre köşegeninin yarısından geniş). */
 const AREA_RADIUS_M = 130;
 /** Üst şeridin (oyuncu + arama + çipler) alt kenarı. */
-const HUD_BOTTOM_PX = 178;
+const HUD_BOTTOM_PX = 112;
 function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null = null, photo = '', delay = 0) {
   const size = selected ? 58 : 44;
   const img = known
     ? photo
       ? `<img src="${esc(photo)}" alt="" />`
-      : `<svg viewBox="${CAT_VIEWBOX}" width="60%" height="60%">${catShape('#8C93A8', '#FFFFFF')}</svg>`
+      : `<svg viewBox="${CAT_VIEWBOX}" width="60%" height="60%">${catShape('#6B7284', '#FFFFFF')}</svg>`
     : MYSTERY_ART;
   return L.divIcon({
     className: `cat-pin${known ? ' known' : ' mystery'}${selected ? ' selected' : ''}${now ? ` ${now}` : ''}`,
@@ -127,19 +127,22 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
 }
 
 const VIEW_KEY = 'keddy.mapView';
-function savedView(): { lat: number; lng: number; z: number } | null {
+function savedView() {
   try {
-    const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? 'null') as { lat: number; lng: number; z: number } | null;
-    return v && Number.isFinite(v.lat) && Number.isFinite(v.lng) && Number.isFinite(v.z) && inIstanbul(v) ? v : null;
+    return usableView(JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? 'null'));
   } catch {
     return null;
   }
 }
 
+const TIP_KEY = 'keddy.mapTipClosed';
+/** Haritada en fazla bu kadar semt kısayolu durur; gerisi arama kutusunda. */
+const MAX_AREAS = 6;
+
 export function MapScreen({ focus }: { focus?: string }) {
   const t = useT();
   const { lang } = useContext(LangContext);
-  const { cats, sightings, ackFollow } = useApp();
+  const { cats, sightings, ackFollow, loaded } = useApp();
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
@@ -149,10 +152,9 @@ export function MapScreen({ focus }: { focus?: string }) {
   const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<Cat | null>(null);
   const [me, setMe] = useState<LatLng | null>(null);
-  const [activeArea, setActiveArea] = useState('Galata');
+  const [activeArea, setActiveArea] = useState<string | null>(null);
   const { tasks } = useDailyTasks();
-  const { session } = useApp();
-  const { setLang } = useContext(LangContext);
+  const [tipOpen, setTipOpen] = useState(() => localStorage.getItem(TIP_KEY) !== '1');
   const xp = useXp();
   const { level: lvl, frac: lvlFrac } = levelProgress(xp);
   const frame = profileFrame(lvl);
@@ -202,19 +204,25 @@ export function MapScreen({ focus }: { focus?: string }) {
           ...cnt,
         };
       });
-    return [...known, ...extra];
+    // Önce kedisi olan semtler (çoktan aza); hiç kedi yoksa bilinen birkaç semt.
+    const all = [...known, ...extra];
+    const withCats = all.filter((a) => a.total > 0).sort((a, b) => b.total - a.total);
+    return (withCats.length ? withCats : all).slice(0, MAX_AREAS);
   }, [cats, mine]);
 
   const movedRef = useRef(false);
   // Nokta ekrandan çıkmak üzereyken harita yürüyen kullanıcıyı izlesin mi? Kendisi kaydırınca bırakır.
   const followRef = useRef(false);
+  // Açılış yeri konumdan ya da kedilerden belli oldu mu? (Kediler haritadan sonra yüklenebilir.)
+  const fixedStartRef = useRef(false);
   const focusRef = useRef(focus);
   focusRef.current = focus;
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
-    // Son bilinen konum İstanbul içindeyse harita oradan açılır (Galata yerine).
+    // Son bilinen konum İstanbul içindeyse harita oradan, değilse kedilerin en sık olduğu semtten açılır.
     const last = lastKnownPosition();
-    const startAt = last && inIstanbul(last) ? last : ISTANBUL_CENTER;
+    const startAt = last && inIstanbul(last) ? { ...last, z: 16 } : startView(cats);
+    fixedStartRef.current = (!!last && inIstanbul(last)) || cats.length > 0;
     const map = L.map(mapEl.current, {
       zoomControl: false,
       attributionControl: true,
@@ -228,7 +236,7 @@ export function MapScreen({ focus }: { focus?: string }) {
     if (saved && !focusRef.current) {
       map.setView([saved.lat, saved.lng], saved.z);
       movedRef.current = true;
-    } else map.setView([startAt.lat, startAt.lng], last && inIstanbul(last) ? 16 : 15);
+    } else map.setView([startAt.lat, startAt.lng], startAt.z);
     map.on('moveend', () => {
       const c = map.getCenter();
       try {
@@ -253,6 +261,7 @@ export function MapScreen({ focus }: { focus?: string }) {
         .then((p) => {
           if (mapRef.current !== map) return;
           setMe(p);
+          if (inIstanbul(p)) fixedStartRef.current = true;
           if (!movedRef.current && !focusRef.current && inIstanbul(p)) {
             map.setView([p.lat, p.lng], 17);
             followRef.current = true;
@@ -265,6 +274,14 @@ export function MapScreen({ focus }: { focus?: string }) {
       mapRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!loaded || fixedStartRef.current) return;
+    fixedStartRef.current = true;
+    if (movedRef.current || focusRef.current || !cats.length) return;
+    const v = startView(cats);
+    mapRef.current?.setView([v.lat, v.lng], v.z);
+  }, [loaded, cats]);
 
   // Yer adları seçili dilde; dil değişince yeniden basılır.
   useEffect(() => {
@@ -311,7 +328,7 @@ export function MapScreen({ focus }: { focus?: string }) {
     layer.clearLayers();
     cats.forEach((c, i) => {
       const isSel = selected?.id === c.id;
-      if (isSel) L.circle([c.lat, c.lng], { radius: AREA_RADIUS_M, color: '#FF8B6E', weight: 1.5, opacity: 0.55, fillColor: '#FF8B6E', fillOpacity: 0.16, interactive: false }).addTo(layer);
+      if (isSel) L.circle([c.lat, c.lng], { radius: AREA_RADIUS_M, color: '#BF5A48', weight: 1.5, opacity: 0.55, fillColor: '#BF5A48', fillOpacity: 0.16, interactive: false }).addTo(layer);
       const now = nowOnly ? (around.has(c.id) ? 'around' : 'dim') : null;
       L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel, now, photos[c.id] ?? '', (i % 5) * 180), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : now === 'around' ? 500 : 0 })
         .on('click', (e) => {
@@ -407,37 +424,24 @@ export function MapScreen({ focus }: { focus?: string }) {
   };
 
   return (
-    <div className={`map-screen${searching ? ' is-searching' : ''}`}>
+    <div className={`map-screen${searching ? ' is-searching' : ''}${cats.length ? '' : ' no-cats'}`}>
       <div ref={mapEl} className="map" role="application" aria-label={t('nav.map')} />
       <div className="map-vignette" aria-hidden="true" />
       <div className="map-ground" aria-hidden="true" />
       <div className="map-overlay-top">
         <div className="hud">
-          <a className="hud-player" href="#/levels" aria-label={t('levels.title')}>
+          <a className="hud-level" href="#/levels" aria-label={`${t('levels.title')}: ${t('level.short', { n: lvl })}`}>
             <span className={`hud-ring ${frame ? `pf-${frame}` : ''}`} style={{ ['--p' as string]: `${Math.round(lvlFrac * 100)}%` }}>
               <span>{lvl}</span>
             </span>
-            <span className="hud-name">
-              <strong>{session.username ? `@${session.username}` : t('level.short', { n: lvl })}</strong>
-              <span className="hud-xp"><span style={{ width: `${Math.max(6, lvlFrac * 100)}%` }} /></span>
-            </span>
           </a>
-          <div className="hud-end">
-            <button className="hud-btn hud-lang" onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')} aria-label={t('lang.switch')}>
-              {lang === 'tr' ? 'TR' : 'EN'}
-            </button>
-            <a className="hud-btn" href="#/help" aria-label={t('help.short')}><HeartPlusIcon size={20} /></a>
-            <a className="hud-btn hud-tasks" href="#/tasks" aria-label={t('nav.tasks')}>
-              <PawIcon size={20} />
-              <span className="hud-badge">{tasks.filter((x) => x.done).length}/{tasks.length}</span>
-            </a>
-          </div>
+          <MapSearch lang={lang} cats={cats} tileNames={tileNames} onPick={pickResult} onOpenChange={setSearching} />
+          <a className="hud-btn hud-tasks" href="#/tasks" aria-label={`${t('nav.tasks')} ${tasks.filter((x) => x.done).length}/${tasks.length}`}>
+            <PawIcon size={20} />
+            <span className="hud-badge">{tasks.filter((x) => x.done).length}/{tasks.length}</span>
+          </a>
         </div>
-        <MapSearch lang={lang} cats={cats} tileNames={tileNames} onPick={pickResult} onOpenChange={setSearching} />
         <div className="chips">
-          <a className="chip chip-routes" href="#/explore">
-            <RouteIcon size={16} /> {t('explore.mapChip')}
-          </a>
           {cats.length > 0 && (
             <button className={`chip chip-now ${nowOnly ? 'chip-amber' : ''}`} aria-pressed={nowOnly} onClick={() => setNowOnly((v) => !v)}>
               <span className="dot" aria-hidden="true" />
@@ -491,17 +495,24 @@ export function MapScreen({ focus }: { focus?: string }) {
           <Comments key={selected.id} catId={selected.id} hasSeen={mine.has(selected.id)} compact />
         </section>
       ) : cats.length === 0 ? (
-        <section className="sheet" aria-live="polite">
-          <div className="sheet-empty">
-            <div className="sheet-empty-art">
-              <CatSilhouette size={56} />
-            </div>
-            <div>
-              <div className="sheet-empty-title">{t('map.emptyTitle')}</div>
-              <p className="muted small">{t('map.emptyBody')}</p>
-            </div>
-          </div>
-        </section>
+        loaded && tipOpen && (
+          <section className="map-tip" aria-live="polite">
+            <a href="#/catch">
+              <CameraIcon size={20} />
+              <span><strong>{t('map.emptyTitle')}</strong> {t('map.emptyTip')}</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.setItem(TIP_KEY, '1');
+                setTipOpen(false);
+              }}
+              aria-label={t('common.close')}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </section>
+        )
       ) : (
         <section className="nearby-tray" aria-label={t('home.nearCats')}>
           <div className="nearby-title">

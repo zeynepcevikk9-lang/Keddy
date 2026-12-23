@@ -69,3 +69,6 @@ export const ChevronIcon = ({ size = 18, color = 'currentColor' }: P) => (
 export const HeartPlusIcon = ({ size = 20, color = 'currentColor' }: P) => (
   <svg {...base(size, color)}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /><path d="M12 9.5v4M10 11.5h4" /></svg>
 );
+export const PictureIcon = ({ size = 22, color = 'currentColor' }: P) => (
+  <svg {...base(size, color)}><rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m5 17 5-4 3 2.5 3-3 4 4" /></svg>
+);
