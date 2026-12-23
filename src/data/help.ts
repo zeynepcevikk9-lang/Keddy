@@ -24,16 +24,4 @@ export const HELP_ENTRIES: HelpEntry[] = [
     sourceUrl: 'https://tarim.ibb.istanbul/veteriner-hizmetleri-mudurlugu/sikca-sorulan-sorular/64/sokak-kopegine-araba-carpti-kacti-yarali-yatiyor-onu-alabilir-misiniz.html',
     checkedAt: '2026-12-15',
   },
-  {
-    id: 'abuse',
-    title: { tr: 'Kediye şiddet', en: 'Cruelty to a cat' },
-    body: {
-      tr: 'Hayvana şiddet suçtur. Acil durumda 112’yi ara.',
-      en: 'Cruelty to animals is a crime in Türkiye. In an emergency call 112.',
-    },
-    phone: '112',
-    source: 'T.C. İçişleri Bakanlığı',
-    sourceUrl: 'https://www.icisleri.gov.tr/haydi-uygulamasi-2-yasinda',
-    checkedAt: '2026-12-15',
-  },
 ];

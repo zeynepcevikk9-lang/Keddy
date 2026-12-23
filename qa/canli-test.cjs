@@ -393,7 +393,7 @@ async function mapTilesLoaded(page) {
     const href = await page.locator('.vet-main').first().getAttribute('href');
     if (!/google\.[a-z.]+\/maps|maps\.apple/.test(href || '')) throw new Error('Veteriner bağlantısı beklenmedik: ' + href);
     if (/\d{2}\.\d{3}/.test(href)) throw new Error('Veteriner bağlantısında koordinat var: ' + href);
-    for (const n of ['153', '112']) if (!(await page.locator(`a[href="tel:${n}"]`).count())) throw new Error('Yardım sayfasında numara yok: ' + n);
+    if (!(await page.locator('a[href="tel:153"]').count())) throw new Error('Yardım sayfasında 153 yok');
   });
 
   await step(page, 'Dil İngilizce’ye geçiyor (alt menü, harita)', async () => {
