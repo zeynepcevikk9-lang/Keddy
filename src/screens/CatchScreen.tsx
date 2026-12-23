@@ -161,6 +161,7 @@ export function CatchScreen() {
   const snap = () => {
     const v = videoRef.current;
     if (!v || !v.videoWidth) return;
+    navigator.vibrate?.(15); // desteklenen telefonlarda deklanşör hissi
     const c = document.createElement('canvas');
     c.width = v.videoWidth;
     c.height = v.videoHeight;
