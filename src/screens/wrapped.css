@@ -6,11 +6,11 @@
 .wrapped.tone-tile::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(247,243,234,.82), rgba(247,243,234,.95) 55%); pointer-events: none; }
 .wrapped.tone-blue { background: #edece0; }
 .wrapped.tone-mist { background: #efe9dc; }
-.wrapped.tone-turq { background: #e2e4ee; }
+.wrapped.tone-turq { background: #ebe7e5; }
 .wrapped > * { position: relative; }
 .wr-progress { display: flex; gap: 4px; }
 .wr-progress span { flex: 1; height: 3px; border-radius: 2px; background: rgba(43,38,34,.14); }
-.wr-progress span.done, .wr-progress span.on { background: var(--amber); }
+.wr-progress span.done, .wr-progress span.on { background: var(--accent); }
 .wr-topbar { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .wr-periods { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; }
 .wr-periods::-webkit-scrollbar { display: none; }
@@ -19,14 +19,14 @@
 .wr-stage { flex: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; outline: none; padding: 18px 4px; user-select: none; }
 .wr-slide { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; animation: wr-in .4s ease-out; }
 @keyframes wr-in { from { opacity: 0; transform: translateY(14px); } }
-.wr-kicker { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+.wr-kicker { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-deep); }
 .wr-period { font-family: var(--serif); font-weight: 600; font-size: 54px; line-height: 1.05; letter-spacing: 0; margin: 0; }
 .wr-sub { margin: 0; color: var(--soft); font-size: 16px; max-width: 30ch; }
 .wr-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
 .wr-stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: var(--soft); font-size: 14px; }
 .wr-num { font-size: 42px; font-weight: 600; color: var(--text); letter-spacing: -.03em; line-height: 1.05; }
-.wr-stat:first-child .wr-num { color: var(--amber); }
-.wr-photo { width: 190px; height: 190px; border-radius: 50%; background: var(--mist) center / cover no-repeat; border: 6px solid #fff; box-shadow: 0 14px 40px rgba(43,38,34,.16); display: flex; align-items: center; justify-content: center; }
+.wr-stat:first-child .wr-num { color: var(--accent); }
+.wr-photo { width: 190px; height: 190px; border-radius: 50%; background: var(--fog-bg) center / cover no-repeat; border: 6px solid #fff; box-shadow: 0 14px 40px rgba(43,38,34,.16); display: flex; align-items: center; justify-content: center; }
 .wr-catname { font-family: var(--serif); font-weight: 600; font-size: 48px; margin: 0; letter-spacing: 0; }
 .wr-link { width: auto; padding: 0 18px; }
 .wr-persona { font-size: 34px; line-height: 1.15; margin: 0; }
@@ -34,10 +34,10 @@
 .wr-dial .clock-dial { width: 190px; height: 190px; }
 .wr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; }
 .wr-list li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 44px; font-size: 16px; position: relative; }
-.wr-list li::before { content: ''; position: absolute; left: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border: 1.6px solid var(--accent-text); transform: rotate(45deg); }
+.wr-list li::before { content: ''; position: absolute; left: 16px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border: 1.6px solid var(--accent-deep); transform: rotate(45deg); }
 .wr-mini { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 14px 40px rgba(43,38,34,.1); }
 .wr-mini-period { font-family: var(--serif); font-weight: 600; font-size: 34px; }
-.wr-mini-persona { font-weight: 600; color: var(--pink); }
+.wr-mini-persona { font-weight: 600; color: var(--accent); }
 .wr-mini-stats { display: flex; justify-content: center; gap: 16px; color: var(--soft); }
 .wr-mini-stats b { color: var(--text); font-size: 20px; }
 .wr-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; cursor: default; }

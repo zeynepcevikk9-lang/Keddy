@@ -43,9 +43,9 @@ export type ReminderState = {
   hour: number;
   quiet: boolean;
   day: string; // durumun yazıldığı gün (yerel)
-  allDone: boolean; // o günün bütün görevleri bitti mi
+  allDone: boolean; // bugün kedi görüldü mü (seri güvende)
   left: number; // o gün kalan görev sayısı
-  streak: number; // tehlikedeki seri (bugün bitmezse kaybolur)
+  streak: number; // süren seri
   lastSentDay: string | null;
   /** Hazır metinler: aynı gün için ve (uygulama açılmadan geçen) sonraki gün için. */
   today: { title: string; body: string };

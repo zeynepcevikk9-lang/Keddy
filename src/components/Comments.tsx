@@ -453,7 +453,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
       ) : threads.length === 0 ? (
         <div className="ig-empty">
           <span className="ig-empty-art" aria-hidden="true">
-            <CatSilhouette size={34} body="#bf5a48" bg="#f8eae5" />
+            <CatSilhouette size={34} body="#98402B" bg="#efdccf" />
           </span>
           <strong>{t('ig.emptyTitle')}</strong>
           <span className="muted small">{t('ig.emptyBody')}</span>

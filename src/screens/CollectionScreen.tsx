@@ -1,39 +1,28 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
-import { CatSilhouette } from '../components/Art';
+import { EmptyState, ListEnd } from '../components/CatDetails';
 import { PageHero } from '../components/Scene';
 import { SimitIcon } from '../components/Icons';
 import { Header, useXp } from '../components/Header';
 import type { Cat, Sighting } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { Medal } from './TasksScreen';
-import { areaCollections, normalizeArea } from '../lib/tasks';
+import { areaCollections, localDayKey, normalizeArea } from '../lib/tasks';
+import { isCalm } from '../lib/motion';
 import { bondLevel, LEVEL_REWARDS, levelProgress } from '../lib/levels';
-import { cardNumbers, rarityFor } from '../lib/cardRarity';
+import { cardNumbers, cardRarity, hoodRarity, hoodsSeen, nextRarity, type Rarity } from '../lib/cardRarity';
 import { CardBack, CollectCard } from '../components/CatCard';
 import { useCardTheme } from '../lib/cardTheme';
 import { loadWorn, visibleWorn } from '../lib/accessories';
+import { Atlas } from '../components/Atlas';
 import { AccessoryCloset, AccessoryLayer } from '../components/Accessories';
 import { PostcardAlbum, PostcardDetail } from '../components/Postcard';
 import { allPostcards } from '../lib/postcards';
 import { FollowingList } from '../components/Follow';
 import { withNews } from '../lib/follows';
 
-function Ring({ mine, total, size = 64 }: { mine: number; total: number; size?: number }) {
-  const r = 26;
-  const c = 2 * Math.PI * r;
-  const frac = total ? mine / total : 0;
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={`${mine}/${total}`}>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="3" />
-      <circle cx="32" cy="32" r={r} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} transform="rotate(-90 32 32)" />
-      <text x="32" y="37" textAnchor="middle" fontSize="14" fill="currentColor" fontFamily="Playfair Display, Georgia, serif" fontWeight="600">{mine}/{total}</text>
-    </svg>
-  );
-}
-
-/** Koleksiyon kartı: nadirlik bağdan, çerçeve rengi seçilen temadan; takılı süsler de görünür. */
-function Tile({ cat, sightings, nickname, no, userLevel, myId }: { cat: Cat; sightings: Sighting[]; nickname?: string; no: number; userLevel: number; myId: string | null }) {
+/** Koleksiyon kartı: nadirlik semtte görülen kedi sayısından, çerçeve rengi seçilen temadan; takılı süsler de görünür. */
+function Tile({ order, dealing, cat, sightings, nickname, no, rarity, userLevel, myId }: { rarity: Rarity; cat: Cat; sightings: Sighting[]; nickname?: string; order: number; dealing: boolean; no: number; userLevel: number; myId: string | null }) {
   const path = sightings[0]?.photoPath ?? cat.photoPath;
   const url = usePhoto(path);
   const lvl = bondLevel(sightings);
@@ -42,6 +31,9 @@ function Tile({ cat, sightings, nickname, no, userLevel, myId }: { cat: Cat; sig
   return (
     <CollectCard
       id={cat.id}
+      coat={cat.coat ?? undefined}
+      order={order}
+      dealing={dealing}
       href={`#/cat/${cat.id}`}
       no={no}
       name={(lvl >= 2 && nickname) || cat.name}
@@ -51,7 +43,7 @@ function Tile({ cat, sightings, nickname, no, userLevel, myId }: { cat: Cat; sig
       photoUrl={url}
       loading={!url && !!path}
       bond={lvl}
-      rarity={rarityFor(lvl)}
+      rarity={rarity}
       first={!!myId && cat.firstDiscovererId === myId}
       overlay={url ? <AccessoryLayer worn={worn} /> : undefined}
     />
@@ -92,6 +84,9 @@ function ThemePicker({ level, value, onChange }: { level: number; value: string;
   );
 }
 
+const DEAL_KEY = 'keddy.dealt';
+const DEAL_MAX = 9;
+
 export function CollectionScreen({ route = [] }: { route?: string[] }) {
   const t = useT();
   const { cats, sightings, nicknames, session, follows, followsOn } = useApp();
@@ -102,8 +97,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
   const postcards = useMemo(() => allPostcards(sightings), [sightings]);
   const openCard = route[2] ? postcards.find((p) => p.district.id === route[2]) : undefined;
   const xp = useXp();
-  const p = levelProgress(xp);
-  const lvl = p.level;
+  const lvl = levelProgress(xp).level;
   const [theme, setTheme] = useCardTheme(lvl);
 
   const byCat = useMemo(() => {
@@ -123,6 +117,29 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
       return { a, mine: all.filter((c) => byCat.has(c.id)), locked: all.filter((c) => !byCat.has(c.id)) };
     });
   }, [cats, byCat]);
+
+  const hoods = useMemo(() => hoodsSeen(cats, sightings), [cats, sightings]);
+  /** Semtin kartları bir sonraki basamağa ne kadar yakın? */
+  const hoodNext = (key: string) => {
+    const h = hoods.get(key);
+    const next = h && nextRarity(hoodRarity(h), h);
+    if (!next) return t('kc.max');
+    const rarity = t(`kc.rarity.${next.rarity}` as TKey);
+    return next.anotherDay ? t('kc.nextDay', { rarity }) : t('kc.hoodNext', { n: next.need - next.have, rarity });
+  };
+
+  // Günde bir kez: ilk kartlar kapalı gelir, sırayla döner. Sonra süs katmanları kaldırılır.
+  const dealOrder = useMemo(() => new Map(groups.flatMap((g) => g.mine).slice(0, DEAL_MAX).map((c, i) => [c.id, i])), [groups]);
+  const [dealing, setDealing] = useState(() => !isCalm() && localStorage.getItem(DEAL_KEY) !== localDayKey(new Date()));
+  const ready = tab === 'cats' && groups.length > 0;
+  useEffect(() => {
+    if (!dealing || !ready) return;
+    const timer = window.setTimeout(() => {
+      localStorage.setItem(DEAL_KEY, localDayKey(new Date()));
+      setDealing(false);
+    }, 1900 + DEAL_MAX * 160);
+    return () => window.clearTimeout(timer);
+  }, [dealing, ready]);
 
   if (tab === 'postcards' && openCard) {
     return (
@@ -172,6 +189,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
         <PageHero title={t('collection.title')} seed={1} />
         {tabs}
         <PostcardAlbum cards={postcards} />
+        <ListEnd />
       </div>
     );
   }
@@ -182,39 +200,16 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
       <PageHero title={t('collection.title')} seed={1} />
       {tabs}
 
-      <a className="level-card" href="#/levels">
-        <Ring mine={byCat.size} total={Math.max(byCat.size, cats.length)} />
-        <div className="grow">
-          <div className="level-title">{t('level.short', { n: lvl })}</div>
-          <div className="muted small">{p.max ? t('levels.max') : t('collection.levelTo', { n: lvl + 1, xp: p.left })}</div>
-          <div className="bar bar-dark">
-            <div style={{ width: `${Math.max(4, p.frac * 100)}%` }} />
-          </div>
-        </div>
-      </a>
-
-      {groups.length > 0 && <ThemePicker level={lvl} value={theme} onChange={setTheme} />}
-      {groups.length > 0 && <p className="muted small kc-help">{t('kc.rarityHelp')}</p>}
+      <Atlas />
 
       {groups.length === 0 && (
-        <section className="empty-state">
-          <div className="empty-art"><CatSilhouette size={90} /></div>
-          <h2>{t('collection.emptyTitle')}</h2>
-          <p className="muted">{t('collection.empty')}</p>
+        <EmptyState title={t('collection.emptyTitle')} text={t('collection.empty')}>
           <a className="btn btn-primary" href="#/catch">{t('map.catch')}</a>
-        </section>
+        </EmptyState>
       )}
 
       {groups.length === 0 && <AccessoryCloset userLevel={lvl} />}
-      {groups.length > 0 && (
-        <a className="panel profile-link" href="#/profile">
-          <span className="grow">
-            <strong>{t('acc.closet')}</strong>
-            <span className="muted small">{t('acc.dressHint')}</span>
-          </span>
-          <span aria-hidden="true">›</span>
-        </a>
-      )}
+      {groups.length > 0 && <p className="muted small kc-help">{t('kc.rarityHelp')}</p>}
 
       {groups.map(({ a, mine, locked }) => (
         <section key={a.key} className={`area ct-${theme}`}>
@@ -225,7 +220,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
           </div>
           <div className="grid kc-grid">
             {mine.map((c) => (
-              <Tile key={c.id} cat={c} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} myId={session.userId} />
+              <Tile order={dealOrder.get(c.id) ?? 0} dealing={dealing && dealOrder.has(c.id)} key={c.id} cat={c} rarity={cardRarity(hoods.get(a.key), byCat.get(c.id)!)} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} myId={session.userId} />
             ))}
             {locked.slice(0, 9).map((c) => (
               <CardBack key={c.id} id={c.id} hint={t('collection.locked', { area: a.name })} />
@@ -234,12 +229,24 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
           <a className="reward" href="#/tasks">
             <SimitIcon size={26} />
             <span className="grow">
-              {a.next ? t('tasks.nextTier', { n: a.next.need - a.mine, tier: t(`tier.${a.next.key}` as TKey) }) : t('tasks.maxTier')}
+              {hoodNext(a.key)}
             </span>
             <span className="soon">{t('nav.tasks')}</span>
           </a>
         </section>
       ))}
+
+      {groups.length > 0 && <ThemePicker level={lvl} value={theme} onChange={setTheme} />}
+      {groups.length > 0 && (
+        <a className="panel profile-link" href="#/profile">
+          <span className="grow">
+            <strong>{t('acc.closet')}</strong>
+            <span className="muted small">{t('acc.dressHint')}</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </a>
+      )}
+      {groups.length > 0 && <ListEnd />}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef } from 'react';
 import { navigate } from '../AppContext';
-import { CatSilhouette } from '../components/Art';
+import { CatDoodle } from '../components/CatDetails';
 import { CONTACT, LEGAL_UPDATED, PRIVACY, TERMS } from '../data/legal';
 import { LangContext, useT } from '../i18n';
 
@@ -62,7 +62,7 @@ export function NotFound() {
   return (
     <div className="page notfound">
       <div className="notfound-card">
-        <CatSilhouette size={72} />
+        <CatDoodle pose="peek" />
         <h1>{t('notfound.title')}</h1>
         <p className="muted">{t('notfound.body')}</p>
         <a className="btn btn-primary" href="#/map">{t('notfound.home')}</a>

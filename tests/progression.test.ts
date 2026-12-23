@@ -145,7 +145,7 @@ describe('günlük görevler', () => {
     ts.forEach((t) => expect(t.done).toBe(t.progress >= t.target));
   });
   it('hiç görme yokken seri 0', () => {
-    expect(streak(D(5), [], cats)).toBe(0);
+    expect(streak(D(5), [])).toBe(0);
   });
 });
 

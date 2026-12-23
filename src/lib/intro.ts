@@ -2,6 +2,8 @@
 // İlk açılışta Boğaz sahnesi bütünüyle görünür (~2,4 sn); sonraki açılışlarda kısa tutulur.
 // Dokununca hemen geçilir. Hareket azaltma tercihinde hiç beklenmez.
 
+import { isCalm } from './motion';
+
 const SEEN_KEY = 'catstanbul.introSeen';
 const start = typeof performance !== 'undefined' ? performance.now() : 0;
 let done = false;
@@ -37,7 +39,7 @@ export function hideIntro() {
   } catch {
     /* yoksay */
   }
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reducedMotion = isCalm();
   const wait = Math.max(0, introDuration({ firstTime, reducedMotion }) - (performance.now() - start));
   el.addEventListener('click', () => removeIntro(el), { once: true });
   setTimeout(() => removeIntro(el), wait);

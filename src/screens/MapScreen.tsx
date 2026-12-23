@@ -16,10 +16,11 @@ import { useDailyTasks } from '../hooks';
 import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM } from '../lib/baseMap';
+import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM, type WonSeal } from '../lib/baseMap';
 import { MapSearch } from '../components/MapSearch';
 import { addFerries } from '../lib/ferry';
 import type { SearchResult } from '../lib/placeSearch';
+import { allPostcards } from '../lib/postcards';
 import { nearbyPlace } from '../lib/directions';
 import { districtFor } from '../data/istanbulDistricts';
 import { startView, usableView } from '../lib/mapStart';
@@ -34,7 +35,7 @@ const NEIGHBORHOODS: { name: string; lat: number; lng: number }[] = PASSPORT_STO
 // Henüz görmediğin kediler fotoğrafsız, net bir kedi silüeti ve "?" ile görünür (bulanık fotoğraf yok).
 // Seçilen kedi büyür ve etrafında halka döner.
 const esc = (u: string) => u.replace(/"/g, '');
-const MYSTERY_ART = `<svg viewBox="${CAT_VIEWBOX}" width="62%" height="62%">${catShape('#FFFFFF', '#26304A')}</svg>`;
+const MYSTERY_ART = `<svg viewBox="${CAT_VIEWBOX}" width="62%" height="62%">${catShape('#FFFFFF', '#35261F')}</svg>`;
 /** Seçilen kedinin çevresinde gösterilen yaklaşık alan (hücre köşegeninin yarısından geniş). */
 const AREA_RADIUS_M = 130;
 /** Üst şeridin (oyuncu + arama + çipler) alt kenarı. */
@@ -44,7 +45,7 @@ function catIcon(known: boolean, selected: boolean, now: 'around' | 'dim' | null
   const img = known
     ? photo
       ? `<img src="${esc(photo)}" alt="" />`
-      : `<svg viewBox="${CAT_VIEWBOX}" width="60%" height="60%">${catShape('#6B7284', '#FFFFFF')}</svg>`
+      : `<svg viewBox="${CAT_VIEWBOX}" width="60%" height="60%">${catShape('#66544A', '#FFFFFF')}</svg>`
     : MYSTERY_ART;
   return L.divIcon({
     className: `cat-pin${known ? ' known' : ' mystery'}${selected ? ' selected' : ''}${now ? ` ${now}` : ''}`,
@@ -288,16 +289,35 @@ export function MapScreen({ focus }: { focus?: string }) {
     mapRef.current?.setView([v.lat, v.lng], v.z);
   }, [loaded, cats]);
 
+  // Kartpostalı kazanılan ilçeler (yalnızca kendi görmelerimden): haritada altın pul.
+  const won = useMemo(
+    () =>
+      new Map<string, WonSeal>(
+        allPostcards(sightings)
+          .filter((p) => p.unlocked)
+          .map((p) => [
+            p.district.name,
+            {
+              gold: p.gold,
+              label: t('map.won', { district: p.district.name }),
+              onClick: () => {
+                window.location.hash = `#/collection/postcards/${p.district.id}`;
+              },
+            },
+          ]),
+      ),
+    [sightings, t],
+  );
   // Yer adları seçili dilde; dil değişince yeniden basılır.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     baseRef.current?.setLang(lang);
-    const labels = addPlaceLabels(map, lang);
+    const labels = addPlaceLabels(map, lang, won);
     return () => {
       labels.remove();
     };
-  }, [lang]);
+  }, [lang, won]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -333,7 +353,7 @@ export function MapScreen({ focus }: { focus?: string }) {
     layer.clearLayers();
     cats.forEach((c, i) => {
       const isSel = selected?.id === c.id;
-      if (isSel) L.circle([c.lat, c.lng], { radius: AREA_RADIUS_M, color: '#BF5A48', weight: 1.5, opacity: 0.55, fillColor: '#BF5A48', fillOpacity: 0.16, interactive: false }).addTo(layer);
+      if (isSel) L.circle([c.lat, c.lng], { radius: AREA_RADIUS_M, color: '#98402B', weight: 1.5, opacity: 0.55, fillColor: '#98402B', fillOpacity: 0.16, interactive: false }).addTo(layer);
       const now = nowOnly ? (around.has(c.id) ? 'around' : 'dim') : null;
       L.marker([c.lat, c.lng], { icon: catIcon(mine.has(c.id), isSel, now, photos[c.id] ?? '', (i % 5) * 180), title: c.name, keyboard: true, zIndexOffset: isSel ? 1000 : now === 'around' ? 500 : 0 })
         .on('click', (e) => {

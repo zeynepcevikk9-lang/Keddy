@@ -2,21 +2,22 @@ import { useContext, useMemo, useState } from 'react';
 import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
 import { PageHero } from '../components/Scene';
-import { SimitIcon, TeaIcon } from '../components/Icons';
+import { StreakPaw } from '../components/CatDetails';
+import { SimitIcon } from '../components/Icons';
 import { EventQuest } from '../components/EventQuest';
+import { WeekBoard } from '../components/WeekBoard';
 import { NotifyPrompt } from '../components/NotifyPrompt';
 import { PARTNER_REWARDS } from '../data/rewards';
 import { useDailyTasks } from '../hooks';
 import { LangContext, type TKey, useT } from '../i18n';
 import { passport, type Stamp } from '../lib/passport';
 import { type AreaCollection, AREA_TIERS, areaCollections } from '../lib/tasks';
-import { momentKey, PostcardFront } from '../components/Postcard';
-import { allPostcards, missingMoments, type PostcardProgress } from '../lib/postcards';
+import { PostcardFront } from '../components/Postcard';
+import { allPostcards, type PostcardProgress } from '../lib/postcards';
 
 /** Kartpostal yolu: açılmaya en yakın (başlanmış, henüz açılmamış) üç ilçe ve eksik anları. */
 function PostcardTrail({ cards }: { cards: PostcardProgress[] }) {
   const t = useT();
-  const { lang } = useContext(LangContext);
   const going = cards
     .filter((c) => c.started && !c.unlocked)
     .sort((a, b) => b.done / b.total - a.done / a.total || a.district.name.localeCompare(b.district.name, 'tr'))
@@ -34,9 +35,7 @@ function PostcardTrail({ cards }: { cards: PostcardProgress[] }) {
           <span className="grow">
             <strong>{c.district.name}</strong>
             <span className="muted small">
-              {c.needsAnotherDay
-                ? t('pc.needDay')
-                : t('pc.tasksMissing', { list: missingMoments(c).map((m) => t(momentKey(m)).toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en')).join(', ') })}
+              {c.needsAnotherDay ? t('pc.needDay') : t('pc.tasksMissing', { n: c.total - c.done })}
             </span>
           </span>
         </a>
@@ -58,8 +57,8 @@ function Check({ done }: { done: boolean }) {
 
 /** Mahalle rozeti: İznik çinisinden sekiz köşeli yıldız; renk seviyeyi gösterir. */
 export function Medal({ tier, size = 40 }: { tier: string | null; size?: number }) {
-  const tone = tier === 'gold' ? '#B0823A' : tier === 'silver' ? '#8F8B84' : tier === 'bronze' ? '#8A6440' : '#B8AE9E';
-  const bg = tier === 'gold' ? '#F4EDDF' : tier === 'silver' ? '#EEECE7' : tier === 'bronze' ? '#F1E8DC' : 'none';
+  const tone = tier === 'gold' ? '#98402B' : tier === 'silver' ? '#64727A' : tier === 'bronze' ? '#8A6440' : '#B8AE9E';
+  const bg = tier === 'gold' ? '#EFDCCF' : tier === 'silver' ? '#DFE2E1' : tier === 'bronze' ? '#F1E8DC' : 'none';
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={`medal ${tier ?? 'none'}`}>
       <rect x="1" y="1" width="38" height="38" rx="11" fill={bg} stroke={tier ? 'none' : tone} strokeDasharray={tier ? undefined : '3 3'} />
@@ -74,12 +73,12 @@ export function Medal({ tier, size = 40 }: { tier: string | null; size?: number 
 
 /** Pasaport pulu: tırtıklı kenar, ortada İznik yıldızı, altta semt adı. */
 function StampArt({ on, name }: { on: boolean; name: string }) {
-  const tone = on ? '#26304A' : '#B8AE9E';
+  const tone = on ? '#35261F' : '#B8AE9E';
   return (
     <svg viewBox="0 0 80 96" className={`stamp-art ${on ? 'on' : ''}`} aria-hidden="true">
       <path
         d="M4 4h72v88H4z"
-        fill={on ? '#F3EDE3' : '#FFFFFF'}
+        fill={on ? '#EBE3D6' : '#F8F2E7'}
         stroke={tone}
         strokeWidth="1.4"
         strokeDasharray={on ? '0.1 6' : '3 3'}
@@ -95,7 +94,7 @@ function StampArt({ on, name }: { on: boolean; name: string }) {
       <text x="40" y="72" textAnchor="middle" fontSize={name.length > 9 ? 9 : 10.5} fontWeight="600" fill={tone} fontFamily="DM Sans, system-ui, sans-serif">
         {name}
       </text>
-      {on && <circle cx="62" cy="18" r="11" fill="none" stroke="#7A2E3A" strokeOpacity=".55" strokeWidth="1.3" strokeDasharray="2 2" />}
+      {on && <circle cx="62" cy="18" r="11" fill="none" stroke="#98402B" strokeOpacity=".55" strokeWidth="1.3" strokeDasharray="2 2" />}
     </svg>
   );
 }
@@ -199,13 +198,16 @@ export function TasksScreen() {
   return (
     <div className="page tasks">
       <Header />
-      <PageHero title={t('tasks.title')} seed={0} tint="#86a8e8" />
+      <PageHero title={t('tasks.title')} seed={0} />
       <p className="muted small intro">{t('tasks.intro')}</p>
 
       <section className="tasks-card">
         <div className="streak">
-          <span className="streak-icon"><TeaIcon size={24} /></span>
-          <span>{streak > 0 ? t('tasks.streak', { n: streak }) : t('tasks.streakNone')}</span>
+          <span className="streak-icon"><StreakPaw days={streak} size={26} /></span>
+          <span className="grow">
+            {streak > 0 ? t('tasks.streak', { n: streak }) : t('tasks.streakNone')}
+            <span className="streak-hint">{t('tasks.streakHint')}</span>
+          </span>
           <span className="chip chip-static chip-count-lg">{doneCount}/{tasks.length}</span>
         </div>
         <ul className="task-list">
@@ -222,6 +224,8 @@ export function TasksScreen() {
       </section>
 
       <EventQuest />
+
+      <WeekBoard />
 
       <NotifyPrompt />
 

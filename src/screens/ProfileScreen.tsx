@@ -7,10 +7,13 @@ import { AccountPanel } from '../components/Account';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { Header, useXp } from '../components/Header';
 import { BellIcon, HeartPlusIcon, PawIcon, SparkIcon } from '../components/Icons';
+import { setSoundPref, soundPref } from '../lib/feel';
+import { calmPref, isCalm, setCalmPref } from '../lib/motion';
 import { store } from '../data/store';
 import { LangContext, type TKey, useT } from '../i18n';
 import { levelProgress, profileFrame, userTitle } from '../lib/levels';
 import { AccessoryCloset } from '../components/Accessories';
+import { Switch } from './NotificationsScreen';
 import { NameStatsPanel } from '../components/CatName';
 
 export function ProfileScreen() {
@@ -21,6 +24,8 @@ export function ProfileScreen() {
   const lp = levelProgress(xp);
   const pf = profileFrame(lp.level);
   const [nick, setNick] = useState(session.nickname ?? '');
+  const [calm, setCalm] = useState(calmPref);
+  const [sound, setSound] = useState(soundPref);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
@@ -39,7 +44,7 @@ export function ProfileScreen() {
   return (
     <div className="page profile">
       <Header />
-      <PageHero title={t('profile.title')} seed={1} tint="#b49ae6" />
+      <PageHero title={t('profile.title')} seed={1} />
 
       <a className="panel stat profile-stat" href="#/levels">
         <span className={`lv-ring ${pf ? `pf-${pf}` : ''}`} style={{ ['--p' as string]: `${Math.round(lp.frac * 100)}%` }}>
@@ -89,6 +94,20 @@ export function ProfileScreen() {
           <SegmentedButton active={lang === 'tr'} aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>Türkçe</SegmentedButton>
           <SegmentedButton active={lang === 'en'} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</SegmentedButton>
         </Segmented>
+      </section>
+
+      <section className="panel">
+        <div className="calm-row">
+          <span className="grow">
+            <span className="field-label">{t('profile.calm')}</span>
+            <span className="muted small">{t('profile.calmHint')}</span>
+          </span>
+          <Switch on={calm} onChange={(on) => { setCalmPref(on); setCalm(on); }} label={t('profile.calm')} />
+        </div>
+        <div className="calm-row">
+          <span className="field-label grow">{t('profile.sound')}</span>
+          <Switch on={sound && !isCalm()} disabled={isCalm()} onChange={(on) => { setSoundPref(on); setSound(on); }} label={t('profile.sound')} />
+        </div>
       </section>
 
       <List strong inset className="k-list-card">

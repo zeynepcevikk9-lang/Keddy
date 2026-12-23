@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { navigate, useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
+import { EmptyState } from '../components/CatDetails';
 import { ClockDial, useIstanbulHour } from '../components/CatClock';
 import { LangContext, type TKey, useT } from '../i18n';
 import { fmtHour } from '../lib/catClock';
@@ -290,12 +291,9 @@ export function WrappedScreen({ initial }: { initial?: string }) {
           <PeriodChips kind={kind} onChange={setKind} />
           {closeBtn}
         </div>
-        <div className="empty-state">
-          <CatSilhouette size={72} />
-          <h1>{t('wrapped.empty.title')}</h1>
-          <p className="muted">{t('wrapped.empty.body')}</p>
+        <EmptyState title={t('wrapped.empty.title')} text={t('wrapped.empty.body')}>
           <a className="btn btn-primary" href="#/catch">{t('wrapped.empty.cta')}</a>
-        </div>
+        </EmptyState>
       </div>
     );
   }

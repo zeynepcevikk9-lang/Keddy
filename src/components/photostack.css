@@ -1,0 +1,30 @@
+/* Keşfet'in üstünde kart gibi geçen fotoğraflar */
+.ps { position: absolute; left: -18px; right: -18px; z-index: -1; top: 0; height: 510px; pointer-events: none; overflow: hidden; isolation: isolate; }
+.ps-card { position: absolute; inset: 0; overflow: hidden; z-index: 2; background: var(--coffee); }
+.ps-card img { width: 100%; height: 100%; max-width: none; object-fit: cover; transform: scale(1.06) translateX(1.6%); animation: ps-zoom 7s linear forwards; }
+.ps-card.odd img { --to: 1.4%; transform: scale(1.06) translateX(-1.6%); }
+@keyframes ps-zoom { to { transform: scale(1.16) translateX(var(--to, -1.4%)); } }
+.ps-card.next { z-index: 1; visibility: hidden; }
+.ps-card.next img { animation: none; }
+.ps-card.in { animation: ps-in .9s var(--ease) both; }
+.ps-card.out { z-index: 3; box-shadow: 0 0 0 3px var(--card), 6px 10px 30px rgba(40,26,20,.35); border-radius: 14px; animation: ps-out .95s cubic-bezier(.55,.05,.35,1) both; }
+.ps-card.out img { animation: none; transform: scale(1.145) translateX(var(--to, -1.1%)); }
+@keyframes ps-in { from { transform: scale(.9); border-radius: 14px; } to { transform: none; border-radius: 0; } }
+@keyframes ps-out { from { transform: none; } 35% { transform: translate(-12%, 2%) rotate(-3deg) scale(.9); } to { transform: translate(-125%, 5%) rotate(-11deg) scale(.86); visibility: hidden; } }
+.ps-shade { position: absolute; inset: 0; z-index: 4; background: linear-gradient(rgba(40,26,20,.6), rgba(40,26,20,.16) 42%, transparent 60%, rgba(40,26,20,.42)); }
+.calm .ps-card img { transform: none; }
+
+.ps-foot { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; color: #fff; }
+.ps-place { display: flex; flex-direction: column; gap: 7px; font: 600 14px/1.2 var(--sans); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.ps-dots { display: flex; gap: 5px; }
+.ps-dots i { width: 22px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.45); }
+.ps-dots i.on { background: var(--card); }
+
+/* Fotoğraf künyesi: "i" düğmesi (44 px dokunma alanı, 26 px görünür daire) */
+.photo-credit { position: relative; z-index: 6; display: inline-flex; flex: none; text-shadow: none; pointer-events: auto; }
+.photo-credit button { position: relative; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(255,255,255,.75); border-radius: 50%; background: rgba(40,26,20,.55); color: #fff; font: italic 700 14px/1 var(--serif); cursor: pointer; }
+.photo-credit button::before { content: ''; position: absolute; inset: -10px; }
+.photo-credit-text { position: absolute; right: 0; bottom: 34px; width: max-content; max-width: 230px; padding: 8px 11px; border-radius: var(--r-md); background: var(--card); color: var(--ink); font: 500 12.5px/1.35 var(--sans); letter-spacing: 0; text-transform: none; box-shadow: var(--sh-3); }
+.photo-credit.on-photo { position: absolute; right: 10px; bottom: 12px; }
+.photo-credit.at-top { bottom: auto; top: calc(18px + env(safe-area-inset-top)); right: 14px; }
+.photo-credit.at-top .photo-credit-text { bottom: auto; top: 34px; }

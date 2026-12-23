@@ -83,6 +83,10 @@ export const PRIVACY: LegalDoc = {
           en: 'Anyone with an account can report a gallery photo (no cat, faces, plates, inside a home). When three different people report it, the photo is removed from the gallery. Who reported is never shown.',
         },
         {
+          tr: 'Haftanın kedi kaşifi listesi: yalnızca “Katıl” dersen kullanıcı adın, sıran ve o hafta gördüğün farklı kedi sayısı herkese görünür. Yer, saat ve fotoğraf görünmez; Görevler ekranından istediğin an çıkabilirsin.',
+          en: 'Cat explorer of the week: only if you press “Join”, your username, place and the number of different cats you saw that week are visible to everyone. No location, time or photo is shown; you can leave at any time from the Quests screen.',
+        },
+        {
           tr: 'Giriş yapmış herkes: kedilerin altındaki yorumlar, yorum fotoğrafları ve beğeniler (kullanıcı adınla).',
           en: 'Everyone who is signed in: the comments, comment photos and likes under cats (with your username).',
         },

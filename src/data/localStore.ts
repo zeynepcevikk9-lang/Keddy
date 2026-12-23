@@ -491,6 +491,12 @@ export class LocalStore implements Store {
     return [];
   }
 
+  // Yerel modda yarışacak başka kimse yoktur.
+  async weekBoard() {
+    return null;
+  }
+  async setBoardMember() {}
+
   // Takip: yerel modda ortak veri yok; takip listesi tutulur ama başkasının görmesi olmadığı için haber gelmez.
   async followsEnabled() {
     return true;

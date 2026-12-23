@@ -165,6 +165,11 @@ export interface Store {
   /** Son 24 saatte başkalarının gördüğü kediler, kaba zamanla (0018_recent_activity.sql). Yoksa boş. */
   recentActivity(): Promise<import('../lib/liveFeed').RecentSighting[]>;
 
+  /** Haftanın kedi kaşifi (0020_week_board.sql). Yoksa ya da yerel moddaysa null: bölüm gizlenir. */
+  weekBoard(): Promise<import('../lib/weekBoard').WeekBoard | null>;
+  /** Sıralamaya katıl / çık. Adı uygun değilse Error('bad_username'). */
+  setBoardMember(on: boolean): Promise<void>;
+
   /** Kedi takibi sunucuda var mı (0014_cat_follows.sql)? Yoksa takip düğmesi gizlenir. */
   followsEnabled(): Promise<boolean>;
   /** Takip ettiğin kediler ve haberleri (başkası yeniden gördü mü). Desteklenmiyorsa boş. */

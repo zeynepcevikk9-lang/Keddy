@@ -123,14 +123,20 @@ const MAJOR = ['Beyoğlu', 'Fatih', 'Kadıköy', 'Üsküdar', 'Beşiktaş'];
 /** Harita ekranında üstte oyuncu+çip şeridi, altta kart/tepsi var: adlar bu alanlara yerleşmez. */
 const INSET = { top: 112, bottom: 130 };
 
+/** Kartpostalı kazanılmış ilçe: adının yanında, uzaktan bakınca görünen altın pul. */
+export type WonSeal = { gold: boolean; label: string; onClick: () => void };
+/** Bu zumdan uzakta kazanılan ilçelerin pulları görünür, kediler küçük noktaya döner; ikisi bir arada kalabalık yapmaz. */
+export const FAR_ZOOM = 14;
+const SEAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z" class="ws-paper"/><path d="M7 6h10v9H7z" class="ws-art"/><path d="M8.5 15v-3.2L8 8.6l2 1.2h4l2-1.2-.5 3.2V15z" class="ws-cat"/></svg>';
+
 /**
  * İlçe ve büyük su adları (mahalle adı yok). Vektör ve yedek haritada aynı görünür.
  * Yakın zumda (sokak düzeyi) gizlenir; diğer zumlarda öncelik sırasıyla yerleştirilir ve
  * önceki bir adla çakışan ad gösterilmez (adlar asla üst üste binmez).
  */
-export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
+export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en', won: Map<string, WonSeal> = new Map()) {
   const group = L.layerGroup();
-  const placed: { marker: L.Marker; text: string; kind: 'district' | 'water' }[] = [];
+  const placed: { marker: L.Marker; text: string; kind: 'district' | 'water'; won: boolean }[] = [];
   let sent = '';
   /** Görünen adları altlığa bildirir (yalnızca değiştiyse). */
   const announce = (labels: PlacedLabel[]) => {
@@ -143,6 +149,7 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
     const z = map.getZoom();
     const el = map.getContainer();
     el.classList.toggle('labels-far', z < 12);
+    el.classList.toggle('map-far', z < FAR_ZOOM);
     el.classList.toggle('labels-near', z >= 16);
     if (z >= 16) {
       for (const p of placed) p.marker.getElement()?.classList.add('map-label-hidden');
@@ -162,8 +169,8 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
     for (const p of placed) {
       const at = p.marker.getLatLng();
       const pt = map.latLngToContainerPoint(at);
-      const w = p.text.length * font * (p.kind === 'water' ? 0.68 : 0.64) + 10;
-      const h = font + 6;
+      const w = p.text.length * font * (p.kind === 'water' ? 0.68 : 0.64) + 10 + (p.won && z < FAR_ZOOM ? 44 : 0);
+      const h = p.won && z < FAR_ZOOM ? 28 : font + 6;
       // Önce tam yerinde dene; doluysa biraz yukarı ya da aşağı kaydır (sıkışık ilçeler de görünsün).
       let dy: number | null = null;
       for (const cand of [0, -h, h, -1.6 * h, 1.6 * h]) {
@@ -195,29 +202,42 @@ export function addPlaceLabels(map: L.Map, lang: 'tr' | 'en') {
       layout();
     }, 150);
   };
+  let gone = false;
   import('../data/districts').then(({ MAP_LABELS }) => {
-    // Önce turistin bildiği ilçeler, sonra diğer ilçeler (listedeki sırayla), en son su adları:
+    if (gone) return; // adlar yüklenirken harita kapandı ya da dil değişti
+    // Önce kazandığın ilçeler, sonra turistin bildiği ilçeler, sonra diğer ilçeler (listedeki sırayla), en son su adları:
     // yer darsa su adı ilçe adına yer açar.
     const major = (l: (typeof MAP_LABELS)[number]) => l.kind === 'district' && MAJOR.includes(l.name);
+    const mine = (l: (typeof MAP_LABELS)[number]) => l.kind === 'district' && won.has(l.name);
     const ordered = [
-      ...MAP_LABELS.filter(major),
-      ...MAP_LABELS.filter((l) => l.kind === 'district' && !major(l)),
+      ...MAP_LABELS.filter(mine),
+      ...MAP_LABELS.filter((l) => major(l) && !mine(l)),
+      ...MAP_LABELS.filter((l) => l.kind === 'district' && !major(l) && !mine(l)),
       ...MAP_LABELS.filter((l) => l.kind === 'water'),
     ];
     for (const l of ordered) {
       const text = (lang === 'en' && l.en) || l.name;
+      const seal = l.kind === 'district' ? won.get(l.name) : undefined;
       const marker = L.marker([l.lat, l.lng], {
-        interactive: false,
-        keyboard: false,
-        icon: L.divIcon({ className: `map-label map-label-${l.kind}`, html: `<span>${text}</span>`, iconSize: [0, 0] }),
+        interactive: !!seal,
+        keyboard: !!seal,
+        title: seal?.label,
+        zIndexOffset: seal ? 400 : 0,
+        icon: L.divIcon({
+          className: `map-label map-label-${l.kind}${seal ? ` won${seal.gold ? ' gold' : ''}` : ''}`,
+          html: `<span>${seal ? SEAL : ''}${text}</span>`,
+          iconSize: [0, 0],
+        }),
       }).addTo(group);
-      placed.push({ marker, text, kind: l.kind });
+      if (seal) marker.on('click', seal.onClick);
+      placed.push({ marker, text, kind: l.kind, won: !!seal });
     }
     layout();
   });
   map.on('zoomend moveend resize', layout);
   map.on('drag', whileDragging);
   group.on('remove', () => {
+    gone = true;
     clearTimeout(timer);
     map.off('zoomend moveend resize', layout);
     map.off('drag', whileDragging);

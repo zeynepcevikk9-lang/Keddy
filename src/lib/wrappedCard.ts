@@ -1,14 +1,14 @@
 // Paylaşılabilir özet kartı: 1080×1920 (hikâye biçimi), açık İstanbul teması.
 import { canvasToBlob, drawLogo, loadImage } from './image';
 
-const BG = '#F7F3EA';
-const TEXT = '#2B2622';
-const MUTED = '#7A7068';
-const PRIMARY = '#39405E'; // İznik turkuazı
-const PRIMARY_DARK = '#2D334C';
-const COBALT = '#7A2E3A'; // İznik kobaltı
-const LINE = '#E7DFD0';
-const MIST = '#EDECE0';
+const BG = '#F8F2E7';
+const TEXT = '#35261F';
+const MUTED = '#66544A';
+const PRIMARY = '#98402B'; // kiremit
+const PRIMARY_DARK = '#3A2B23';
+const COBALT = '#64727A'; // Boğaz sisi
+const LINE = '#D6CABB';
+const MIST = '#EBE3D6';
 const SANS = "'DM Sans Variable', 'DM Sans', system-ui, sans-serif";
 const SERIF = "'DM Serif Display', Georgia, serif";
 

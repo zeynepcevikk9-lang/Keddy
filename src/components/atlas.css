@@ -1,0 +1,13 @@
+/* Kedi Atlası: dokuz renk boşluğu */
+.at-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
+.at-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--ink-3); font: 500 12.5px/1.2 var(--sans); cursor: pointer; min-width: 0; }
+.at-slot.on { color: var(--ink); font-weight: 700; }
+.at-pic { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; border-radius: var(--r-md); background: var(--sand-2) center / cover no-repeat; }
+.at-slot.on .at-pic { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--fog); }
+.at-slot.open .at-pic { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.at-n { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+.at-note { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--r-md); background: var(--sand); }
+.at-note p { margin: 0; }
+.at-note strong { display: flex; align-items: center; gap: 8px; font: 700 17px/1.2 var(--serif); }
+.at-seldom { padding: 3px 9px; border-radius: 99px; background: var(--fog-bg); color: var(--fog-ink); font: 700 11.5px/1.2 var(--sans); }
+.at-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }

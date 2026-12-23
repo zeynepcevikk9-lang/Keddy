@@ -1,12 +1,15 @@
-// Hafta sonu ve özel gün görevleri: aynı anda en çok bir tane. Günlük görevler gibi yalnızca
+// Hafta sonu ve özel gün görevleri (aynı anda en çok bir tane) ve haftanın semti. Günlük görevler gibi yalnızca
 // kullanıcının kendi görmelerinden hesaplanır; ödülü puan değil, hatıra puludur.
 import { districtById } from '../data/istanbulDistricts';
 import { istanbulHour } from './catClock';
+import type { LatLng } from './geo';
+import { PASSPORT_STOPS, stopById, stopForCat } from './passport';
 import { localDayKey, normalizeArea, type TaskCat } from './tasks';
 
 export type EventSighting = { catId: string; createdAt: string; district: string | null };
-export type EventTheme = 'weekend' | 'newyear' | 'catday' | 'tulip' | 'intlcatday' | 'animals';
-export type QuestKind = 'cats' | 'newCats' | 'areas' | 'sides' | 'early';
+export type EventCat = TaskCat & LatLng;
+export type EventTheme = 'hood' | 'weekend' | 'newyear' | 'catday' | 'tulip' | 'intlcatday' | 'animals';
+export type QuestKind = 'cats' | 'newCats' | 'areas' | 'sides' | 'early' | 'hood';
 
 export type KeddyEvent = {
   key: string; // ör. "weekend:2026-12-26"
@@ -15,6 +18,7 @@ export type KeddyEvent = {
   target: number;
   from: string; // ilk gün (2026-12-26)
   to: string; // son gün, dahil
+  stop?: string; // haftanın semti: pasaport durağı
 };
 
 type Special = { theme: EventTheme; from: [number, number]; to: [number, number]; quest: QuestKind; target: number };
@@ -56,9 +60,20 @@ export function eventForDay(day: string): KeddyEvent | null {
   const wd = new Date(y, m - 1, d).getDay();
   if (wd !== 0 && wd !== 6) return null;
   const from = wd === 6 ? day : shift(day, -1);
-  const [fy, fm, fd] = parse(from);
-  const week = Math.round(Date.UTC(fy, fm - 1, fd) / (7 * 86400_000));
-  return { key: `weekend:${from}`, theme: 'weekend', ...WEEKEND[week % WEEKEND.length], from, to: shift(from, 1) };
+  return { key: `weekend:${from}`, theme: 'weekend', ...WEEKEND[weekNo(from) % WEEKEND.length], from, to: shift(from, 1) };
+}
+
+const weekNo = (day: string) => {
+  const [y, m, d] = parse(day);
+  return Math.round(Date.UTC(y, m - 1, d) / (7 * 86400_000));
+};
+
+/** Haftanın semti: herkese aynı, pazartesi değişir, pasaport duraklarını sırayla gezer. */
+export function hoodForDay(day: string): KeddyEvent {
+  const [y, m, d] = parse(day);
+  const from = shift(day, -((new Date(y, m - 1, d).getDay() + 6) % 7));
+  const stop = PASSPORT_STOPS[weekNo(from) % PASSPORT_STOPS.length];
+  return { key: `hood:${from}`, theme: 'hood', quest: 'hood', target: 2, from, to: shift(from, 6), stop: stop.id };
 }
 
 /** Kaç gün kaldı (bugün dahil). */
@@ -68,12 +83,12 @@ export function daysLeft(e: KeddyEvent, day: string): number {
   return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(y, m - 1, d)) / 86400_000) + 1;
 }
 
-export function eventProgress(e: KeddyEvent, sightings: EventSighting[], cats: TaskCat[]): number {
+export function eventProgress(e: KeddyEvent, sightings: EventSighting[], cats: EventCat[]): number {
   const dayOf = (s: EventSighting) => localDayKey(new Date(s.createdAt));
   // Hafta sonu özel bir güne denk gelirse o günün görmesi yalnızca özel güne sayılır.
   const during = sightings.filter((s) => {
     const day = dayOf(s);
-    return day >= e.from && day <= e.to && eventForDay(day)?.key === e.key;
+    return day >= e.from && day <= e.to && (e.theme === 'hood' || eventForDay(day)?.key === e.key);
   });
   const ids = new Set(during.map((s) => s.catId));
   let n = 0;
@@ -81,6 +96,11 @@ export function eventProgress(e: KeddyEvent, sightings: EventSighting[], cats: T
     case 'cats':
       n = ids.size;
       break;
+    case 'hood': {
+      const here = new Set(cats.filter((c) => stopForCat(c)?.id === e.stop).map((c) => c.id));
+      n = [...ids].filter((id) => here.has(id)).length;
+      break;
+    }
     case 'newCats': {
       const known = new Set(sightings.filter((s) => dayOf(s) < e.from).map((s) => s.catId));
       n = [...ids].filter((id) => !known.has(id)).length;
@@ -107,11 +127,14 @@ export function eventProgress(e: KeddyEvent, sightings: EventSighting[], cats: T
 }
 
 /** Kazanılmış hatıra pulları, en yenisi başta. */
-export function earnedEvents(sightings: EventSighting[], cats: TaskCat[]): KeddyEvent[] {
+export function earnedEvents(sightings: EventSighting[], cats: EventCat[]): KeddyEvent[] {
   const events = new Map<string, KeddyEvent>();
   for (const s of sightings) {
-    const e = eventForDay(localDayKey(new Date(s.createdAt)));
-    if (e) events.set(e.key, e);
+    const day = localDayKey(new Date(s.createdAt));
+    for (const e of [eventForDay(day), hoodForDay(day)]) if (e) events.set(e.key, e);
   }
   return [...events.values()].filter((e) => eventProgress(e, sightings, cats) >= e.target).sort((a, b) => b.from.localeCompare(a.from));
 }
+
+/** Haftanın semtinin adı (iki dilde aynı). */
+export const hoodName = (e: KeddyEvent) => (e.stop && stopById(e.stop)?.name) || '';

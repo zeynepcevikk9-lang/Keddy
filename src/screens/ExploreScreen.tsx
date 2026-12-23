@@ -1,25 +1,31 @@
 import { LiveLine } from '../components/LiveLine';
+import { PhotoStack } from '../components/PhotoStack';
+import { HOME_PHOTOS } from '../data/homePhotos';
 import { WeekCard } from '../components/WeekCard';
-import { PopularCats } from '../components/PopularCats';
+import { CatStar } from '../components/CatStar';
+import './home.css';
 import L from 'leaflet';
 import { Segmented, SegmentedButton } from 'konsta/react';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { CatSilhouette } from '../components/Art';
+import { EmptyState, ListEnd, PawTrail, StreakPaw } from '../components/CatDetails';
+import { greetingKey } from '../lib/greetings';
 import type { Cat } from '../data/types';
-import { useDailyTasks } from '../hooks';
+import { useDailyTasks, useToday } from '../hooks';
 import { Header } from '../components/Header';
-import { BackIcon, BulbIcon, CameraIcon, PictureIcon, ChevronIcon, ClockIcon, FerryIcon, HeartPlusIcon, PinIcon, RouteIcon, TeaIcon } from '../components/Icons';
+import { BackIcon, BulbIcon, ChevronIcon, ClockIcon, FerryIcon, PinIcon, RouteIcon } from '../components/Icons';
 import { PlaceImage } from '../components/PlaceImage';
-import { hoodPhoto, routePhoto, spotPhoto } from '../data/placePhotos';
+import { hoodPhoto, type PlacePhoto, routePhoto, spotPhoto } from '../data/placePhotos';
 import { Bosphorus } from '../components/Bosphorus';
 import { HOODS, type Hood, hoodById, routeArea, routeById, routeHue, routeMeters, routeMinutes, ROUTE_THEMES, ROUTES, routesNear, routesWithTheme, type RouteTheme, type WalkRoute } from '../data/guide';
-import { LangContext, type TKey, useT } from '../i18n';
+import { LangContext, useT } from '../i18n';
 import { addBaseLayer } from '../lib/baseMap';
 import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, type LocationErrorKind, locationMessageKey, locationPermission } from '../lib/geo';
 import { PASSPORT_STOPS, STOP_RADIUS_M, stopById } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
-import { type PhotoSpot, spotsNear } from '../data/photoSpots';
+import { PHOTO_SPOTS, type PhotoSpot } from '../data/photoSpots';
+import { dayPart, routePicks } from '../lib/dayPart';
 import { STORY, STORY_LEAD, STORY_SOURCES, STORY_TITLE } from '../data/story';
 
 function useLangKey() {
@@ -141,23 +147,12 @@ function HoodCard({ hood, cats, photoPath }: { hood: Hood; cats: number; photoPa
   );
 }
 
-function dayIndex(n: number) {
-  const d = new Date();
-  return (d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()) % n;
-}
-
 export function ExploreScreen({ route }: { route: string[] }) {
   if (route[1] === 'hood') return <HoodPage id={route[2]} />;
   if (route[1] === 'route') return <RoutePage id={route[2]} />;
   if (route[1] === 'story') return <StoryPage />;
+  if (route[1] === 'all') return <AllPage tab={route[2] === 'hoods' ? 'hoods' : 'routes'} />;
   return <ExploreHome />;
-}
-
-function greetingKey(h: number) {
-  if (h >= 5 && h < 12) return 'home.morning' as const;
-  if (h >= 12 && h < 18) return 'home.day' as const;
-  if (h >= 18 && h < 23) return 'home.evening' as const;
-  return 'home.night' as const;
 }
 
 function useAgo() {
@@ -188,51 +183,6 @@ function CatThumb({ cat, when, sub, href }: { cat: Cat; when: string; sub?: stri
 
 
 
-const ISTANBUL_CENTER: LatLng = { lat: 41.03, lng: 28.99 };
-
-/** Ana ekranın kahramanı: küçük harita, üstünde kediler ve sen. Dokununca tam haritaya gider. */
-function MapHero({ me, cats, focus }: { me: LatLng | null; cats: Cat[]; focus: Cat[] }) {
-  const el = useRef<HTMLDivElement>(null);
-  const t = useT();
-  useEffect(() => {
-    if (!el.current) return;
-    const map = L.map(el.current, {
-      zoomControl: false,
-      attributionControl: true,
-      dragging: false,
-      scrollWheelZoom: false,
-      doubleClickZoom: false,
-      touchZoom: false,
-      boxZoom: false,
-      keyboard: false,
-    });
-    let alive = true;
-    addBaseLayer(map, () => alive);
-    const dot = (cls: string, size: number) => L.divIcon({ className: cls, html: '<span></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
-    for (const c of cats) L.marker([c.lat, c.lng], { icon: dot('mini-cat', 18), interactive: false, keyboard: false }).addTo(map);
-    if (me) L.marker([me.lat, me.lng], { icon: dot('mini-me', 18), interactive: false, keyboard: false }).addTo(map);
-    const pts = [...(me ? [me] : []), ...focus].map((p) => L.latLng(p.lat, p.lng));
-    if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [34, 34], maxZoom: 16 });
-    else map.setView(pts[0] ?? ISTANBUL_CENTER, pts.length ? 15 : 12);
-    return () => {
-      alive = false;
-      map.remove();
-    };
-  }, [me, cats, focus]);
-  return (
-    <a className="map-hero" href="#/map" aria-label={t('home.openMap')}>
-      <div ref={el} className="map-hero-map" aria-hidden="true" />
-      <span className="map-hero-badge">
-        <span className="pulse" aria-hidden="true" />
-        {t('home.catsOnMap', { n: cats.length })}
-      </span>
-      <span className="map-hero-open">
-        <PinIcon size={18} /> {t('home.openMap')}
-      </span>
-    </a>
-  );
-}
-
 /** Kapaklar için en yeni fotoğraflı kedinin fotoğrafı (yoksa null). */
 function useHeroCatPhoto(skip = 0) {
   const { cats } = useApp();
@@ -251,7 +201,7 @@ function SpotCard({ spot, meters }: { spot: PhotoSpot; meters?: number }) {
   return (
     <article className="spot-card" style={{ ['--hue' as string]: spot.hue }}>
       <div className="spot-photo has-photo">
-        <PlaceImage photo={photo} at={spot} />
+        <PlaceImage photo={photo} at={spot} credit="on-photo" />
         <span className="spot-light">{t(LIGHT_KEYS[spot.light])}</span>
       </div>
       <div className="spot-body">
@@ -271,26 +221,6 @@ function SpotCard({ spot, meters }: { spot: PhotoSpot; meters?: number }) {
         </a>
       </div>
     </article>
-  );
-}
-
-function StoryCard() {
-  const t = useT();
-  const photo = useHeroCatPhoto(1);
-  const lang = useLangKey();
-  const L2 = lang === 'tr' ? 'tr' : 'en';
-  return (
-    <a className="story-card" href="#/explore/story">
-      <div className="story-art">
-        <Bosphorus label={t('home.coverLabel')} photo={photo} />
-      </div>
-      <div className="story-text">
-        <span className="kicker">{t('story.kicker')}</span>
-        <h3>{STORY_TITLE[L2]}</h3>
-        <p>{STORY_LEAD[L2]}</p>
-        <span className="linkbtn">{t('story.read')} <ChevronIcon size={16} /></span>
-      </div>
-    </a>
   );
 }
 
@@ -322,156 +252,185 @@ function StoryPage() {
   );
 }
 
+type Tab = 'cats' | 'routes' | 'hoods';
+
+/** Etrafında şeridindeki fotoğraflı kart (rota ya da semt). */
+function PlaceThumb({ href, photo, at, title, sub }: { href: string; photo: PlacePhoto | null; at?: LatLng; title: string; sub: string }) {
+  return (
+    <a className="cat-thumb place-thumb" href={href}>
+      <PlaceImage photo={photo} at={at} />
+      <div className="cat-thumb-text">
+        <div className="cat-thumb-name">{title}</div>
+        <div className="cat-thumb-sub">{sub}</div>
+      </div>
+    </a>
+  );
+}
+
+/** Dakikada bir yenilenen saat: sahne ve selam gün içinde kendiliğinden değişir. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
 function ExploreHome() {
   const t = useT();
   const lang = useLangKey();
   const ago = useAgo();
-  const { cats, sightings, session } = useApp();
+  const dur = useDuration();
+  const now = useNow();
+  const today = useToday();
+  const { cats, sightings } = useApp();
   const catsIn = useCatsInHood();
   const { tasks, streak } = useDailyTasks();
   const { me, ask, busy, err } = useMyPosition();
-  const [side, setSide] = useState<'all' | 'europe' | 'asia'>('all');
-  const [theme, setTheme] = useState<RouteTheme | 'all'>('all');
-  const near = useMemo(() => (me ? routesNear(me) : null), [me]);
-  const today = HOODS[dayIndex(HOODS.length)];
-  const hoods = HOODS.filter((h) => side === 'all' || h.side === side);
-  const routes = routesWithTheme(theme, near ? near.map((n) => n.route) : ROUTES);
+  const [tab, setTab] = useState<Tab>('cats');
+  const part = dayPart(now);
+  const routes = useMemo(() => (me ? routesNear(me).map((n) => n.route) : ROUTES), [me]);
+  const hoods = useMemo(() => {
+    const at = (h: Hood) => stopById(h.id);
+    if (!me) return HOODS;
+    return [...HOODS].sort((a, b) => distanceMeters(me, at(a) ?? me) - distanceMeters(me, at(b) ?? me));
+  }, [me]);
+  const picks = useMemo(() => routePicks(part, routes, Math.round(Date.parse(today) / 86400_000), !!me), [part, routes, today, me]);
+  const [skip, setSkip] = useState(0);
+  const pick = picks.length ? picks[skip % picks.length] : null;
   const mineIds = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
   const nearCats = useMemo(() => {
     if (me) return cats.map((cat) => ({ cat, meters: Math.round(distanceMeters(me, cat)) })).sort((a, b) => a.meters - b.meters);
     return [...cats].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((cat) => ({ cat, meters: undefined as number | undefined }));
   }, [cats, me]);
-  const spots = useMemo(() => spotsNear(me, distanceMeters), [me]);
   const done = tasks.filter((x) => x.done).length;
-  const next = tasks.find((x) => !x.done);
-  const name = session.username ? `@${session.username}` : session.nickname;
-  const hour = new Date().getHours();
 
   return (
-    <div className="page page-home">
-      <Header />
-      <section className="home-greet home-postcard">
-        <div className="home-postcard-art"><Bosphorus backdrop={0} /></div>
-        <span className="kicker">{t('explore.kicker')}</span>
-        <h1 className="display">{t(greetingKey(hour))}{name ? `, ${name}` : ''}</h1>
-        <p>{me ? t('home.subNear') : t('home.sub')}</p>
+    <div className="page home">
+      <PawTrail />
+      <div className="home-top">
+        <PhotoStack key={part} photos={HOME_PHOTOS[part]} />
+        <Header />
+        <h1>{t(greetingKey(now.getHours(), today))}</h1>
+        <LiveLine />
+      </div>
+
+      <section className="home-pick">
+        <a href={pick ? `#/explore/route/${pick.id}` : '#/explore/story'}>
+          <span className="home-pick-img" key={pick?.id}>
+            <PlaceImage photo={pick ? routePhoto(pick) : hoodPhoto('sultanahmet')} at={pick?.stops[0]} />
+          </span>
+          <span className="home-pick-text">
+            <small>{t(`home.pick.${part}`)}</small>
+            <strong>{pick ? pick.title[lang] : STORY_TITLE[lang]}</strong>
+            <span className="muted">{pick ? `${dur(routeMinutes(pick))} · ${t('explore.stops', { n: pick.stops.length })}` : t('story.kicker')}</span>
+          </span>
+          <ChevronIcon size={20} />
+        </a>
       </section>
-      <MapHero me={me} cats={cats} focus={nearCats.slice(0, 4).map((n) => n.cat)} />
-      <LiveLine />
 
-      <nav className="quick" aria-label="Keddy">
-        <a href="#/catch" className="quick-catch"><span><CameraIcon size={22} /></span>{t('home.qCatch')}</a>
-        <button type="button" onClick={() => document.getElementById('spots')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><PictureIcon size={22} /></span>{t('home.qSpots')}</button>
-        <button type="button" onClick={() => document.getElementById('routes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><RouteIcon size={22} /></span>{t('home.qRoutes')}</button>
-        <a href="#/help"><span><HeartPlusIcon size={22} /></span>{t('home.qHelp')}</a>
-      </nav>
+      <div className="home-row">
+        <a href="#/tasks">
+          {t('home.quests')} <b>{done}/{tasks.length}</b>
+          {streak > 0 && <span className="home-streak"><StreakPaw days={streak} size={16} />{t('home.streak', { n: streak })}</span>}
+        </a>
+        {picks.length > 1 && (
+          <button type="button" className="linkbtn" onClick={() => setSkip((n) => n + 1)}>{t('home.pick.another')}</button>
+        )}
+      </div>
 
-      <section className="section section-tight">
+      <section className="section">
         <div className="section-head">
-          <h2>{me ? t('home.nearCats') : t('home.newCats')}</h2>
+          <h2>{t('home.around')}</h2>
+          <a className="linkbtn" href={tab === 'cats' ? '#/map' : `#/explore/all/${tab}`}>{t('home.all')}</a>
+        </div>
+        <div className="home-tabs" role="tablist">
+          {(['cats', 'routes', 'hoods'] as const).map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{t(`home.tab.${id}`)}</button>
+          ))}
           {!me && (
-            <button className="linkbtn" onClick={ask} disabled={busy}>
+            <button type="button" className="linkbtn" onClick={ask} disabled={busy}>
               {busy ? <span className="spinner" aria-hidden="true" /> : <PinIcon size={16} />} {t('home.useLocation')}
             </button>
           )}
         </div>
         {err && <p className="hint bad" role="alert">{t(locationMessageKey(err))} {t('loc.fallback')}</p>}
-        {nearCats.length ? (
-          <div className="hscroll">
-            {nearCats.slice(0, 10).map(({ cat, meters }) => (
-              <CatThumb key={cat.id} cat={cat} when={meters !== undefined ? fmtAway(meters, lang) : ago(cat.createdAt)} href={mineIds.has(cat.id) ? undefined : '#/map'} />
-            ))}
-          </div>
-        ) : (
+        {tab === 'cats' && nearCats.length === 0 ? (
           <a className="empty-cta" href="#/catch">
             <CatSilhouette size={54} />
             <span>{t('home.recentEmpty')}</span>
           </a>
+        ) : (
+          <div className="hscroll home-strip" key={tab}>
+            {tab === 'cats' &&
+              nearCats.slice(0, 10).map(({ cat, meters }) => (
+                <CatThumb key={cat.id} cat={cat} when={meters !== undefined ? fmtAway(meters, lang) : ago(cat.createdAt)} href={mineIds.has(cat.id) ? undefined : `#/map/cat-${cat.id}`} />
+              ))}
+            {tab === 'routes' &&
+              routes.slice(0, 8).map((r) => (
+                <PlaceThumb key={r.id} href={`#/explore/route/${r.id}`} photo={routePhoto(r)} at={r.stops[0]} title={r.title[lang]} sub={`${dur(routeMinutes(r))} · ${t('explore.stops', { n: r.stops.length })}`} />
+              ))}
+            {tab === 'hoods' &&
+              hoods.map((h) => (
+                <PlaceThumb key={h.id} href={`#/explore/hood/${h.id}`} photo={hoodPhoto(h.id)} at={stopById(h.id)} title={h.name} sub={catsIn(h.id) > 0 ? t('home.hoodCats', { n: catsIn(h.id) }) : t('home.hoodFirst')} />
+              ))}
+          </div>
         )}
       </section>
 
-
+      <CatStar />
       <WeekCard />
+      <ListEnd />
+    </div>
+  );
+}
 
-      <PopularCats />
-
-      <section className="section" id="spots">
-        <div className="section-head">
-          <h2>{t('spots.title')}</h2>
-        </div>
-        <p className="section-sub">{t('spots.sub')}</p>
-        <div className="hscroll">
-          {spots.map(({ spot, meters }) => <SpotCard key={spot.id} spot={spot} meters={meters} />)}
-        </div>
-      </section>
-
-      <a className="quest-card" href="#/tasks">
-        <div className="quest-ring" style={{ ['--p' as string]: `${(done / Math.max(1, tasks.length)) * 100}%` }}>
-          <span>{done}/{tasks.length}</span>
-        </div>
-        <div className="grow">
-          <div className="quest-title">{t('home.tasksTitle')}</div>
-          <div className="quest-sub">{next ? <>{t('home.next')}: {t(`tasks.${next.id}` as TKey)}</> : t('home.tasksDone')}</div>
-        </div>
-        {streak > 0 && <span className="quest-streak" aria-label={t('tasks.streak', { n: streak })}><TeaIcon size={18} /> {streak}</span>}
-      </a>
-
-      <section className="section">
-        <StoryCard />
-      </section>
-
-      <section className="section" id="routes">
-        <div className="section-head">
-          <h2>{me ? t('explore.nearTitle') : t('explore.routesTitle')}</h2>
-          {!me && (
-            <button className="linkbtn" onClick={ask} disabled={busy}>
-              {busy ? <span className="spinner" aria-hidden="true" /> : null} {t('explore.useLocation')}
-            </button>
-          )}
-        </div>
-        {err && <p className="hint bad" role="alert">{t(locationMessageKey(err))} {t('loc.fallback')}</p>}
-        <div className="chips route-filter" role="group" aria-label={t('explore.routesTitle')}>
-          {(['all', ...ROUTE_THEMES] as const).map((th) => {
-            const n = routesWithTheme(th).length;
-            return (
+/** "Tümü": bütün rotalar (tema süzgeciyle) ya da bütün semtler (yaka süzgeciyle). */
+function AllPage({ tab }: { tab: 'routes' | 'hoods' }) {
+  const t = useT();
+  const { me } = useMyPosition();
+  const catsIn = useCatsInHood();
+  const [side, setSide] = useState<'all' | 'europe' | 'asia'>('all');
+  const [theme, setTheme] = useState<RouteTheme | 'all'>('all');
+  const routes = routesWithTheme(theme, me ? routesNear(me).map((n) => n.route) : ROUTES);
+  return (
+    <div className="page page-all">
+      <div className="pagebar">
+        <a className="iconbtn" href="#/explore" aria-label={t('explore.back')}><BackIcon /></a>
+      </div>
+      <h1 className="display-sm">{t(`home.allTitle.${tab}`)}</h1>
+      {tab === 'routes' ? (
+        <>
+          <div className="chips route-filter" role="group" aria-label={t('explore.routesTitle')}>
+            {(['all', ...ROUTE_THEMES] as const).map((th) => (
               <button key={th} type="button" className={`chip ${theme === th ? 'on' : ''}`} aria-pressed={theme === th} onClick={() => setTheme(th)}>
-                {t(`explore.theme.${th}`)} <span className="chip-count">{n}</span>
+                {t(`explore.theme.${th}`)} <span className="chip-count">{routesWithTheme(th).length}</span>
               </button>
-            );
-          })}
-        </div>
-        {routes.length === 0 && <p className="hint">{t('explore.noRoutes')}</p>}
-        <div className="hscroll">
-          {routes.map((r) => (
-            <RouteCard key={r.id} route={r} meters={me ? Math.round(distanceMeters(me, r.stops[0])) : undefined} />
-          ))}
-        </div>
-        {me && <p className="tiny muted">{t('explore.nearHint')}</p>}
-      </section>
-
-      <section className="section">
-        <div className="section-head"><h2>{t('explore.day')}</h2></div>
-        <HoodCard hood={today} cats={catsIn(today.id)} photoPath={catsIn.photo(today.id)} />
-      </section>
-
-      <section className="section">
-        <div className="section-head">
-          <h2>{t('explore.hoodsTitle')}</h2>
-        </div>
-        <Segmented strong rounded role="group">
-          {(['all', 'europe', 'asia'] as const).map((sd) => (
-            <SegmentedButton key={sd} active={side === sd} aria-pressed={side === sd} onClick={() => setSide(sd)}>
-              {sd === 'all' ? t('explore.allHoods') : t(`explore.${sd}`)}
-            </SegmentedButton>
-          ))}
-        </Segmented>
-        <div className="hood-grid">
-          {hoods.map((h) => (
-            <HoodCard key={h.id} hood={h} cats={catsIn(h.id)} photoPath={catsIn.photo(h.id)} />
-          ))}
-        </div>
-      </section>
-      <p className="tiny muted center">{lang === 'tr' ? 'Bilgiler genel rehber niteliğindedir; gitmeden önce güncel ulaşım ve ziyaret saatlerini kontrol et.' : 'Information is a general guide; check current transport and opening hours before you go.'}</p>
+            ))}
+          </div>
+          <div className="section">
+            {routes.map((r) => <RouteCard key={r.id} route={r} meters={me ? Math.round(distanceMeters(me, r.stops[0])) : undefined} />)}
+          </div>
+        </>
+      ) : (
+        <>
+          <Segmented strong rounded role="group">
+            {(['all', 'europe', 'asia'] as const).map((sd) => (
+              <SegmentedButton key={sd} active={side === sd} aria-pressed={side === sd} onClick={() => setSide(sd)}>
+                {sd === 'all' ? t('explore.allHoods') : t(`explore.${sd}`)}
+              </SegmentedButton>
+            ))}
+          </Segmented>
+          <div className="hood-grid">
+            {HOODS.filter((h) => side === 'all' || h.side === side).map((h) => (
+              <HoodCard key={h.id} hood={h} cats={catsIn(h.id)} photoPath={catsIn.photo(h.id)} />
+            ))}
+          </div>
+        </>
+      )}
+      <p className="tiny muted center">{t('home.guideNote')}</p>
+      <ListEnd />
     </div>
   );
 }
@@ -492,8 +451,8 @@ function NotFound() {
   return (
     <div className="page">
       <BackBar />
-      <div className="empty-state" style={{ marginTop: 60 }}>
-        <p>{t('explore.notFound')}</p>
+      <div style={{ marginTop: 60 }}>
+        <EmptyState pose="peek" text={t('explore.notFound')} />
       </div>
     </div>
   );
@@ -507,12 +466,13 @@ function HoodPage({ id }: { id: string }) {
   if (!hood) return <NotFound />;
   const stop = PASSPORT_STOPS.find((s) => s.id === hood.id);
   const routes = ROUTES.filter((r) => r.hood === hood.id);
+  const spots = PHOTO_SPOTS.filter((s) => s.hood === hood.id);
   const n = catsIn(hood.id);
   return (
     <div className="page page-detail">
       <BackBar />
       <section className="detail-hero">
-        <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} eager />
+        <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} credit="at-top" eager />
         <div className="detail-hero-text">
           <span className="kicker kicker-light">{hood.side === 'asia' ? t('explore.asia') : t('explore.europe')}</span>
           <h1 className="display">{hood.name}</h1>
@@ -550,6 +510,12 @@ function HoodPage({ id }: { id: string }) {
             </div>
           </div>
         </section>
+        {spots.length > 0 && (
+          <section className="section">
+            <div className="section-head"><h2>{t('home.spotHere')}</h2></div>
+            {spots.map((s) => <SpotCard key={s.id} spot={s} />)}
+          </section>
+        )}
         {routes.length > 0 && (
           <section className="section">
             <div className="section-head"><h2>{t('explore.routesHere')}</h2></div>
@@ -582,7 +548,7 @@ function RouteMap({ route }: { route: WalkRoute }) {
       const leg = [pts[i - 1], pts[i]];
       const ferry = route.stops[i].by === 'ferry';
       L.polyline(leg, { color: '#FFFFFF', weight: 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
-      L.polyline(leg, ferry ? { color: '#4F6BA8', weight: 3, opacity: 0.9, dashArray: '8 8' } : { color: '#26304A', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
+      L.polyline(leg, ferry ? { color: '#64727A', weight: 3, opacity: 0.9, dashArray: '8 8' } : { color: '#35261F', weight: 4, opacity: 0.95, dashArray: '1 8', lineCap: 'round' }).addTo(map);
     }
     route.stops.forEach((s, i) => L.marker([s.lat, s.lng], { icon: stopIcon(i + 1, i === 0), title: s.name }).addTo(map));
     map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 17 });
@@ -613,7 +579,7 @@ function RoutePage({ id }: { id: string }) {
       <RouteMap route={route} />
       <div className="detail-body route-body">
         <figure className="route-photo">
-          <PlaceImage photo={photo} tint={routeHue(route)} at={route.stops[0]} eager />
+          <PlaceImage photo={photo} tint={routeHue(route)} at={route.stops[0]} credit="at-top" eager />
         </figure>
         <span className="kicker">{routeArea(route)}</span>
         <h1 className="display-sm">{route.title[lang]}</h1>

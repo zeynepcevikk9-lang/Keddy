@@ -1,6 +1,7 @@
 // Haritadaki küçük vapurlar: Boğaz'da ağır ağır gidip gelen süs. Gerçek sefer bilgisi değildir.
 import L from 'leaflet';
 import { istanbulHour } from './catClock';
+import { isCalm } from './motion';
 import './ferry.css';
 
 type P = [number, number];
@@ -41,8 +42,8 @@ export const ferriesRunning = (d: Date) => {
   return h >= 6 && h < 23;
 };
 
-// Beyaz gövde, lacivert su kesimi, simit sarısı baca: burnu sağa bakar.
-const ART = `<svg viewBox="0 0 44 24" width="34" height="19" aria-hidden="true"><path d="M3 15h38l-4 6H7z" fill="#26304A"/><path d="M6 10h29l3 5H5z" fill="#fff" stroke="#26304A" stroke-width="1"/><path d="M11 6h19v4H11z" fill="#fff" stroke="#26304A" stroke-width="1"/><path d="M18 1h5v5h-5z" fill="#D2A044" stroke="#26304A" stroke-width="1"/><path d="M10 12.5h23" stroke="#4F6BA8" stroke-width="1.6" stroke-dasharray="2.4 1.8"/></svg>`;
+// Beyaz gövde, kahve su kesimi, kiremit baca: burnu sağa bakar.
+const ART = `<svg viewBox="0 0 44 24" width="34" height="19" aria-hidden="true"><path d="M3 15h38l-4 6H7z" fill="#3A2B23"/><path d="M6 10h29l3 5H5z" fill="#fff" stroke="#3A2B23" stroke-width="1"/><path d="M11 6h19v4H11z" fill="#fff" stroke="#3A2B23" stroke-width="1"/><path d="M18 1h5v5h-5z" fill="#98402B" stroke="#3A2B23" stroke-width="1"/><path d="M10 12.5h23" stroke="#64727A" stroke-width="1.6" stroke-dasharray="2.4 1.8"/></svg>`;
 
 const MIN_Z = 12;
 const MAX_Z = 16;
@@ -53,7 +54,7 @@ export function addFerries(map: L.Map): () => void {
   const pane = map.getPane('ferries') ?? map.createPane('ferries');
   pane.style.zIndex = '350'; // kedi işaretlerinin ve seçili alanın altında
   pane.style.pointerEvents = 'none';
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = isCalm();
   const boats = FERRY_LINES.map((line) => ({
     line,
     marker: L.marker(line.path[0], {

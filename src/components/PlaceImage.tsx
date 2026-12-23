@@ -2,18 +2,20 @@ import { useContext } from 'react';
 import type { PlacePhoto } from '../data/placePhotos';
 import { photoUrl } from '../data/placePhotos';
 import { LangContext } from '../i18n';
+import { PhotoCredit } from './PhotoCredit';
 import { Scene } from './Scene';
 import { districtFor } from '../data/istanbulDistricts';
 import { postcardArtSvg } from '../lib/postcardArt';
 import type { LatLng } from '../lib/geo';
 
 /**
- * Kart/başlık görseli: yerin gerçek fotoğrafı (data/placePhotos.ts) ve köşede lisans künyesi.
+ * Kart/başlık görseli: yerin gerçek fotoğrafı (data/placePhotos.ts) . `credit` verilirse köşede künye düğmesi;
+ * bağlantı olan kartlarda verilmez, künye kartın açtığı sayfadadır.
  * Fotoğraf yoksa `at` verildiyse o ilçenin kartpostal resmi (Koleksiyon'daki kartpostallarla aynı),
  * o da yoksa semt tonunda düz pastel zemin (Scene). Kapsayıcı boyutu sabittir (kayma olmaz);
  * görsel onu object-fit: cover ile doldurur.
  */
-export function PlaceImage({ photo, tint, at, credit = true, eager = false }: { photo: PlacePhoto | null; tint?: string; at?: LatLng | null; credit?: boolean; eager?: boolean }) {
+export function PlaceImage({ photo, tint, at, credit, eager = false }: { photo: PlacePhoto | null; tint?: string; at?: LatLng | null; credit?: 'on-photo' | 'at-top'; eager?: boolean }) {
   const { lang } = useContext(LangContext);
   const L = lang === 'tr' ? 'tr' : 'en';
   if (!photo && at) {
@@ -31,7 +33,7 @@ export function PlaceImage({ photo, tint, at, credit = true, eager = false }: { 
         decoding="async"
         style={photo.focus ? { objectPosition: photo.focus } : undefined}
       />
-      {credit && <span className="place-credit">{L === 'tr' ? photo.credit : photo.credit.replace(/^Foto:/, 'Photo:')}</span>}
+      {credit && <PhotoCredit credit={photo.credit} className={credit === 'at-top' ? 'on-photo at-top' : credit} />}
     </span>
   );
 }

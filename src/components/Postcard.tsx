@@ -6,9 +6,9 @@ import { store } from '../data/store';
 import { snapToCell, type LatLng } from '../lib/geo';
 import { LangContext, type TKey, useT } from '../i18n';
 import { renderDistrictPostcard, shareOrDownload } from '../lib/image';
-import { istanbulDay, type MomentId } from '../lib/moments';
+import { type MomentId } from '../lib/moments';
 import { paletteOf, postcardArtSvg } from '../lib/postcardArt';
-import { postcardProgress, type PostcardProgress } from '../lib/postcards';
+import { POSTCARD_GOLD, postcardProgress, type PostcardProgress } from '../lib/postcards';
 import type { Sighting } from '../data/types';
 import { BackIcon } from './Icons';
 import './postcards.css';
@@ -188,7 +188,7 @@ export function PostcardFront({ p, big = false }: { p: PostcardProgress; big?: b
   const uid = `${d.id}${big ? 'b' : 'g'}`;
   const svg = useMemo(() => postcardArtSvg(d, uid), [d, uid]);
   return (
-    <div className={`pcard-wrap ${big ? 'big' : ''} ${p.unlocked ? 'open' : 'locked'}`}>
+    <div className={`pcard-wrap ${big ? 'big' : ''} ${p.unlocked ? 'open' : 'locked'}${p.gold ? ' gold' : ''}`}>
       <div className="pcard-edge">
         <div className={`pcard ${p.unlocked ? 'open' : 'locked'}`} style={{ ['--pc-ink' as string]: pal.ink, ['--pc-accent' as string]: pal.accent, ['--pc-deep' as string]: pal.deep, ['--pc-sun' as string]: pal.sun }}>
           <div className="pcard-art">
@@ -216,8 +216,8 @@ export function PostcardFront({ p, big = false }: { p: PostcardProgress; big?: b
             ) : (
               <span className="pcard-prog">
                 <span className="pcard-dots" aria-hidden="true">
-                  {p.slots.map((s, i) => (
-                    <i key={s.moment} className={i < p.done ? 'on' : ''} />
+                  {Array.from({ length: p.total }, (_, i) => (
+                    <i key={i} className={i < p.done ? 'on' : ''} />
                   ))}
                 </span>
                 {t('pc.progress', { n: p.done, total: p.total })}
@@ -230,6 +230,9 @@ export function PostcardFront({ p, big = false }: { p: PostcardProgress; big?: b
   );
 }
 
+/** Arka yüze ve paylaşılan resme sığan kedi satırı */
+const NOTE_LINES = 4;
+
 /** Kartpostalın arka yüzü: hava postası şeritli kenar, mavi mürekkeple not, iki pul ve damga, adres satırları. */
 function PostcardBack({ p, catName }: { p: PostcardProgress<Sighting>; catName: (id: string) => string }) {
   const t = useT();
@@ -240,7 +243,7 @@ function PostcardBack({ p, catName }: { p: PostcardProgress<Sighting>; catName: 
   const pal = paletteOf(d);
   const uid = `${d.id}k`;
   return (
-    <div className="pcard-wrap big open">
+    <div className={`pcard-wrap big open${p.gold ? ' gold' : ''}`}>
       <div className="pcard-edge">
         <div className="pcard pcard-back open" style={{ ['--pc-ink' as string]: pal.ink, ['--pc-accent' as string]: pal.accent, ['--pc-deep' as string]: pal.deep }}>
           <div className="pcb-inner">
@@ -253,12 +256,13 @@ function PostcardBack({ p, catName }: { p: PostcardProgress<Sighting>; catName: 
               <div className="pcb-note">
                 <p className="pcb-line">{d.line[lang]}!</p>
                 <ul>
-                  {p.slots.map((s) => (
-                    <li key={s.moment}>
-                      {t(momentKey(s.moment))}
-                      {s.sighting && <span> · {catName(s.sighting.catId)}</span>}
+                  {p.cats.slice(0, NOTE_LINES).map((s) => (
+                    <li key={s.catId}>
+                      {catName(s.catId)}
+                      {s.moment && <span> · {t(momentKey(s.moment))}</span>}
                     </li>
                   ))}
+                  {p.cats.length > NOTE_LINES && <li>{t('pc.more', { n: p.cats.length - NOTE_LINES })}</li>}
                 </ul>
                 <p className="pcb-sign">{t('pc.sign', { district: d.name })}</p>
               </div>
@@ -335,8 +339,6 @@ export function PostcardDetail({ p }: { p: PostcardProgress<Sighting> }) {
   const d = p.district;
   const pal = paletteOf(d);
   const catName = (id: string) => nicknames[id] || cats.find((c) => c.id === id)?.name || '—';
-  const used = p.slots.filter((s) => s.sighting);
-  const distinctDays = new Set(used.map((s) => istanbulDay(s.sighting!.createdAt))).size;
 
   const share = async () => {
     setErr('');
@@ -348,7 +350,7 @@ export function PostcardDetail({ p }: { p: PostcardProgress<Sighting> }) {
         kicker: `${t(`pc.side.${d.side}` as TKey)} · İstanbul`,
         line: d.line[lang],
         checklistTitle: t('pc.checklist'),
-        rows: p.slots.map((s) => ({ label: t(momentKey(s.moment)), cat: s.sighting ? catName(s.sighting.catId) : '' })),
+        rows: p.cats.slice(0, NOTE_LINES).map((s) => ({ label: catName(s.catId), cat: s.moment ? t(momentKey(s.moment)) : fmt(s.createdAt, { day: 'numeric', month: 'short' }) })),
         stampText: t('pc.stampDate'),
         date: p.unlockedAt ? fmt(p.unlockedAt) : '',
         footer: t('pc.from'),
@@ -396,33 +398,18 @@ export function PostcardDetail({ p }: { p: PostcardProgress<Sighting> }) {
 
       <section className="panel pc-check">
         <h2>{t('pc.checklist')}</h2>
-        <ul>
-          {p.slots.map((s) => (
-            <li key={s.moment} className={s.sighting ? 'done' : ''}>
-              <span className="task-check-sm" aria-hidden="true">
-                {s.sighting && (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                )}
-              </span>
-              <span className="grow">
-                <strong>{t(momentKey(s.moment))}</strong>
-                <span className="muted small">
-                  {s.sighting ? (
-                    <a href={`#/cat/${s.sighting.catId}`}>{t('pc.slotDone', { name: catName(s.sighting.catId), date: fmt(s.sighting.createdAt, { day: 'numeric', month: 'short' }) })}</a>
-                  ) : (
-                    t('pc.slotMissing')
-                  )}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="pc-rules">
-          <span className={`pc-rule ${used.length === p.total ? 'ok' : ''}`}>{t('pc.rule.cats')}</span>
-          <span className={`pc-rule ${distinctDays >= 2 ? 'ok' : ''}`}>{t('pc.rule.days')}</span>
-        </div>
-        {p.needsAnotherDay && <p className="small pc-note">{t('pc.needDay')}</p>}
-        {!p.unlocked && !p.needsAnotherDay && <p className="muted small">{t('pc.howTo', { district: d.name })}</p>}
+        <p className="small pc-goal">
+          {p.needsAnotherDay ? t('pc.needDay') : p.gold ? t('pc.goldDone') : p.unlocked ? t('pc.goldNext', { n: Math.max(1, POSTCARD_GOLD - p.cats.length) }) : t('pc.howTo', { district: d.name, n: p.total - p.done })}
+        </p>
+        {p.cats.length > 0 && (
+          <ul className="pc-cats">
+            {p.cats.map((s) => (
+              <li key={s.catId}>
+                <a className="chip" href={`#/cat/${s.catId}`}>{catName(s.catId)}</a>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <div className="actions stack">
@@ -464,6 +451,7 @@ export function MomentPicker({ pos, value, onChange }: { pos: LatLng; value: Mom
   const { sightings } = useApp();
   const district = useMemo(() => districtFor(snapToCell(pos)), [pos]);
   const progress = useMemo(() => postcardProgress(district, sightings), [district, sightings]);
+  const caught = useMemo(() => new Set(sightings.filter((s) => s.district === district.id).map((s) => s.moment)), [district, sightings]);
   return (
     <section className="panel moment-panel" aria-labelledby="moment-q">
       <div className="moment-head">
@@ -472,17 +460,17 @@ export function MomentPicker({ pos, value, onChange }: { pos: LatLng; value: Mom
       </div>
       <p className="muted small">{t('moment.hint', { district: district.name })}</p>
       <div className="moment-row" role="radiogroup" aria-labelledby="moment-q">
-        {progress.slots.map((s) => (
+        {district.moments.map((m) => (
           <button
-            key={s.moment}
+            key={m}
             type="button"
             role="radio"
-            aria-checked={value === s.moment}
-            className={`chip moment-chip ${value === s.moment ? 'on' : ''}`}
-            onClick={() => onChange(value === s.moment ? null : s.moment)}
+            aria-checked={value === m}
+            className={`chip moment-chip ${value === m ? 'on' : ''}`}
+            onClick={() => onChange(value === m ? null : m)}
           >
-            {t(momentKey(s.moment))}
-            {s.sighting && (
+            {t(momentKey(m))}
+            {caught.has(m) && (
               <span className="moment-done" title={t('moment.doneTag')} aria-label={t('moment.doneTag')}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
               </span>

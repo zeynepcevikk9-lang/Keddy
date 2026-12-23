@@ -63,7 +63,8 @@ export function NotifyAgent({ route }: { route: string }) {
 
   // Hatırlatma durumunu hazırla ve service worker için IndexedDB'ye yaz.
   const left = tasks.filter((x) => !x.done).length;
-  const allDone = left === 0;
+  // Günün ilk kedisi görüldüyse seri güvende: hatırlatmaya gerek yok.
+  const allDone = tasks.some((x) => x.id === 'seeOne' && x.done);
   const { lang } = useContext(LangContext);
   useEffect(() => {
     let alive = true;
@@ -71,11 +72,11 @@ export function NotifyAgent({ route }: { route: string }) {
     const today = allDone
       ? { title: t('notify.tasksTitle'), body: '' }
       : streak > 0
-        ? { title: t('notify.streakTitle'), body: t('notify.streakBody', { n: streak, left }) }
+        ? { title: t('notify.streakTitle'), body: t('notify.streakBody', { n: streak }) }
         : { title: t('notify.tasksTitle'), body: t('notify.tasksBody', { left }) };
     const next =
       allDone && streak > 0
-        ? { title: t('notify.streakTitle'), body: t('notify.streakBody', { n: streak, left: TASKS_PER_DAY }) }
+        ? { title: t('notify.streakTitle'), body: t('notify.streakBody', { n: streak }) }
         : { title: t('notify.tasksTitle'), body: t('notify.tasksBody', { left: TASKS_PER_DAY }) };
     idbGet<ReminderState>(SW_STATE_KEY)
       .catch(() => undefined)

@@ -3,6 +3,7 @@ import { useApp } from '../AppContext';
 import { store } from '../data/store';
 import { type TKey, useT } from '../i18n';
 import { liveItems, type RecentSighting } from '../lib/liveFeed';
+import { isCalm } from '../lib/motion';
 import './live.css';
 
 const TURN_MS = 5000;
@@ -22,7 +23,7 @@ export function LiveLine() {
   const items = useMemo(() => liveItems(recent, cats, session.userId), [recent, cats, session.userId]);
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (items.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (items.length < 2 || isCalm()) return;
     const id = window.setInterval(() => setI((n) => n + 1), TURN_MS);
     return () => window.clearInterval(id);
   }, [items.length]);

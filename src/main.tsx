@@ -10,8 +10,13 @@ import 'leaflet/dist/leaflet.css';
 import './theme.css';
 import './styles.css';
 import App from './App';
+import { watchInkRings } from './lib/inkRing';
+import { applyCalm } from './lib/motion';
 import { registerSW } from 'virtual:pwa-register';
 import { markUpdateReady } from './lib/swUpdate';
+
+applyCalm();
+watchInkRings();
 
 // Uygulama açıkken saatte bir ve her öne gelişte yeni sürüm var mı bakılır.
 // Yeni sürüm bulunursa indirilir ve beklemeye alınır; kullanıcıya "Yeni sürüm var, yenile" şeridi

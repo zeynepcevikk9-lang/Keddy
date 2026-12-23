@@ -72,11 +72,11 @@ function dayKey(iso: string) {
 }
 
 /** Bu kediyle karşılaşılan farklı gün sayısı (bağ seviyesi bundan hesaplanır). */
-export function bondDays(sightingsForCat: SightingLike[]): number {
+export function bondDays(sightingsForCat: Pick<SightingLike, 'createdAt'>[]): number {
   return new Set(sightingsForCat.map((s) => dayKey(s.createdAt))).size;
 }
 
-export function bondLevel(sightingsForCat: SightingLike[]): number {
+export function bondLevel(sightingsForCat: Pick<SightingLike, 'createdAt'>[]): number {
   const days = bondDays(sightingsForCat);
   let level = 0;
   BOND_DAY_THRESHOLDS.forEach((t, i) => {

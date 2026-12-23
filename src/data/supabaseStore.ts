@@ -708,6 +708,16 @@ export class SupabaseStore implements Store {
     return (data as { cat_id: string; bucket: string }[]).map((r) => ({ catId: r.cat_id, bucket: r.bucket === 'soon' ? 'soon' : 'today' }));
   }
 
+  async weekBoard(): Promise<import('../lib/weekBoard').WeekBoard | null> {
+    // 0020_week_board.sql çalıştırılmadıysa null: sıralama görünmez.
+    const { data, error } = await this.sb.rpc('week_board');
+    return error || !data ? null : (data as import('../lib/weekBoard').WeekBoard);
+  }
+  async setBoardMember(on: boolean) {
+    const { error } = await this.sb.rpc('set_board_member', { p_on: on });
+    if (error) throw new Error(error.message.includes('keddy:bad_username') ? 'bad_username' : error.message);
+  }
+
   private follows: Promise<boolean> | null = null;
   followsEnabled() {
     // 0014 çalıştırılmadıysa takip düğmesi gizlenir.

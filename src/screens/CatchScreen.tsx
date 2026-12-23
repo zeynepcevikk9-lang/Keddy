@@ -8,6 +8,8 @@ import { nameProblem } from '../lib/catNames';
 import { approxDistance, getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
 import { LocationPicker } from '../components/LocationPicker';
 import { resizePhoto } from '../lib/image';
+import { feelShutter, primeSound } from '../lib/feel';
+import { isCalm } from '../lib/motion';
 import { checkCatPhoto, warmUpCatCheck } from '../lib/catDetect';
 import { canOverride, recordOverride } from '../lib/catOverride';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
@@ -67,6 +69,7 @@ export function CatchScreen() {
   const nameIssue = name.trim() ? nameProblem(name, 40) : null;
   const [area, setArea] = useState('');
   const areaIssue = areaIsAddress(area);
+  const [flash, setFlash] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [coat, setCoat] = useState<Coat | null>(null);
@@ -162,7 +165,8 @@ export function CatchScreen() {
   const snap = () => {
     const v = videoRef.current;
     if (!v || !v.videoWidth) return;
-    navigator.vibrate?.(15); // desteklenen telefonlarda deklanşör hissi
+    feelShutter();
+    if (!isCalm()) setFlash((n) => n + 1);
     const c = document.createElement('canvas');
     c.width = v.videoWidth;
     c.height = v.videoHeight;
@@ -174,6 +178,7 @@ export function CatchScreen() {
     }, 'image/jpeg', 0.92);
   };
   const shutter = () => {
+    primeSound();
     ensureLocation();
     if (photo) {
       // yeniden çek
@@ -260,6 +265,7 @@ export function CatchScreen() {
 
   const pick = async (cat: Cat) => {
     if (!photo || !pos || !catReady) return;
+    primeSound();
     setErr('');
     // Aynı kediyi 30 dakika içinde tekrar saymak seviye/görev puanı getirmez (sunucu da reddeder).
     const left = cooldownLeft(sightings, cat.id);
@@ -282,6 +288,7 @@ export function CatchScreen() {
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!photo || !pos || !catReady || !name.trim() || !area.trim() || nameIssue || areaIssue) return;
+    primeSound();
     setBusy(true);
     setErr('');
     try {
@@ -310,6 +317,7 @@ export function CatchScreen() {
         <span className="corner tr" />
         <span className="corner bl" />
         <span className="corner br" />
+        {flash > 0 && <span key={flash} className="vf-flash" aria-hidden="true" />}
         <video ref={videoRef} className="vf-video" playsInline muted autoPlay hidden={!!preview || cam !== 'live'} />
         {!preview && cam !== 'live' && (
           <>

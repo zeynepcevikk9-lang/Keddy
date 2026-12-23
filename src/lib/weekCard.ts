@@ -1,10 +1,10 @@
 // Haftanın en güzel anları: paylaşılabilir 1080×1920 kart (en çok dört fotoğraf).
 import { canvasToBlob, drawLogo, loadImage } from './image';
 
-const PAPER = '#FAF7F2';
-const INK = '#26304A';
-const INK_2 = '#545D74';
-const EMPTY = '#E7ECF5';
+const PAPER = '#F8F2E7';
+const INK = '#35261F';
+const INK_2 = '#66544A';
+const EMPTY = '#EBE3D6';
 const SERIF = "'Playfair Display', Georgia, serif";
 const SANS = "'DM Sans Variable', 'DM Sans', system-ui, sans-serif";
 

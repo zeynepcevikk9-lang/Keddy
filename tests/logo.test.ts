@@ -21,13 +21,12 @@ describe('Keddy logosu', () => {
 
   it('palet CSS değişkenleriyle aynı', () => {
     const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').toLowerCase();
-    expect(css).toContain(`--sea: ${PALETTE.sea}`);
+    expect(css).toContain(`--accent: ${PALETTE.accent}`);
     expect(css).toContain(`--sand: ${PALETTE.sand}`);
     expect(css).toContain(`--ink: ${PALETTE.ink}`);
-    expect(css).toContain(`--coral: ${PALETTE.coral}`);
-    expect(css).toContain(`--gold: ${PALETTE.gold}`);
+    expect(css).toContain(`--fog: ${PALETTE.fog}`);
     const theme = readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8').toLowerCase();
-    expect(theme).toContain(`--color-brand-primary: ${PALETTE.sea}`);
+    expect(theme).toContain(`--color-brand-primary: ${PALETTE.accent}`);
   });
 
   it('favicon halkasız, yalnızca kedi', () => {

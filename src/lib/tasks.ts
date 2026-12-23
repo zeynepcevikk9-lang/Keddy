@@ -105,19 +105,26 @@ function shiftDay(day: string, delta: number): string {
   return localDayKey(new Date(y, m - 1, d + delta));
 }
 
+/** Mola: seri içindeki iki boş gün arasında en az bu kadar gün olmalı (haftada bir mola). */
+export const REST_EVERY = 7;
+
 /**
- * Seri: bütün günlük görevlerin tamamlandığı art arda günler.
- * Bugün henüz bitmediyse seri dünden sayılır (kullanıcı gün içinde seriyi kaybetmiş görünmesin).
+ * Seri: en az bir kedi görülen günlerin sayısı; haftada bir boş gün (mola) seriyi bozmaz ama sayılmaz.
+ * Bugün henüz kedi görülmediyse seri dünden sayılır (kullanıcı gün içinde seriyi kaybetmiş görünmesin).
  */
-export function streak(today: string, sightings: TaskSighting[], cats: TaskCat[]): number {
-  const allDone = (day: string) => dailyTasks(day, sightings, cats).every((t) => t.done);
-  let day = allDone(today) ? today : shiftDay(today, -1);
+export function streak(today: string, sightings: { createdAt: string }[]): number {
+  const seen = new Set(sightings.map((s) => localDayKey(new Date(s.createdAt))));
   let n = 0;
-  while (n < 366 && allDone(day)) {
-    n++;
-    day = shiftDay(day, -1);
+  let sinceRest = REST_EVERY;
+  for (let i = seen.has(today) ? 0 : 1; ; i++) {
+    if (seen.has(shiftDay(today, -i))) {
+      n++;
+      sinceRest++;
+    } else {
+      if (sinceRest < REST_EVERY - 1 || !seen.has(shiftDay(today, -i - 1))) return n;
+      sinceRest = 0;
+    }
   }
-  return n;
 }
 
 // --- Mahalle koleksiyonları ---
