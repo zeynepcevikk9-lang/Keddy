@@ -47,10 +47,10 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
     // OSM'nin kendi karoları (kendi yazılarıyla); hafifçe ısıtılır ama okunurluğu korunur (.raster-soft)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'raster-soft' }).addTo(map);
   };
-  Promise.all([import('@maplibre/maplibre-gl-leaflet'), import('./mapStyle'), import('maplibre-gl/dist/maplibre-gl.css')])
-    .then(([{ maplibreGL }, { softStyle, nameField, LABEL_LAYERS, LIGHT_LAYER, RESERVED_SOURCE }]) => {
+  Promise.all([import('./liveGlLayer'), import('./mapStyle'), import('maplibre-gl/dist/maplibre-gl.css')])
+    .then(([{ LiveGlLayer }, { softStyle, nameField, LABEL_LAYERS, LIGHT_LAYER, RESERVED_SOURCE }]) => {
       if (!alive()) return;
-      const gl = maplibreGL({ style: softStyle(current), attributionControl: false } as Parameters<typeof maplibreGL>[0]);
+      const gl = new LiveGlLayer({ style: softStyle(current), attributionControl: false } as L.LeafletMaplibreGLOptions);
       gl.addTo(map);
       const glMap = gl.getMaplibreMap();
       if (!glMap) throw new Error('no-gl');
@@ -114,6 +114,17 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
       }
     },
   };
+}
+
+/**
+ * Haritayı kapatır. Leaflet, zum geçişi ya da pencere boyutlandırması sürerken kapatılan haritaya
+ * 200-250 ms sonra yine de dokunup hata veriyordu; önce bekleyen işler iptal edilir.
+ */
+export function closeMap(map: L.Map) {
+  const inner = map as unknown as { _animatingZoom: boolean; _sizeTimer?: number };
+  inner._animatingZoom = false;
+  window.clearTimeout(inner._sizeTimer);
+  map.remove();
 }
 
 /** Harita İstanbul dışına kaymasın, tüm Marmara'yı gösterecek kadar uzaklaşmasın. */

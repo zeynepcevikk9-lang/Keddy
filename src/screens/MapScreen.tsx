@@ -16,7 +16,7 @@ import { useDailyTasks } from '../hooks';
 import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { addBaseLayer, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM, type WonSeal } from '../lib/baseMap';
+import { addBaseLayer, closeMap, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM, type WonSeal } from '../lib/baseMap';
 import { MapSearch } from '../components/MapSearch';
 import { addFerries } from '../lib/ferry';
 import type { SearchResult } from '../lib/placeSearch';
@@ -276,7 +276,7 @@ export function MapScreen({ focus }: { focus?: string }) {
     return () => {
       removeFerries();
       window.clearInterval(lightTimer);
-      map.remove();
+      closeMap(map);
       mapRef.current = null;
     };
   }, []);

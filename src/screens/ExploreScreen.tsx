@@ -20,7 +20,7 @@ import { hoodPhoto, type PlacePhoto, routePhoto, spotPhoto } from '../data/place
 import { Bosphorus } from '../components/Bosphorus';
 import { HOODS, type Hood, hoodById, routeArea, routeById, routeHue, routeMeters, routeMinutes, ROUTE_THEMES, ROUTES, routesNear, routesWithTheme, type RouteTheme, type WalkRoute } from '../data/guide';
 import { LangContext, useT } from '../i18n';
-import { addBaseLayer } from '../lib/baseMap';
+import { addBaseLayer, closeMap } from '../lib/baseMap';
 import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, type LocationErrorKind, locationMessageKey, locationPermission } from '../lib/geo';
 import { PASSPORT_STOPS, STOP_RADIUS_M, stopById } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
@@ -554,7 +554,7 @@ function RouteMap({ route }: { route: WalkRoute }) {
     map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 17 });
     return () => {
       alive = false;
-      map.remove();
+      closeMap(map);
     };
   }, [route]);
   return <div ref={el} className="route-map" role="img" aria-label={route.stops.map((s) => s.name).join(' → ')} />;
