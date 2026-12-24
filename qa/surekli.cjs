@@ -9,7 +9,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const SITE = process.env.KEDDY_URL || 'https://keddy.pointcraft.com.tr/';
+const SITE = process.env.KEDDY_URL || 'https://keddy.com.tr/';
 const DIR = process.env.KEDDY_QA_DIR || '/mnt/project-files/keddy/otomatik-test';
 const STATE = path.join(DIR, 'durum.json');
 const FULL_EVERY_MIN = 115; // saatlik tetik + küçük pay = iki saatte bir

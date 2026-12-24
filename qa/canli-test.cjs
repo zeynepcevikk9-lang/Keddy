@@ -10,7 +10,7 @@ const { installMapFinder, loadTextFilter, mapNamesAt, supabaseGet } = require('.
 const { staleUpdateCheck } = require('./eski-surum.cjs');
 const { liveFeatureSteps } = require('./canlilik.cjs');
 
-const SITE = process.env.KEDDY_URL || 'https://keddy.pointcraft.com.tr/';
+const SITE = process.env.KEDDY_URL || 'https://keddy.com.tr/';
 const args = process.argv.slice(2);
 const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : '/tmp/keddy-qa';
 const DO_COMMENT = args.includes('--comment');
@@ -48,7 +48,7 @@ function watch(page, label) {
   page.on('pageerror', (e) => consoleErrors.push(`[${label}] SAYFA HATASI: ${String(e.message).slice(0, 300)}`));
   page.on('response', (r) => {
     const u = r.url();
-    if (r.status() >= 400 && /pointcraft|supabase/.test(u) && !IGNORE.some((x) => x.test(u))) consoleErrors.push(`[${label}] HTTP ${r.status()} ${r.request().method()} ${u.slice(0, 160)}`);
+    if (r.status() >= 400 && /keddy\.com\.tr|pointcraft|supabase/.test(u) && !IGNORE.some((x) => x.test(u))) consoleErrors.push(`[${label}] HTTP ${r.status()} ${r.request().method()} ${u.slice(0, 160)}`);
   });
 }
 
