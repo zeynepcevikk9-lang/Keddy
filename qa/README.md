@@ -1,6 +1,6 @@
 # Canlı site testi (otomatik)
 
-`canli-test.cjs`, keddy.pointcraft.com.tr'yi gerçek bir kullanıcı gibi gezer: açılış, TR/EN, yanlış şifre,
+`canli-test.cjs`, keddy.com.tr'yi gerçek bir kullanıcı gibi gezer: açılış, TR/EN, yanlış şifre,
 kayıt, harita (yakınlaştır, sürükle, konumuma git), arama, kedi kartı, yorum (yaz + sil, `--comment`),
 kedi takibi (takip et, listede gör, bırak), galeri, isim tahtı, kedi kontrolü (sahte kamera: kedili fotoğraf geçer, kedisiz durur),
 Keşfet (semt, rota, geri düğmesi), koleksiyon ve kartpostallar, Yardım'daki veteriner bağlantısı,
