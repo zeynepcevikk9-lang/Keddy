@@ -76,7 +76,7 @@
 .search-pin .sp-label { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; padding: 5px 10px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 12.5px var(--sans); box-shadow: 0 4px 12px rgba(67,54,48,.3); }
 
 /* Yakındaki kediler: görülmemiş kediler bulanık değil, net silüet rengiyle */
-.map-screen .nearby-cat.mystery .nearby-photo { filter: none; background: var(--ink); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
+.map-screen .nearby-cat.mystery .nearby-photo { filter: none; background: var(--ink); display: flex; align-items: center; justify-content: center; }
 .msearch .msearch-bar input:focus, .msearch .msearch-bar input:focus-visible { outline: none !important; box-shadow: none !important; }
 
 /* ---- Tek satırlık üst şerit (Aralık 23): seviye, arama, görevler ---- */
