@@ -5,11 +5,22 @@
 //  - iki parmakla küçültme hiç denenmiyordu,
 //  - kontrol 120 sn sınırla bekleniyordu: 30 sn süren yavaşlık "geçti" sayılıyordu.
 // Kayıt yapılmaz: kamera adımları ana testin hesabını (storageState) kullanır, "Kaydet"e basılmaz.
-const { installMapFinder } = require('./ortak.cjs');
+const { installMapFinder, supabaseGet } = require('./ortak.cjs');
 
 const PHONES = ['iPhone SE', 'iPhone 13'];
 // Ekran kartı olmayan test makinesinde kontrol ~20-30 sn. Bunun çok üstü, telefonda gerçekten bekletir demek.
 const CHECK_BUDGET_MS = 45000;
+
+// Zeynep'in telefonda "yavaş" dediği yerler (28 Aralık). iPhone 13 ölçüsü, 4 kat yavaş işlemci, 4G (150 ms, 9 Mbps).
+// Bu makinede ekran kartı yok ama işlemci telefondan hızlı; sınırlar bilerek gevşek değil.
+const FEEL = {
+  firstDrawMs: 8000, // misafir girişinden haritanın ve kedi işaretlerinin tam çizilmesine
+  minViewKm: 40, // en uzak zumda görünen genişlik (İstanbul ~165 km; şu an 22 km)
+  sheetMs: 1500, // kedi işaretine dokunuştan kartın açılmasına
+  sheetPhotoMs: 3000,
+  sheetCommentsMs: 3000,
+  catPageMs: 2000, // "Kartı aç": kedinin kartı sayfası ve fotoğrafı
+};
 
 async function phoneSteps({ browser, devices, site, step, skip, watch, storageState, fakeCamera, guardWrites, warnings }) {
   for (const name of PHONES) {
@@ -142,6 +153,110 @@ async function phoneSteps({ browser, devices, site, step, skip, watch, storageSt
     if (!banner) throw new Error('Çevrimdışı uyarısı görünmüyor');
   });
   await offCtx.close();
+
+  await feelSteps({ browser, devices, site, step, watch, warnings });
+}
+
+/** Yavaşlatılmış telefonda haritanın ve kedi kartının hissi: süreler ölçülür, sınır aşılırsa kırmızı. */
+async function feelSteps({ browser, devices, site, step, watch, warnings }) {
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul', geolocation: { latitude: 41.0256, longitude: 28.9744 }, permissions: ['geolocation'] });
+  await ctx.addInitScript(installMapFinder);
+  await ctx.addInitScript(() => { localStorage.setItem('catstanbul.welcomed', '1'); localStorage.setItem('keddy.introEye', '1'); });
+  const page = await ctx.newPage();
+  watch(page, 'yavaş telefon');
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const view = () => page.evaluate(() => { const m = window.__keddyMap(); const b = m.getBounds(); const c = m.getCenter(); return { z: m.getZoom(), lat: c.lat, lng: c.lng, km: (b.getEast() - b.getWest()) * 84 }; });
+  const s = (ms) => (ms / 1000).toFixed(1) + ' sn';
+  let first = null;
+
+  await step(page, `Yavaş telefon: harita ${s(FEEL.firstDrawMs)} içinde tam çiziliyor`, async () => {
+    await page.goto(site, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.getByText('Hesap açmadan göz at').click({ timeout: 60000 }).catch(() => undefined);
+    const t0 = Date.now();
+    await page.waitForFunction(() => { try { return !!window.__keddyMap(); } catch { return false; } }, null, { timeout: 60000, polling: 100 });
+    // Vektör harita (MapLibre) Leaflet'in bir katmanı: karolarının hepsi gelip kedi işaretleri konunca tam çizilmiş sayılır.
+    await page.waitForFunction(() => {
+      const m = window.__keddyMap();
+      const gl = Object.values(m._layers).map((l) => l.getMaplibreMap && l.getMaplibreMap()).find(Boolean);
+      return !!gl && gl.loaded() && gl.areTilesLoaded() && document.querySelectorAll('.cat-pin').length > 0;
+    }, null, { timeout: 60000, polling: 200 });
+    const ms = Date.now() - t0;
+    first = await view();
+    if (ms > FEEL.firstDrawMs) throw new Error(`Harita ${s(ms)} sonra çizildi (sınır ${s(FEEL.firstDrawMs)})`);
+    if (ms > FEEL.firstDrawMs * 0.65) warnings.push(`[yavaş telefon] harita ${s(ms)} sonra çizildi`);
+  });
+
+  await step(page, `Yavaş telefon: en uzak zumda en az ${FEEL.minViewKm} km genişlik görünüyor`, async () => {
+    const minus = page.getByRole('button', { name: 'Uzaklaştır' });
+    for (let i = 0; i < 10; i++) { await minus.click(); await page.waitForTimeout(450); }
+    await page.waitForTimeout(2000);
+    const v = await view();
+    if (v.km < FEEL.minViewKm) throw new Error(`En uzak zumda yalnız ${Math.round(v.km)} km genişlik görünüyor (zum ${v.z.toFixed(1)}; İstanbul ~165 km, sınır ${FEEL.minViewKm} km)`);
+  });
+
+  await step(page, `Yavaş telefon: kedi işaretine dokununca kart ${s(FEEL.sheetMs)}, fotoğraf ve yorumlar ${s(FEEL.sheetPhotoMs)} içinde geliyor`, async () => {
+    await page.evaluate(() => window.__keddyMap().setView([41.0256, 28.9744], 15, { animate: false }));
+    await page.waitForTimeout(2500);
+    const pin = page.locator('.cat-pin').first();
+    await pin.waitFor({ timeout: 20000 });
+    const box = await pin.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const covered = await page.evaluate(([px, py]) => { const e = document.elementFromPoint(px, py); return !(e && e.closest('.cat-pin')); }, [x, y]);
+    if (covered) throw new Error('Kedi işaretinin üstünde başka bir şey var, dokunulamıyor');
+    const t0 = Date.now();
+    await page.touchscreen.tap(x, y);
+    const at = {};
+    await page.locator('section.sheet .cat-title').first().waitFor({ timeout: 30000 });
+    at.sheet = Date.now() - t0;
+    await Promise.all([
+      page.waitForFunction(() => {
+        const b = document.querySelector('section.sheet .sheet-photo-btn');
+        const u = b && (b.style.backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1];
+        if (!u) return false;
+        if (u.startsWith('blob:') || u.startsWith('data:')) return true;
+        const e = performance.getEntriesByName(new URL(u, location.href).href);
+        return e.length > 0 && e[0].responseEnd > 0;
+      }, null, { timeout: 30000, polling: 100 }).then(() => { at.photo = Date.now() - t0; }, () => { at.photo = Infinity; }),
+      page.waitForFunction(() => { const c = document.querySelector('section.sheet .comments-panel'); return !!c && (!!c.querySelector('.ig-row') || /Henüz|İlk yorum/.test(c.innerText)); }, null, { timeout: 30000, polling: 100 })
+        .then(() => { at.comments = Date.now() - t0; }, () => { at.comments = Infinity; }),
+    ]);
+    const bad = [];
+    if (at.sheet > FEEL.sheetMs) bad.push(`kart ${s(at.sheet)}`);
+    if (at.photo > FEEL.sheetPhotoMs) bad.push(at.photo === Infinity ? 'fotoğraf 30 sn içinde gelmedi' : `fotoğraf ${s(at.photo)}`);
+    if (at.comments > FEEL.sheetCommentsMs) bad.push(at.comments === Infinity ? 'yorumlar 30 sn içinde gelmedi' : `yorumlar ${s(at.comments)}`);
+    if (bad.length) throw new Error('Yavaş: ' + bad.join(', '));
+  });
+
+  await step(page, `Yavaş telefon: "Kartı aç" (kedinin kartı) ${s(FEEL.catPageMs)} içinde fotoğrafıyla açılıyor`, async () => {
+    const { rows, error } = await supabaseGet(page, 'cats_public?select=id,photo_path&limit=30');
+    const id = rows && (rows.find((c) => c.photo_path) || {}).id;
+    if (!id) throw new Error('Fotoğraflı kedi bulunamadı: ' + (error || 'liste boş'));
+    const t0 = Date.now();
+    await page.evaluate((i) => { location.hash = '#/cat/' + i; }, id);
+    await page.locator('.cat-page').first().waitFor({ timeout: 30000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('.cat-page img')].some((i) => i.complete && i.naturalWidth > 150), null, { timeout: 30000, polling: 100 })
+      .catch(() => { throw new Error('Kartın fotoğrafı 30 sn içinde gelmedi'); });
+    const ms = Date.now() - t0;
+    if (ms > FEEL.catPageMs) throw new Error(`Kedinin kartı ${s(ms)} sonra açıldı (sınır ${s(FEEL.catPageMs)})`);
+  });
+
+  await step(page, 'Haritadayken Harita sekmesine basınca harita ilk açılış görünümüne dönüyor', async () => {
+    if (!first) throw new Error('İlk görünüm ölçülemedi');
+    await page.evaluate(() => { location.hash = '#/map'; });
+    await page.waitForTimeout(2000);
+    await page.evaluate(() => window.__keddyMap().setView([41.08, 29.05], 13, { animate: false }));
+    await page.waitForTimeout(1200);
+    await page.locator('.k-tabbar-wrap a').filter({ hasText: /^\s*Harita\s*$/ }).first().click();
+    await page.waitForTimeout(2500);
+    const v = await view();
+    const km = Math.hypot((v.lat - first.lat) * 111, (v.lng - first.lng) * 84);
+    if (Math.abs(v.z - first.z) > 0.6 || km > 0.6) throw new Error(`Dönmüyor: zum ${v.z.toFixed(1)} (ilk ${first.z.toFixed(1)}), ilk açılış yerine ${km.toFixed(1)} km uzakta kalıyor`);
+  });
+  await ctx.close();
 }
 
 module.exports = { phoneSteps };
