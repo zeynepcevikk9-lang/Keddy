@@ -106,7 +106,7 @@ function FollowRow({ f, cat, mine }: { f: FollowedCat; cat: Cat | null; mine: bo
   const t = useT();
   const seen = useSeenText();
   const line = useNewsLine();
-  const photo = usePhoto(cat?.photoPath);
+  const photo = usePhoto(cat?.photoPath, true);
   const name = cat?.name ?? '…';
   return (
     <li>

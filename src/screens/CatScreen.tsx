@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { navigate, useApp, usePhoto } from '../AppContext';
+import { knownPhoto, navigate, useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
 import { FollowButton } from '../components/Follow';
@@ -219,6 +219,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         lat={cat.lat}
         lng={cat.lng}
         photoUrl={myPhoto}
+        previewUrl={knownPhoto(mine[0]?.photoPath ?? cat.photoPath, true)}
         loading={!myPhoto && !!(mine[0]?.photoPath ?? cat.photoPath)}
         placing={!!activeAcc}
         photo={<AccessoryEditor worn={worn} active={activeAcc} onSelect={setActiveAcc} onChange={editWorn} />}

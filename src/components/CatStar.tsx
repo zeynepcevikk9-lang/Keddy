@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp, usePhoto } from '../AppContext';
 import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { useT } from '../i18n';
 import { MONTH_DAYS, type PopularCat, WEEK_DAYS } from '../lib/popular';
+import { loadSeen, useSeen } from '../lib/lastSeen';
 import { CatSilhouette } from './Art';
 import { Ebru } from './CatCard';
 import { ChevronIcon } from './Icons';
@@ -11,27 +12,39 @@ import './catstar.css';
 
 type Star = { cat: Cat; p: PopularCat; of: 'week' | 'month' };
 
+/** Haftanın ve ayın popüler kedileri; Keşfet açılmadan önce de çağrılır (App.tsx) ki kart geç gelmesin. */
+export const loadPopular = () => loadSeen('popular', fetchPopular);
+const fetchPopular = async () => {
+  const [week, month] = await Promise.all([store.popularCats(WEEK_DAYS, 3), store.popularCats(MONTH_DAYS, 3)]);
+  return { week: week ?? [], month: month ?? [] };
+};
+
 /** Haftanın en çok ilgi gören kedisi; o hafta kimse yoksa ayınki. Sunucu desteklemiyorsa (0012 yok) null. */
 function useStar(): Star | null {
   const { cats } = useApp();
-  const [star, setStar] = useState<Star | null>(null);
+  const popular = useSeen('popular', fetchPopular);
+  const [far, setFar] = useState<Star | null>(null);
+  const list = useMemo(() => (popular ? [...popular.week.map((p) => ({ p, of: 'week' as const })), ...popular.month.map((p) => ({ p, of: 'month' as const }))] : []), [popular]);
+  // Neredeyse her zaman kedi zaten listededir: ağ beklenmez.
+  const near = useMemo(() => {
+    const first = list[0];
+    const cat = first && cats.find((c) => c.id === first.p.catId);
+    return cat ? { cat, ...first } : null;
+  }, [list, cats]);
   useEffect(() => {
+    if (near || !list.length) return;
     let alive = true;
-    const first = async (days: number, of: Star['of']): Promise<Star | null> => {
-      for (const p of (await store.popularCats(days, 3)) ?? []) {
-        const cat = cats.find((c) => c.id === p.catId) ?? (await store.getCat(p.catId).catch(() => null));
-        if (cat) return { cat, p, of };
+    (async () => {
+      for (const x of list) {
+        const cat = cats.find((c) => c.id === x.p.catId) ?? (await store.getCat(x.p.catId).catch(() => null));
+        if (cat) return alive && setFar({ cat, ...x });
       }
-      return null;
-    };
-    first(WEEK_DAYS, 'week')
-      .then((w) => w ?? first(MONTH_DAYS, 'month'))
-      .then((s) => alive && setStar(s), () => {});
+    })();
     return () => {
       alive = false;
     };
-  }, [cats]);
-  return star;
+  }, [near, list, cats]);
+  return near ?? far;
 }
 
 /** Keşfet'in yıldızı: ebru çerçeveli tek kedi. Çektiysen kartına, çekmediysen haritadaki yerine gider. */
@@ -39,7 +52,7 @@ export function CatStar() {
   const t = useT();
   const star = useStar();
   const { sightings } = useApp();
-  const photo = usePhoto(star?.cat.photoPath ?? null);
+  const photo = usePhoto(star?.cat.photoPath ?? null, true);
   if (!star) return null;
   const { cat, p, of } = star;
   const known = sightings.some((s) => s.catId === cat.id);

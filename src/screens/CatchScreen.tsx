@@ -36,7 +36,7 @@ const FIX_FRESH_MS = 60_000;
 function Candidate({ c, onPick, label }: { c: Cand<Cat>; onPick: () => void; label: string }) {
   const t = useT();
   const { cat } = c;
-  const url = usePhoto(cat.photoPath);
+  const url = usePhoto(cat.photoPath, true);
   return (
     <li className="candidate">
       <div className="candidate-photo" style={url ? { backgroundImage: `url(${url})` } : undefined} />

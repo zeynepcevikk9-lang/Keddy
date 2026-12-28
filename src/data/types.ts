@@ -67,6 +67,8 @@ export interface Store {
   readonly mode: 'local' | 'supabase';
   /** Açık oturum varsa onu, yoksa null döner (null: açılışta giriş/kayıt ekranı gösterilir). */
   init(): Promise<Session | null>;
+  /** Cihazda duran son koleksiyon (varsa): açılışta ağdan önce gösterilir. */
+  lastKnown?(): { cats: Cat[]; sightings: Sighting[]; nicknames: Record<string, string> } | null;
   onSessionChange(cb: (s: Session) => void): () => void;
   /** Şifre sıfırlama bağlantısıyla mı açıldık? ('recovery': yeni şifre ekranı, 'expired': bağlantı geçersiz) */
   readonly authRedirect: AuthRedirect;
@@ -151,7 +153,8 @@ export interface Store {
   /** Yorum fotoğrafı için kısa ömürlü imzalı bağlantı. */
   commentPhotoUrl(path: string): Promise<string>;
 
-  photoUrl(path: string): Promise<string>;
+  /** `small`: kartlar ve rozetler için küçük kopya (yoksa asıl fotoğraf). */
+  photoUrl(path: string, small?: boolean): Promise<string>;
 
   /** Kedinin galerisi: onu görenlerin fotoğrafları, kapak önce (0015_cat_gallery.sql).
    *  Sunucuda galeri yoksa null döner (uygulama yalnızca kapağı gösterir). */

@@ -103,6 +103,9 @@
 .screen { position: relative; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; animation: screen-in .32s var(--ease); }
 .screen::-webkit-scrollbar { display: none; }
 .screen-map { overflow: hidden; }
+/* Başka sekmedeyken bekleyen harita: boyutu korunur, hiçbir şeyi çizilmez ve oynamaz. */
+.screen-off { position: absolute; inset: 0; visibility: hidden; pointer-events: none; z-index: -1; animation: none; }
+.screen-off :is(.cp-body, .radar, .live-dot, .skeleton) { animation-play-state: paused !important; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .page { position: relative; padding: calc(10px + env(safe-area-inset-top)) 18px calc(var(--tab-h) + 28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; }
 .screen-catch .page, .screen-wrapped .page { padding-bottom: 28px; }

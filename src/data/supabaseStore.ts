@@ -7,6 +7,8 @@ import { type Coat, isCoat } from '../lib/matching';
 import { isNetworkError, isOffline } from '../lib/net';
 import { clearOutbox } from '../lib/outbox';
 import { isMoment, type MomentId } from '../lib/moments';
+import { smallPhoto } from '../lib/image';
+import { smallPath, withSmall } from '../lib/smallPhoto';
 import { safeArea } from '../lib/textFilter';
 import { districtById, districtFor } from './istanbulDistricts';
 import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, usernameBlocked, usernameFromEmail, usernameProblem, usernameToEmail } from '../lib/username';
@@ -220,8 +222,9 @@ export class SupabaseStore implements Store {
 
   async init(): Promise<Session | null> {
     this.offline = (await idbGet<OfflineCopy>(CACHE_KEY).catch(() => undefined)) ?? {};
-    this.sb.auth.onAuthStateChange((_event, s) => {
-      if (!s || isOffline()) return;
+    this.sb.auth.onAuthStateChange((event, s) => {
+      // Açılıştaki oturumu aşağıda zaten okuyoruz; burada da işlenince her şey iki kez yükleniyordu.
+      if (!s || event === 'INITIAL_SESSION' || isOffline()) return;
       // Supabase, onAuthStateChange içinde başka bir Supabase çağrısını beklemeyi önermez.
       setTimeout(() => void this.setUser(s.user), 0);
     });
@@ -232,10 +235,32 @@ export class SupabaseStore implements Store {
       if (error && isNetworkError(error) && this.offline.session) return (this.session = this.offline.session);
       return null; // açılışta giriş/kayıt ekranı
     }
-    this.session = await this.toSession(data.session.user);
+    const user = data.session.user;
+    const known = this.offline.session;
+    if (known?.userId === user.id && known.isGuest === (user.is_anonymous ?? false)) {
+      // Bu telefonda daha önce açılmış hesap: ad bilgisi beklenmez, değiştiyse arkada güncellenir.
+      this.session = known;
+      void this.toSession(user).then(
+        (s) => {
+          if (this.session?.userId !== s.userId || JSON.stringify(s) === JSON.stringify(this.session)) return;
+          this.session = s;
+          this.saveOffline({ session: s });
+          this.emit();
+        },
+        () => {},
+      );
+      return known;
+    }
+    this.session = await this.toSession(user);
     if (this.offline.session && this.offline.session.userId !== this.session.userId) this.offline = {};
     this.saveOffline({ session: this.session });
     return this.session;
+  }
+  /** Son açılıştan kalan koleksiyon: ağ beklenmeden gösterilir, ardından tazesi gelir. */
+  lastKnown() {
+    const { session, cats, sightings, nicknames } = this.offline;
+    if (!session || session.userId !== this.session?.userId || !cats || !sightings) return null;
+    return { cats, sightings, nicknames: nicknames ?? {} };
   }
   onSessionChange(cb: (s: Session) => void) {
     this.listeners.add(cb);
@@ -432,10 +457,22 @@ export class SupabaseStore implements Store {
   /** Az önce çekilen fotoğraf bu cihazda zaten var: yeni kart açılırken sunucudan geri indirilmez. */
   private justTaken = new Map<string, string>();
   private async uploadPhoto(photo: Blob, key?: string): Promise<string> {
-    const path = `${this.uid}/${key ?? crypto.randomUUID()}.jpg`;
-    const { error } = await this.sb.storage.from(BUCKET).upload(path, photo, { contentType: 'image/jpeg', upsert: false });
-    // Önceki deneme fotoğrafı yüklemiş, yanıtı bize ulaşmamış olabilir.
-    if (error && !(key && /already exists|duplicate/i.test(error.message))) throw new Error(error.message);
+    const name = `${this.uid}/${key ?? crypto.randomUUID()}`;
+    const send = async (path: string, body: Blob) => {
+      // Dosyanın adı hiç değişmez, içeriği de: tarayıcı bir ay boyunca yeniden sormaz.
+      const { error } = await this.sb.storage.from(BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: false, cacheControl: '2592000' });
+      // Önceki deneme fotoğrafı yüklemiş, yanıtı bize ulaşmamış olabilir.
+      if (error && !(key && /already exists|duplicate/i.test(error.message))) throw new Error(error.message);
+    };
+    const small = await smallPhoto(photo).catch(() => null);
+    let path = small ? `${withSmall(name)}.jpg` : `${name}.jpg`;
+    const [main, extra] = await Promise.allSettled([send(path, photo), small ? send(smallPath(path), small) : null]);
+    if (main.status === 'rejected') throw main.reason;
+    if (extra.status === 'rejected') {
+      // Küçük kopya gitmediyse ad onu vaat etmesin.
+      path = `${name}.jpg`;
+      await send(path, photo);
+    }
     this.justTaken.set(path, URL.createObjectURL(photo));
     return path;
   }
@@ -709,10 +746,10 @@ export class SupabaseStore implements Store {
     this.signed.set(path, { url: data.signedUrl, until: Date.now() + 50 * 60 * 1000 });
     return data.signedUrl;
   }
-  async photoUrl(path: string) {
+  async photoUrl(path: string, small = false) {
     const local = this.justTaken.get(path);
     if (local) return local;
-    return this.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    return this.sb.storage.from(BUCKET).getPublicUrl(small ? smallPath(path) : path).data.publicUrl;
   }
   async catGallery(catId: string): Promise<import('../lib/gallery').GalleryPhoto[] | null> {
     // 0015_cat_gallery.sql çalıştırılmadıysa null: kartta yalnızca kapak fotoğrafı görünür.

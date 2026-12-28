@@ -15,6 +15,8 @@ import { LegalScreen, NotFound } from './screens/LegalScreen';
 import { AccountPrompt } from './components/AccountPrompt';
 import { AuthGate, type GateView, NewPasswordScreen } from './components/AuthGate';
 import { MapScreen } from './screens/MapScreen';
+import { loadPopular } from './components/CatStar';
+import { loadRecent } from './components/LiveLine';
 import { CatchScreen } from './screens/CatchScreen';
 import { CatScreen } from './screens/CatScreen';
 import { CollectionScreen } from './screens/CollectionScreen';
@@ -33,6 +35,8 @@ import { isOffline, withTimeout } from './lib/net';
 import { flushOutbox, loadOutbox, outboxItems } from './lib/outbox';
 
 const GUEST_KEY = 'keddy.guestOk';
+/** Adres çubuğundaki "#access_token=..." gibi parçalar sayfa değildir: harita açılır. */
+const SCREENS = new Set(['catch', 'cat', 'collection', 'tasks', 'explore', 'levels', 'help', 'profile', 'notifications', 'wrapped', 'auth']);
 const LOGIN_TOAST = '__login';
 
 export default function App() {
@@ -117,7 +121,18 @@ export default function App() {
       .init()
       .then(async (s) => {
         setSession(s);
-        if (s) await refresh();
+        const last = s && store.lastKnown?.();
+        if (last) {
+          setCats(last.cats);
+          setSightings(last.sightings);
+          setNicknames(last.nicknames);
+          setLoaded(true);
+        }
+        // Elde kopya varsa bağlantı hatası bütün uygulamayı hata ekranına çevirmesin.
+        if (s) await refresh().catch((e: Error) => {
+          if (!last) throw e;
+          console.warn('Liste yenilenemedi:', e.message);
+        });
       })
       .catch((e: Error) => {
         console.error('Keddy açılamadı:', e);
@@ -249,8 +264,23 @@ export default function App() {
   const toastText =
     toast === LOGIN_TOAST ? translate(lang, 'auth.loggedIn', { name: session?.username ?? '' }) : toast;
 
+  // Harita bir kez açılınca sekmeler arasında gizli bekler; her dönüşte baştan kurulması en yavaş geçişti.
+  const onMap = !!data && (route[0] === 'map' || route[0] === '' || (!SCREENS.has(route[0]) && !/^[a-z-]+$/.test(route[0])));
+  const mapOpened = useRef(false);
+  if (onMap) mapOpened.current = true;
+  if (!data) mapOpened.current = false;
+  // Keşfet'in sunucudan gelen satırları, ilk dokunuştan önce arkada hazırlanır.
+  useEffect(() => {
+    if (!loaded || isOffline()) return;
+    const id = window.setTimeout(() => {
+      void loadPopular().catch(() => {});
+      void loadRecent().catch(() => {});
+    }, 1500);
+    return () => window.clearTimeout(id);
+  }, [loaded]);
+
   let screen = null;
-  if (data) {
+  if (data && !onMap) {
     switch (route[0]) {
       case 'catch':
         screen = guest ? null : <CatchScreen />;
@@ -266,10 +296,6 @@ export default function App() {
         break;
       case 'explore':
         screen = <ExploreScreen route={route} />;
-        break;
-      case 'map':
-      case '':
-        screen = <MapScreen focus={route[1]} />;
         break;
       case 'levels':
         screen = <LevelsScreen />;
@@ -290,8 +316,7 @@ export default function App() {
         screen = <ExploreScreen route={['explore']} />;
         break;
       default:
-        // Giriş dönüşlerindeki "#access_token=..." gibi adresler sayfa değil: haritayı aç.
-        screen = /^[a-z-]+$/.test(route[0]) ? <NotFound /> : <MapScreen />;
+        screen = <NotFound />;
     }
   }
 
@@ -341,7 +366,12 @@ export default function App() {
       )}
       {overlay && session === null ? null : data ? (
         <AppCtx.Provider value={data}>
-          <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
+          {!onMap && <main key="page" className={`screen screen-${route[0]}`}>{screen}</main>}
+          {mapOpened.current && (
+            <main key="map" className={`screen screen-map${onMap ? '' : ' screen-off'}`} {...(onMap ? {} : { inert: '', 'aria-hidden': true })}>
+              <MapScreen focus={onMap && (route[0] === 'map' || route[0] === '') ? route[1] : undefined} active={onMap} />
+            </main>
+          )}
           {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'map'} />}
           {!overlay && <Welcome />}
           {!overlay && asking && guest && <AccountPrompt onClose={stopAsking} />}

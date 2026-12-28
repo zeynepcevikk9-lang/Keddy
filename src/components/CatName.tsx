@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../AppContext';
 import { store } from '../data/store';
+import { useSeen } from '../lib/lastSeen';
 import type { Cat } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { type CatNames, isNameKing, NAME_KING_AT, NAME_MAX, nameProblem, type NameStats, RENAME_MIN_DAYS, renameBlock } from '../lib/catNames';
@@ -177,18 +178,8 @@ export function CatNamePanel({ cat }: { cat: Cat }) {
 /** Profilde: kaç kedinin ismini taşıyorsun, "İsim kralı" rozeti. */
 export function NameStatsPanel() {
   const t = useT();
-  const { cats } = useApp();
-  const [s, setS] = useState<NameStats | null>(null);
-  useEffect(() => {
-    let alive = true;
-    store
-      .myNameStats()
-      .then((x) => alive && setS(x))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [cats]);
+  const { session } = useApp();
+  const s = useSeen<NameStats | null>(`names:${session.userId}`, () => store.myNameStats());
   if (!s) return null;
   const king = isNameKing(s);
   return (

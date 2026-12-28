@@ -13,17 +13,30 @@ const Crown = () => (
   </svg>
 );
 
+// Sekmeye dönünce sıralama hemen görünsün; arkada yenilenir.
+let last: { user: string; board: Board | null } | null = null;
+
 /** Haftanın kedi kaşifi: katılanların bu hafta gördüğü farklı kedi sayısı. Sunucuda yoksa hiç görünmez. */
 export function WeekBoard() {
   const t = useT();
   const { session, sightings } = useApp();
   const today = useToday();
-  const [board, setBoard] = useState<Board | null>(null);
+  const [board, setBoard] = useState<Board | null>(() => (last?.user === session.userId ? last.board : null));
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
-  const load = useCallback(() => store.weekBoard().then(setBoard, () => setBoard(null)), []);
+  const load = useCallback(
+    () =>
+      store.weekBoard().then(
+        (b) => {
+          last = { user: session.userId, board: b };
+          setBoard(b);
+        },
+        () => setBoard(null),
+      ),
+    [session.userId],
+  );
   useEffect(() => {
     void load();
   }, [load, sightings.length, session.userId, today]);

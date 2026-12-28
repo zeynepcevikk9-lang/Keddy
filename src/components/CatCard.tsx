@@ -321,6 +321,8 @@ type BigProps = {
   lng: number;
   photo: ReactNode; // fotoğraf penceresi içeriği (süs düzenleyici vb.)
   photoUrl: string;
+  /** Listede zaten inmiş küçük kopya: büyüğü inene kadar altta görünür. */
+  previewUrl: string;
   loading: boolean;
   placing: boolean;
   bond: number;
@@ -368,7 +370,7 @@ export function CatCardBig(p: BigProps) {
             </span>
           </div>
           <div className="eb-arch">
-            <div className={`eb-photo ${p.placing ? 'placing' : ''} ${p.loading ? 'skeleton' : ''}`} style={p.photoUrl ? { backgroundImage: `url(${p.photoUrl})` } : undefined} role="img" aria-label={p.ariaLabel}>
+            <div className={`eb-photo ${p.placing ? 'placing' : ''} ${p.loading ? 'skeleton' : ''}`} style={p.photoUrl ? { backgroundImage: `url(${p.photoUrl})${p.previewUrl && p.previewUrl !== p.photoUrl ? `, url(${p.previewUrl})` : ''}` } : undefined} role="img" aria-label={p.ariaLabel}>
               {p.photo}
               <span className="kc-holo" aria-hidden="true" />
             </div>

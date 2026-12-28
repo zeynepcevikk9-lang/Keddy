@@ -47,7 +47,7 @@ export function useRuleMessage() {
 }
 
 function MiniCat({ cat, action, onPick, busy }: { cat: Cat; action: string; onPick: () => void; busy: boolean }) {
-  const url = usePhoto(cat.photoPath);
+  const url = usePhoto(cat.photoPath, true);
   return (
     <li className="candidate">
       <div className="candidate-photo" style={url ? { backgroundImage: `url(${url})` } : undefined} />
