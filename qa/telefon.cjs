@@ -273,8 +273,13 @@ async function feelSteps({ browser, devices, site, step, watch, warnings }) {
           requestAnimationFrame(chk);
         }, { capture: true, once: true });
       }, n === 'Harita');
+      // Bu makinede harita yazılımla (swiftshader) çiziliyor: 4 kat yavaşlatma, telefonda ekran kartının yaptığı
+      // çizimi de 4 kat yavaşlatıp Harita'ya dönüşü 3-4 sn gösteriyordu (28 Aralık; normal hızda 0,5 sn).
+      // Bu yüzden Harita'ya dönüş yavaşlatmasız ölçülür.
+      if (n === 'Harita') await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       await tab(n).click();
       await page.waitForFunction(() => window.__tabMs !== null, null, { timeout: 20000, polling: 50 });
+      if (n === 'Harita') await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       const { ms, box } = await page.evaluate(() => ({ ms: window.__tabMs, box: window.__tabBoxMs }));
       if (n === 'Harita') {
         if (box > FEEL.tabMs) slow.push(`Harita ${s(box)}`);
