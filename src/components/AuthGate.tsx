@@ -6,6 +6,7 @@ import { Bosphorus } from './Bosphorus';
 import { Postmark } from './Scene';
 import { GATE_PHOTOS } from '../data/heroPhotos';
 import { PinIcon } from './Icons';
+import { LangMenu } from './LangMenu';
 import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText, useGoogleEnabled } from './AuthFields';
 import { LogoMark } from './Logo';
 import './auth.css';
@@ -33,8 +34,7 @@ export function AuthGate({
   const t = useT();
   const google = useGoogleEnabled();
   const errText = useErrorText();
-  const { lang, setLang } = useContext(LangContext);
-  const [view, setView] = useState<GateView>(store.authRedirect === 'expired' ? 'forgot' : initial);
+    const [view, setView] = useState<GateView>(store.authRedirect === 'expired' ? 'forgot' : initial);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [login, setLogin] = useState('');
@@ -81,14 +81,7 @@ export function AuthGate({
       ) : (
         <span />
       )}
-      <div className="gate-langs" role="group" aria-label={t('profile.language')}>
-        <button type="button" className={lang === 'tr' ? 'on' : ''} aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>
-          TR
-        </button>
-        <button type="button" className={lang === 'en' ? 'on' : ''} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
-          EN
-        </button>
-      </div>
+      <LangMenu />
     </div>
   );
 

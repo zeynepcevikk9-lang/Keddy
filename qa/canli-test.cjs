@@ -76,6 +76,21 @@ async function step(page, name, fn) {
 const human = (page) => page.waitForTimeout(400 + Math.random() * 500);
 const nav = (page, label) => page.locator('.k-tabbar-wrap a').filter({ hasText: new RegExp('^\\s*' + label + '\\s*$') }).first();
 
+/** Üstteki bayraklı menüden dili değiştirir. Canlıda henüz eski sürüm varsa eski düğmeleri kullanır. */
+async function dil(page, name) {
+  const btn = page.locator('.langmenu-btn').filter({ visible: true }).first();
+  if (await btn.isVisible().catch(() => false)) {
+    await btn.click();
+    await page.getByRole('menuitemradio', { name }).click();
+    return;
+  }
+  const gate = page.locator('.gate-langs button', { hasText: name === 'English' ? 'EN' : 'TR' });
+  if (await gate.isVisible().catch(() => false)) return gate.click();
+  await nav(page, 'Profil(e)?').click();
+  await page.getByRole('button', { name, exact: true }).click();
+  await page.goto(SITE + '#/');
+}
+
 async function dismissWelcome(page) {
   const start = page.getByRole('button', { name: /^(Başla|Start|Let.s go)$/ });
   if (await start.isVisible().catch(() => false)) { await start.click(); await human(page); }
@@ -177,10 +192,10 @@ async function mapTilesLoaded(page) {
     await page.getByRole('button', { name: 'Giriş yap' }).waitFor();
   });
 
-  await step(page, 'Açılışta TR/EN düğmesi çalışıyor', async () => {
-    await page.locator('.gate-langs button', { hasText: 'EN' }).click();
+  await step(page, 'Açılışta dil menüsü çalışıyor', async () => {
+    await dil(page, 'English');
     await page.getByRole('button', { name: 'Create account' }).waitFor({ timeout: 5000 });
-    await page.locator('.gate-langs button', { hasText: 'TR' }).click();
+    await dil(page, 'Türkçe');
     await page.getByRole('button', { name: 'Hesap oluştur' }).waitFor({ timeout: 5000 });
   });
 
@@ -551,13 +566,7 @@ async function mapTilesLoaded(page) {
   await step(page, 'Dil İngilizce’ye geçiyor (alt menü, harita)', async () => {
     await page.goto(SITE + '#/');
     await page.waitForTimeout(1500);
-    const old = page.getByRole('button', { name: 'Dili İngilizce yap' }); // eski sürümde dil düğmesi haritadaydı
-    if (await old.isVisible().catch(() => false)) await old.click();
-    else {
-      await nav(page, 'Profil').click();
-      await page.getByRole('button', { name: 'English', exact: true }).click();
-      await page.goto(SITE + '#/');
-    }
+    await dil(page, 'English');
     await nav(page, 'Explore').waitFor({ timeout: 5000 });
     await nav(page, 'Collection').waitFor();
     await page.getByPlaceholder(/^Search/).waitFor();
@@ -569,12 +578,7 @@ async function mapTilesLoaded(page) {
     if (/\{\w+\}|undefined/.test(ex)) throw new Error('İngilizce Keşfet’te bozuk metin');
     await page.goto(SITE + '#/');
     await page.waitForTimeout(1000);
-    const back = page.getByRole('button', { name: /Switch language/ }).first();
-    if (await back.isVisible().catch(() => false)) await back.click();
-    else {
-      await nav(page, 'Profile').click();
-      await page.getByRole('button', { name: 'Türkçe', exact: true }).click();
-    }
+    await dil(page, 'Türkçe');
     await nav(page, 'Keşfet').waitFor({ timeout: 5000 });
   });
 

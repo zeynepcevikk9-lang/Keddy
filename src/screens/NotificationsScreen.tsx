@@ -1,5 +1,6 @@
 import { Toggle } from 'konsta/react';
 import { useEffect, useState } from 'react';
+import { LangMenu } from '../components/LangMenu';
 import { BackIcon } from '../components/Icons';
 import { usePrefs } from '../components/NotifyAgent';
 import { useApp } from '../AppContext';
@@ -68,6 +69,7 @@ export function NotificationsScreen() {
         <a className="iconbtn" href="#/profile" aria-label={t('common.back')}>
           <BackIcon />
         </a>
+        <LangMenu />
       </div>
       <h1>{t('notify.title')}</h1>
       <p className="muted">{t('notify.intro')}</p>

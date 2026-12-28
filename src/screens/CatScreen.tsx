@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { knownPhoto, navigate, useApp, usePhoto } from '../AppContext';
+import { LangMenu } from '../components/LangMenu';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
 import { FollowButton } from '../components/Follow';
@@ -189,6 +190,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         </a>
         <span className="grow" />
         <FollowButton catId={cat.id} name={displayName} />
+        <LangMenu />
       </div>
       {fresh && <Celebrate seed={id.length + level} />}
       {fresh && (

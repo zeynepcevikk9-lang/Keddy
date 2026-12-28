@@ -1,7 +1,7 @@
-import { List, ListItem, Segmented, SegmentedButton } from 'konsta/react';
+import { List, ListItem } from 'konsta/react';
 import { useRuleMessage } from '../components/Matching';
 import { PageHero } from '../components/Scene';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { useApp } from '../AppContext';
 import { AccountPanel } from '../components/Account';
 import { DeleteAccount } from '../components/DeleteAccount';
@@ -10,7 +10,7 @@ import { BellIcon, HeartPlusIcon, PawIcon, SparkIcon } from '../components/Icons
 import { setSoundPref, soundPref } from '../lib/feel';
 import { calmPref, isCalm, setCalmPref } from '../lib/motion';
 import { store } from '../data/store';
-import { LangContext, type TKey, useT } from '../i18n';
+import { type TKey, useT } from '../i18n';
 import { levelProgress, profileFrame, userTitle } from '../lib/levels';
 import { AccessoryCloset } from '../components/Accessories';
 import { Switch } from './NotificationsScreen';
@@ -19,7 +19,6 @@ import { InstallHint } from '../components/InstallHint';
 
 export function ProfileScreen() {
   const t = useT();
-  const { lang, setLang } = useContext(LangContext);
   const { session, guest } = useApp();
   const xp = useXp();
   const lp = levelProgress(xp);
@@ -90,14 +89,6 @@ export function ProfileScreen() {
           </form>
         </section>
       )}
-
-      <section className="panel">
-        <span className="field-label">{t('profile.language')}</span>
-        <Segmented strong rounded>
-          <SegmentedButton active={lang === 'tr'} aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>Türkçe</SegmentedButton>
-          <SegmentedButton active={lang === 'en'} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</SegmentedButton>
-        </Segmented>
-      </section>
 
       <section className="panel">
         <div className="calm-row">

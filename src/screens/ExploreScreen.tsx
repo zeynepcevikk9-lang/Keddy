@@ -14,6 +14,7 @@ import { greetingKey } from '../lib/greetings';
 import type { Cat } from '../data/types';
 import { useDailyTasks, useToday } from '../hooks';
 import { Header } from '../components/Header';
+import { LangMenu } from '../components/LangMenu';
 import { BackIcon, BulbIcon, ChevronIcon, ClockIcon, FerryIcon, PinIcon, RouteIcon } from '../components/Icons';
 import { PlaceImage } from '../components/PlaceImage';
 import { hoodPhoto, type PlacePhoto, routePhoto, spotPhoto } from '../data/placePhotos';
@@ -398,6 +399,7 @@ function AllPage({ tab }: { tab: 'routes' | 'hoods' }) {
     <div className="page page-all">
       <div className="pagebar">
         <a className="iconbtn" href="#/explore" aria-label={t('explore.back')}><BackIcon /></a>
+        <LangMenu />
       </div>
       <h1 className="display-sm">{t(`home.allTitle.${tab}`)}</h1>
       {tab === 'routes' ? (
@@ -438,11 +440,14 @@ function AllPage({ tab }: { tab: 'routes' | 'hoods' }) {
 function BackBar({ href = '#/explore' }: { href?: string }) {
   const t = useT();
   return (
-    <div className="floating-back">
-      <a className="iconbtn iconbtn-glass" href={href} aria-label={t('explore.back')}>
-        <BackIcon />
-      </a>
-    </div>
+    <>
+      <div className="floating-back">
+        <a className="iconbtn iconbtn-glass" href={href} aria-label={t('explore.back')}>
+          <BackIcon />
+        </a>
+      </div>
+      <LangMenu className="floating-lang" />
+    </>
   );
 }
 

@@ -11,12 +11,9 @@
 .gate h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 30px; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; }
 .gate p { margin: 0; }
 
-.gate-top { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.gate-top { position: relative; z-index: 40; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .gate-back { background: rgba(255,255,255,.75); backdrop-filter: blur(12px); border: 0; border-radius: 999px; padding: 8px 14px 8px 10px; font: inherit; font-size: 15px; font-weight: 700; color: var(--text); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
 .gate-back span { font-size: 20px; line-height: 1; }
-.gate-langs { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.7); backdrop-filter: blur(12px); margin-left: auto; }
-.gate-langs button { background: transparent; border: 0; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 800; color: var(--soft); cursor: pointer; min-height: 30px; }
-.gate-langs button.on { background: var(--card); color: var(--text); box-shadow: var(--sh-1); }
 
 /* Karşılama: üstte tam genişlik kartpostal (gün batımı + silüet), altında çini şeridi */
 .gate-art { position: absolute; left: 0; right: 0; top: 0; height: 46%; min-height: 300px; overflow: hidden; border-radius: 0 0 36px 36px; }
