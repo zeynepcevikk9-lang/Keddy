@@ -1,3 +1,4 @@
+import type { CommentEvent } from '../lib/commentNews';
 import { clearDeviceData } from './deviceData';
 import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
@@ -568,6 +569,18 @@ export class SupabaseStore implements Store {
       catId: r.cat_id,
       oldName: r.old_name,
       newName: r.new_name,
+      by: r.by,
+      at: r.at,
+    }));
+  }
+  async myCommentEvents(since: string): Promise<CommentEvent[]> {
+    if (!this.session || this.session.isGuest) return [];
+    const { data, error } = await this.sb.rpc('my_comment_events', { p_since: since });
+    if (error || !data) return [];
+    return (data as { kind: 'like' | 'reply'; cat_id: string; cat_name: string; by: string | null; at: string }[]).map((r) => ({
+      kind: r.kind,
+      catId: r.cat_id,
+      catName: r.cat_name,
       by: r.by,
       at: r.at,
     }));

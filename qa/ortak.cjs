@@ -5,7 +5,7 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\[object Object\]|\{\w+\}|Invalid Date/;
 
 /** Supabase'e giden ama yalnızca okuyan POST istekleri. Listede olmayan her POST yazma sayılır. */
 const READ_POSTS = [
-  /\/rest\/v1\/rpc\/(cat_gallery|cat_hours|cat_names|comments_open|followed_cats|login_email|my_name_events|my_name_stats|popular_cats|recent_activity|resolve_cat|username_available|keddy_text_problem)(\?|$)/,
+  /\/rest\/v1\/rpc\/(cat_gallery|cat_hours|cat_names|comments_open|followed_cats|login_email|my_comment_events|my_name_events|my_name_stats|popular_cats|recent_activity|resolve_cat|username_available|keddy_text_problem)(\?|$)/,
   /\/storage\/v1\/object\/(sign|list)\//,
   /\/auth\/v1\/token/,
 ];
