@@ -5,6 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
 import { INTRO_SEEN_KEY } from './src/lib/introKey';
 import { CAT_BODY, CAT_TAIL } from './src/lib/logo';
+import { CANONICAL_SITE, GOOGLE_VERIFICATION, HOME_DESCRIPTION, HOME_TITLE } from './src/seo/site';
+import { homeFallback, homeJsonLd, ROBOTS_TXT, seoPages, sitemapXml } from './src/seo/pages';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -23,6 +25,11 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml: (html) =>
           html
             .replaceAll('%KEDDY_SITE%', site)
+            .replaceAll('%KEDDY_CANONICAL%', CANONICAL_SITE)
+            .replaceAll('%KEDDY_TITLE%', HOME_TITLE)
+            .replaceAll('%KEDDY_DESCRIPTION%', HOME_DESCRIPTION)
+            .replace('<!--KEDDY_HEAD-->', () => homeJsonLd() + (GOOGLE_VERIFICATION ? `\n    <meta name="google-site-verification" content="${GOOGLE_VERIFICATION}" />` : ''))
+            .replace('<!--KEDDY_BOOT-->', () => homeFallback(base))
             .replace('%KEDDY_WORD_FONT%', `data:font/woff2;base64,${readFileSync('src/intro/keddy-word.woff2', 'base64')}`)
             .replace('/*KEDDY_INTRO*/', () => introScript()),
       },
@@ -32,6 +39,17 @@ export default defineConfig(({ mode }) => {
         apply: 'build',
         generateBundle() {
           this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundHtml(base) });
+        },
+      },
+      {
+        // Google'da bulunan rehber sayfaları (semtler, rotalar), sitemap.xml ve robots.txt: src/seo/pages.ts.
+        name: 'keddy-seo',
+        apply: 'build',
+        generateBundle(_options, bundle) {
+          const pages = seoPages({ base, fontCss: fontFaces(Object.keys(bundle), base) });
+          for (const p of pages) this.emitFile({ type: 'asset', fileName: `${p.path}index.html`, source: p.html });
+          this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(pages) });
+          this.emitFile({ type: 'asset', fileName: 'robots.txt', source: ROBOTS_TXT });
         },
       },
       VitePWA({
@@ -71,6 +89,9 @@ export default defineConfig(({ mode }) => {
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           navigateFallback: 'index.html',
+          // Uygulama yalnızca kök adreste yaşar (ekranlar # ile değişir). Rehber sayfaları, Google doğrulama dosyası
+          // ve olmayan adresler sunucudan gelir; yoksa uygulamayı kurmuş biri /semtler/... yerine uygulamayı görürdü.
+          navigateFallbackAllowlist: [new RegExp(`^${base}(index\\.html)?(\\?.*)?$`)],
           // Bildirime dokunma ve arka plan hatırlatması (public/notify-sw.js).
           importScripts: ['notify-sw.js'],
           // Harita karoları ilk kurulumda inmez; görüldükçe aşağıdaki kurallarla saklanır.
@@ -78,7 +99,7 @@ export default defineConfig(({ mode }) => {
           // Yazı tiplerinin yalnızca Türkçe/İngilizce alt kümeleri önbelleğe girer.
           // Yer fotoğrafları (public/photos/places/, kartlarda) önbelleğe ilk kurulumda girmez:
           // görüldükçe aşağıdaki CacheFirst kuralıyla saklanır. Kapak fotoğrafları (photos/*.webp) önbellekte kalır.
-          globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'og.png', 'photos/places/**', 'photos/sahne/**'],
+          globIgnores: ['*/**/*.html', 'google*.html', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'og.png', 'photos/places/**', 'photos/sahne/**'],
           runtimeCaching: [
             // Vektör harita (OpenFreeMap): görülen karolar telefonda durur, harita ikinci açılışta beklemeden gelir.
             // Karo adresinde veri sürümü yazar, içeriği değişmez. OSM'nin yedek raster karoları saklanmaz (kullanım kuralı).
@@ -172,4 +193,21 @@ function notFoundHtml(base: string) {
 </body>
 </html>
 `;
+}
+
+/** Rehber sayfaları uygulamanın derlenmiş yazı tiplerini kullanır; bulunamazsa sistem yazı tipine düşer. */
+function fontFaces(files: string[], base: string) {
+  // Türkçe harfler (ğ, ş, ı, İ) latin-ext dosyasındadır.
+  const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122';
+  const EXT = 'U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF';
+  const face = (family: string, weight: string, name: string, range: string) => {
+    const file = files.find((f) => f.includes(name) && f.endsWith('.woff2'));
+    return file ? `@font-face{font-family:'${family}';font-weight:${weight};font-display:swap;src:url(${base}${file}) format('woff2');unicode-range:${range}}` : '';
+  };
+  return [
+    face('Playfair Display', '700', 'playfair-display-latin-ext-700-normal', EXT),
+    face('Playfair Display', '700', 'playfair-display-latin-700-normal', LATIN),
+    face('DM Sans', '100 1000', 'dm-sans-latin-ext-wght-normal', EXT),
+    face('DM Sans', '100 1000', 'dm-sans-latin-wght-normal', LATIN),
+  ].join('');
 }

@@ -12,14 +12,14 @@
     <!-- Harita sunucusuna uygulama paketi inerken bağlanılır; karo adresleri de önden gelir. -->
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
     <link rel="preload" as="fetch" href="https://tiles.openfreemap.org/planet" crossorigin />
-    <title>Keddy · İstanbul’un sokak kedileri</title>
-    <meta name="description" content="İstanbul’un sokak kedilerini bul, fotoğrafla, koleksiyonuna ekle; semt rehberi ve kedili yürüyüş rotaları. Ücretsiz, reklamsız. Find, photograph and collect Istanbul’s street cats." />
-    <link rel="canonical" href="%KEDDY_SITE%" />
+    <title>%KEDDY_TITLE%</title>
+    <meta name="description" content="%KEDDY_DESCRIPTION%" />
+    <link rel="canonical" href="%KEDDY_CANONICAL%" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Keddy" />
-    <meta property="og:title" content="Keddy · İstanbul’un sokak kedileri" />
-    <meta property="og:description" content="Sokak kedilerini bul, fotoğrafla, koleksiyonuna ekle. Semt rehberi ve kedili yürüyüş rotaları. Find and collect Istanbul’s street cats." />
-    <meta property="og:url" content="%KEDDY_SITE%" />
+    <meta property="og:title" content="%KEDDY_TITLE%" />
+    <meta property="og:description" content="%KEDDY_DESCRIPTION%" />
+    <meta property="og:url" content="%KEDDY_CANONICAL%" />
     <meta property="og:image" content="%KEDDY_SITE%og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -27,6 +27,8 @@
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:locale:alternate" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!--KEDDY_HEAD-->
+    <noscript><style>#intro { display: none; }</style></noscript>
     <style>
       /* Açılış animasyonu (src/intro/eye.js): JS paketi yüklenmeden görünür, uygulama hazır olunca src/lib/intro.ts kaldırır. */
       @font-face { font-family: KeddyWord; font-weight: 700; src: url(%KEDDY_WORD_FONT%) format('woff2'); }
@@ -44,7 +46,7 @@
   <body>
     <div id="intro" aria-hidden="true"><canvas></canvas></div>
     <script>/*KEDDY_INTRO*/</script>
-    <div id="root"></div>
+    <div id="root"><!--KEDDY_BOOT--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
