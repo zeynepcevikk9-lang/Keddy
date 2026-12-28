@@ -22,6 +22,12 @@ describe('kedi gözü (src/intro/eye.js, index.html içine basılır)', () => {
     const end = Number(/const END = ([\d.]+)/.exec(src)?.[1]);
     expect(introDuration({ firstTime: true, reducedMotion: false })).toBeGreaterThanOrEqual(end * 1000);
   });
+
+  it('kolun çizimi yuvarlama hatasında taşmaz (t = 2.299999999999999 tarayıcıda çöküyordu)', () => {
+    const ease = new Function(`${/const clamp = .*;/.exec(src)![0]}\n${/const ease = \(t, a, b\) => \{[\s\S]*?\n  \};/.exec(src)![0]}\nreturn ease;`)();
+    for (let i = 0; i < 2000; i++) expect(ease(2.3 - i * 1e-16 - i * 1e-12, 1.95, 2.3)).toBeLessThanOrEqual(1);
+    expect(ease(2.299999999999999, 1.95, 2.3)).toBeLessThanOrEqual(1);
+  });
 });
 
 describe('kedi gözü çizimi', () => {

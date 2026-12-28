@@ -56,7 +56,8 @@
   const lerp = (a, b, k) => a + (b - a) * k;
   const ease = (t, a, b) => {
     const x = clamp((t - a) / (b - a));
-    return x * x * x * (x * (x * 6 - 15) + 10);
+    // Kayan nokta yuvarlaması 1'i az farkla aşabiliyor (1.000000000000002): horn() bir parça fazla çizip çöküyordu.
+    return clamp(x * x * x * (x * (x * 6 - 15) + 10));
   };
   const pop = (t, a) => {
     const x = clamp((t - a) / 0.4);
@@ -160,7 +161,7 @@
   function horn(extra, color, k) {
     ctx.strokeStyle = color;
     const n = (HORN.length - 1) * k;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n && i < HORN.length - 1; i++) {
       const f = Math.min(1, n - i);
       ctx.lineWidth = extra + 9 - i * 1.5;
       ctx.beginPath();
