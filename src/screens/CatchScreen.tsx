@@ -412,6 +412,11 @@ export function CatchScreen() {
         <span className="corner bl" />
         <span className="corner br" />
         {flash > 0 && <span key={flash} className="vf-flash" aria-hidden="true" />}
+        {preview && catCheck === 'checking' && (
+          <p className="vf-checking" role="status">
+            <span className="spinner" aria-hidden="true" /> {t('catCheck.checking')}
+          </p>
+        )}
         <video ref={videoRef} className="vf-video" playsInline muted autoPlay hidden={!!preview || cam !== 'live'} />
         {!preview && cam !== 'live' && (
           <>
@@ -488,11 +493,6 @@ export function CatchScreen() {
         />
       )}
 
-      {photo && catCheck === 'checking' && (
-        <p className="loc-status" role="status">
-          <span className="spinner" aria-hidden="true" /> {t('catCheck.checking')}
-        </p>
-      )}
       {photo && catCheck === 'unsure' && (
         <div className="panel panel-warn" role="alert" ref={warnRef}>
           <p><strong>{t('catCheck.unsureTitle')}</strong></p>
