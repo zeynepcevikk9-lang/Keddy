@@ -133,7 +133,11 @@ function compare(state, kind, current, complete) {
   const norm = (x) => String(x).replace(/\d+/g, '#');
   const known = new Set(((state.sorunlar && state.sorunlar.test) || []).map(norm));
   const onlyKnown = problems && !(r.consoleErrors || []).length && (r.failed || []).every((f) => known.has(norm(f.name)));
-  if (problems && !onlyKnown) {
+  // Tam test ~9-10 dk; ikinci tur saatlik 15 dk sınırına sığmıyor ve yarıda kesilince test hesabı canlıda kalıyordu.
+  // Süre yetmiyorsa ikinci tura girme: bulguları tek turla bildir, gözle doğrulansın.
+  const elapsedMin = (Date.now() - now.getTime()) / 60000;
+  const roomForSecond = elapsedMin < 4;
+  if (problems && !onlyKnown && roomForSecond) {
     // Ağ dalgalanmasını elemek için bir kez daha (yorumsuz) dene; yalnız ikisinde de olanları say.
     const r2 = runOnce(tmp + '-b', false);
     const again = new Set((r2.failed || []).map((f) => f.name));
