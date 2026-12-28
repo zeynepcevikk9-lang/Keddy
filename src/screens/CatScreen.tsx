@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { knownPhoto, navigate, useApp, usePhoto } from '../AppContext';
 import { BackIcon } from '../components/Icons';
 import { CatClockPanel } from '../components/CatClock';
@@ -10,7 +10,7 @@ import { Comments } from '../components/Comments';
 import { CatFixPanel } from '../components/Matching';
 import { Celebrate } from '../components/Celebrate';
 import { CatchRewardStrip } from '../components/CatchReward';
-import { AccessoryEditor, AccessoryPanel } from '../components/Accessories';
+import { AccessoryDock, AccessoryEditor, AccessoryPanel } from '../components/Accessories';
 import { useXp } from '../components/Header';
 import { loadWorn, resizeWorn, rotateWorn, saveWorn, toggleWorn, visibleWorn, type Worn } from '../lib/accessories';
 import { store } from '../data/store';
@@ -62,9 +62,22 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const [err, setErr] = useState('');
   const [wornAll, setWornAll] = useState<Worn[]>(() => loadWorn(id));
   const [activeAcc, setActiveAcc] = useState<string | null>(null);
+  // Süs listeden seçilince sayfa karta kayar; "Tamam" listede kaldığı yere döndürür.
+  const page = useRef<HTMLDivElement>(null);
+  const listTop = useRef<number | null>(null);
+  const pickFromList = (accId: string | null) => {
+    listTop.current = accId ? (page.current?.closest('.screen')?.scrollTop ?? null) : null;
+    setActiveAcc(accId);
+  };
+  const doneEditing = () => {
+    if (listTop.current !== null) page.current?.closest('.screen')?.scrollTo({ top: listTop.current, behavior: isCalm() ? 'auto' : 'smooth' });
+    listTop.current = null;
+    setActiveAcc(null);
+  };
   useEffect(() => {
     setWornAll(loadWorn(id));
     setActiveAcc(null);
+    listTop.current = null;
   }, [id]);
   const updateWorn = (next: Worn[]) => {
     setWornAll(next);
@@ -135,6 +148,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   if (!cat) return <div className="page"><p className="muted">…</p></div>;
 
   const worn = visibleWorn(wornAll, level, userLevel);
+  const activeWorn = worn.find((w) => w.id === activeAcc);
   const quote = quoteForCat(cat.id, level)[lang];
   const displayName = (unlocks.nickname && nicknames[id]) || cat.name;
   const bondLabel = level > 0 ? t(`bond.${BOND_KEYS[level - 1]}` as TKey) : '';
@@ -182,7 +196,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   };
 
   return (
-    <div className={`page cat-page ${fresh ? 'celebrate' : ''}`}>
+    <div ref={page} className={`page cat-page ${fresh ? 'celebrate' : ''}`}>
       <div className="pagebar">
         <a className="iconbtn" href="#/collection" aria-label={t('common.back')}>
           <BackIcon />
@@ -252,10 +266,16 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
             worn={worn}
             active={activeAcc}
             onToggle={(accId) => updateWorn(toggleWorn(wornAll, accId))}
-            onSelect={setActiveAcc}
-            onResize={(accId, size) => updateWorn(resizeWorn(wornAll, accId, size))}
-            onRotate={(accId, rot) => updateWorn(rotateWorn(wornAll, accId, rot))}
+            onSelect={pickFromList}
           />
+          {activeWorn && (
+            <AccessoryDock
+              item={activeWorn}
+              onResize={(accId, size) => updateWorn(resizeWorn(wornAll, accId, size))}
+              onRotate={(accId, rot) => updateWorn(rotateWorn(wornAll, accId, rot))}
+              onDone={doneEditing}
+            />
+          )}
 
           <div className="actions stack">
             <button className="btn btn-primary" onClick={share}>{t('card.share')}</button>
