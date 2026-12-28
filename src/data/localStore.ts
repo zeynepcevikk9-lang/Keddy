@@ -1,3 +1,4 @@
+import type { CommentEvent } from '../lib/commentNews';
 import { clearDeviceData } from './deviceData';
 // Sunucu ayarlanmadığında kullanılan yerel deneme deposu.
 // Veriler yalnızca bu cihazda (localStorage + IndexedDB) saklanır; ortak kedi kimliği bu modda yoktur.
@@ -331,6 +332,9 @@ export class LocalStore implements Store {
       .filter(({ r }) => r.prevById === me && r.byId !== me && r.at > since)
       .map(({ catId, r }) => ({ catId, oldName: r.prevName ?? '', newName: r.name, by: r.by, at: r.at }))
       .sort((a, b) => b.at.localeCompare(a.at));
+  }
+  async myCommentEvents(): Promise<CommentEvent[]> {
+    return []; // yerel denemede başka kullanıcı yok
   }
   async myNameStats(): Promise<NameStats> {
     const me = this.session.userId;

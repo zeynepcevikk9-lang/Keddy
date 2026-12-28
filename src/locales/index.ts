@@ -5,6 +5,7 @@ import { catCheckEn, catCheckTr } from './catCheck';
 import { cardsEn, cardsTr } from './cards';
 import { clockEn, clockTr } from './clock';
 import { commentsEn, commentsTr } from './comments';
+import { commentNewsEn, commentNewsTr } from './commentNews';
 import { exploreEn, exploreTr } from './explore';
 import { galleryEn, galleryTr } from './gallery';
 import { followEn, followTr } from './follow';
@@ -23,5 +24,5 @@ import { postcardsEn, postcardsTr } from './postcards';
 import { weekEn, weekTr } from './week';
 import { wrappedEn, wrappedTr } from './wrapped';
 
-export const featureTr = { ...notifyTr, ...clockTr, ...commentsTr, ...wrappedTr, ...matchingTr, ...locationTr, ...exploreTr, ...authTr, ...levelsTr, ...legalTr, ...postcardsTr, ...cardsTr, ...mapSearchTr, ...catCheckTr, ...popularTr, ...galleryTr, ...followTr, ...namesTr, ...weekTr, ...liveTr, ...atlasTr, ...homeTr, ...pwaTr };
-export const featureEn: Record<keyof typeof featureTr, string> = { ...notifyEn, ...clockEn, ...commentsEn, ...wrappedEn, ...matchingEn, ...locationEn, ...exploreEn, ...authEn, ...levelsEn, ...legalEn, ...postcardsEn, ...cardsEn, ...mapSearchEn, ...catCheckEn, ...popularEn, ...galleryEn, ...followEn, ...namesEn, ...weekEn, ...liveEn, ...atlasEn, ...homeEn, ...pwaEn };
+export const featureTr = { ...notifyTr, ...clockTr, ...commentsTr, ...commentNewsTr, ...wrappedTr, ...matchingTr, ...locationTr, ...exploreTr, ...authTr, ...levelsTr, ...legalTr, ...postcardsTr, ...cardsTr, ...mapSearchTr, ...catCheckTr, ...popularTr, ...galleryTr, ...followTr, ...namesTr, ...weekTr, ...liveTr, ...atlasTr, ...homeTr, ...pwaTr };
+export const featureEn: Record<keyof typeof featureTr, string> = { ...notifyEn, ...clockEn, ...commentsEn, ...commentNewsEn, ...wrappedEn, ...matchingEn, ...locationEn, ...exploreEn, ...authEn, ...levelsEn, ...legalEn, ...postcardsEn, ...cardsEn, ...mapSearchEn, ...catCheckEn, ...popularEn, ...galleryEn, ...followEn, ...namesEn, ...weekEn, ...liveEn, ...atlasEn, ...homeEn, ...pwaEn };
