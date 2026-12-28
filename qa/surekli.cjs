@@ -129,7 +129,11 @@ function compare(state, kind, current, complete) {
   let r = runOnce(tmp + '-a', newBuild);
   let problems = (r.failed || []).length + (r.consoleErrors || []).length;
   let confirmed = r;
-  if (problems) {
+  // Hepsi zaten bilinen sorunlarsa ikinci tura gerek yok: tam test ~10 dk sürüyor, iki tur saatlik 15 dk sınırını aşıyordu (28 Aralık).
+  const norm = (x) => String(x).replace(/\d+/g, '#');
+  const known = new Set(((state.sorunlar && state.sorunlar.test) || []).map(norm));
+  const onlyKnown = problems && !(r.consoleErrors || []).length && (r.failed || []).every((f) => known.has(norm(f.name)));
+  if (problems && !onlyKnown) {
     // Ağ dalgalanmasını elemek için bir kez daha (yorumsuz) dene; yalnız ikisinde de olanları say.
     const r2 = runOnce(tmp + '-b', false);
     const again = new Set((r2.failed || []).map((f) => f.name));
