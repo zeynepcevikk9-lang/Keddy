@@ -85,7 +85,7 @@ export function GalleryStrip({ g, name, onOpen, compact }: { g: Gallery; name: s
 export function GalleryLightbox({ g, name, start, onClose }: { g: Gallery; name: string; start: number; onClose: () => void }) {
   const t = useT();
   const fmtDay = useFmtDay();
-  const { session } = useApp();
+  const { needAccount } = useApp();
   const [index, setIndex] = useState(() => step(start, 0, g.items.length));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -216,8 +216,9 @@ export function GalleryLightbox({ g, name, start, onClose }: { g: Gallery; name:
               {cur.hidden ? t('gal.show') : t('gal.hide')}
             </button>
           )}
-          {!cur.mine && cur.id && !session.isGuest && !confirmReport && (
-            <button className="btn btn-small gal-act ghost" onClick={() => setConfirmReport(true)} disabled={busy}>
+          {!cur.mine && cur.id && !confirmReport && (
+            // Galeri bütün ekranı örter: misafirde önce kapanır, pencere arkada kalmasın.
+            <button className="btn btn-small gal-act ghost" onClick={() => (needAccount() ? onClose() : setConfirmReport(true))} disabled={busy}>
               {t('gal.report')}
             </button>
           )}

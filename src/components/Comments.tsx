@@ -123,7 +123,6 @@ type RowProps = {
   mine: boolean;
   reply: boolean;
   social: boolean;
-  canWrite: boolean;
   onLike: (c: Comment, liked: boolean) => void;
   onReply: (c: Comment) => void;
   onDelete: (c: Comment) => Promise<void>;
@@ -132,8 +131,9 @@ type RowProps = {
   hasReplies: boolean;
 };
 
-function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelete, onReport, hasReplies }: RowProps) {
+function CommentRow({ c, mine, reply, social, onLike, onReply, onDelete, onReport, hasReplies }: RowProps) {
   const t = useT();
+  const { needAccount } = useApp();
   const rel = useRelativeTime();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -145,14 +145,14 @@ function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelet
   const [pop, setPop] = useState(0);
   const lastTap = useRef(0);
   const who = c.authorNickname ?? (mine ? t('comments.you') : t('ig.someone'));
-  const canLike = social && canWrite;
 
   // Instagram gibi: yoruma iki kez dokununca beğenir (geri almaz).
   const onTap = (e: React.MouseEvent) => {
-    if (!canLike || (e.target as HTMLElement).closest('button, a, input, textarea')) return;
+    if (!social || (e.target as HTMLElement).closest('button, a, input, textarea')) return;
     const now = Date.now();
     if (now - lastTap.current < 320) {
       lastTap.current = 0;
+      if (needAccount()) return;
       setPop((n) => n + 1);
       if (!c.likedByMe) onLike(c, true);
     } else lastTap.current = now;
@@ -163,7 +163,7 @@ function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelet
       className={`ig-row${reply ? ' ig-reply' : ''}`}
       onClick={onTap}
       // Çift tıklama beğenir; kelime seçmesin.
-      onMouseDown={(e) => canLike && e.detail > 1 && e.preventDefault()}
+      onMouseDown={(e) => social && e.detail > 1 && e.preventDefault()}
       data-testid="comment"
     >
       <Avatar id={c.userId} name={who} size={reply ? 26 : 34} />
@@ -195,9 +195,8 @@ function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelet
               className={`ig-heart${c.likedByMe ? ' on' : ''}`}
               aria-pressed={c.likedByMe}
               aria-label={c.likedByMe ? t('ig.unlike') : t('ig.like', { who })}
-              title={canLike ? t('ig.doubleTap') : undefined}
-              disabled={!canLike}
-              onClick={() => onLike(c, !c.likedByMe)}
+              title={t('ig.doubleTap')}
+              onClick={() => needAccount() || onLike(c, !c.likedByMe)}
             >
               <HeartIcon filled={c.likedByMe} size={15} />
               {c.likeCount > 0 && <span className="ig-likes" aria-label={c.likeCount === 1 ? t('ig.likes1') : t('ig.likes', { n: c.likeCount })}>{c.likeCount}</span>}
@@ -225,11 +224,11 @@ function CommentRow({ c, mine, reply, social, canWrite, onLike, onReply, onDelet
             </span>
           ) : (
             <>
-              {social && canWrite && !c.hidden && (
-                <button type="button" className="ig-link" onClick={() => onReply(c)}>{t('ig.reply')}</button>
+              {social && !c.hidden && (
+                <button type="button" className="ig-link" onClick={() => needAccount() || onReply(c)}>{t('ig.reply')}</button>
               )}
               {mine && <button type="button" className="ig-link" onClick={() => setConfirm(true)}>{t('comments.delete')}</button>}
-              {!mine && onReport && (reported ? <span role="status">{t('ig.reported')}</span> : <button type="button" className="ig-link" onClick={() => setConfirm(true)}>{t('ig.report')}</button>)}
+              {!mine && onReport && (reported ? <span role="status">{t('ig.reported')}</span> : <button type="button" className="ig-link" onClick={() => needAccount() || setConfirm(true)}>{t('ig.report')}</button>)}
             </>
           )}
         </div>
@@ -266,7 +265,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
   const t = useT();
   const titleId = useId();
   const [showAll, setShowAll] = useState(false);
-  const { session } = useApp();
+  const { session, needAccount } = useApp();
   const [items, setItems] = useState<Comment[] | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [replyTo, setReplyTo] = useState<{ parentId: string; who: string } | null>(null);
@@ -428,11 +427,10 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
       mine={c.userId === session.userId}
       reply={reply}
       social={social}
-      canWrite={can}
       onLike={like}
       onReply={startReply}
       onDelete={remove}
-      onReport={can && reports ? report : undefined}
+      onReport={reports ? report : undefined}
       hasReplies={hasReplies}
     />
   );
@@ -596,7 +594,7 @@ export function Comments({ catId, hasSeen = true, compact = false }: { catId: st
         </form>
       ) : (
         <div className="ig-composer ig-guest">
-          <a href="#/profile">{t('comments.needAccount')}</a>
+          <button type="button" className="linkbtn" onClick={() => needAccount()}>{t('comments.needAccount')}</button>
         </div>
       )}
     </section>

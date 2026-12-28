@@ -88,8 +88,10 @@ delete from comment_likes where comment_id = '11111111-0000-0000-0000-0000000000
 select pg_temp.expect('B beğeniyi geri alır', (select like_count from comments_public where id = '11111111-0000-0000-0000-000000000001'), 1);
 
 -- Misafir G kediyi görse de beğenemez ve yanıt yazamaz, ama okuyabilir
-select pg_temp.login('90000000-0000-0000-0000-000000000009', true);
+-- 0021'den önce kedi görmüş misafir
+select pg_temp.login('90000000-0000-0000-0000-000000000009', false);
 insert into sightings (cat_id, lat, lng) values ('c0000000-0000-0000-0000-00000000000c', 40.99, 29.03);
+select pg_temp.login('90000000-0000-0000-0000-000000000009', true);
 select pg_temp.expect('misafir okur', (select count(*) from comments_public where cat_id = 'c0000000-0000-0000-0000-00000000000c'), 2);
 select pg_temp.expect_error('misafir beğenemez',
   $q$insert into comment_likes (comment_id) values ('11111111-0000-0000-0000-000000000001')$q$, 'row-level security');

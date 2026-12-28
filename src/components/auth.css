@@ -29,6 +29,8 @@
 
 .gate-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
 .gate-or { text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px !important; }
+.account-ask { padding-top: 24px; }
+.account-ask .linkbtn { align-self: center; padding: 8px; }
 .gate-guest { align-self: center; background: none; border: 0; padding: 10px 8px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--accent-deep); cursor: pointer; }
 
 .gate-form { display: flex; flex-direction: column; gap: 14px; padding-top: 12px; }

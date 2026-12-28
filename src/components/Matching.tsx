@@ -67,7 +67,7 @@ function MiniCat({ cat, action, onPick, busy }: { cat: Cat; action: string; onPi
 export function CatFixPanel({ cat }: { cat: Cat }) {
   const t = useT();
   const ruleMsg = useRuleMessage();
-  const { cats, session, refresh } = useApp();
+  const { cats, session, refresh, needAccount } = useApp();
   const [enabled, setEnabled] = useState(false);
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<ReportKind | null>(null);
@@ -81,10 +81,9 @@ export function CatFixPanel({ cat }: { cat: Cat }) {
   if (!enabled) return null;
 
   const canSetCoat = !cat.coat || cat.firstDiscovererId === session.userId;
-  const canReport = store.mode === 'local' || !session.isGuest;
 
   const setCoat = async (c: Coat | null) => {
-    if (!c) return;
+    if (!c || needAccount()) return;
     setErr('');
     try {
       await store.setCatCoat(cat.id, c);
@@ -123,44 +122,38 @@ export function CatFixPanel({ cat }: { cat: Cat }) {
         </div>
       )}
       {!open ? (
-        <button className="linkbtn muted small" onClick={() => setOpen(true)}>
+        <button className="linkbtn muted small" onClick={() => needAccount() || setOpen(true)}>
           {t('report.open')}
         </button>
       ) : (
         <div className="report-box">
           <h2>{t('report.title')}</h2>
-          {!canReport ? (
-            <p className="muted small"><a href="#/profile">{t('report.needAccount')}</a></p>
-          ) : (
+          {store.mode === 'local' && <p className="muted tiny">{t('report.local')}</p>}
+          <div className="report-kinds">
+            {(['duplicate', 'not_a_cat', 'inappropriate'] as const).map((k) => (
+              <button key={k} className={`chip ${kind === k ? 'chip-amber' : ''}`} aria-pressed={kind === k} onClick={() => setKind(k)} disabled={busy}>
+                {t(k === 'duplicate' ? 'report.dup' : k === 'not_a_cat' ? 'report.notCat' : 'report.inappropriate')}
+              </button>
+            ))}
+          </div>
+          {kind === 'duplicate' && (
             <>
-              {store.mode === 'local' && <p className="muted tiny">{t('report.local')}</p>}
-              <div className="report-kinds">
-                {(['duplicate', 'not_a_cat', 'inappropriate'] as const).map((k) => (
-                  <button key={k} className={`chip ${kind === k ? 'chip-amber' : ''}`} aria-pressed={kind === k} onClick={() => setKind(k)} disabled={busy}>
-                    {t(k === 'duplicate' ? 'report.dup' : k === 'not_a_cat' ? 'report.notCat' : 'report.inappropriate')}
-                  </button>
-                ))}
-              </div>
-              {kind === 'duplicate' && (
-                <>
-                  <p className="muted small">{t('report.dupHint')}</p>
-                  {nearby.length === 0 ? (
-                    <p className="muted small">{t('report.noNearby')}</p>
-                  ) : (
-                    <ul className="candidates">
-                      {nearby.map((c) => (
-                        <MiniCat key={c.id} cat={c} action={t('report.pick')} busy={busy} onPick={() => send('duplicate', c.id)} />
-                      ))}
-                    </ul>
-                  )}
-                </>
-              )}
-              {kind && kind !== 'duplicate' && (
-                <button className="btn btn-primary btn-small" onClick={() => send(kind)} disabled={busy}>
-                  {t('report.send')}
-                </button>
+              <p className="muted small">{t('report.dupHint')}</p>
+              {nearby.length === 0 ? (
+                <p className="muted small">{t('report.noNearby')}</p>
+              ) : (
+                <ul className="candidates">
+                  {nearby.map((c) => (
+                    <MiniCat key={c.id} cat={c} action={t('report.pick')} busy={busy} onPick={() => send('duplicate', c.id)} />
+                  ))}
+                </ul>
               )}
             </>
+          )}
+          {kind && kind !== 'duplicate' && (
+            <button className="btn btn-primary btn-small" onClick={() => send(kind)} disabled={busy}>
+              {t('report.send')}
+            </button>
           )}
         </div>
       )}

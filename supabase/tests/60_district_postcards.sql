@@ -430,13 +430,12 @@ select t.fails('çapa eklenemez', $$insert into district_anchors values ('x', 1,
 select t.login('b0000000-0000-0000-0000-00000000000b');
 select t.eq('B başkasının görmelerini okuyamaz', (select count(*) from sightings), 0::bigint);
 
--- Misafir de an seçebilir (kartpostal hesapsız da açılır)
+-- Misafir görme kaydedemez (0021), dolayısıyla an da seçemez
 reset role;
 insert into auth.users (id) values ('90000000-0000-0000-0000-000000000009');
 set role authenticated;
 select t.login('90000000-0000-0000-0000-000000000009', true);
-insert into sightings (cat_id, lat, lng, moment) values ('00000000-0000-0000-0000-0000000000c2', 40.9836, 29.0257, 'water');
-select t.eq('misafir an kaydeder', (select moment from sightings), 'water');
+select t.fails('misafir an kaydedemez', $$insert into sightings (cat_id, lat, lng, moment) values ('00000000-0000-0000-0000-0000000000c2', 40.9836, 29.0257, 'water')$$, 'row-level security');
 
 -- Ziyaretçi (anon): çapaları okur, district_for çağırır, görme ekleyemez
 reset role;

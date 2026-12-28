@@ -9,6 +9,10 @@ export type AppData = {
   sightings: Sighting[];
   nicknames: Record<string, string>;
   refresh: () => Promise<void>;
+  /** Hesap açmamış (anonim) kullanıcı: yalnızca bakar. Yerel deneme modunda hep false. */
+  guest: boolean;
+  /** Misafirse "Devam etmek için hesap aç" penceresini açar ve true döner; hesaplıysa false. */
+  needAccount: () => boolean;
   /** İlk veri yüklemesi bitti mi (boş liste "henüz yüklenmedi" mi "gerçekten boş" mu ayırt etmek için). */
   loaded: boolean;
   /** Altta kısa bir bilgi gösterir. */

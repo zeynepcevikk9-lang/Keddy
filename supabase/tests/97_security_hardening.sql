@@ -51,8 +51,8 @@ begin
 end $$;
 select pg_temp.expect_error('doğrudan kayıtta da engelli', $$insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'y@x.co', '{"username":"keddy_destek"}')$$, 'keddy:username_blocked');
 
--- Misafir takma adı -------------------------------------------------
-select pg_temp.login('c0000000-0000-0000-0000-00000000000c', true);
+-- Takma ad (kullanıcı adı olmayan hesap, ör. Google) -------------------------------------------------
+select pg_temp.login('c0000000-0000-0000-0000-00000000000c', false);
 set role authenticated;
 select pg_temp.expect_error('takma ad @ ile başlayamaz', $$insert into profiles (id, nickname) values (auth.uid(), '@pamuk')$$, 'keddy:bad_nickname');
 select pg_temp.expect_error('takma ad başkasının kullanıcı adı olamaz', $$insert into profiles (id, nickname) values (auth.uid(), 'Pamuk')$$, 'keddy:nickname_taken');

@@ -36,7 +36,7 @@ const CAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
   const t = useT();
   const { lang } = useContext(LangContext);
-  const { cats, sightings, nicknames, session, refresh, loaded, ackFollow, follows } = useApp();
+  const { cats, sightings, nicknames, session, refresh, loaded, ackFollow, follows, needAccount } = useApp();
   // Takip edilen kedinin kartı açılınca haberi okunmuş sayılır.
   const hasNews = follows.some((f) => f.catId === id && f.fresh > 0);
   useEffect(() => {
@@ -308,6 +308,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
               <button
                 className="btn btn-small btn-ghost"
                 onClick={async () => {
+                  if (needAccount()) return;
                   await store.setCatNickname(id, nick);
                   await refresh();
                 }}

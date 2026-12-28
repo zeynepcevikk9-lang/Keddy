@@ -20,7 +20,7 @@ import { InstallHint } from '../components/InstallHint';
 export function ProfileScreen() {
   const t = useT();
   const { lang, setLang } = useContext(LangContext);
-  const { session } = useApp();
+  const { session, guest } = useApp();
   const xp = useXp();
   const lp = levelProgress(xp);
   const pf = profileFrame(lp.level);
@@ -72,7 +72,7 @@ export function ProfileScreen() {
 
       <InstallHint />
 
-      {!session.username && (
+      {!session.username && !guest && (
         <section className="panel">
           <form
             onSubmit={(e) => {

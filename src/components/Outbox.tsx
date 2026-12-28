@@ -49,6 +49,7 @@ function Row({ p }: { p: Pending }) {
 /** Koleksiyonun üstünde, yalnızca bekleyen kedi varken görünür. */
 export function OutboxPanel() {
   const t = useT();
+  const { guest } = useApp();
   const pending = usePending();
   if (pending.length === 0) return null;
   return (
@@ -59,7 +60,7 @@ export function OutboxPanel() {
           <Row key={p.id} p={p} />
         ))}
       </ul>
-      <p className="muted small">{t('outbox.hint')}</p>
+      <p className="muted small">{t(guest ? 'outbox.guest' : 'outbox.hint')}</p>
     </section>
   );
 }

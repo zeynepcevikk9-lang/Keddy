@@ -18,13 +18,14 @@ export type GateView = 'home' | 'register' | 'login' | 'forgot';
  */
 export function AuthGate({
   initial = 'home',
-  isGuest,
+  guestCards,
   onGuest,
   onClose,
   onDone,
 }: {
   initial?: GateView;
-  isGuest: boolean;
+  /** Misafirken toplanmış kart var mı (varsa taşınıp taşınmayacağı söylenir). */
+  guestCards: boolean;
   onGuest?: () => Promise<void>;
   onClose?: () => void;
   onDone: (msg: string | null) => void;
@@ -166,7 +167,7 @@ export function AuthGate({
           <UsernameField value={name} onChange={setName} onCheck={onCheck} />
           <EmailField value={email} onChange={setEmail} hint={email && !isValidEmail(email) ? t('auth.emailBad') : t('auth.emailWhy')} />
           <PasswordField value={password} onChange={setPassword} isNew />
-          {isGuest && <p className="hint">{t('gate.guestCards')}</p>}
+          {guestCards && <p className="hint">{t('gate.guestCards')}</p>}
           {messages}
           <p className="hint legal-note">
             {t('legal.signupNote', { terms: '\u0001', privacy: '\u0002' })
@@ -222,7 +223,7 @@ export function AuthGate({
           <button type="button" className="gate-link gate-forgot" onClick={() => go('forgot')}>
             {t('auth.forgot')}
           </button>
-          {isGuest && <p className="hint">{t('auth.guestCardsStay')}</p>}
+          {guestCards && <p className="hint">{t('auth.guestCardsStay')}</p>}
           {messages}
           <button className="btn btn-primary" disabled={busy || !canLogin}>
             {t('auth.login')}
