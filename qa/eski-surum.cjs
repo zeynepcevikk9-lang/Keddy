@@ -33,9 +33,18 @@ async function serveSite(site) {
 async function staleUpdateCheck(page, site) {
   const proxy = await serveSite(site);
   const isOld = () => page.evaluate(() => !!document.querySelector('meta[name="keddy-qa-eski"]'));
+  let navs = 0;
+  const onNav = (f) => { if (f === page.mainFrame()) navs++; };
+  page.on('framenavigated', onNav);
   try {
     await page.goto(proxy.url);
-    await page.getByText('Hesap açmadan göz at').click({ timeout: 20000 });
+    await page.getByText('Hesap açmadan göz at').click({ timeout: 20000 }).catch(async (e) => {
+      const top = await page.evaluate(() => { const b = [...document.querySelectorAll('button, a')].find((x) => /Hesap açmadan/.test(x.textContent)); if (!b) return 'düğme yok'; const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return el ? `${el.tagName}.${el.className}#${el.id}` : 'boş'; }).catch(() => '?');
+      // Uzun tam testin sonunda bu sayfada animasyon kareleri aksıyor, Playwright düğmeyi "durgun" bulamıyor; düğme en üstteyse
+      // (dokunulabiliyorsa) doğrudan tıklanır. Bu adımın asıl konusu yeni sürüm şeridi. Tek başına koşunca sorun yok (28 Aralık, 3/3).
+      if (/gate-guest/.test(top)) { await page.locator('.gate-guest').dispatchEvent('click'); return; }
+      throw new Error(`"Hesap açmadan göz at"a basılamadı (sayfa ${navs} kez yüklendi, düğmenin üstünde: ${top}): ${String(e.message).split('\n')[0]}`);
+    });
     await page.locator('.k-tabbar-wrap').waitFor({ timeout: 15000 });
     const start = page.getByRole('button', { name: 'Başla', exact: true });
     if (await start.isVisible().catch(() => false)) await start.click();
@@ -51,6 +60,7 @@ async function staleUpdateCheck(page, site) {
     await page.waitForFunction(() => !document.querySelector('meta[name="keddy-qa-eski"]') && document.querySelector('#root')?.children.length, null, { timeout: 15000 })
       .catch(() => { throw new Error('"Yenile"ye basıldı ama hâlâ eski sürüm açık'); });
   } finally {
+    page.off('framenavigated', onNav);
     proxy.close();
   }
 }

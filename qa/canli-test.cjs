@@ -595,6 +595,10 @@ async function mapTilesLoaded(page) {
     await page.locator('.gate').waitFor({ state: 'detached', timeout: 20000 });
   });
 
+  // Ana sayfa hesap silinene kadar açık kalıyor. Haritada dursa vapurlar ekran kartı olmayan makinede sürekli çizilir ve
+  // sonraki sayfaların kare çizimini aç bırakır (28 Aralık: "Yeni sürüm" adımında düğme hiç durgunlaşmadı, işaretler 4 sn).
+  await page.evaluate(() => { location.hash = '#/privacy'; }).catch(() => undefined);
+
   // ---------- 2) Telefon, konum izni KAPALI ----------
   const ctx2 = await browser.newContext({ ...devices['iPhone 13'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul', permissions: [] });
   const p2 = await ctx2.newPage();
