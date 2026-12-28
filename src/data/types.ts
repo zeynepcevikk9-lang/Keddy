@@ -95,6 +95,8 @@ export interface Store {
   setNickname(nickname: string): Promise<void>;
 
   listCats(): Promise<Cat[]>;
+  /** Bu cihazda duran son kopya (varsa): ağ beklenirken kediler hemen görünsün. */
+  lastKnown?(): { cats: Cat[]; sightings: Sighting[]; nicknames: Record<string, string> } | null;
   getCat(id: string): Promise<Cat | null>;
   /** Bir noktanın çevresindeki bütün kediler (listCats sınırından bağımsız; "Bu kedi mi?" için). */
   nearbyCats(p: { lat: number; lng: number }, radiusM: number): Promise<Cat[]>;

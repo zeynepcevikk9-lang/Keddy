@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('leaflet', () => ({ default: { latLngBounds: () => ({}) } }));
-const { PINCH_OPTIONS, zoomButtons, zoomStep } = await import('../src/lib/baseMap');
+const { CITY, farthestZoom, PINCH_OPTIONS, zoomButtons, zoomStep } = await import('../src/lib/baseMap');
 
 /** Leaflet gibi davranır: geçiş sürerken gelen setZoom'u yok sayar. */
 function fakeMap(zoom: number) {
@@ -57,5 +57,19 @@ describe('harita küçültme', () => {
     map.touch();
     while (map.finish());
     expect(map.getZoom()).toBe(15);
+  });
+});
+
+describe('en uzak zum', () => {
+  const widthPx = (z: number) => ((CITY.east - CITY.west) / 360) * 256 * 2 ** z;
+  it("telefonda ve masaüstünde İstanbul'un tamamı ekrana sığar, gereğinden fazla küçülmez", () => {
+    for (const [w, h] of [[320, 568], [390, 664], [390, 844], [430, 932], [560, 800]]) {
+      const px = widthPx(farthestZoom(w, h));
+      expect(px).toBeLessThanOrEqual(w);
+      expect(px).toBeGreaterThan(w * 0.75);
+    }
+  });
+  it('çok geniş ekranda da eskisinden (11) yakında durmaz', () => {
+    expect(farthestZoom(6000, 5000)).toBe(11);
   });
 });

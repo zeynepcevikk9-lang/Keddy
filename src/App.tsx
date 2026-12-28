@@ -116,6 +116,12 @@ export default function App() {
     store
       .init()
       .then(async (s) => {
+        const known = s && store.lastKnown?.();
+        if (known) {
+          setCats(known.cats);
+          setSightings(known.sightings);
+          setNicknames(known.nicknames);
+        }
         setSession(s);
         if (s) await refresh();
       })

@@ -385,6 +385,24 @@ async function mapTilesLoaded(page) {
     }
   });
 
+  await step(page, "Harita en uzakta İstanbul'un tamamını gösteriyor", async () => {
+    const minus = page.getByRole('button', { name: 'Uzaklaştır' });
+    for (let i = 0; i < 12; i++) { await minus.click(); await page.waitForTimeout(350); }
+    const v = await page.evaluate(() => { const b = window.__keddyMap().getBounds(); return { w: b.getWest(), e: b.getEast(), s: b.getSouth(), n: b.getNorth() }; });
+    if (v.w > 28.0 || v.e < 29.9 || v.s > 40.8 || v.n < 41.58) throw new Error(`En uzakta görünen: boylam ${v.w.toFixed(2)}-${v.e.toFixed(2)}, enlem ${v.s.toFixed(2)}-${v.n.toFixed(2)}; İstanbul sığmıyor`);
+  });
+
+  await step(page, 'Harita sekmesine yeniden basınca harita ilk açılış hâline dönüyor', async () => {
+    await page.locator('.nearby-tray .nearby-cat').first().click();
+    await page.locator('.sheet-cat').first().waitFor({ timeout: 8000 });
+    await page.waitForTimeout(800);
+    await nav(page, 'Harita').click();
+    await page.waitForTimeout(1800);
+    const cards = await page.locator('.sheet-cat').count();
+    const zoom = await page.evaluate(() => window.__keddyMap().getZoom());
+    if (cards || zoom < 14) throw new Error(`Kart sayısı ${cards} (0 olmalı), zum ${zoom.toFixed(1)} (en az 14 olmalı)`);
+  });
+
   await step(page, 'Yakınındaki kediler: görmediğim kedinin fotoğrafı değil silüeti görünüyor', async () => {
     const leaked = await page.locator('.nearby-cat.mystery .nearby-photo').evaluateAll((all) => all.filter((e) => getComputedStyle(e).backgroundImage !== 'none').length);
     if (leaked) throw new Error(`${leaked} "?" kedisinin fotoğrafı listede görünüyor`);
