@@ -73,13 +73,29 @@ export default defineConfig(({ mode }) => {
           navigateFallback: 'index.html',
           // Bildirime dokunma ve arka plan hatırlatması (public/notify-sw.js).
           importScripts: ['notify-sw.js'],
-          // Harita karoları önbelleğe alınmaz (OSM kullanım kuralı ve depolama).
+          // Harita karoları ilk kurulumda inmez; görüldükçe aşağıdaki kurallarla saklanır.
           globPatterns: ['**/*.{js,css,html,svg,webp,png,woff2}'],
           // Yazı tiplerinin yalnızca Türkçe/İngilizce alt kümeleri önbelleğe girer.
           // Yer fotoğrafları (public/photos/places/, kartlarda) önbelleğe ilk kurulumda girmez:
           // görüldükçe aşağıdaki CacheFirst kuralıyla saklanır. Kapak fotoğrafları (photos/*.webp) önbellekte kalır.
           globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'og.png', 'photos/places/**', 'photos/sahne/**'],
           runtimeCaching: [
+            // Vektör harita (OpenFreeMap): görülen karolar telefonda durur, harita ikinci açılışta beklemeden gelir.
+            // Karo adresinde veri sürümü yazar, içeriği değişmez. OSM'nin yedek raster karoları saklanmaz (kullanım kuralı).
+            {
+              urlPattern: ({ url }) => url.hostname === 'tiles.openfreemap.org' && url.pathname.endsWith('.pbf'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'keddy-harita',
+                expiration: { maxEntries: 90, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+            {
+              urlPattern: ({ url }) => url.hostname === 'tiles.openfreemap.org' && url.pathname === '/planet',
+              handler: 'StaleWhileRevalidate',
+              options: { cacheName: 'keddy-harita-surum', cacheableResponse: { statuses: [200] } },
+            },
             {
               urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/photos\/(places|sahne)\//.test(url.pathname),
               handler: 'CacheFirst',

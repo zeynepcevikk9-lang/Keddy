@@ -31,6 +31,21 @@ export type BaseLayer = {
   names: () => NamedFeature[];
 };
 
+const TILES = 'https://tiles.openfreemap.org/planet';
+/**
+ * Harita kütüphanesi inerken açılıştaki yerin taslak karolarını (13. düzey, 1-4 dosya) tarayıcı önbelleğine alır.
+ * Yalnızca hız içindir: olmazsa harita aynı karoları kendisi ister.
+ */
+async function warmTiles(map: L.Map) {
+  const z = Math.min(13, Math.max(0, Math.floor(map.getZoom() - 1)));
+  const b = map.getBounds();
+  const [url] = ((await (await fetch(TILES)).json()) as { tiles: string[] }).tiles;
+  const a = map.project(b.getNorthWest(), z).divideBy(256).floor();
+  const c = map.project(b.getSouthEast(), z).divideBy(256).floor();
+  for (let x = a.x; x <= c.x; x++)
+    for (let y = a.y; y <= c.y; y++) void fetch(url.replace('{z}', `${z}`).replace('{x}', `${x}`).replace('{y}', `${y}`)).then((r) => r.arrayBuffer(), () => {});
+}
+
 export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en' = 'tr'): BaseLayer {
   let current = lang;
   let apply: ((l: 'tr' | 'en') => void) | null = null;
@@ -47,13 +62,23 @@ export function addBaseLayer(map: L.Map, alive: () => boolean, lang: 'tr' | 'en'
     // OSM'nin kendi karoları (kendi yazılarıyla); hafifçe ısıtılır ama okunurluğu korunur (.raster-soft)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'raster-soft' }).addTo(map);
   };
+  void warmTiles(map).catch(() => {});
   Promise.all([import('./liveGlLayer'), import('./mapStyle'), import('maplibre-gl/dist/maplibre-gl.css')])
-    .then(([{ LiveGlLayer }, { softStyle, nameField, LABEL_LAYERS, LIGHT_LAYER, RESERVED_SOURCE }]) => {
+    .then(([{ LiveGlLayer }, { quickStyle, addDetailLayers, nameField, LABEL_LAYERS, LIGHT_LAYER, RESERVED_SOURCE }]) => {
       if (!alive()) return;
-      const gl = new LiveGlLayer({ style: softStyle(current), attributionControl: false } as L.LeafletMaplibreGLOptions);
+      const gl = new LiveGlLayer({ style: quickStyle(current), attributionControl: false } as L.LeafletMaplibreGLOptions);
       gl.addTo(map);
       const glMap = gl.getMaplibreMap();
       if (!glMap) throw new Error('no-gl');
+      let detailed = false;
+      const addDetail = () => {
+        if (detailed || !alive() || !glMap.getLayer(LIGHT_LAYER)) return;
+        detailed = true;
+        addDetailLayers(glMap, current);
+      };
+      glMap.once('idle', addDetail);
+      // Taslak gecikse de ayrıntı bekletilmez.
+      glMap.once('style.load', () => window.setTimeout(addDetail, 8000));
       reserve = () => {
         const source = glMap.getSource<GeoJSONSource>(RESERVED_SOURCE);
         source?.setData({
@@ -127,13 +152,38 @@ export function closeMap(map: L.Map) {
   map.remove();
 }
 
-/** Tüm Marmara'yı gösterecek kadar uzaklaşmasın. */
-export const MIN_ZOOM = 11;
+/** İstanbul ilinin uçları: Silivri'nin batısı, Şile'nin doğusu, Adalar'ın güneyi, Karadeniz kıyısı. */
+export const CITY = { west: 27.97, east: 29.96, south: 40.8, north: 41.59 };
+/** Kenarda bırakılan pay (px): yanlarda az; üstte arama şeridi, altta kedi listesi ve menü. */
+const FIT = { x: 10, top: 112, bottom: 230 };
+
 /**
- * Harita İstanbul dışına kaymasın. Güneyde Marmara'dan bir pay vardır: pay yokken en uzak zumda Kartal ya da
- * Tuzla ekranın ortasında kalamıyor, küçültünce harita kendiliğinden kuzeye kayıyordu.
+ * En uzak zum: İstanbul'un tamamı (Silivri'den Şile'ye) ekrana sığar, daha fazla küçülmez.
+ * Sabit 11'di; telefonda ilin genişliğinin ancak sekizde biri görünüyordu.
  */
-export const PAN_BOUNDS = L.latLngBounds([40.58, 28.0], [41.55, 30.1]);
+export function farthestZoom(width: number, height: number): number {
+  const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+  const w = (256 * (CITY.east - CITY.west)) / 360;
+  const h = 256 * (merc(CITY.north) - merc(CITY.south));
+  const z = Math.log2(Math.min(Math.max(width - 2 * FIT.x, 200) / w, Math.max(height - FIT.top - FIT.bottom, 200) / h));
+  return Math.min(11, Math.floor(z * 100) / 100);
+}
+
+/** En uzak zumu harita alanının boyuna göre ayarlar (telefon yan dönünce, pencere büyüyünce de). */
+export function keepCityZoom(map: L.Map) {
+  const fit = () => {
+    const { x, y } = map.getSize();
+    if (x && y) map.setMinZoom(farthestZoom(x, y));
+  };
+  fit();
+  map.on('resize', fit);
+}
+
+/**
+ * Harita İstanbul dışına kaymasın. En uzakta ekrana bu alanın ortası gelir: güneydeki pay, ilin alttaki kedi
+ * listesinin üstünde kalmasını sağlar; ayrıca Kartal ya da Tuzla'ya bakarken harita kendiliğinden kuzeye kaymaz.
+ */
+export const PAN_BOUNDS = L.latLngBounds([40.42, 27.91], [41.55, 30.02]);
 /**
  * İki parmakla küçültme/büyütme. zoomSnap 0: harita parmağın bıraktığı yerde kalır (tam sayıya yuvarlarken
  * küçük hareketler geri sıçrıyordu). bounceAtZoomLimits: en uzakta daha da küçültmeye çalışınca harita

@@ -19,7 +19,7 @@ import { useDailyTasks } from '../hooks';
 import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { addBaseLayer, closeMap, addPlaceLabels, type BaseLayer, MIN_ZOOM, PAN_BOUNDS, PINCH_OPTIONS, type WonSeal, zoomButtons } from '../lib/baseMap';
+import { addBaseLayer, closeMap, addPlaceLabels, type BaseLayer, keepCityZoom, PAN_BOUNDS, PINCH_OPTIONS, type WonSeal, zoomButtons } from '../lib/baseMap';
 import { MapSearch } from '../components/MapSearch';
 import { addFerries } from '../lib/ferry';
 import type { SearchResult } from '../lib/placeSearch';
@@ -27,6 +27,7 @@ import { allPostcards } from '../lib/postcards';
 import { nearbyPlace } from '../lib/directions';
 import { districtFor } from '../data/istanbulDistricts';
 import { startView, usableView } from '../lib/mapStart';
+import { onMapHome, VIEW_KEY } from '../lib/mapHome';
 import './map.css';
 import { approxDistance, distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, shouldAutoLocate, watchLivePosition } from '../lib/geo';
 
@@ -143,7 +144,6 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
   );
 }
 
-const VIEW_KEY = 'keddy.mapView';
 function savedView() {
   try {
     return usableView(JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? 'null'));
@@ -250,12 +250,12 @@ export const MapScreen = memo(function MapScreen({ focus, active = true }: { foc
     const map = L.map(mapEl.current, {
       zoomControl: false,
       attributionControl: true,
-      minZoom: MIN_ZOOM,
       maxBounds: PAN_BOUNDS,
       maxBoundsViscosity: 0.9,
       maxZoom: 19,
       ...PINCH_OPTIONS,
     });
+    keepCityZoom(map);
     // Aynı oturumda haritaya dönünce son bakılan yer ve zum korunur.
     const saved = savedView();
     if (saved && !focusRef.current) {
@@ -485,6 +485,29 @@ export const MapScreen = memo(function MapScreen({ focus, active = true }: { foc
       .finally(() => setLocating(false));
   };
 
+  // Alt menüde yeniden "Harita"ya dokunuldu: açık kart, arama ve filtre kapanır, harita açılıştaki yerine döner.
+  const [homeCount, setHomeCount] = useState(0);
+  const goHome = useRef(() => {});
+  goHome.current = () => {
+    setSelected(null);
+    setNowOnly(false);
+    setActiveArea(null);
+    setSearching(false);
+    setLocErr(null);
+    setHomeCount((n) => n + 1);
+    searchPinRef.current?.remove();
+    searchPinRef.current = null;
+    const last = me ?? lastKnownPosition();
+    const here = !!last && inIstanbul(last);
+    const v = here ? { ...last, z: me ? 17 : 16 } : startView(cats);
+    movedRef.current = false;
+    followRef.current = here && !!me;
+    // Başka sekmeden geliniyorsa harita gizlidir: kaydırma izletilmez, yerinde açılır.
+    if (activeRef.current) mapRef.current?.flyTo([v.lat, v.lng], v.z, { duration: 0.6 });
+    else mapRef.current?.setView([v.lat, v.lng], v.z, { animate: false });
+  };
+  useEffect(() => onMapHome(() => goHome.current()), []);
+
   const tileNames = useCallback(() => baseRef.current?.names() ?? [], []);
   const hoodNames = useCallback(() => tileNames().filter((n) => n.kind === 'place'), [tileNames]);
   const pickResult = (r: SearchResult) => {
@@ -515,7 +538,7 @@ export const MapScreen = memo(function MapScreen({ focus, active = true }: { foc
               <span>{lvl}</span>
             </span>
           </a>
-          <MapSearch lang={lang} cats={cats} tileNames={tileNames} onPick={pickResult} onOpenChange={setSearching} />
+          <MapSearch key={homeCount} lang={lang} cats={cats} tileNames={tileNames} onPick={pickResult} onOpenChange={setSearching} />
           <a className="hud-btn hud-tasks" href="#/tasks" aria-label={`${t('nav.tasks')} ${tasks.filter((x) => x.done).length}/${tasks.length}`}>
             <PawIcon size={20} />
             <span className="hud-badge">{tasks.filter((x) => x.done).length}/{tasks.length}</span>

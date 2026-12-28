@@ -67,8 +67,6 @@ export interface Store {
   readonly mode: 'local' | 'supabase';
   /** Açık oturum varsa onu, yoksa null döner (null: açılışta giriş/kayıt ekranı gösterilir). */
   init(): Promise<Session | null>;
-  /** Cihazda duran son koleksiyon (varsa): açılışta ağdan önce gösterilir. */
-  lastKnown?(): { cats: Cat[]; sightings: Sighting[]; nicknames: Record<string, string> } | null;
   onSessionChange(cb: (s: Session) => void): () => void;
   /** Şifre sıfırlama bağlantısıyla mı açıldık? ('recovery': yeni şifre ekranı, 'expired': bağlantı geçersiz) */
   readonly authRedirect: AuthRedirect;
@@ -97,6 +95,8 @@ export interface Store {
   setNickname(nickname: string): Promise<void>;
 
   listCats(): Promise<Cat[]>;
+  /** Bu cihazda duran son kopya (varsa): ağ beklenirken kediler hemen görünsün. */
+  lastKnown?(): { cats: Cat[]; sightings: Sighting[]; nicknames: Record<string, string> } | null;
   getCat(id: string): Promise<Cat | null>;
   /** Bir noktanın çevresindeki bütün kediler (listCats sınırından bağımsız; "Bu kedi mi?" için). */
   nearbyCats(p: { lat: number; lng: number }, radiusM: number): Promise<Cat[]>;
