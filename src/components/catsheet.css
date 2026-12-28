@@ -17,7 +17,9 @@
 /* Kart */
 .sheet.sheet-scroll { padding: 10px 18px 16px; gap: 16px; border-radius: 26px 26px 0 0 !important; background: var(--card); }
 .sheet-cat { position: relative; gap: 14px; }
-.sheet-close { position: absolute; z-index: 1; top: -6px; right: -6px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sand-2); color: var(--ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sheet-close { position: absolute; z-index: 1; top: -6px; right: -6px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sand-2); color: var(--ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
+/* Görünen daire 34 px; dokunma alanı parmak için 46 px (iOS en az 44 ister). */
+.sheet-close::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 .sheet-cat-row { gap: 16px; }
 .sheet-cat .cat-title { font-size: 28px; padding-right: 30px; overflow-wrap: anywhere; }
 .sheet-sub { margin-top: 2px; font-size: 14px; color: var(--ink-2); }
