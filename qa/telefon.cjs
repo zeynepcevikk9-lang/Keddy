@@ -300,7 +300,8 @@ async function feelSteps({ browser, devices, site, step, watch, warnings }) {
       const url = js.match(/https:\/\/[a-z0-9]+\.supabase\.co/)[0];
       // Uygulamanın kartta kullandığı adres (store.photoUrl) nasılsa öyle: uygulama küçük boy isterse adres değişir.
       const shown = [...document.querySelectorAll('img, [style*="background-image"]')].map((e) => e.src || (e.style.backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1]).filter((u) => u && u.includes('/storage/v1/'));
-      const targets = shown.length ? shown : ps.map((p) => `${url}/storage/v1/object/public/cat-photos/${p}`);
+      // Ekranda fotoğraf yoksa uygulamanın küçük kartta istediği adres: "<ad>-k.jpg" → "<ad>-k-s.jpg" (src/lib/smallPhoto.ts).
+      const targets = shown.length ? shown : ps.map((p) => `${url}/storage/v1/object/public/cat-photos/${p.replace(/-k\.jpg$/, '-k-s.jpg')}`);
       const sizes = [];
       for (const u of targets.slice(0, 5)) { const b = await (await fetch(u, { cache: 'no-store' })).blob(); sizes.push(Math.round(b.size / 1024)); }
       const site = await fetch('/photos/galata-karakoy.webp', { cache: 'no-store' });
@@ -328,4 +329,4 @@ async function feelSteps({ browser, devices, site, step, watch, warnings }) {
   await ctx.close();
 }
 
-module.exports = { phoneSteps };
+module.exports = { phoneSteps, feelSteps };
