@@ -97,23 +97,29 @@ async function guardWrites(ctx) {
   });
 }
 
-/** Kamerayı, sitenin kendi fotoğraflarından birini gösteren sahte bir görüntüyle değiştirir (sayfa yenilenince biter). */
+/**
+ * Kamerayı, sitenin kendi fotoğraflarından birini gösteren sahte bir görüntüyle değiştirir (sayfa yenilenince biter).
+ * Uygulama "Yeniden çek" için kamerayı bir süre açık tutar (PR #80), getUserMedia yeniden çağrılmaz:
+ * bu yüzden çizim döngüsü her karede o anki fotoğrafı (window.__fakeCamImg) çizer, fotoğraf değişince açık akış da değişir.
+ */
 async function fakeCamera(page, photo) {
   await page.evaluate(async (url) => {
     const img = new Image();
     img.src = url;
     await img.decode();
-    // "Yeniden çek" açık kamerayı sürdürebilir: süren görüntü de yeni fotoğrafa geçsin.
-    window.__sahteKare = img;
+    window.__fakeCamImg = img;
+    if (window.__fakeCamInstalled) return;
+    window.__fakeCamInstalled = true;
     navigator.mediaDevices.getUserMedia = async () => {
+      const first = window.__fakeCamImg;
       const c = document.createElement('canvas');
-      c.width = img.naturalWidth;
-      c.height = img.naturalHeight;
+      c.width = first.naturalWidth;
+      c.height = first.naturalHeight;
       const g = c.getContext('2d');
       const stream = c.captureStream(10);
       const track = stream.getVideoTracks()[0];
       const draw = () => {
-        g.drawImage(window.__sahteKare, 0, 0, c.width, c.height);
+        g.drawImage(window.__fakeCamImg, 0, 0, c.width, c.height);
         if (track.readyState === 'live') setTimeout(draw, 100);
       };
       draw();
