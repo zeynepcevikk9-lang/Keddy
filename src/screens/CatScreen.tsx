@@ -24,7 +24,8 @@ import { useCardTheme } from '../lib/cardTheme';
 import { CatCardBig } from '../components/CatCard';
 import { CatGalleryPanel } from '../components/CatGallery';
 import { quoteForCat } from '../lib/quotes';
-import { renderPostcard, renderShareCard, renderSticker, shareOrDownload } from '../lib/image';
+import { renderPostcard, renderShareCard, shareOrDownload } from '../lib/image';
+import { StickerMaker } from '../components/StickerMaker';
 import { PostcardFront, useFmtDate } from '../components/Postcard';
 import { allPostcards } from '../lib/postcards';
 
@@ -55,8 +56,8 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   // Bu görme bir kartpostalı açtıysa kutla.
   const justUnlocked = fresh && mine[0] ? postcards.find((p) => (p.unlockedAt === mine[0].createdAt || p.goldAt === mine[0].createdAt) && p.district.id === mine[0].district) : undefined;
   const [nick, setNick] = useState(nicknames[id] ?? '');
-  const [stickerUrl, setStickerUrl] = useState('');
-  const [stickerBlob, setStickerBlob] = useState<Blob | null>(null);
+  const [sticker, setSticker] = useState(false);
+  const closeSticker = useCallback(() => setSticker(false), []);
   const [err, setErr] = useState('');
   const [wornAll, setWornAll] = useState<Worn[]>(() => loadWorn(id));
   const [activeAcc, setActiveAcc] = useState<string | null>(null);
@@ -174,16 +175,6 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
       setErr((e as Error).message);
     }
   };
-  const makeSticker = async () => {
-    setErr('');
-    try {
-      const blob = await renderSticker(myPhoto, quote);
-      setStickerBlob(blob);
-      setStickerUrl(URL.createObjectURL(blob));
-    } catch (e) {
-      setErr((e as Error).message);
-    }
-  };
 
   return (
     <div className={`page cat-page ${fresh ? 'celebrate' : ''}`}>
@@ -261,24 +252,12 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
       <div className="actions stack">
         <button className="btn btn-primary" onClick={share}>{t('card.share')}</button>
         <button className="btn btn-ghost" onClick={postcard}>{t('postcard.make')}</button>
-        <button className="btn btn-ghost" onClick={makeSticker}>{t('card.sticker')}</button>
+        <button className="btn btn-ghost" onClick={() => setSticker(true)} disabled={!myPhoto}>{t('card.sticker')}</button>
       </div>
 
       <CatNamePanel cat={cat} />
 
-      {stickerUrl && (
-        <section className="panel sticker-preview">
-          <h2>{t('sticker.title')}</h2>
-          <div className="checker"><img src={stickerUrl} alt={t('sticker.title')} width={256} height={256} /></div>
-          <p className="muted small">{t('sticker.note')}</p>
-          <div className="actions">
-            <button className="btn btn-primary btn-small" onClick={() => stickerBlob && shareOrDownload(stickerBlob, `keddy-${cat.name}.webp`)}>
-              {t('sticker.share')}
-            </button>
-            <button className="btn btn-ghost btn-small" onClick={() => setStickerUrl('')}>{t('common.close')}</button>
-          </div>
-        </section>
-      )}
+      {sticker && myPhoto && <StickerMaker photoUrl={myPhoto} onClose={closeSticker} />}
 
       <CatGalleryPanel cat={cat} name={displayName} />
 

@@ -1,0 +1,18 @@
+/* Kedi çıkartması penceresi */
+.stk-back { position: absolute; inset: 0; z-index: 2200; display: flex; align-items: flex-end; justify-content: center; background: rgba(51, 38, 31, .5); animation: fade-in .2s; }
+.stk { width: 100%; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--card); }
+.stk-top { display: flex; align-items: center; justify-content: space-between; }
+.stk-top h2 { margin: 0; }
+.stk-art { align-self: center; width: min(100%, 46vh); height: auto; border-radius: 18px; background: var(--sand); }
+.stk-photo { position: relative; align-self: center; overflow: hidden; border-radius: 18px; }
+.stk-photo img { display: block; max-width: 100%; max-height: 46vh; }
+.stk-photo.tap img { cursor: crosshair; touch-action: manipulation; }
+.stk-photo.working img { opacity: .55; }
+.stk-photo.working::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); animation: stk-scan 1.6s ease-in-out infinite alternate; }
+@keyframes stk-scan { to { left: calc(100% - 3px); } }
+html.calm .stk-photo.working::after { display: none; }
+.stk-text { text-align: center; }
+.stk-text p { margin: 0; }
+.stk-actions { display: flex; gap: 10px; }
+.stk-actions .btn { flex: 1; }
+.stk .linkbtn { align-self: center; }

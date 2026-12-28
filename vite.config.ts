@@ -95,6 +95,12 @@ export default defineConfig(({ mode }) => {
               handler: 'CacheFirst',
               options: { cacheName: 'keddy-cat-check', expiration: { maxEntries: 4 } },
             },
+            // Çıkartma modelleri (~4,1 MB) de yalnızca ilk "Çıkartma yap"ta iner.
+            {
+              urlPattern: ({ url }) => /\/models\/cat-(find|cut)\//.test(url.pathname),
+              handler: 'CacheFirst',
+              options: { cacheName: 'keddy-cat-cut', expiration: { maxEntries: 8 } },
+            },
           ],
         },
       }),

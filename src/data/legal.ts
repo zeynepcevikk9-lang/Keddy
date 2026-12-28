@@ -62,8 +62,8 @@ export const PRIVACY: LegalDoc = {
           en: 'The vet list on the Help screen uses your location only on your device. If you open a clinic on a map, the clinic and district names go to Google or Apple Maps, not your location. You can turn location access off at any time in your phone’s settings.',
         },
         {
-          tr: 'Fotoğrafta kedi olup olmadığı telefonunda, uygulamanın içindeki küçük bir modelle kontrol edilir. Bu kontrol için fotoğraf hiçbir yere gönderilmez.',
-          en: 'Whether a photo shows a cat is checked on your phone, by a small model inside the app. The photo is not sent anywhere for this check.',
+          tr: 'Fotoğrafta kedi olup olmadığı telefonunda, uygulamanın içindeki küçük bir modelle kontrol edilir. Bu kontrol için fotoğraf hiçbir yere gönderilmez. Kedi çıkartması da telefonunda kesilir; çıkartmada konum bilgisi olmaz.',
+          en: 'Whether a photo shows a cat is checked on your phone, by a small model inside the app. The photo is not sent anywhere for this check. Cat stickers are cut out on your phone too; a sticker carries no location.',
         },
       ],
     },

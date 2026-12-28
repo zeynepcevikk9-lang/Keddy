@@ -73,3 +73,6 @@
 - Kedi kontrolü modeli (`public/models/cat-check/`): MobileNetV2 1.0/224 (ImageNet), Google, Apache 2.0,
   https://storage.googleapis.com/tfjs-models/savedmodel/mobilenet_v2_1.0_224/model.json . Ağırlıklar 8 bite indirildi.
 - TensorFlow.js (`@tensorflow/tfjs-core`, `tfjs-converter`, `tfjs-backend-webgl`), Apache 2.0.
+- Çıkartma modelleri: DeepLab v3 (`public/models/cat-find/`) ve MagicTouch (`public/models/cat-cut/`), Google MediaPipe, Apache 2.0,
+  https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter . `scripts/sticker-model/convert.py` ile
+  TensorFlow.js biçimine çevrildi, ağırlıklar 8 bite indirildi.
