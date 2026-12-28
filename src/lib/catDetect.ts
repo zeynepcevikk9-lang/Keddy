@@ -135,6 +135,9 @@ export async function scanForCat(W: number, H: number, infer: Infer): Promise<Ca
 type Tf = typeof import('@tensorflow/tfjs-core');
 type Loaded = { tf: Tf; model: import('@tensorflow/tfjs-converter').GraphModel };
 let loading: Promise<Loaded> | null = null;
+let warmed: Promise<void> | null = null;
+let files: Promise<unknown> | null = null;
+const MODEL_DIR = `${import.meta.env.BASE_URL}models/cat-check/`;
 
 function load(): Promise<Loaded> {
   loading ??= (async () => {
@@ -144,7 +147,8 @@ function load(): Promise<Loaded> {
       import('@tensorflow/tfjs-backend-webgl'),
     ]);
     await tf.ready();
-    const model = await conv.loadGraphModel(`${import.meta.env.BASE_URL}models/cat-check/model.json`);
+    await files; // önden indirme sürüyorsa aynı dosyayı ikinci kez indirme
+    const model = await conv.loadGraphModel(`${MODEL_DIR}model.json`);
     return { tf, model };
   })();
   loading.catch(() => {
@@ -153,9 +157,43 @@ function load(): Promise<Loaded> {
   return loading;
 }
 
-/** Arka planda modeli hazırlar (kamera açılınca çağrılır, hata sessizce yutulur). */
-export function warmUpCatCheck() {
+/** Modeli arka planda indirir (kamera ekranı açılınca çağrılır, hata sessizce yutulur). */
+export function loadCatCheck() {
   load().catch(() => {});
+}
+
+/**
+ * Modeli boş bir kareyle bir kez çalıştırır. İlk çalıştırmada ekran kartı programları derlenir ve bu, sonraki
+ * çalıştırmaların 10 katından uzun sürer; vizör açıkken yapılınca fotoğraf çekildikten sonra beklenmez.
+ */
+export function warmUpCatCheck() {
+  warmed ??= load()
+    .then(async ({ tf, model }) => {
+      const out = tf.tidy(() => model.predict(tf.zeros([1, SIZE, SIZE, 3])) as import('@tensorflow/tfjs-core').Tensor);
+      await out.data();
+      out.dispose();
+    })
+    .catch(() => {
+      warmed = null;
+    });
+}
+
+/**
+ * Model dosyalarını uygulama boştayken bir kez önbelleğe indirir ki ilk fotoğrafta 3,5 MB beklenmesin.
+ * Yalnızca service worker sayfayı yönetiyorsa (dosya saklanabilsin) ve veri tasarrufu kapalıysa.
+ */
+export async function prefetchCatCheck() {
+  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (files || loading || !navigator.onLine || net?.saveData || /2g/.test(net?.effectiveType ?? '')) return;
+  if (!navigator.serviceWorker?.controller) return;
+  if (await caches.match(`${MODEL_DIR}weights.bin`)) return;
+  files ??= Promise.all(
+    ['model.json', 'weights.bin'].map((f) =>
+      fetch(MODEL_DIR + f)
+        .then((r) => r.arrayBuffer())
+        .catch(() => null),
+    ),
+  );
 }
 
 /**

@@ -450,8 +450,8 @@ export class SupabaseStore implements Store {
     if (!id && key && (/duplicate key/i.test(res.error?.message ?? '') || (!isNetworkError(res.error) && (await this.getCat(key))))) id = key;
     if (!id) throw new Error(res.error?.message ?? 'insert failed');
     const sighting = await this.insertSighting(id, p.lat, p.lng, photoPath, input.moment, input.galleryHidden, key);
-    const cat = (await this.getCat(id))!;
-    return { cat, sighting };
+    // Kedinin tamamı burada istenmez: çağıran zaten bütün listeyi yeniliyor, fazladan bir gidiş dönüş kaydı yavaşlatıyordu.
+    return { cat: { id }, sighting };
   }
   private async insertSighting(catId: string, lat: number, lng: number, photoPath: string, moment?: MomentId | null, galleryHidden?: boolean, key?: string) {
     // An sütunu yalnızca migration 0010 varsa gönderilir; ilçeyi sunucu kendisi yazar.

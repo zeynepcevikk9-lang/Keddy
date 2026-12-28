@@ -28,7 +28,7 @@ import { LevelsScreen } from './screens/LevelsScreen';
 import { LevelUp } from './components/LevelUp';
 import { NotifyAgent } from './components/NotifyAgent';
 import { hideIntro } from './lib/intro';
-import { checkCatPhoto } from './lib/catDetect';
+import { checkCatPhoto, prefetchCatCheck } from './lib/catDetect';
 import { isOffline, withTimeout } from './lib/net';
 import { flushOutbox, loadOutbox, outboxItems } from './lib/outbox';
 
@@ -158,6 +158,14 @@ export default function App() {
       console.warn('Bekleyen kediler yüklenemedi:', e);
     }
   }, [userId, lang, refresh]);
+  // Kedi kontrolü modeli: kedi ekleyebilen (hesaplı) kullanıcıya, uygulama oturduktan sonra önden iner.
+  const canCatch = !!session && !session.isGuest;
+  useEffect(() => {
+    if (!canCatch) return;
+    const id = window.setTimeout(() => void prefetchCatCheck().catch(() => {}), 8000);
+    return () => window.clearTimeout(id);
+  }, [canCatch]);
+
   const sendRef = useRef(sendPending);
   sendRef.current = sendPending;
   useEffect(() => {

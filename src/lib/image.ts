@@ -13,16 +13,28 @@ export async function loadImage(src: Blob | string): Promise<HTMLImageElement> {
   return img;
 }
 
-export async function resizePhoto(file: Blob, maxSide = 1280, quality = 0.82): Promise<Blob> {
+const PHOTO_SIDE = 1280;
+const PHOTO_QUALITY = 0.82;
+
+export async function resizePhoto(file: Blob): Promise<Blob> {
   const img = await loadImage(file);
-  const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.round(img.naturalWidth * scale);
-  const h = Math.round(img.naturalHeight * scale);
+  return shrink(img, img.naturalWidth, img.naturalHeight);
+}
+
+/** Vizördeki kare, tek seferde kayıt boyutunda (önce büyük JPEG yapıp yeniden açıp küçültmek beklettiriyordu). */
+export function framePhoto(video: HTMLVideoElement): Promise<Blob> {
+  return shrink(video, video.videoWidth, video.videoHeight);
+}
+
+function shrink(img: CanvasImageSource, fullW: number, fullH: number): Promise<Blob> {
+  const scale = Math.min(1, PHOTO_SIDE / Math.max(fullW, fullH));
+  const w = Math.round(fullW * scale);
+  const h = Math.round(fullH * scale);
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
-  return canvasToBlob(canvas, 'image/jpeg', quality);
+  return canvasToBlob(canvas, 'image/jpeg', PHOTO_QUALITY);
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
