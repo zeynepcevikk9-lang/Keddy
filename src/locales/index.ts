@@ -21,8 +21,9 @@ import { namesEn, namesTr } from './names';
 import { popularEn, popularTr } from './popular';
 import { pwaEn, pwaTr } from './pwa';
 import { postcardsEn, postcardsTr } from './postcards';
+import { stickerEn, stickerTr } from './sticker';
 import { weekEn, weekTr } from './week';
 import { wrappedEn, wrappedTr } from './wrapped';
 
-export const featureTr = { ...notifyTr, ...clockTr, ...commentsTr, ...commentNewsTr, ...wrappedTr, ...matchingTr, ...locationTr, ...exploreTr, ...authTr, ...levelsTr, ...legalTr, ...postcardsTr, ...cardsTr, ...mapSearchTr, ...catCheckTr, ...popularTr, ...galleryTr, ...followTr, ...namesTr, ...weekTr, ...liveTr, ...atlasTr, ...homeTr, ...pwaTr };
-export const featureEn: Record<keyof typeof featureTr, string> = { ...notifyEn, ...clockEn, ...commentsEn, ...commentNewsEn, ...wrappedEn, ...matchingEn, ...locationEn, ...exploreEn, ...authEn, ...levelsEn, ...legalEn, ...postcardsEn, ...cardsEn, ...mapSearchEn, ...catCheckEn, ...popularEn, ...galleryEn, ...followEn, ...namesEn, ...weekEn, ...liveEn, ...atlasEn, ...homeEn, ...pwaEn };
+export const featureTr = { ...notifyTr, ...clockTr, ...commentsTr, ...commentNewsTr, ...wrappedTr, ...matchingTr, ...locationTr, ...exploreTr, ...authTr, ...levelsTr, ...legalTr, ...postcardsTr, ...cardsTr, ...mapSearchTr, ...catCheckTr, ...popularTr, ...galleryTr, ...followTr, ...namesTr, ...weekTr, ...liveTr, ...atlasTr, ...homeTr, ...pwaTr, ...stickerTr };
+export const featureEn: Record<keyof typeof featureTr, string> = { ...notifyEn, ...clockEn, ...commentsEn, ...commentNewsEn, ...wrappedEn, ...matchingEn, ...locationEn, ...exploreEn, ...authEn, ...levelsEn, ...legalEn, ...postcardsEn, ...cardsEn, ...mapSearchEn, ...catCheckEn, ...popularEn, ...galleryEn, ...followEn, ...namesEn, ...weekEn, ...liveEn, ...atlasEn, ...homeEn, ...pwaEn, ...stickerEn };

@@ -394,8 +394,6 @@
 .hero-text { text-align: center; }
 .hero-text .display, .hero-text h1 { font-family: var(--serif); font-size: 28px; margin-top: 6px; }
 @keyframes pop { from { transform: translateY(14px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
-.checker { align-self: center; border-radius: 14px; background: repeating-conic-gradient(var(--sand-2) 0 25%, #fff 0 50%) 0 0 / 20px 20px; }
-.checker img { display: block; max-width: 100%; height: auto; }
 .tagrow { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Aksesuarlar */
