@@ -140,7 +140,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
     const timer = window.setTimeout(() => {
       localStorage.setItem(DEAL_KEY, localDayKey(new Date()));
       setDealing(false);
-    }, 1900 + DEAL_MAX * 160);
+    }, 1400 + DEAL_MAX * 90);
     return () => window.clearTimeout(timer);
   }, [dealing, ready]);
 

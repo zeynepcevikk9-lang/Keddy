@@ -18,6 +18,7 @@ import type { Cat } from '../data/types';
 import { LangContext, type TKey, useT } from '../i18n';
 import { BOND_KEYS, bondDays, bondLevel, unlocksFor, userLevelNumber } from '../lib/levels';
 import { isCalm } from '../lib/motion';
+import { useAfterPaint } from '../lib/afterPaint';
 import { normalizeArea } from '../lib/tasks';
 import { cardNumbers, cardRarity, hoodRaised, hoodsSeen, nextRarity } from '../lib/cardRarity';
 import { useCardTheme } from '../lib/cardTheme';
@@ -30,8 +31,8 @@ import { PostcardFront, useFmtDate } from '../components/Postcard';
 import { allPostcards } from '../lib/postcards';
 
 // Kedi kimlikleri UUID'dir; elle bozulmuş bir bağlantı sunucuya gitmeden "bulunamadı" olur.
-/** Kapalı kartın yüzünü döndüğü an (catcards.css eb-open, 3,1 sn'nin %76'sı). */
-const CARD_TURNS_MS = 2350;
+/** Kapalı kartın yüzünü döndüğü an (catcards.css eb-open, 2,2 sn'nin %76'sı). */
+const CARD_TURNS_MS = 1670;
 const CAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | null }) {
@@ -85,14 +86,18 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const userLevel = userLevelNumber(useXp());
   const [theme] = useCardTheme(userLevel);
   const fmtDate = useFmtDate();
+  // Önce kart gelir; altındaki bölümler (süsler, galeri, yorumlar...) ilk kareden hemen sonra eklenir.
+  const painted = useAfterPaint();
   const days = bondDays(mine);
   // Büyülü açılış yalnızca iki durumda: kart ilk oluştuğunda ve bu görme semtin kartlarını yükselttiğinde.
   const grew = fresh === 'again' && !!hoodRaised(cats, sightings, id);
   const [revealed, setRevealed] = useState(isCalm);
   const reveal = !revealed && (fresh === 'new' || grew);
+  // Büyülü açılış sürerken beklenir ki kart takılmadan dönsün.
+  const below = painted && !reveal;
   useEffect(() => {
     if (!reveal) return;
-    const timer = window.setTimeout(() => setRevealed(true), 4300);
+    const timer = window.setTimeout(() => setRevealed(true), 3200);
     const turn = window.setTimeout(feelCard, CARD_TURNS_MS); // dokunup geçilirse çalmaz
     return () => {
       window.clearTimeout(timer);
@@ -236,73 +241,77 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
       />
       {isFirst && <p className="muted center small">{t('kc.firstEditionHint')}</p>}
 
-      {level < 3 && <p className="muted center small">{t('card.nextUnlock2')}</p>}
+      {below && (
+        <>
+          {level < 3 && <p className="muted center small">{t('card.nextUnlock2')}</p>}
 
-      <AccessoryPanel
-        level={level}
-        userLevel={userLevel}
-        worn={worn}
-        active={activeAcc}
-        onToggle={(accId) => updateWorn(toggleWorn(wornAll, accId))}
-        onSelect={setActiveAcc}
-        onResize={(accId, size) => updateWorn(resizeWorn(wornAll, accId, size))}
-        onRotate={(accId, rot) => updateWorn(rotateWorn(wornAll, accId, rot))}
-      />
+          <AccessoryPanel
+            level={level}
+            userLevel={userLevel}
+            worn={worn}
+            active={activeAcc}
+            onToggle={(accId) => updateWorn(toggleWorn(wornAll, accId))}
+            onSelect={setActiveAcc}
+            onResize={(accId, size) => updateWorn(resizeWorn(wornAll, accId, size))}
+            onRotate={(accId, rot) => updateWorn(rotateWorn(wornAll, accId, rot))}
+          />
 
-      <div className="actions stack">
-        <button className="btn btn-primary" onClick={share}>{t('card.share')}</button>
-        <button className="btn btn-ghost" onClick={postcard}>{t('postcard.make')}</button>
-        <button className="btn btn-ghost" onClick={() => setSticker(true)} disabled={!myPhoto}>{t('card.sticker')}</button>
-      </div>
+          <div className="actions stack">
+            <button className="btn btn-primary" onClick={share}>{t('card.share')}</button>
+            <button className="btn btn-ghost" onClick={postcard}>{t('postcard.make')}</button>
+            <button className="btn btn-ghost" onClick={() => setSticker(true)} disabled={!myPhoto}>{t('card.sticker')}</button>
+          </div>
 
-      <CatNamePanel cat={cat} />
+          <CatNamePanel cat={cat} />
 
-      {sticker && myPhoto && <StickerMaker photoUrl={myPhoto} onClose={closeSticker} />}
+          {sticker && myPhoto && <StickerMaker photoUrl={myPhoto} onClose={closeSticker} />}
 
-      <CatGalleryPanel cat={cat} name={displayName} />
+          <CatGalleryPanel cat={cat} name={displayName} />
 
-      {counted.length > 0 && (
-        <section className="panel">
-          <h2>{t('moment.cardTitle')}</h2>
-          <ul className="moment-list">
-            {counted.map((p) => (
-              <li key={p.district.id}>
-                <span className="moment-dot counted" aria-hidden="true" />
-                <a href={`#/collection/postcards/${p.district.id}`}>{t('moment.counted', { district: p.district.name, n: p.done, total: p.total })}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <CatClockPanel catId={id} name={displayName} />
-
-
-      <section className="panel">
-        <label className="field">
-          <span>{t('card.nickname')}</span>
-          {unlocks.nickname ? (
-            <div className="inline">
-              <input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} />
-              <button
-                className="btn btn-small btn-ghost"
-                onClick={async () => {
-                  if (needAccount()) return;
-                  await store.setCatNickname(id, nick);
-                  await refresh();
-                }}
-              >
-                {t('card.nicknameSave')}
-              </button>
-            </div>
-          ) : (
-            <span className="muted small">{t('card.nicknameLocked')}</span>
+          {counted.length > 0 && (
+            <section className="panel">
+              <h2>{t('moment.cardTitle')}</h2>
+              <ul className="moment-list">
+                {counted.map((p) => (
+                  <li key={p.district.id}>
+                    <span className="moment-dot counted" aria-hidden="true" />
+                    <a href={`#/collection/postcards/${p.district.id}`}>{t('moment.counted', { district: p.district.name, n: p.done, total: p.total })}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-        </label>
-      </section>
 
-      <Comments catId={id} hasSeen={mine.length > 0} />
-      {mine.length > 0 && <CatFixPanel cat={cat} />}
+          <CatClockPanel catId={id} name={displayName} />
+
+
+          <section className="panel">
+            <label className="field">
+              <span>{t('card.nickname')}</span>
+              {unlocks.nickname ? (
+                <div className="inline">
+                  <input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} />
+                  <button
+                    className="btn btn-small btn-ghost"
+                    onClick={async () => {
+                      if (needAccount()) return;
+                      await store.setCatNickname(id, nick);
+                      await refresh();
+                    }}
+                  >
+                    {t('card.nicknameSave')}
+                  </button>
+                </div>
+              ) : (
+                <span className="muted small">{t('card.nicknameLocked')}</span>
+              )}
+            </label>
+          </section>
+
+          <Comments catId={id} hasSeen={mine.length > 0} />
+          {mine.length > 0 && <CatFixPanel cat={cat} />}
+        </>
+      )}
       {err && <p className="error">{t('common.error', { msg: err })}</p>}
     </div>
   );

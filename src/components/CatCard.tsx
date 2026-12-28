@@ -1,21 +1,22 @@
 // Koleksiyonluk kedi kartları, "ebru minyatür" dili: her kartın kenarı o kediye özgü bir ebru deseni
 // (kedinin kimliğinden tohumlanır, iki kart aynı olmaz), içinde krem bir albüm sayfası, fotoğraf kemerli
 // bir pencerede. Nadirlik ebrunun renklerini ve yaldızını belirler (src/lib/cardRarity.ts).
-import { type ReactNode, useCallback, useId, useMemo, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { type TKey, useT } from '../i18n';
 import { districtFor } from '../data/istanbulDistricts';
 import { normalizeArea } from '../lib/tasks';
 import { fmtCardNo, type Rarity, rarityRank } from '../lib/cardRarity';
 import { BOND_KEYS } from '../lib/levels';
+import { type EbruJob, readyEbru, requestEbru } from '../lib/ebruImage';
 import { CatSilhouette } from './Art';
 import './catcards.css';
 
 /** Nadirliğe göre ebru boyaları (bant sırası) ve yaldız tozu. */
-const EBRU: Record<Rarity | 'back', { colors: string[]; fleck?: string }> = {
+const EBRU: Record<Rarity | 'back', { colors: string[]; fleck?: [number, number, number] }> = {
   common: { colors: ['#cfc4b2', '#efe6d6', '#a9a08f', '#e2d8c6', '#bdb29f', '#f4ede0', '#968c7b'] },
   uncommon: { colors: ['#7a2e3a', '#efe2cc', '#b9664f', '#f6ecdc', '#8f4a3c', '#e9d7a6', '#5c2430'] },
-  rare: { colors: ['#3f4a50', '#dfe2e1', '#64727a', '#f4ead6', '#93a1ab', '#35261f', '#c3cacc'], fleck: '0 0 0 0 .86  0 0 0 0 .88  0 0 0 0 .92' },
-  legendary: { colors: ['#3a2b23', '#98402b', '#ecd9c4', '#64727a', '#f4ead6', '#7a3a2a', '#2a1e18', '#c98a6a'], fleck: '0 0 0 0 .82  0 0 0 0 .64  0 0 0 0 .26' },
+  rare: { colors: ['#3f4a50', '#dfe2e1', '#64727a', '#f4ead6', '#93a1ab', '#35261f', '#c3cacc'], fleck: [0.86, 0.88, 0.92] },
+  legendary: { colors: ['#3a2b23', '#98402b', '#ecd9c4', '#64727a', '#f4ead6', '#7a3a2a', '#2a1e18', '#c98a6a'], fleck: [0.82, 0.64, 0.26] },
   back: { colors: ['#3a2b23', '#5a4234', '#2a1e18', '#98402b', '#3a2b23', '#6b4f3f', '#ecd9c4'] },
 };
 
@@ -52,10 +53,10 @@ export function Dust({ n = 30, seedKey }: { n?: number; seedKey: string }) {
 export function MagicCover({ id, coat, ink, big }: { id: string; coat?: string; ink?: boolean; big?: boolean }) {
   const uid = useId().replace(/:/g, '');
   const medal = (coat && MEDAL[coat]) || '#3a2b23';
-  const drops = [[0.5, 0.42, 0], [0.22, 0.2, 0.3], [0.8, 0.26, 0.45], [0.24, 0.74, 0.6], [0.78, 0.76, 0.72]];
+  const drops = [[0.5, 0.42, 0], [0.22, 0.2, 0.2], [0.8, 0.26, 0.3], [0.24, 0.74, 0.4], [0.78, 0.76, 0.48]];
   return (
     <span className={`mg-cover${ink ? ' ink' : ''}${big ? ' big' : ''}`} aria-hidden="true">
-      <span className="mg-ebru" style={ink ? { clipPath: `url(#d${uid})` } : undefined}><Ebru seedKey={`b${id}`} kind="back" coat={coat} /></span>
+      <span className="mg-ebru" style={ink ? { clipPath: `url(#d${uid})` } : undefined}><Ebru seedKey={`b${id}`} kind="back" coat={coat} scale={big ? 1.5 : 1} /></span>
       {ink && (
         <>
           <svg width="0" height="0" style={{ position: 'absolute' }}>
@@ -78,47 +79,63 @@ function hashSeed(id: string): number {
   return Math.abs(h);
 }
 
-/** Kartın kenarındaki ebru: renk bantları türbülansla bükülür, nadir kartlarda yaldız tozu serpilir. */
-export function Ebru({ seedKey, kind, coat }: { seedKey: string; kind: Rarity | 'back'; coat?: string }) {
-  const uid = useId().replace(/:/g, '');
+type EbruKind = Rarity | 'back';
+
+/** Kedinin deseni: renk sırası, bant kalınlığı, eğim ve kıvrım hep kimliğinden gelir. */
+function ebruJob(seedKey: string, kind: EbruKind, coat: string | undefined, scale: number): EbruJob {
   const seed = hashSeed(seedKey);
   const { fleck } = EBRU[kind];
   const colors = (coat && COAT_INK[coat]) || EBRU[kind].colors;
-  // bant sırası ve kalınlığı da kediye göre kayar
-  const bands = useMemo(() => {
-    const out: { c: string; h: number }[] = [];
-    for (let i = 0; i < colors.length * 3; i++) out.push({ c: colors[(i + seed) % colors.length], h: 4 + ((seed >> (i % 16)) & 7) });
-    return out;
-  }, [colors, seed]);
-  const total = bands.reduce((a, b) => a + b.h, 0);
-  let y = 0;
-  const freq = `${(0.006 + (seed % 5) * 0.001).toFixed(3)} ${(0.016 + (seed % 7) * 0.002).toFixed(3)}`;
+  const bands = Array.from({ length: colors.length * 3 }, (_, i) => ({ c: colors[(i + seed) % colors.length], h: 4 + ((seed >> (i % 16)) & 7) }));
+  return {
+    key: `${seedKey}|${kind}|${coat ?? ''}|${scale}`,
+    scale,
+    rim: kind !== 'back', // kart arkası bütünüyle görünür
+    spec: {
+      bands,
+      angle: (seed % 40) - 20,
+      freq: [0.006 + (seed % 5) * 0.001, 0.016 + (seed % 7) * 0.002],
+      seed: seed % 997,
+      combSeed: (seed >> 5) % 997,
+      fleck: fleck && { rgb: fleck, seed: (seed >> 3) % 997 },
+    },
+  };
+}
+
+/** Kart açılmadan önce desenini hazırlar (ör. haritada kedi seçilince). */
+export function warmEbru(seedKey: string, kind: Rarity, coat?: string): () => void {
+  return requestEbru(ebruJob(seedKey, kind, coat, 2), () => {});
+}
+
+/** Kartın kenarındaki ebru: renk bantları türbülansla bükülür, nadir kartlarda yaldız tozu serpilir. */
+export function Ebru({ seedKey, kind, coat, scale = 2 }: { seedKey: string; kind: EbruKind; coat?: string; scale?: number }) {
+  const job = useMemo(() => ebruJob(seedKey, kind, coat, scale), [seedKey, kind, coat, scale]);
+  const [made, setMade] = useState({ key: '', url: '' });
+  const url = made.key === job.key ? made.url : readyEbru(job.key) ?? '';
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (readyEbru(job.key)) return;
+    let cancel = () => {};
+    // Ekrana yaklaşmayan kartın deseni boyanmaz.
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        cancel = requestEbru(job, (u) => setMade({ key: job.key, url: u }));
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(ref.current!);
+    return () => {
+      io.disconnect();
+      cancel();
+    };
+  }, [job]);
+  const { bands } = job.spec;
   return (
-    <svg className="eb-ebru" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <pattern id={`p${uid}`} width="300" height={total} patternUnits="userSpaceOnUse" patternTransform={`rotate(${(seed % 40) - 20})`}>
-          {bands.map((b, i) => {
-            const r = <rect key={i} x="0" y={y} width="300" height={b.h} fill={b.c} />;
-            y += b.h;
-            return r;
-          })}
-        </pattern>
-        <filter id={`f${uid}`} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="turbulence" baseFrequency={freq} numOctaves="2" seed={seed % 997} result="t" />
-          <feDisplacementMap in="SourceGraphic" in2="t" scale="80" xChannelSelector="R" yChannelSelector="G" result="d" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.05 0.012" numOctaves="2" seed={(seed >> 5) % 997} result="c" />
-          <feDisplacementMap in="d" in2="c" scale="26" xChannelSelector="G" yChannelSelector="R" />
-        </filter>
-        {fleck && (
-          <filter id={`g${uid}`}>
-            <feTurbulence type="fractalNoise" baseFrequency=".85" seed={(seed >> 3) % 997} />
-            <feColorMatrix values={`${fleck}  0 0 0 9 -7.7`} />
-          </filter>
-        )}
-      </defs>
-      <rect x="-80" y="-80" width="460" height="580" fill={`url(#p${uid})`} filter={`url(#f${uid})`} />
-      {fleck && <rect className="eb-fleck" width="300" height="420" filter={`url(#g${uid})`} />}
-    </svg>
+    <span ref={ref} className="eb-ebru" style={{ background: `linear-gradient(160deg, ${bands[0].c}, ${bands[1].c}, ${bands[2].c})` }} aria-hidden="true">
+      {url && <img src={url} alt="" draggable={false} />}
+    </span>
   );
 }
 
@@ -283,7 +300,7 @@ export function CardBack({ id, hint }: { id: string; hint: string }) {
   const t = useT();
   return (
     <div className="eb eb-backside" aria-label={t('kc.back')}>
-      <Ebru seedKey={`back${id}`} kind="back" />
+      <Ebru seedKey={`back${id}`} kind="back" scale={1.5} />
       <span className="eb-medal">
         <span className="eb-medal-ring" aria-hidden="true">
           <CatSilhouette size={30} body="#F4EAD6" bg="#3A2B23" />

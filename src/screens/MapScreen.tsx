@@ -5,6 +5,9 @@ import { Comments } from '../components/Comments';
 import { DirectionsButton, SheetPhoto } from '../components/CatSheet';
 import { GalleryLightbox, GalleryStrip, useGallery } from '../components/CatGallery';
 import { FollowButton, FollowNews } from '../components/Follow';
+import { warmEbru } from '../components/CatCard';
+import { cardRarity, hoodsSeen } from '../lib/cardRarity';
+import { normalizeArea } from '../lib/tasks';
 import { useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { store } from '../data/store';
@@ -93,6 +96,18 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
     const id = window.setTimeout(() => setPlace(nearbyPlace(cat, hoods())), 1800);
     return () => window.clearTimeout(id);
   }, [cat, hoods]);
+  // "Kartı aç"a basmadan önce kartın ebru kenarı hazır olsun.
+  const { cats, sightings } = useApp();
+  useEffect(() => {
+    if (!known) return;
+    const rarity = cardRarity(hoodsSeen(cats, sightings).get(normalizeArea(cat.area ?? '')), sightings.filter((s) => s.catId === cat.id));
+    let cancel = () => {};
+    const id = window.setTimeout(() => (cancel = warmEbru(cat.id, rarity, cat.coat ?? undefined)), 1000); // kart ve harita yerine otursun
+    return () => {
+      window.clearTimeout(id);
+      cancel();
+    };
+  }, [known, cat, cats, sightings]);
   const far = me ? approxDistance(distanceMeters(me, cat)) ?? t('map.near') : '';
   return (
     <div className="sheet-cat">

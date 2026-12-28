@@ -1,5 +1,5 @@
 import type { CommentEvent } from '../lib/commentNews';
-import { clearDeviceData } from './deviceData';
+import { clearDeviceData, clearPhotoCache } from './deviceData';
 import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { distanceMeters, snapToCell } from '../lib/geo';
@@ -358,6 +358,7 @@ export class SupabaseStore implements Store {
   }
   async signOut() {
     await idbDel(CACHE_KEY).catch(() => {});
+    await clearPhotoCache();
     if (this.session?.isGuest) await clearOutbox(this.session.userId);
     await this.sb.auth.signOut();
     window.location.reload();
@@ -428,11 +429,14 @@ export class SupabaseStore implements Store {
     const { data } = await this.sb.auth.getSession();
     return !!data.session && data.session.user.id === this.session?.userId;
   }
+  /** Az önce çekilen fotoğraf bu cihazda zaten var: yeni kart açılırken sunucudan geri indirilmez. */
+  private justTaken = new Map<string, string>();
   private async uploadPhoto(photo: Blob, key?: string): Promise<string> {
     const path = `${this.uid}/${key ?? crypto.randomUUID()}.jpg`;
     const { error } = await this.sb.storage.from(BUCKET).upload(path, photo, { contentType: 'image/jpeg', upsert: false });
     // Önceki deneme fotoğrafı yüklemiş, yanıtı bize ulaşmamış olabilir.
     if (error && !(key && /already exists|duplicate/i.test(error.message))) throw new Error(error.message);
+    this.justTaken.set(path, URL.createObjectURL(photo));
     return path;
   }
   async createCat(input: { key?: string; name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }) {
@@ -706,6 +710,8 @@ export class SupabaseStore implements Store {
     return data.signedUrl;
   }
   async photoUrl(path: string) {
+    const local = this.justTaken.get(path);
+    if (local) return local;
     return this.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
   async catGallery(catId: string): Promise<import('../lib/gallery').GalleryPhoto[] | null> {

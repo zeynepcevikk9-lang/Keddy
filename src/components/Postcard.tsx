@@ -10,6 +10,7 @@ import { type MomentId } from '../lib/moments';
 import { paletteOf, postcardArtSvg } from '../lib/postcardArt';
 import { POSTCARD_GOLD, postcardProgress, type PostcardProgress } from '../lib/postcards';
 import type { Sighting } from '../data/types';
+import { useAfterPaint } from '../lib/afterPaint';
 import { BackIcon } from './Icons';
 import './postcards.css';
 
@@ -289,6 +290,9 @@ function PostcardBack({ p, catName }: { p: PostcardProgress<Sighting>; catName: 
   );
 }
 
+/** İlk karede çizilen kartpostal sayısı (telefonda bir ekrandan fazla). */
+const FIRST_CARDS = 8;
+
 /** Albüm: bütün ilçeler, açılanlar / yoldakiler / kilitliler. */
 export function PostcardAlbum({ cards }: { cards: PostcardProgress[] }) {
   const t = useT();
@@ -296,11 +300,14 @@ export function PostcardAlbum({ cards }: { cards: PostcardProgress[] }) {
   const open = cards.filter((c) => c.unlocked);
   const going = cards.filter((c) => !c.unlocked && c.started);
   const rest = cards.filter((c) => !c.unlocked && !c.started);
-  const group = (title: string, list: PostcardProgress[]) =>
+  // Önce ekrana sığan kartlar; kalanı ilk kareden hemen sonra.
+  const all = useAfterPaint();
+  const first = new Set([...open, ...going, ...rest].slice(0, FIRST_CARDS));
+  const group = (title: string, full: PostcardProgress[], list = all ? full : full.filter((c) => first.has(c))) =>
     list.length > 0 && (
       <section className="pc-group">
         <h3 className="pc-group-title">
-          {title} <span className="muted">{list.length}</span>
+          {title} <span className="muted">{full.length}</span>
         </h3>
         <div className="pc-grid">
           {list.map((c) => (
