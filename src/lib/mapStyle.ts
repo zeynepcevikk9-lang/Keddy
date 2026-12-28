@@ -1,4 +1,4 @@
-import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, LayerSpecification, Map as MapLibreMap, StyleSpecification, VectorSourceSpecification } from 'maplibre-gl';
 import { MAP_LABELS } from '../data/districts';
 import { mapLight } from './daylight';
 import { ISTANBUL_RING } from '../data/istanbulBorder';
@@ -133,6 +133,40 @@ export function softStyle(lang: MapLang): StyleSpecification {
       : {}),
   }));
   return style;
+}
+
+const QUICK = 'taslak';
+/** Taslakta çizilenler: kara, su, yeşil alan ve yollar. */
+const QUICK_LAYERS = ['landuse', 'landcover', 'park', 'water', 'road-minor', 'road-major', 'road-motorway'];
+
+/**
+ * İlk çizim. Ayrıntılı karolar (bütün binalar, adlar) ekran başına 1 MB'ı aşıyor ve yavaş ağda harita o inene
+ * kadar boş duruyordu. Önce 13. düzey karolarla (aynı alan için onda biri) kara, su ve yollar görünür.
+ */
+export function quickStyle(lang: MapLang): StyleSpecification {
+  const style = softStyle(lang);
+  const omt = style.sources.omt as VectorSourceSpecification;
+  return {
+    ...style,
+    sources: { ...style.sources, [QUICK]: { ...omt, maxzoom: 13 } },
+    layers: style.layers.slice(0, style.layers.findIndex((l) => l.id === LIGHT_LAYER) + 1).flatMap((l) => {
+      if (!('source' in l) || l.source !== 'omt') return [l];
+      return QUICK_LAYERS.includes(l.id) ? [{ ...l, id: `${QUICK}-${l.id}`, source: QUICK } as LayerSpecification] : [];
+    }),
+  };
+}
+
+/** Taslağın üstüne asıl haritayı ekler; o da inince taslağı kaldırır. */
+export function addDetailLayers(map: MapLibreMap, lang: MapLang) {
+  const { layers } = softStyle(lang);
+  const light = layers.findIndex((l) => l.id === LIGHT_LAYER);
+  layers.forEach((l, i) => {
+    if (!map.getLayer(l.id)) map.addLayer(l, i < light ? OUTSIDE_SOURCE : undefined);
+  });
+  map.once('idle', () => {
+    for (const id of QUICK_LAYERS) if (map.getLayer(`${QUICK}-${id}`)) map.removeLayer(`${QUICK}-${id}`);
+    if (map.getSource(QUICK)) map.removeSource(QUICK);
+  });
 }
 
 function buildStyle(lang: MapLang): StyleSpecification {

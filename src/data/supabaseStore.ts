@@ -232,6 +232,9 @@ export class SupabaseStore implements Store {
       if (error && isNetworkError(error) && this.offline.session) return (this.session = this.offline.session);
       return null; // açılışta giriş/kayıt ekranı
     }
+    const known = this.offline.session;
+    // Aynı hesap: profil isteği beklenmeden açılır; güncel hâlini onAuthStateChange getirir.
+    if (known?.userId === data.session.user.id && known.isGuest === (data.session.user.is_anonymous ?? false)) return (this.session = known);
     this.session = await this.toSession(data.session.user);
     if (this.offline.session && this.offline.session.userId !== this.session.userId) this.offline = {};
     this.saveOffline({ session: this.session });
@@ -393,6 +396,10 @@ export class SupabaseStore implements Store {
     this.emit();
   }
 
+  lastKnown() {
+    const { session, cats, sightings, nicknames } = this.offline;
+    return cats && sightings && session?.userId === this.session?.userId ? { cats, sightings, nicknames: nicknames ?? {} } : null;
+  }
   async listCats(): Promise<Cat[]> {
     return this.withOffline('cats', async () => {
       const rows = await readPages<CatRow>(2000, (from, to) =>

@@ -2,6 +2,7 @@ import { Tabbar, TabbarLink, ToolbarPane } from 'konsta/react';
 import { useApp } from '../AppContext';
 import { useT } from '../i18n';
 import { badgeText } from '../lib/follows';
+import { goMapHome } from '../lib/mapHome';
 import './follow.css';
 import { CameraIcon, CardsIcon, CompassIcon, PinIcon, UserIcon } from './Icons';
 
@@ -30,7 +31,7 @@ export function NavBar({ active }: { active: string }) {
                 key={id}
                 className={id === 'catch' ? 'tab-catch' : undefined}
                 active={current === id}
-                linkProps={{ href: id === 'collection' && badge ? '#/collection/following' : `#/${id}`, 'aria-current': current === id ? 'page' : undefined }}
+                linkProps={{ href: id === 'collection' && badge ? '#/collection/following' : `#/${id}`, 'aria-current': current === id ? 'page' : undefined, onClick: id === 'map' ? goMapHome : undefined }}
                 icon={
                   id === 'catch' ? (
                     <span className="tab-catch-btn"><Icon size={22} /></span>
