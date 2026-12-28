@@ -45,9 +45,12 @@ async function staleUpdateCheck(page, site) {
       if (/gate-guest/.test(top)) { await page.locator('.gate-guest').dispatchEvent('click'); return; }
       throw new Error(`"Hesap açmadan göz at"a basılamadı (sayfa ${navs} kez yüklendi, düğmenin üstünde: ${top}): ${String(e.message).split('\n')[0]}`);
     });
-    await page.locator('.k-tabbar-wrap').waitFor({ timeout: 15000 });
+    // Deneme adresi (localhost) ayrı bir site sayıldığı için karşılama penceresi her seferinde çıkar ve bazen
+    // sekme çubuğundan önce gelip onu örter (28 Aralık). Önce hangisi gelirse onu bekle, pencereyi kapat.
     const start = page.getByRole('button', { name: 'Başla', exact: true });
+    await page.locator('.k-tabbar-wrap').or(start).first().waitFor({ timeout: 15000 });
     if (await start.isVisible().catch(() => false)) await start.click();
+    await page.locator('.k-tabbar-wrap').waitFor({ timeout: 15000 });
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 });
     if (!(await isOld())) throw new Error('Deneme kurulamadı: eski sürüm açılmadı');
 
