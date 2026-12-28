@@ -15,6 +15,7 @@ import { levelProgress, profileFrame, userTitle } from '../lib/levels';
 import { AccessoryCloset } from '../components/Accessories';
 import { Switch } from './NotificationsScreen';
 import { NameStatsPanel } from '../components/CatName';
+import { yon, YonArt } from '../components/Yon';
 import { InstallHint } from '../components/InstallHint';
 
 export function ProfileScreen() {
@@ -44,6 +45,16 @@ export function ProfileScreen() {
   return (
     <div className="page profile">
       <Header />
+      {yon ? (
+      <a className="yon-prof" href="#/levels">
+        <div className="yon-prof-pic"><YonArt slot="profile" /></div>
+        <div className="yon-prof-row">
+          <span className={`lv-ring ${pf ? `pf-${pf}` : ''}`} style={{ ['--p' as string]: `${Math.round(lp.frac * 100)}%` }}><b>{lp.level}</b></span>
+          <span className="grow"><h1>{session.username ?? session.nickname ?? t('profile.title')}</h1><span className="muted">{t(`lvtitle.${userTitle(xp)}` as TKey)} · {t('profile.xp', { xp })}</span></span>
+          <span aria-hidden="true">›</span>
+        </div>
+      </a>
+      ) : <>
       <PageHero title={t('profile.title')} seed={1} />
 
       <a className="panel stat profile-stat" href="#/levels">
@@ -56,6 +67,8 @@ export function ProfileScreen() {
         </span>
         <span className="chip chip-static">{t('levels.see')}</span>
       </a>
+
+      </>}
 
       <a className="panel profile-link" href="#/tasks">
         <PawIcon size={22} />

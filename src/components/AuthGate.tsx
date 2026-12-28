@@ -10,6 +10,7 @@ import { LangMenu } from './LangMenu';
 import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText, useGoogleEnabled } from './AuthFields';
 import { LogoMark } from './Logo';
 import './auth.css';
+import { yon, YonArt } from './Yon';
 
 export type GateView = 'home' | 'register' | 'login' | 'forgot';
 
@@ -102,17 +103,17 @@ export function AuthGate({
 
   if (view === 'home') {
     return (
-      <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <div className={yon ? "gate yon-on" : "gate"} role="dialog" aria-modal="true" aria-labelledby="gate-title">
         <GateSide />
         <div className="gate-main">
         {top}
-        <div className="gate-art">
+        {yon ? <div className="gate-art"><YonArt slot="gate" /></div> : <div className="gate-art">
           <Bosphorus scene={{ ...GATE_PHOTOS[0], credit: `${GATE_PHOTOS[0].credit} / ${GATE_PHOTOS[1].credit.replace(/^Foto: /, '')}` }} />
           <Postmark className="gate-stamp" />
           <figure className="polaroid gate-mini-polaroid">
             <img src={import.meta.env.BASE_URL + GATE_PHOTOS[1].src} alt="" style={{ objectPosition: GATE_PHOTOS[1].focus }} />
           </figure>
-        </div>
+        </div>}
         <div className="gate-hero">
           <div className="gate-brand"><LogoMark size={40} className="gate-mark" />Keddy</div>
           <h1 id="gate-title">{t('gate.title')}</h1>
@@ -324,6 +325,7 @@ function GateSide() {
   const L = lang === 'tr' ? 'tr' : 'en';
   const [main, ...cards] = GATE_PHOTOS;
   const base = import.meta.env.BASE_URL;
+  if (yon) return <aside className="gate-side"><YonArt slot="side" /></aside>;
   return (
     <aside className="gate-side" aria-hidden="true">
       <img className="gate-side-photo" src={base + main.src} alt="" style={main.focus ? { objectPosition: main.focus } : undefined} />
