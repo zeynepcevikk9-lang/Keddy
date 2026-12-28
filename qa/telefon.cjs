@@ -20,6 +20,8 @@ const FEEL = {
   sheetPhotoMs: 3000,
   sheetCommentsMs: 3000,
   catPageMs: 2000, // "Kartı aç": kedinin kartı sayfası ve fotoğrafı
+  tabMs: 700, // sekmeye basıştan ekranın çizilmesine (ikinci ziyaret)
+  smallPhotoKb: 80, // küçük kartta (≤ 160 px) gösterilen kedi fotoğrafının indirilen boyutu
 };
 
 async function phoneSteps({ browser, devices, site, step, skip, watch, storageState, fakeCamera, guardWrites, warnings }) {
@@ -242,6 +244,51 @@ async function feelSteps({ browser, devices, site, step, watch, warnings }) {
       .catch(() => { throw new Error('Kartın fotoğrafı 30 sn içinde gelmedi'); });
     const ms = Date.now() - t0;
     if (ms > FEEL.catPageMs) throw new Error(`Kedinin kartı ${s(ms)} sonra açıldı (sınır ${s(FEEL.catPageMs)})`);
+  });
+
+  await step(page, `Yavaş telefon: sekmeler arası geçiş ${s(FEEL.tabMs)} içinde (ikinci ziyaret)`, async () => {
+    await page.evaluate(() => { location.hash = '#/map'; });
+    await page.waitForTimeout(2500);
+    const tab = (n) => page.locator('.k-tabbar-wrap a').filter({ hasText: new RegExp('^\\s*' + n + '\\s*$') }).first();
+    const names = ['Keşfet', 'Koleksiyon', 'Profil', 'Harita'];
+    for (const n of names) { await tab(n).click(); await page.waitForTimeout(1500); } // ilk ziyaretler
+    const slow = [];
+    for (const n of names) {
+      const t0 = Date.now();
+      await tab(n).click();
+      await page.waitForFunction((isMap) => {
+        if (isMap) { const c = document.querySelector('.map canvas'); return !!c && c.width > 100 && document.querySelectorAll('.cat-pin').length > 0; }
+        const el = document.querySelector('.screen'); return !!el && el.innerText.length > 20;
+      }, n === 'Harita', { timeout: 20000, polling: 50 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const ms = Date.now() - t0;
+      if (ms > FEEL.tabMs) slow.push(`${n} ${s(ms)}`);
+      await page.waitForTimeout(1200);
+    }
+    if (slow.length) throw new Error('Yavaş sekmeler: ' + slow.join(', '));
+  });
+
+  await step(page, `Kedi fotoğrafları küçük kartta ${FEEL.smallPhotoKb} KB'tan büyük inmiyor, sitenin fotoğrafları önbelleğe alınıyor`, async () => {
+    const { rows } = await supabaseGet(page, 'cats_public?select=photo_path&limit=30');
+    const paths = (rows || []).map((c) => c.photo_path).filter(Boolean).slice(0, 5);
+    if (!paths.length) throw new Error('Fotoğraflı kedi bulunamadı');
+    const r = await page.evaluate(async (ps) => {
+      const src = [...document.scripts].map((x) => x.src).find((x) => /index-.*\.js/.test(x));
+      const js = await (await fetch(src)).text();
+      const url = js.match(/https:\/\/[a-z0-9]+\.supabase\.co/)[0];
+      // Uygulamanın kartta kullandığı adres (store.photoUrl) nasılsa öyle: uygulama küçük boy isterse adres değişir.
+      const shown = [...document.querySelectorAll('img, [style*="background-image"]')].map((e) => e.src || (e.style.backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1]).filter((u) => u && u.includes('/storage/v1/'));
+      const targets = shown.length ? shown : ps.map((p) => `${url}/storage/v1/object/public/cat-photos/${p}`);
+      const sizes = [];
+      for (const u of targets.slice(0, 5)) { const b = await (await fetch(u, { cache: 'no-store' })).blob(); sizes.push(Math.round(b.size / 1024)); }
+      const site = await fetch('/photos/galata-karakoy.webp', { cache: 'no-store' });
+      return { sizes, siteCache: site.headers.get('cache-control') || '' };
+    }, paths);
+    const bad = [];
+    const big = r.sizes.filter((k) => k > FEEL.smallPhotoKb);
+    if (big.length) bad.push(`kedi fotoğrafları tam boy iniyor (${r.sizes.join(', ')} KB; 25 kedilik koleksiyon ≈ ${Math.round((r.sizes.reduce((a, b) => a + b, 0) / r.sizes.length) * 25 / 1024 * 10) / 10} MB)`);
+    if (!/max-age=\d{4,}/.test(r.siteCache)) bad.push(`sitenin fotoğraflarında önbellek süresi yok ("${r.siteCache}"), her girişte yeniden iniyor`);
+    if (bad.length) throw new Error(bad.join('; '));
   });
 
   await step(page, 'Haritadayken Harita sekmesine basınca harita ilk açılış görünümüne dönüyor', async () => {
