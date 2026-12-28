@@ -16,6 +16,7 @@ Yalnız "açılıyor mu" değil, "doğru görünüyor mu" diye de bakar:
 - **Eski sürüm (`eski-surum.cjs`):** canlı dosyaları önce "eski" işaretiyle, sonra gerçek hâliyle sunar; "Yeni sürüm" şeridi
   çıkmalı ve Yenile yeni sürümü açmalı.
 - **Canlılık (`canlilik.cjs`):** vapurlar ve gün ışığı, haftalık özet ve paylaşım görseli, özel gün görevleri, "Şimdi İstanbul'da".
+- **Küçük iPhone (`telefon.cjs`):** iPhone SE ve 13'te deklanşör kaydırmadan basılabiliyor mu, kedi kontrolü sürerken "kedi aranıyor" ekranda mı ve 45 sn içinde bitiyor mu, harita iki parmakla küçülüp büyüyor mu ve kaymıyor mu, internet yokken yenileyince uygulama açılıyor mu. (WebKit bu makinede kurulamadığı için iPhone, Chrome'da iPhone ölçüsü ve dokunmatikle taklit edilir.)
   Görmeler yalnızca tarayıcıda taklit edilir. Canlıdaki sürümde özellik yoksa adım geçti sayılmaz, `skipped` listesine girer.
 
 `gezgin.cjs` bütün sayfalara girer ve gördüğü her düğmeye basar (telefon + masaüstü). JavaScript ve sunucu hatası, boş ekran,

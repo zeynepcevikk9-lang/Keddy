@@ -9,6 +9,7 @@ const path = require('path');
 const { installMapFinder, loadTextFilter, mapNamesAt, supabaseGet } = require('./ortak.cjs');
 const { staleUpdateCheck } = require('./eski-surum.cjs');
 const { liveFeatureSteps } = require('./canlilik.cjs');
+const { phoneSteps } = require('./telefon.cjs');
 
 const SITE = process.env.KEDDY_URL || 'https://keddy.com.tr/';
 const args = process.argv.slice(2);
@@ -642,6 +643,9 @@ async function mapTilesLoaded(page) {
   const p4 = await ctx4.newPage();
   await step(p4, 'Eski sürüm açık kalınca "Yeni sürüm" şeridi çıkıyor, Yenile yeni sürümü açıyor', () => staleUpdateCheck(p4, SITE));
   await ctx4.close();
+
+  // ---------- 5b) Küçük iPhone ekranı: deklanşör, "kedi aranıyor", iki parmakla zum, çevrimdışı ----------
+  await phoneSteps({ browser, devices, site: SITE, step, skip, watch, warnings, fakeCamera, guardWrites, storageState: registered ? await ctx.storageState() : null });
 
   // ---------- 6) Test hesabını sil ----------
   if (registered) {
