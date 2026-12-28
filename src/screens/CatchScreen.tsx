@@ -5,16 +5,16 @@ import { store } from '../data/store';
 import type { Cat } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { nameProblem } from '../lib/catNames';
-import { approxDistance, getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
+import { approxDistance, getCurrentPosition, inIstanbul, type LatLng, type LocationErrorKind, locationErrorKind, locationMessageKey, locationPermission, MATCH_RADIUS_M, snapToCell } from '../lib/geo';
 import { LocationPicker } from '../components/LocationPicker';
-import { resizePhoto } from '../lib/image';
+import { framePhoto, resizePhoto } from '../lib/image';
 import { feelShutter, primeSound } from '../lib/feel';
 import { isCalm } from '../lib/motion';
 import { isNetworkError, isOffline, withTimeout } from '../lib/net';
 import { addToOutbox, OUTBOX_MAX, OutboxFullError } from '../lib/outbox';
 import { useOnline } from '../components/OfflineBanner';
 import { usePending } from '../components/Outbox';
-import { checkCatPhoto, warmUpCatCheck } from '../lib/catDetect';
+import { checkCatPhoto, loadCatCheck, warmUpCatCheck } from '../lib/catDetect';
 import { canOverride, recordOverride } from '../lib/catOverride';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
@@ -28,6 +28,10 @@ const SHOW_FIRST = 5;
 const SHOW_MAX = 20;
 /** Kayıt bu sürede bitmezse kedi telefonda saklanır, arkadan yüklenir. */
 const SEND_WAIT_MS = 20_000;
+/** Çekimden sonra kamera bu kadar açık kalır: "Yeniden çek" beklemeden çalışır, sonra pil için kapanır. */
+const CAMERA_HOLD_MS = 20_000;
+/** Vizör açıkken alınan konum bundan eskiyse deklanşörde yeniden alınır. */
+const FIX_FRESH_MS = 60_000;
 
 function Candidate({ c, onPick, label }: { c: Cand<Cat>; onPick: () => void; label: string }) {
   const t = useT();
@@ -73,6 +77,7 @@ export function CatchScreen() {
   const [manual, setManual] = useState(false);
   const [picking, setPicking] = useState(false);
   const manualRef = useRef(false);
+  const fixAt = useRef(0);
   const [mode, setMode] = useState<'match' | 'new'>('match');
   const [name, setName] = useState('');
   // Uygunsuz isim süzgeci (sunucu da aynısını uygular, 0016_cat_renames.sql).
@@ -125,6 +130,7 @@ export function CatchScreen() {
           setLocState('error');
           return;
         }
+        fixAt.current = Date.now();
         setPos(p);
         setManual(false);
         setLocState('idle');
@@ -136,15 +142,22 @@ export function CatchScreen() {
       });
   };
   const ensureLocation = () => {
-    if (!pos && locState !== 'loading') locate();
+    const stale = !manual && Date.now() - fixAt.current > FIX_FRESH_MS;
+    if ((!pos || stale) && locState !== 'loading') locate();
   };
 
+  const holdTimer = useRef<number>();
+  // Kamera açılırken ekrandan çıkılırsa geç gelen görüntü kapatılır (yoksa kamera açık kalıyordu).
+  const camRun = useRef(0);
   const stopCamera = () => {
+    camRun.current++;
+    window.clearTimeout(holdTimer.current);
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
     streamRef.current = null;
   };
   const startCamera = async () => {
     stopCamera();
+    const run = camRun.current;
     if (!navigator.mediaDevices?.getUserMedia) {
       // eski tarayıcı: dokunmatik cihazda telefonun kamera uygulaması, yoksa açıklama
       setCam(matchMedia('(pointer: coarse)').matches ? 'native' : 'nocam');
@@ -153,39 +166,68 @@ export function CatchScreen() {
     setCam('starting');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 } }, audio: false });
+      if (run !== camRun.current) {
+        stream.getTracks().forEach((tr) => tr.stop());
+        return;
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play().catch(() => {});
       }
+      if (run !== camRun.current) return;
       setCam('live');
     } catch (e) {
+      if (run !== camRun.current) return;
       const n = (e as DOMException).name;
       setCam(n === 'NotAllowedError' || n === 'SecurityError' ? 'denied' : 'nocam');
     }
   };
   useEffect(() => {
     startCamera();
-    warmUpCatCheck(); // model kamera açılırken arka planda insin
-    return stopCamera;
+    loadCatCheck(); // model kamera açılırken arka planda insin
+    // Konum izni zaten verildiyse vizör açılırken alınır; izin sorusu yine ancak deklanşörde çıkar.
+    let alive = true;
+    void locationPermission().then((s) => alive && s === 'granted' && locate());
+    return () => {
+      alive = false;
+      stopCamera();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Vizördeki kareyi fotoğraf yapar. */
-  const snap = () => {
+  // Kamera açıldıktan sonra: ikisi aynı anda olunca vizörün açılması gecikir.
+  useEffect(() => {
+    if (cam === 'starting') return;
+    const id = window.setTimeout(warmUpCatCheck, 400);
+    return () => window.clearTimeout(id);
+  }, [cam]);
+
+  /** "Yeniden çek": kamera hâlâ açıksa aynı görüntü sürer, kapandıysa yeniden açılır. */
+  const resumeCamera = () => {
     const v = videoRef.current;
-    if (!v || !v.videoWidth) return;
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (!v || !track || track.readyState !== 'live' || track.muted) return void startCamera();
+    window.clearTimeout(holdTimer.current);
+    v.play().catch(() => startCamera());
+  };
+
+  /** Vizördeki kareyi fotoğraf yapar. */
+  const snap = async () => {
+    const v = videoRef.current;
+    if (!v || !v.videoWidth || v.paused) return;
     feelShutter();
     if (!isCalm()) setFlash((n) => n + 1);
-    const c = document.createElement('canvas');
-    c.width = v.videoWidth;
-    c.height = v.videoHeight;
-    c.getContext('2d')!.drawImage(v, 0, 0);
-    c.toBlob((b) => {
-      if (!b) return;
-      stopCamera();
-      onFile(new File([b], 'keddy.jpg', { type: 'image/jpeg' }));
-    }, 'image/jpeg', 0.92);
+    try {
+      const shot = framePhoto(v);
+      v.pause(); // çekilen kare ekranda donar
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = window.setTimeout(stopCamera, CAMERA_HOLD_MS);
+      acceptPhoto(await shot);
+    } catch (e) {
+      setErr((e as Error).message);
+      startCamera();
+    }
   };
   const shutter = () => {
     primeSound();
@@ -196,7 +238,7 @@ export function CatchScreen() {
       setCatCheck('idle');
       setPhoto(null);
       setPreview('');
-      startCamera();
+      resumeCamera();
     } else if (cam === 'live') snap();
     else if (cam === 'native') fileRef.current?.click();
     else startCamera();
@@ -206,23 +248,25 @@ export function CatchScreen() {
     if (!f) return;
     setErr('');
     try {
-      const small = await resizePhoto(f);
-      setPhoto(small);
-      keyRef.current = crypto.randomUUID();
-      setPreview(URL.createObjectURL(small));
-      if (!pos && locState !== 'loading') locate();
-      const run = ++checkRun.current;
-      setConfirmed(false);
-      setCatCheck('checking');
-      checkCatPhoto(small)
-        .catch(() => null)
-        .then((r) => {
-          if (run !== checkRun.current) return; // bu arada yeni fotoğraf çekildi
-          setCatCheck(r === null ? 'skipped' : r.verdict === 'cat' ? 'ok' : r.verdict);
-        });
+      acceptPhoto(await resizePhoto(f));
     } catch (e) {
       setErr((e as Error).message);
     }
+  };
+  const acceptPhoto = (small: Blob) => {
+    setErr('');
+    setPhoto(small);
+    keyRef.current = crypto.randomUUID();
+    setPreview(URL.createObjectURL(small));
+    const run = ++checkRun.current;
+    setConfirmed(false);
+    setCatCheck('checking');
+    checkCatPhoto(small)
+      .catch(() => null)
+      .then((r) => {
+        if (run !== checkRun.current) return; // bu arada yeni fotoğraf çekildi
+        setCatCheck(r === null ? 'skipped' : r.verdict === 'cat' ? 'ok' : r.verdict);
+      });
   };
 
   const waiting = useMemo(() => pending.filter((p) => p.catId).map((p) => ({ catId: p.catId!, createdAt: new Date(p.at).toISOString() })), [pending]);

@@ -18,7 +18,7 @@
   box-shadow: inset 0 0 0 1px var(--hair), 0 6px 18px rgba(79,66,59,.10); transition: box-shadow .18s ease; }
 .msearch.focused .msearch-bar { box-shadow: inset 0 0 0 2px var(--accent), 0 8px 24px rgba(79,66,59,.16); }
 .msearch-icon { flex: none; color: var(--ink-2); }
-.msearch-bar input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: 500 15px var(--sans); color: var(--ink); -webkit-appearance: none; appearance: none; }
+.msearch-bar input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: 500 16px var(--sans); color: var(--ink); -webkit-appearance: none; appearance: none; }
 .msearch-bar input::placeholder { color: var(--ink-3); }
 .msearch-bar input::-webkit-search-cancel-button { display: none; }
 .msearch-clear { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--sand-2); color: var(--ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -41,6 +41,9 @@
 .map-screen.is-searching .chips { visibility: hidden; }
 
 /* Yakınlaştırma ve konum düğmeleri sağ altta tek sütun */
+/* iPhone: haritanın üstündeki düğme ve kartlara çift dokunmak ya da iki parmak koymak Safari'de bütün sayfayı büyütüp
+   kaydırıyordu. Arama kutusunun yazısı da bu yüzden 16px: daha küçük olursa dokununca sayfa büyüyor. */
+.map-overlay-top, .map-zoom, .fab-locate, .nearby-tray, .map-tip, .map-screen .sheet { touch-action: pan-x pan-y; }
 .map-zoom { position: absolute; z-index: 500; right: 16px; bottom: calc(var(--tab-h) + 204px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair), 0 6px 16px rgba(79,66,59,.14); }
 .map-zoom button { width: 46px; height: 44px; border: 0; background: var(--card); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .map-zoom button + button { border-top: 1px solid var(--hair); }

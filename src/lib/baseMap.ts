@@ -127,9 +127,45 @@ export function closeMap(map: L.Map) {
   map.remove();
 }
 
-/** Harita İstanbul dışına kaymasın, tüm Marmara'yı gösterecek kadar uzaklaşmasın. */
-export const ISTANBUL_BOUNDS = L.latLngBounds([40.75, 28.2], [41.4, 29.9]);
+/** Tüm Marmara'yı gösterecek kadar uzaklaşmasın. */
 export const MIN_ZOOM = 11;
+/**
+ * Harita İstanbul dışına kaymasın. Güneyde Marmara'dan bir pay vardır: pay yokken en uzak zumda Kartal ya da
+ * Tuzla ekranın ortasında kalamıyor, küçültünce harita kendiliğinden kuzeye kayıyordu.
+ */
+export const PAN_BOUNDS = L.latLngBounds([40.58, 28.0], [41.55, 30.1]);
+/**
+ * İki parmakla küçültme/büyütme. zoomSnap 0: harita parmağın bıraktığı yerde kalır (tam sayıya yuvarlarken
+ * küçük hareketler geri sıçrıyordu). bounceAtZoomLimits: en uzakta daha da küçültmeye çalışınca harita
+ * esneyip başka yere kaymaz, olduğu yerde durur.
+ */
+export const PINCH_OPTIONS: L.MapOptions = { zoomSnap: 0, bounceAtZoomLimits: false };
+
+/** +/- düğmesi: tam zumlara gider. */
+export function zoomStep(from: number, dir: 1 | -1, min: number, max: number): number {
+  return Math.min(max, Math.max(min, Math.round(from + dir)));
+}
+
+/**
+ * +/- düğmeleri için: Leaflet, zum geçişi sürerken gelen dokunuşları yok sayıyordu. Burada art arda
+ * dokunuşlar birikir, geçiş bitince kalan yol gidilir.
+ */
+export function zoomButtons(map: L.Map): (dir: 1 | -1) => void {
+  let target: number | null = null;
+  const busy = () => (map as unknown as { _animatingZoom?: boolean })._animatingZoom === true;
+  map.on('zoomend', () => {
+    if (target === null) return;
+    if (Math.abs(map.getZoom() - target) < 0.01) target = null;
+    else map.setZoom(target);
+  });
+  // Kullanıcı parmağıyla araya girerse bekleyen adım iptal olur.
+  map.on('dragstart', () => (target = null));
+  map.getContainer().addEventListener('touchstart', () => (target = null), { passive: true });
+  return (dir) => {
+    target = zoomStep(target ?? map.getZoom(), dir, map.getMinZoom(), map.getMaxZoom());
+    if (!busy()) map.setZoom(target);
+  };
+}
 const MAJOR = ['Beyoğlu', 'Fatih', 'Kadıköy', 'Üsküdar', 'Beşiktaş'];
 /** Harita ekranında üstte oyuncu+çip şeridi, altta kart/tepsi var: adlar bu alanlara yerleşmez. */
 const INSET = { top: 112, bottom: 130 };

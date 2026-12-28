@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n';
-import { addBaseLayer, closeMap } from '../lib/baseMap';
+import { addBaseLayer, closeMap, PINCH_OPTIONS } from '../lib/baseMap';
 import { inIstanbul, lastKnownPosition, type LatLng, pickerStart } from '../lib/geo';
 
 /** Konum alınamadığında kedinin yerini haritada elle seçtirir: harita kayar, iğne ortada sabit durur. */
@@ -14,7 +14,7 @@ export function LocationPicker({ start, onPick, onClose }: { start?: LatLng | nu
   useEffect(() => {
     if (!el.current) return;
     const c = pickerStart(start, lastKnownPosition());
-    const map = L.map(el.current, { zoomControl: false, attributionControl: true }).setView([c.lat, c.lng], 17);
+    const map = L.map(el.current, { zoomControl: false, attributionControl: true, ...PINCH_OPTIONS }).setView([c.lat, c.lng], 17);
     mapRef.current = map;
     addBaseLayer(map, () => mapRef.current === map);
     const check = () => {
