@@ -6,7 +6,7 @@ import type { Cat } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { type CatNames, isNameKing, NAME_KING_AT, NAME_MAX, nameProblem, type NameStats, RENAME_MIN_DAYS, renameBlock } from '../lib/catNames';
 import { ruleError } from '../lib/matching';
-import { useFmtDate } from './Postcard';
+import { useFmtDate } from '../hooks';
 import './catnames.css';
 
 function Crown({ size = 18 }: { size?: number }) {

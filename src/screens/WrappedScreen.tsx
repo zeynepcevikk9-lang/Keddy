@@ -9,7 +9,6 @@ import { shareOrDownload } from '../lib/image';
 import { computeWrapped, defaultPeriod, inPeriod, type Period, periodFor, type PeriodKind, type Wrapped } from '../lib/wrapped';
 import { renderWrappedCard } from '../lib/wrappedCard';
 import { useWeekMoments } from '../components/WeekCard';
-import { momentKey } from '../components/Postcard';
 import { store } from '../data/store';
 import type { WeekMoment } from '../lib/weekMoments';
 import { renderWeekCard } from '../lib/weekCard';
@@ -73,7 +72,7 @@ function WeekShot({ m, name, wide }: { m: WeekMoment; name: string; wide: boolea
     <figure className="week-shot" style={url ? { backgroundImage: `url(${url})` } : undefined}>
       <figcaption>
         <strong>{name}</strong>
-        <span>{m.moment ? t(momentKey(m.moment)) : t(m.isNew ? 'week.new' : 'week.again')}</span>
+        <span>{m.moment ? t(`moment.${m.moment}`) : t(m.isNew ? 'week.new' : 'week.again')}</span>
       </figcaption>
     </figure>
   );

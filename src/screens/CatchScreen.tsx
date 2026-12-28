@@ -18,8 +18,7 @@ import { checkCatPhoto, loadCatCheck, warmUpCatCheck } from '../lib/catDetect';
 import { canOverride, recordOverride } from '../lib/catOverride';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
-import { MomentPicker, usePostcardsEnabled } from '../components/Postcard';
-import type { MomentId } from '../lib/moments';
+import { loadCatCutter } from '../lib/catCutRun';
 import { areaIsAddress } from '../lib/textFilter';
 import { stopForCat } from '../lib/passport';
 import { districtFor } from '../data/istanbulDistricts';
@@ -91,9 +90,6 @@ export function CatchScreen() {
   const [showAll, setShowAll] = useState(false);
   const [showOther, setShowOther] = useState(false);
   const [cooldown, setCooldown] = useState<{ cat: Cat; min: number } | null>(null);
-  // İlçe kartpostalı için isteğe bağlı kedi anı (görme başına tek an).
-  const [moment, setMoment] = useState<MomentId | null>(null);
-  const postcardsOn = usePostcardsEnabled();
   const ruleMsg = useRuleMessage();
   // Cihazdaki kedi kontrolü. Kedi bulunamazsa yeniden çekmeye yönlendirilir; kullanıcı ancak ayrı bir
   // onay adımıyla (günde sınırlı) devam edebilir. Emin olunamazsa tek dokunuşla onaylanabilir.
@@ -109,6 +105,11 @@ export function CatchScreen() {
   const checkRun = useRef(0);
   const retakeInPanel = catCheck === 'unsure' || catCheck === 'notcat' || catCheck === 'confirm';
   const catReady = catCheck === 'ok' || catCheck === 'override' || catCheck === 'skipped';
+
+  // Kedi kaydedilirken çıkartma modelleri insin: kedi sayfası açılınca kesim hemen başlasın.
+  useEffect(() => {
+    if (catReady) loadCatCutter().catch(() => {});
+  }, [catReady]);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -341,7 +342,7 @@ export function CatchScreen() {
         lng: pos!.lng,
         photo: photo!,
         coat: cat ? null : coat,
-        moment,
+        moment: null,
         galleryHidden: catCheck === 'override',
         unchecked: catCheck === 'skipped',
       });
@@ -366,7 +367,7 @@ export function CatchScreen() {
     setBusy(true);
     try {
       const already = sightings.some((s) => s.catId === cat.id);
-      const how = await save(() => store.addSighting({ key: keyRef.current, catId: cat.id, lat: pos.lat, lng: pos.lng, photo, moment, galleryHidden: catCheck === 'override' }), cat);
+      const how = await save(() => store.addSighting({ key: keyRef.current, catId: cat.id, lat: pos.lat, lng: pos.lng, photo, galleryHidden: catCheck === 'override' }), cat);
       if (how === 'queued') return;
       await refresh();
       navigate(`/cat/${cat.id}/${already ? 'again' : 'new'}`);
@@ -385,7 +386,7 @@ export function CatchScreen() {
     try {
       const key = keyRef.current;
       let catId = '';
-      const how = await save(async () => (catId = (await store.createCat({ key, name, area, lat: pos.lat, lng: pos.lng, photo, coat, moment, galleryHidden: catCheck === 'override' })).cat.id), null);
+      const how = await save(async () => (catId = (await store.createCat({ key, name, area, lat: pos.lat, lng: pos.lng, photo, coat, galleryHidden: catCheck === 'override' })).cat.id), null);
       if (how === 'queued') return;
       await refresh();
       navigate(`/cat/${catId}/new`);
@@ -566,8 +567,6 @@ export function CatchScreen() {
           </div>
         </div>
       )}
-
-      {photo && pos && catReady && postcardsOn && <MomentPicker pos={pos} value={moment} onChange={setMoment} />}
 
       {photo && pos && catReady && mode === 'match' && anyNearby.length > 0 && (
         <div className="panel">

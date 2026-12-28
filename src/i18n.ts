@@ -45,7 +45,6 @@ const tr = {
   'catch.flashOff': 'Flaş kapalı',
   'catch.hint': 'Kediyi ürkütmeden, olduğun yerden çek',
   'catch.shutter': 'Fotoğraf çek',
-  'collection.locked': '{area}\u2019da bir kedi',
   'collection.soon': 'Yakında',
   'collection.emptyTitle': 'Koleksiyonun boş',
   'map.empty': 'Bu bölgede henüz kedi yok. İlk keşfeden sen ol.',
@@ -98,7 +97,6 @@ const tr = {
   'acc.done': 'Tamam',
   'acc.move': '{name} yerini değiştir',
   'card.share': 'Arkadaşına gönder',
-  'card.sticker': 'Çıkartma yap',
   'card.toCollection': 'Koleksiyona dön',
   'card.comments': 'Yorumlar',
   'card.nickname': 'Takma ad (yalnızca sende görünür)',
@@ -117,8 +115,8 @@ const tr = {
   'title.legend': 'İstanbul Kedi Efsanesi',
   'level.short': 'Kaşif {n}',
   'collection.title': 'Koleksiyonun',
-  'collection.empty': 'Henüz kartın yok. Haritadan bir kedi yakala.',
-  'collection.cats': '{n} kedi',
+  'collection.tabCats': 'Kediler',
+  'collection.empty': 'Bir kedi yakala, fotoğrafından çıkartması yapılsın.',
   'comments.title': 'Yorumlar',
   'comments.onlySeen': 'Yorumları yalnızca bu kediyi görmüş kişiler okur ve yazar.',
   'comments.needAccount': 'Yorum yazmak için hesap aç',
@@ -204,9 +202,6 @@ const tr = {
   'passport.empty': 'Henüz pul yok',
   'passport.go': 'Haritada göster',
   'passport.done': 'Bütün pullar sende! Gerçek bir İstanbul kedi gezgini oldun.',
-  'postcard.make': 'Kartpostal gönder',
-  'postcard.greeting': 'İstanbul’dan selamlar',
-  'postcard.from': '{name} ile tanıştım',
 };
 
 type Dict = Record<keyof typeof tr, string>;
@@ -253,7 +248,6 @@ const en: Dict = {
   'catch.flashOff': 'Flash off',
   'catch.hint': 'Take it from where you are, without startling the cat',
   'catch.shutter': 'Take photo',
-  'collection.locked': 'A cat in {area}',
   'collection.soon': 'Soon',
   'collection.emptyTitle': 'Your collection is empty',
   'map.empty': 'No cats here yet. Be the first to discover one.',
@@ -306,7 +300,6 @@ const en: Dict = {
   'acc.done': 'Done',
   'acc.move': 'Move {name}',
   'card.share': 'Send to a friend',
-  'card.sticker': 'Make sticker',
   'card.toCollection': 'Back to collection',
   'card.comments': 'Comments',
   'card.nickname': 'Nickname (only you see it)',
@@ -325,8 +318,8 @@ const en: Dict = {
   'title.legend': 'Istanbul Cat Legend',
   'level.short': 'Explorer {n}',
   'collection.title': 'Your collection',
-  'collection.empty': 'No cards yet. Catch a cat from the map.',
-  'collection.cats': '{n} cats',
+  'collection.tabCats': 'Cats',
+  'collection.empty': 'Catch a cat and its photo turns into a sticker.',
   'comments.title': 'Comments',
   'comments.onlySeen': 'Only people who have seen this cat can read and write comments.',
   'comments.needAccount': 'Create an account to comment',
@@ -412,9 +405,6 @@ const en: Dict = {
   'passport.empty': 'No stamp yet',
   'passport.go': 'Show on map',
   'passport.done': 'You have every stamp! You’re a true Istanbul cat traveler.',
-  'postcard.make': 'Send a postcard',
-  'postcard.greeting': 'Greetings from Istanbul',
-  'postcard.from': 'I met {name}',
 };
 
 export const DICTS: Record<Lang, Dict> = { tr, en };
