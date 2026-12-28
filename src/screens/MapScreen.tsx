@@ -17,7 +17,7 @@ import { useDailyTasks } from '../hooks';
 import { LangContext, useT } from '../i18n';
 import { PASSPORT_STOPS, stopById } from '../lib/passport';
 import { type CatClock, likelyAround } from '../lib/catClock';
-import { addBaseLayer, closeMap, addPlaceLabels, type BaseLayer, ISTANBUL_BOUNDS, MIN_ZOOM, type WonSeal } from '../lib/baseMap';
+import { addBaseLayer, closeMap, addPlaceLabels, type BaseLayer, MIN_ZOOM, PAN_BOUNDS, PINCH_OPTIONS, type WonSeal, zoomButtons } from '../lib/baseMap';
 import { MapSearch } from '../components/MapSearch';
 import { addFerries } from '../lib/ferry';
 import type { SearchResult } from '../lib/placeSearch';
@@ -214,6 +214,7 @@ export function MapScreen({ focus }: { focus?: string }) {
   }, [cats, mine]);
 
   const movedRef = useRef(false);
+  const zoomRef = useRef<(dir: 1 | -1) => void>(() => {});
   // Nokta ekrandan çıkmak üzereyken harita yürüyen kullanıcıyı izlesin mi? Kendisi kaydırınca bırakır.
   const followRef = useRef(false);
   // Açılış yeri konumdan ya da kedilerden belli oldu mu? (Kediler haritadan sonra yüklenebilir.)
@@ -230,9 +231,10 @@ export function MapScreen({ focus }: { focus?: string }) {
       zoomControl: false,
       attributionControl: true,
       minZoom: MIN_ZOOM,
-      maxBounds: ISTANBUL_BOUNDS,
+      maxBounds: PAN_BOUNDS,
       maxBoundsViscosity: 0.9,
       maxZoom: 19,
+      ...PINCH_OPTIONS,
     });
     // Aynı oturumda haritaya dönünce son bakılan yer ve zum korunur.
     const saved = savedView();
@@ -259,6 +261,21 @@ export function MapScreen({ focus }: { focus?: string }) {
       movedRef.current = true;
       followRef.current = false;
     });
+    // İki parmak ya da tekerlek de haritayı kullanmaktır: yoksa sonradan gelen konum, küçültülen haritayı
+    // yeniden 17. zuma çekiyordu.
+    const el = map.getContainer();
+    el.addEventListener('touchstart', (e) => {
+      if (e.touches.length < 2) return;
+      movedRef.current = true;
+      followRef.current = false;
+    }, { passive: true });
+    el.addEventListener('wheel', () => (movedRef.current = true), { passive: true });
+    map.on('dblclick', () => (movedRef.current = true));
+    const step = zoomButtons(map);
+    zoomRef.current = (dir) => {
+      movedRef.current = true;
+      step(dir);
+    };
     // İzin verildiyse (ya da kullanıcı daha önce konumunu paylaştıysa) konumu kendiliğinden bul ve oraya git.
     locationPermission().then((state) => {
       if (!shouldAutoLocate(state, !!last)) return;
@@ -501,10 +518,10 @@ export function MapScreen({ focus }: { focus?: string }) {
         </div>
       )}
       <div className="map-zoom" role="group">
-        <button onClick={() => mapRef.current?.zoomIn()} aria-label={t('map.zoomIn')} title={t('map.zoomIn')}>
+        <button onClick={() => zoomRef.current(1)} aria-label={t('map.zoomIn')} title={t('map.zoomIn')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
-        <button onClick={() => mapRef.current?.zoomOut()} aria-label={t('map.zoomOut')} title={t('map.zoomOut')}>
+        <button onClick={() => zoomRef.current(-1)} aria-label={t('map.zoomOut')} title={t('map.zoomOut')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
         </button>
       </div>

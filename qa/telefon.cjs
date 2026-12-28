@@ -1,0 +1,147 @@
+// Küçük iPhone ekranında "eli telefonda bir insan" gibi denenen adımlar (28 Aralık derin testinden).
+// Ana test uzun bir Android ekranında (Pixel 7) koştuğu için şunları kaçırmıştı:
+//  - iPhone SE / 13'te deklanşör ekranın altına taşıyordu (kaydırmadan basılamıyordu),
+//  - kedi kontrolü sürerken "kedi aranıyor" yazısı ekranın dışında kalıyordu (30 sn hiçbir şey olmuyor gibi),
+//  - iki parmakla küçültme hiç denenmiyordu,
+//  - kontrol 120 sn sınırla bekleniyordu: 30 sn süren yavaşlık "geçti" sayılıyordu.
+// Kayıt yapılmaz: kamera adımları ana testin hesabını (storageState) kullanır, "Kaydet"e basılmaz.
+const { installMapFinder } = require('./ortak.cjs');
+
+const PHONES = ['iPhone SE', 'iPhone 13'];
+// Ekran kartı olmayan test makinesinde kontrol ~20-30 sn. Bunun çok üstü, telefonda gerçekten bekletir demek.
+const CHECK_BUDGET_MS = 45000;
+
+async function phoneSteps({ browser, devices, site, step, skip, watch, storageState, fakeCamera, guardWrites, warnings }) {
+  for (const name of PHONES) {
+    const ctx = await browser.newContext({ ...devices[name], locale: 'tr-TR', timezoneId: 'Europe/Istanbul', storageState, permissions: ['camera', 'geolocation'], geolocation: { latitude: 41.0256, longitude: 28.9744 } });
+    await guardWrites(ctx);
+    await ctx.addInitScript(() => { localStorage.setItem('catstanbul.welcomed', '1'); localStorage.setItem('keddy.introEye', '1'); });
+    const page = await ctx.newPage();
+    watch(page, name);
+
+    await step(page, `${name}: Yakala ekranında deklanşör kaydırmadan basılabiliyor`, async () => {
+      if (!storageState) skip('hesap açılamadı, kamera denenemedi');
+      await page.goto(site + '#/map', { waitUntil: 'networkidle', timeout: 45000 });
+      await page.waitForTimeout(1500);
+      await fakeCamera(page, '/photos/kedi-kirmizi-kapi.webp');
+      await page.evaluate(() => { location.hash = '#/catch'; });
+      await page.waitForFunction(() => { const v = document.querySelector('.vf-video'); return v && !v.hidden && v.videoWidth > 0; }, null, { timeout: 20000 });
+      await page.waitForTimeout(800);
+      const r = await page.evaluate(() => {
+        const b = document.querySelector('.shutter');
+        const q = b.getBoundingClientRect();
+        const hit = document.elementFromPoint(q.left + q.width / 2, Math.min(q.top + q.height / 2, innerHeight - 1));
+        return { vh: innerHeight, bottom: Math.round(q.bottom), onTop: !!hit && b.contains(hit) };
+      });
+      if (r.bottom > r.vh) throw new Error(`Deklanşör ekranın ${r.bottom - r.vh}px altına taşıyor (ekran ${r.vh}px)`);
+      if (!r.onTop) throw new Error('Deklanşörün üstünde başka bir şey var');
+    });
+
+    await step(page, `${name}: kedi kontrolü sürerken "kedi aranıyor" ekranda görünüyor, makul sürede bitiyor`, async () => {
+      if (!storageState) skip('hesap açılamadı, kamera denenemedi');
+      await page.locator('.shutter').click();
+      const t0 = Date.now();
+      const status = page.getByText('Fotoğrafta kedi aranıyor', { exact: false });
+      await status.first().waitFor({ timeout: 3000 }).catch(() => undefined);
+      const box = await status.first().boundingBox().catch(() => null);
+      const vh = page.viewportSize().height;
+      const done = page.getByText('Fotoğrafın kedinin galerisinde de görünür', { exact: false }).or(page.getByText('Kediyi tam seçemedik')).or(page.getByText('Bu fotoğrafta kedi göremedik'));
+      await done.first().waitFor({ timeout: 120000 });
+      const ms = Date.now() - t0;
+      // Kontrol çok çabuk biterse yazı hiç görünmeyebilir; bu sorun değil.
+      if (ms > 2500 && (!box || box.y + box.height > vh || box.y < 0)) throw new Error(`Kontrol ${Math.round(ms / 1000)} sn sürdü ama "kedi aranıyor" yazısı ekranda değildi`);
+      if (ms > CHECK_BUDGET_MS) throw new Error(`Kedi kontrolü ${Math.round(ms / 1000)} sn sürdü (sınır ${CHECK_BUDGET_MS / 1000} sn)`);
+      if (ms > 25000) warnings.push(`[${name}] kedi kontrolü ${Math.round(ms / 1000)} sn sürdü`);
+    });
+    await ctx.close();
+  }
+
+  // İki parmakla küçültme/büyütme: misafir, iPhone 13. Parmaklar haritanın boş bir yerine konur (çip, düğme, tepsi değil).
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
+  await ctx.addInitScript(installMapFinder);
+  await ctx.addInitScript(() => { localStorage.setItem('catstanbul.welcomed', '1'); localStorage.setItem('keddy.introEye', '1'); });
+  const page = await ctx.newPage();
+  watch(page, 'iPhone 13 harita');
+  await step(page, 'iPhone 13: harita iki parmakla küçülüp büyüyor, kaymıyor', async () => {
+    await page.goto(site, { waitUntil: 'networkidle', timeout: 45000 });
+    // Yerel (sunucusuz) kurulumda giriş ekranı yok.
+    await page.getByText('Hesap açmadan göz at').click({ timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(3000);
+    const cdp = await ctx.newCDPSession(page);
+    const view = () => page.evaluate(() => { const m = window.__keddyMap(); const c = m.getCenter(); return { z: m.getZoom(), lat: c.lat, lng: c.lng, min: m.getMinZoom() }; });
+    // Haritanın kendisine düşen, en geniş boş dikey aralığın ortası
+    const spot = await page.evaluate(() => {
+      const map = document.querySelector('.leaflet-container');
+      const free = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && map.contains(e) && !e.closest('.leaflet-control, .leaflet-marker-icon, button, a'); };
+      const x = Math.round(innerWidth * 0.42);
+      let best = null; let run = null;
+      for (let y = 0; y < innerHeight; y += 8) {
+        if (free(x, y) && free(x - 70, y) && free(x + 70, y)) { run = run || { a: y }; run.b = y; if (!best || run.b - run.a > best.b - best.a) best = { ...run }; } else run = null;
+      }
+      return best && { x, y: Math.round((best.a + best.b) / 2), h: best.b - best.a };
+    });
+    if (!spot || spot.h < 120) throw new Error('Haritada iki parmak sığacak boş yer yok (en geniş boşluk ' + (spot ? spot.h : 0) + 'px)');
+    const pinch = async (from, to) => {
+      const pts = (d) => [{ x: spot.x, y: spot.y - d / 2, id: 0 }, { x: spot.x, y: spot.y + d / 2, id: 1 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(from) });
+      for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(from + ((to - from) * i) / 12) }); await page.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(1300);
+    };
+    const span = Math.min(spot.h - 10, 160);
+    const v0 = await view();
+    await pinch(span, 30);
+    const v1 = await view();
+    if (v1.z > v0.z - 0.5) throw new Error(`İki parmakla küçültme olmadı (zum ${v0.z.toFixed(2)} → ${v1.z.toFixed(2)})`);
+    for (let i = 0; i < 4; i++) await pinch(span, 30);
+    const v2 = await view();
+    if (v2.z > v2.min + 0.6) throw new Error(`Art arda küçültünce en uzağa inmiyor (zum ${v2.z.toFixed(2)}, en az ${v2.min})`);
+    await page.waitForTimeout(1500);
+    const v3 = await view();
+    if (Math.abs(v3.z - v2.z) > 0.3) throw new Error(`Küçültme bitince harita kendiliğinden geri yaklaştı (${v2.z.toFixed(2)} → ${v3.z.toFixed(2)})`);
+    const km = Math.hypot((v3.lat - v2.lat) * 111, (v3.lng - v2.lng) * 84);
+    if (km > 1.5) throw new Error(`Küçültme bitince harita ${km.toFixed(1)} km kaydı`);
+    await pinch(30, span);
+    const v4 = await view();
+    if (v4.z < v3.z + 0.5) throw new Error(`İki parmakla büyütme olmadı (zum ${v3.z.toFixed(2)} → ${v4.z.toFixed(2)})`);
+  });
+
+  await ctx.close();
+
+  // Çevrimdışı: uygulama bir kez açıldıysa internet yokken yenilenince de açılmalı.
+  // Ayrı sayfada: dokunma için açılan CDP oturumu varken setOffline sayfaya tam geçmiyor (navigator.onLine true kalıyor).
+  const offCtx = await browser.newContext({ ...devices['iPhone 13'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
+  await offCtx.addInitScript(() => { localStorage.setItem('catstanbul.welcomed', '1'); localStorage.setItem('keddy.introEye', '1'); });
+  const offPage = await offCtx.newPage();
+  watch(offPage, 'çevrimdışı');
+  await step(offPage, 'Çevrimdışı: internet yokken yenilenince uygulama açılıyor', async () => {
+    const page = offPage;
+    const ctx = offCtx;
+    await page.goto(site, { waitUntil: 'networkidle', timeout: 45000 });
+    await page.getByText('Hesap açmadan göz at').click({ timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(2000);
+    let active = false;
+    for (let i = 0; i < 40 && !active; i++) {
+      active = await page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active);
+      if (!active) await page.waitForTimeout(1000);
+    }
+    if (!active) throw new Error('Uygulamanın çevrimdışı parçası (service worker) 40 sn içinde kurulmadı');
+    // İlk açılışta kurulan service worker sayfayı ancak sonraki açılışta üstlenir; gerçek kullanıcı da ikinci kez gelir.
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(1500);
+    await ctx.setOffline(true);
+    await page.reload().catch(() => undefined);
+    const t0 = Date.now();
+    await page.locator('.screen').first().waitFor({ timeout: 20000 }).catch(() => undefined);
+    const openMs = Date.now() - t0;
+    if (openMs > 6000) warnings.push(`Çevrimdışı açılış ${Math.round(openMs / 1000)} sn sürdü`);
+    const banner = await page.getByText('Çevrimdışısın', { exact: false }).first().waitFor({ timeout: 6000 }).then(() => true, () => false);
+    const r = await page.evaluate(() => ({ screen: !!document.querySelector('.screen'), text: document.body.innerText, sw: !!navigator.serviceWorker.controller, url: location.href })).catch((e) => ({ screen: false, text: '', sw: '?', url: String(e.message).slice(0, 80) }));
+    await ctx.setOffline(false);
+    if (!r.screen) throw new Error(`Çevrimdışı yenileyince uygulama 20 sn içinde açılmadı (sw ${r.sw}, ${r.url}, ekranda: ${r.text.slice(0, 60).replace(/\s+/g, ' ')})`);
+    if (!banner) throw new Error('Çevrimdışı uyarısı görünmüyor');
+  });
+  await offCtx.close();
+}
+
+module.exports = { phoneSteps };

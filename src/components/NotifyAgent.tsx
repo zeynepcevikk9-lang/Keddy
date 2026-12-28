@@ -23,6 +23,7 @@ import {
   SW_STATE_KEY,
 } from '../lib/notify';
 import { type FollowLog, markFollowNews, newsText, pickFollowNews } from '../lib/follows';
+import { COMMENT_NEWS_POLL_MS, commentNews, commentNewsKey, commentNewsSince } from '../lib/commentNews';
 import { store } from '../data/store';
 import { NAME_EVENTS_KEY, nameEventsSince } from '../lib/catNames';
 import { inPeriod, monthKey, monthlyRecapDue, periodFor } from '../lib/wrapped';
@@ -251,6 +252,39 @@ export function NotifyAgent({ route }: { route: string }) {
       window.clearInterval(id);
     };
   }, [session.userId, lang, deliver]);
+
+  // Yorumum beğenildi ya da yanıtlandı: yalnızca uygulama içi şerit. Şerit gösterilemiyorsa (arka plan, kamera)
+  // okunmuş sayılmaz, bir sonraki bakışta çıkar.
+  const bannerRef = useRef(banner);
+  bannerRef.current = banner;
+  useEffect(() => {
+    if (session.isGuest) return;
+    const key = commentNewsKey(session.userId);
+    let alive = true;
+    const canShow = () => alive && document.visibilityState === 'visible' && routeRef.current !== 'catch' && !bannerRef.current;
+    const check = () => {
+      if (!canShow()) return;
+      store
+        .myCommentEvents(commentNewsSince(localStorage.getItem(key)))
+        .then((events) => {
+          const tr = (k: string, v?: Record<string, string | number>) => translate(lang, k as TKey, v);
+          const news = commentNews(events, tr('names.someone'));
+          if (!news || !canShow()) return;
+          localStorage.setItem(key, news.seenAt);
+          setBanner({ title: tr(...news.title), body: tr(...news.body), href: news.href });
+        })
+        .catch(() => {});
+    };
+    const first = window.setTimeout(check, 5000);
+    const id = window.setInterval(check, COMMENT_NEWS_POLL_MS);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      alive = false;
+      window.clearTimeout(first);
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [session.userId, session.isGuest, lang]);
 
   useEffect(() => {
     if (!banner) return;

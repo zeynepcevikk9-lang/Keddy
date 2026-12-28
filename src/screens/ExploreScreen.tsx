@@ -20,7 +20,7 @@ import { hoodPhoto, type PlacePhoto, routePhoto, spotPhoto } from '../data/place
 import { Bosphorus } from '../components/Bosphorus';
 import { HOODS, type Hood, hoodById, routeArea, routeById, routeHue, routeMeters, routeMinutes, ROUTE_THEMES, ROUTES, routesNear, routesWithTheme, type RouteTheme, type WalkRoute } from '../data/guide';
 import { LangContext, useT } from '../i18n';
-import { addBaseLayer, closeMap } from '../lib/baseMap';
+import { addBaseLayer, closeMap, PINCH_OPTIONS } from '../lib/baseMap';
 import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type LatLng, locationErrorKind, type LocationErrorKind, locationMessageKey, locationPermission } from '../lib/geo';
 import { PASSPORT_STOPS, STOP_RADIUS_M, stopById } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
@@ -540,7 +540,7 @@ function RouteMap({ route }: { route: WalkRoute }) {
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!el.current) return;
-    const map = L.map(el.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false });
+    const map = L.map(el.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, ...PINCH_OPTIONS });
     let alive = true;
     addBaseLayer(map, () => alive);
     const pts = route.stops.map((s) => L.latLng(s.lat, s.lng));

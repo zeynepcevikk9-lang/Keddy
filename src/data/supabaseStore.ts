@@ -1,3 +1,4 @@
+import type { CommentEvent } from '../lib/commentNews';
 import { clearDeviceData } from './deviceData';
 import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
@@ -450,8 +451,8 @@ export class SupabaseStore implements Store {
     if (!id && key && (/duplicate key/i.test(res.error?.message ?? '') || (!isNetworkError(res.error) && (await this.getCat(key))))) id = key;
     if (!id) throw new Error(res.error?.message ?? 'insert failed');
     const sighting = await this.insertSighting(id, p.lat, p.lng, photoPath, input.moment, input.galleryHidden, key);
-    const cat = (await this.getCat(id))!;
-    return { cat, sighting };
+    // Kedinin tamamı burada istenmez: çağıran zaten bütün listeyi yeniliyor, fazladan bir gidiş dönüş kaydı yavaşlatıyordu.
+    return { cat: { id }, sighting };
   }
   private async insertSighting(catId: string, lat: number, lng: number, photoPath: string, moment?: MomentId | null, galleryHidden?: boolean, key?: string) {
     // An sütunu yalnızca migration 0010 varsa gönderilir; ilçeyi sunucu kendisi yazar.
@@ -568,6 +569,18 @@ export class SupabaseStore implements Store {
       catId: r.cat_id,
       oldName: r.old_name,
       newName: r.new_name,
+      by: r.by,
+      at: r.at,
+    }));
+  }
+  async myCommentEvents(since: string): Promise<CommentEvent[]> {
+    if (!this.session || this.session.isGuest) return [];
+    const { data, error } = await this.sb.rpc('my_comment_events', { p_since: since });
+    if (error || !data) return [];
+    return (data as { kind: 'like' | 'reply'; cat_id: string; cat_name: string; by: string | null; at: string }[]).map((r) => ({
+      kind: r.kind,
+      catId: r.cat_id,
+      catName: r.cat_name,
       by: r.by,
       at: r.at,
     }));

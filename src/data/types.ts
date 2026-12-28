@@ -1,3 +1,4 @@
+import type { CommentEvent } from '../lib/commentNews';
 import type { Coat } from '../lib/matching';
 import type { MomentId } from '../lib/moments';
 import type { CatNames, NameEvent, NameStats } from '../lib/catNames';
@@ -101,7 +102,7 @@ export interface Store {
   canUpload(): Promise<boolean>;
   /** key: kaydın önceden belirlenmiş kimliği (uuid). Aynı key ile yeniden denemek ikinci kayıt oluşturmaz.
    *  galleryHidden: fotoğraf galeride gizli başlar (kedi kontrolü "kedi yok" deyip kişi yine de devam ettiyse). */
-  createCat(input: { key?: string; name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }): Promise<{ cat: Cat; sighting: Sighting }>;
+  createCat(input: { key?: string; name: string; area: string; lat: number; lng: number; photo: Blob; coat?: Coat | null; moment?: MomentId | null; galleryHidden?: boolean }): Promise<{ cat: Pick<Cat, 'id'>; sighting: Sighting }>;
   addSighting(input: { key?: string; catId: string; lat: number; lng: number; photo: Blob; moment?: MomentId | null; galleryHidden?: boolean }): Promise<Sighting>;
   /** Kedi anı ve ilçe kartpostalları sunucuda var mı? (migration 0010). Yoksa an seçici gizlenir. */
   postcardsEnabled(): Promise<boolean>;
@@ -121,6 +122,8 @@ export interface Store {
   renameCat(catId: string, name: string): Promise<string>;
   /** `since` sonrasında başkalarının değiştirdiği, benim verdiğim isimler. */
   myNameEvents(since: string): Promise<NameEvent[]>;
+  /** Yorumlarıma gelen beğeni ve yanıtlar, en yeni önce. Sunucuda yoksa (migration 0022) boş liste. */
+  myCommentEvents(since: string): Promise<CommentEvent[]>;
   /** Kaç kedinin ismini taşıyorum ("İsim kralı" rozeti). Sunucuda yoksa null. */
   myNameStats(): Promise<NameStats | null>;
 
