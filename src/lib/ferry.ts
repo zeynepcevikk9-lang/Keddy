@@ -50,7 +50,7 @@ const MAX_Z = 16;
 const TICK_MS = 100;
 
 /** Vapurları haritaya ekler; harita görünmüyorken ve uygun olmayan zumda durur. Temizleme fonksiyonu döner. */
-export function addFerries(map: L.Map): () => void {
+export function addFerries(map: L.Map, shown: () => boolean = () => true): () => void {
   const pane = map.getPane('ferries') ?? map.createPane('ferries');
   pane.style.zIndex = '350'; // kedi işaretlerinin ve seçili alanın altında
   pane.style.pointerEvents = 'none';
@@ -66,7 +66,7 @@ export function addFerries(map: L.Map): () => void {
   }));
   let zooming = false;
   const draw = () => {
-    if (document.visibilityState === 'hidden' || zooming) return;
+    if (document.visibilityState === 'hidden' || zooming || !shown()) return;
     const z = map.getZoom();
     const on = z >= MIN_Z && z <= MAX_Z && ferriesRunning(new Date());
     for (const { line, marker } of boats) {

@@ -11,7 +11,7 @@ import './atlas.css';
 
 function Slot({ s, open, onOpen }: { s: AtlasSlot; open: boolean; onOpen: () => void }) {
   const t = useT();
-  const url = usePhoto(s.photoPath);
+  const url = usePhoto(s.photoPath, true);
   const found = s.mine > 0;
   const name = t(`coat.${s.coat}` as TKey);
   return (

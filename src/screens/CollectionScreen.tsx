@@ -8,6 +8,7 @@ import type { Cat, Sighting } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { Medal } from './TasksScreen';
 import { areaCollections, localDayKey, normalizeArea } from '../lib/tasks';
+import { useAfterPaint } from '../lib/afterPaint';
 import { isCalm } from '../lib/motion';
 import { bondLevel, LEVEL_REWARDS, levelProgress } from '../lib/levels';
 import { cardNumbers, cardRarity, hoodRarity, hoodsSeen, nextRarity, type Rarity } from '../lib/cardRarity';
@@ -26,7 +27,7 @@ import { OutboxPanel, usePending } from '../components/Outbox';
 /** Koleksiyon kartı: nadirlik semtte görülen kedi sayısından, çerçeve rengi seçilen temadan; takılı süsler de görünür. */
 function Tile({ order, dealing, cat, sightings, nickname, no, rarity, userLevel, myId }: { rarity: Rarity; cat: Cat; sightings: Sighting[]; nickname?: string; order: number; dealing: boolean; no: number; userLevel: number; myId: string | null }) {
   const path = sightings[0]?.photoPath ?? cat.photoPath;
-  const url = usePhoto(path);
+  const url = usePhoto(path, true);
   const lvl = bondLevel(sightings);
   // kedinin kartına takılmış süsler koleksiyonda da görünür
   const worn = useMemo(() => visibleWorn(loadWorn(cat.id), lvl, userLevel), [cat.id, lvl, userLevel]);
@@ -88,10 +89,14 @@ function ThemePicker({ level, value, onChange }: { level: number; value: string;
 
 const DEAL_KEY = 'keddy.dealt';
 const DEAL_MAX = 9;
+/** İlk karede çizilen kart sayısı. */
+const FIRST_CARDS = 4;
 
 export function CollectionScreen({ route = [] }: { route?: string[] }) {
   const t = useT();
   const { cats, sightings, nicknames, session, follows, followsOn } = useApp();
+  // Sekme hemen açılsın: ilk birkaç kart hemen, kalanı ilk kareden sonra eklenir.
+  const below = useAfterPaint();
   // #/collection → kediler, #/collection/postcards → ilçe kartpostalları, #/collection/postcards/<ilçe> → ayrıntı,
   // #/collection/following → takip edilen kediler
   const tab = route[1] === 'postcards' ? 'postcards' : route[1] === 'following' && followsOn ? 'following' : 'cats';
@@ -134,13 +139,13 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
   // Günde bir kez: ilk kartlar kapalı gelir, sırayla döner. Sonra süs katmanları kaldırılır.
   const dealOrder = useMemo(() => new Map(groups.flatMap((g) => g.mine).slice(0, DEAL_MAX).map((c, i) => [c.id, i])), [groups]);
   const [dealing, setDealing] = useState(() => !isCalm() && localStorage.getItem(DEAL_KEY) !== localDayKey(new Date()));
-  const ready = tab === 'cats' && groups.length > 0;
+  const ready = below && tab === 'cats' && groups.length > 0;
   useEffect(() => {
     if (!dealing || !ready) return;
     const timer = window.setTimeout(() => {
       localStorage.setItem(DEAL_KEY, localDayKey(new Date()));
       setDealing(false);
-    }, 1900 + DEAL_MAX * 160);
+    }, 1400 + DEAL_MAX * 90);
     return () => window.clearTimeout(timer);
   }, [dealing, ready]);
 
@@ -216,7 +221,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
       {groups.length === 0 && <AccessoryCloset userLevel={lvl} />}
       {groups.length > 0 && <p className="muted small kc-help">{t('kc.rarityHelp')}</p>}
 
-      {groups.map(({ a, mine, locked }) => (
+      {(below ? groups : groups.slice(0, 1)).map(({ a, mine, locked }) => (
         <section key={a.key} className={`area ct-${theme}`}>
           <div className="area-head">
             <Medal tier={a.tier} size={32} />
@@ -224,10 +229,10 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
             <span className="chip chip-static chip-count-lg">{a.mine}/{a.total}</span>
           </div>
           <div className="grid kc-grid">
-            {mine.map((c) => (
+            {(below ? mine : mine.slice(0, FIRST_CARDS)).map((c) => (
               <Tile order={dealOrder.get(c.id) ?? 0} dealing={dealing && dealOrder.has(c.id)} key={c.id} cat={c} rarity={cardRarity(hoods.get(a.key), byCat.get(c.id)!)} sightings={byCat.get(c.id)!} nickname={nicknames[c.id]} no={cardNo.get(c.id) ?? 0} userLevel={lvl} myId={session.userId} />
             ))}
-            {locked.slice(0, 9).map((c) => (
+            {below && locked.slice(0, 9).map((c) => (
               <CardBack key={c.id} id={c.id} hint={t('collection.locked', { area: a.name })} />
             ))}
           </div>

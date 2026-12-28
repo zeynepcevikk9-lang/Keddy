@@ -153,7 +153,8 @@ export interface Store {
   /** Yorum fotoğrafı için kısa ömürlü imzalı bağlantı. */
   commentPhotoUrl(path: string): Promise<string>;
 
-  photoUrl(path: string): Promise<string>;
+  /** `small`: kartlar ve rozetler için küçük kopya (yoksa asıl fotoğraf). */
+  photoUrl(path: string, small?: boolean): Promise<string>;
 
   /** Kedinin galerisi: onu görenlerin fotoğrafları, kapak önce (0015_cat_gallery.sql).
    *  Sunucuda galeri yoksa null döner (uygulama yalnızca kapağı gösterir). */

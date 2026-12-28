@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { loadSeen, useSeen } from '../lib/lastSeen';
 import { useApp } from '../AppContext';
 import { store } from '../data/store';
 import { type TKey, useT } from '../i18n';
@@ -7,19 +8,16 @@ import { isCalm } from '../lib/motion';
 import './live.css';
 
 const TURN_MS = 5000;
+const NONE: RecentSighting[] = [];
+
+/** Keşfet açılmadan önce de çağrılır (App.tsx). */
+export const loadRecent = () => loadSeen('recent', () => store.recentActivity());
 
 /** Tek satır: sırayla değişen küçük haberler. Haber yoksa hiç görünmez; dokununca kedi haritada açılır. */
 export function LiveLine() {
   const t = useT();
   const { cats, session } = useApp();
-  const [recent, setRecent] = useState<RecentSighting[]>([]);
-  useEffect(() => {
-    let alive = true;
-    store.recentActivity().then((r) => alive && setRecent(r), () => {});
-    return () => {
-      alive = false;
-    };
-  }, [cats]);
+  const recent = useSeen('recent', () => store.recentActivity()) ?? NONE;
   const items = useMemo(() => liveItems(recent, cats, session.userId), [recent, cats, session.userId]);
   const [i, setI] = useState(0);
   useEffect(() => {

@@ -10,4 +10,10 @@ export async function clearDeviceData(): Promise<void> {
     /* gizli sekme */
   }
   await idbClear().catch(() => {});
+  await clearPhotoCache();
+}
+
+/** Telefonda saklanan kedi fotoğrafları (vite.config.ts › keddy-cat-photos). */
+export async function clearPhotoCache(): Promise<void> {
+  if (typeof caches !== 'undefined') await caches.delete('keddy-cat-photos').catch(() => false);
 }

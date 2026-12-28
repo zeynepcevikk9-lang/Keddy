@@ -1,5 +1,6 @@
 import { accessoryById, svgDataUrl, type Worn } from './accessories';
 import { logoSvg } from './logo';
+import { SMALL_SIDE } from './smallPhoto';
 import { drawSkyline, SKYLINE_H, SKYLINE_W } from './skyline';
 
 // Fotoğraf tarayıcıda küçültülür ve yeniden kodlanır: bu EXIF (GPS dahil) bilgisini de siler.
@@ -21,20 +22,26 @@ export async function resizePhoto(file: Blob): Promise<Blob> {
   return shrink(img, img.naturalWidth, img.naturalHeight);
 }
 
+/** Kart ve harita rozeti için küçük kopya. */
+export async function smallPhoto(photo: Blob): Promise<Blob> {
+  const img = await loadImage(photo);
+  return shrink(img, img.naturalWidth, img.naturalHeight, SMALL_SIDE, 0.75);
+}
+
 /** Vizördeki kare, tek seferde kayıt boyutunda (önce büyük JPEG yapıp yeniden açıp küçültmek beklettiriyordu). */
 export function framePhoto(video: HTMLVideoElement): Promise<Blob> {
   return shrink(video, video.videoWidth, video.videoHeight);
 }
 
-function shrink(img: CanvasImageSource, fullW: number, fullH: number): Promise<Blob> {
-  const scale = Math.min(1, PHOTO_SIDE / Math.max(fullW, fullH));
+function shrink(img: CanvasImageSource, fullW: number, fullH: number, side = PHOTO_SIDE, quality = PHOTO_QUALITY): Promise<Blob> {
+  const scale = Math.min(1, side / Math.max(fullW, fullH));
   const w = Math.round(fullW * scale);
   const h = Math.round(fullH * scale);
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
-  return canvasToBlob(canvas, 'image/jpeg', PHOTO_QUALITY);
+  return canvasToBlob(canvas, 'image/jpeg', quality);
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {

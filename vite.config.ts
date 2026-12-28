@@ -105,6 +105,18 @@ export default defineConfig(({ mode }) => {
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
+            // Kedi fotoğrafları: adresi hiç değişmeyen dosyalar. Bir kez görülen fotoğraf telefonda kalır, kart yeniden
+            // açılınca inmez. Boyutu ölçülebilsin (kota) ve paylaşım görselinde kullanılabilsin diye CORS ile istenir.
+            {
+              urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/cat-photos/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'keddy-cat-photos',
+                fetchOptions: { mode: 'cors', credentials: 'omit' },
+                expiration: { maxEntries: 120, maxAgeSeconds: 14 * 24 * 60 * 60, purgeOnQuotaError: true },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
             // Kedi kontrolü modeli (~3,5 MB) ilk kurulumda inmesin; kamera açılınca bir kez iner, sonra önbellekten gelir.
             {
               urlPattern: ({ url }) => url.pathname.includes('/models/cat-check/'),

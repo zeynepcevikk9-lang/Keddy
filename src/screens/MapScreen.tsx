@@ -1,13 +1,15 @@
 import L from 'leaflet';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useApp, usePhoto } from '../AppContext';
+import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { knownPhoto, photoUrl, useApp, usePhoto } from '../AppContext';
 import { Comments } from '../components/Comments';
 import { DirectionsButton, SheetPhoto } from '../components/CatSheet';
 import { GalleryLightbox, GalleryStrip, useGallery } from '../components/CatGallery';
 import { FollowButton, FollowNews } from '../components/Follow';
+import { warmEbru } from '../components/CatCard';
+import { cardRarity, hoodsSeen } from '../lib/cardRarity';
+import { normalizeArea } from '../lib/tasks';
 import { useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
-import { store } from '../data/store';
 import { levelProgress, profileFrame } from '../lib/levels';
 import { CameraIcon, CardsIcon, PawIcon } from '../components/Icons';
 import { CatSilhouette } from '../components/Art';
@@ -84,7 +86,7 @@ function SheetClock({ clock, hour }: { clock: CatClock; hour: number }) {
 
 function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat; known: boolean; me: LatLng | null; clock: CatClock | null; hour: number; hoods: () => (LatLng & { name: string })[]; onClose: () => void }) {
   const t = useT();
-  const photo = usePhoto(cat.photoPath);
+  const photo = usePhoto(cat.photoPath, true);
   const verified = cat.sighterCount >= 2;
   const gallery = useGallery(cat);
   const [galleryAt, setGalleryAt] = useState<number | null>(null);
@@ -94,6 +96,18 @@ function SelectedCat({ cat, known, me, clock, hour, hoods, onClose }: { cat: Cat
     const id = window.setTimeout(() => setPlace(nearbyPlace(cat, hoods())), 1800);
     return () => window.clearTimeout(id);
   }, [cat, hoods]);
+  // "Kartı aç"a basmadan önce kartın ebru kenarı hazır olsun.
+  const { cats, sightings } = useApp();
+  useEffect(() => {
+    if (!known) return;
+    const rarity = cardRarity(hoodsSeen(cats, sightings).get(normalizeArea(cat.area ?? '')), sightings.filter((s) => s.catId === cat.id));
+    let cancel = () => {};
+    const id = window.setTimeout(() => (cancel = warmEbru(cat.id, rarity, cat.coat ?? undefined)), 1000); // kart ve harita yerine otursun
+    return () => {
+      window.clearTimeout(id);
+      cancel();
+    };
+  }, [known, cat, cats, sightings]);
   const far = me ? approxDistance(distanceMeters(me, cat)) ?? t('map.near') : '';
   return (
     <div className="sheet-cat">
@@ -142,7 +156,11 @@ const TIP_KEY = 'keddy.mapTipClosed';
 /** Haritada en fazla bu kadar semt kısayolu durur; gerisi arama kutusunda. */
 const MAX_AREAS = 6;
 
-export function MapScreen({ focus }: { focus?: string }) {
+/**
+ * `active`: harita ekranda mı? Başka sekmeye geçince harita kapatılmaz, yalnızca gizlenir (App.tsx): dönünce
+ * karolar, yer adları ve kediler yeniden yüklenmeden hazırdır. Gizliyken konum ve vapurlar durur.
+ */
+export const MapScreen = memo(function MapScreen({ focus, active = true }: { focus?: string; active?: boolean }) {
   const t = useT();
   const { lang } = useContext(LangContext);
   const { cats, sightings, ackFollow, loaded } = useApp();
@@ -174,10 +192,10 @@ export function MapScreen({ focus }: { focus?: string }) {
 
   const mine = useMemo(() => new Set(sightings.map((s) => s.catId)), [sightings]);
   // Baloncuklardaki fotoğraflar
-  const [photos, setPhotos] = useState<Record<string, string>>({});
+  const [photos, setPhotos] = useState<Record<string, string>>(() => Object.fromEntries(cats.map((c) => [c.id, knownPhoto(c.photoPath, true)]).filter(([, u]) => u)));
   useEffect(() => {
     let alive = true;
-    Promise.all(cats.filter((c) => c.photoPath).map(async (c) => [c.id, await store.photoUrl(c.photoPath!)] as const)).then(
+    Promise.all(cats.filter((c) => c.photoPath).map(async (c) => [c.id, await photoUrl(c.photoPath!, true)] as const)).then(
       (list) => alive && setPhotos(Object.fromEntries(list)),
       () => {},
     );
@@ -219,6 +237,8 @@ export function MapScreen({ focus }: { focus?: string }) {
   const followRef = useRef(false);
   // Açılış yeri konumdan ya da kedilerden belli oldu mu? (Kediler haritadan sonra yüklenebilir.)
   const fixedStartRef = useRef(false);
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const focusRef = useRef(focus);
   focusRef.current = focus;
   useEffect(() => {
@@ -251,7 +271,7 @@ export function MapScreen({ focus }: { focus?: string }) {
       }
     });
     baseRef.current = addBaseLayer(map, () => mapRef.current === map, lang);
-    const removeFerries = addFerries(map);
+    const removeFerries = addFerries(map, () => activeRef.current);
     const lightTimer = window.setInterval(() => baseRef.current?.refreshLight(), 5 * 60_000);
     layerRef.current = L.layerGroup().addTo(map);
     map.on('click', () => setSelected(null));
@@ -354,7 +374,7 @@ export function MapScreen({ focus }: { focus?: string }) {
   }, []);
   const hasFix = !!me;
   useEffect(() => {
-    if (!hasFix || !visible) return;
+    if (!hasFix || !visible || !active) return;
     return watchLivePosition((p) => {
       setMe({ lat: p.lat, lng: p.lng });
       const map = mapRef.current;
@@ -363,7 +383,24 @@ export function MapScreen({ focus }: { focus?: string }) {
         map.panTo([p.lat, p.lng], { animate: true, duration: 0.6 });
       }
     });
-  }, [hasFix, visible]);
+  }, [hasFix, visible, active]);
+
+  // Haritaya dönünce: ekran bu arada boyut değiştirdiyse uy, konum hâlâ bilinmiyorsa (izin sonradan verilmiş olabilir) sor.
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active === wasActive.current) return;
+    wasActive.current = active;
+    if (!active) return;
+    mapRef.current?.invalidateSize({ animate: false });
+    if (hasFix) return;
+    let alive = true;
+    locationPermission().then((state) => {
+      if (alive && shouldAutoLocate(state, !!lastKnownPosition())) getCurrentPosition().then((p) => alive && setMe(p), () => {});
+    });
+    return () => {
+      alive = false;
+    };
+  }, [active, hasFix]);
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -465,7 +502,9 @@ export function MapScreen({ focus }: { focus?: string }) {
     const v = here ? { ...last, z: me ? 17 : 16 } : startView(cats);
     movedRef.current = false;
     followRef.current = here && !!me;
-    mapRef.current?.flyTo([v.lat, v.lng], v.z, { duration: 0.6 });
+    // Başka sekmeden geliniyorsa harita gizlidir: kaydırma izletilmez, yerinde açılır.
+    if (activeRef.current) mapRef.current?.flyTo([v.lat, v.lng], v.z, { duration: 0.6 });
+    else mapRef.current?.setView([v.lat, v.lng], v.z, { animate: false });
   };
   useEffect(() => onMapHome(() => goHome.current()), []);
 
@@ -603,4 +642,4 @@ export function MapScreen({ focus }: { focus?: string }) {
       )}
     </div>
   );
-}
+});

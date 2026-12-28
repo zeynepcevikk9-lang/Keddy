@@ -42,7 +42,7 @@ export function useGallery(cat: Pick<Cat, 'id' | 'photoPath'> | null | undefined
     let alive = true;
     const missing = items.filter((p) => !urls[p.path]);
     if (!missing.length) return;
-    Promise.all(missing.map(async (p) => [p.path, await store.photoUrl(p.path).catch(() => '')] as const)).then((pairs) => {
+    Promise.all(missing.map(async (p) => [p.path, await store.photoUrl(p.path, true).catch(() => '')] as const)).then((pairs) => {
       if (alive) setUrls((u) => ({ ...u, ...Object.fromEntries(pairs.filter(([, url]) => url)) }));
     });
     return () => {
@@ -94,6 +94,15 @@ export function GalleryLightbox({ g, name, start, onClose }: { g: Gallery; name:
   const closeRef = useRef<HTMLButtonElement>(null);
   const items = g.items;
   const cur = items[index];
+  // Tam ekranda küçük kopya değil, asıl fotoğraf.
+  const [full, setFull] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let alive = true;
+    Promise.all(items.map(async (p) => [p.path, await store.photoUrl(p.path).catch(() => '')] as const)).then((all) => alive && setFull(Object.fromEntries(all)));
+    return () => {
+      alive = false;
+    };
+  }, [items]);
 
   const go = useCallback(
     (i: number, smooth = true) => {
@@ -187,7 +196,7 @@ export function GalleryLightbox({ g, name, start, onClose }: { g: Gallery; name:
       <div className="gal-track" ref={trackRef} onScroll={onScroll} onClick={(e) => e.target === e.currentTarget && onClose()}>
         {items.map((p, i) => (
           <div className="gal-slide" key={p.path} onClick={(e) => e.target === e.currentTarget && onClose()} aria-hidden={i !== index}>
-            {Math.abs(i - index) <= 1 && g.urls[p.path] ? <img src={g.urls[p.path]} alt={alt} decoding="async" /> : <span className="shimmer" />}
+            {Math.abs(i - index) <= 1 && full[p.path] ? <img src={full[p.path]} alt={alt} decoding="async" /> : <span className="shimmer" />}
           </div>
         ))}
       </div>
