@@ -1,0 +1,109 @@
+/* Ara sıra uğrayan kedi (VisitCatScene.tsx). Yalnızca kedinin kendisi dokunulur; çevresi alttaki ekrana geçer. */
+.visit-cat { position: absolute; z-index: 990; left: 0; right: 0; height: 190px; overflow: hidden; pointer-events: none; }
+.vk-svg { position: absolute; right: 14px; bottom: 0; width: 158px; height: 154px; overflow: visible; }
+.vk-rise { pointer-events: auto; cursor: pointer; animation: vk-up .6s cubic-bezier(.25,1.25,.5,1) both, vk-down .45s ease-in calc(var(--life) - .45s) forwards; }
+@keyframes vk-up { from { transform: translateY(165px); } to { transform: none; } }
+@keyframes vk-down { to { transform: translateY(170px); } }
+
+.vk-fur, .vk-dark { fill: var(--coffee); }
+/* İnce krem kenar: koyu fotoğrafın üstünde de seçilsin */
+.vk-fur { stroke: var(--card); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+.vk-cream { fill: var(--card); }
+.vk-ear { fill: var(--accent-bg); }
+.vk-nose { fill: var(--accent); }
+.vk-mouth { fill: none; stroke: var(--coffee); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.vk-whisk { fill: none; stroke: var(--hair-2); stroke-width: 1.8; stroke-linecap: round; }
+.vk-shut { fill: none; stroke: var(--card); stroke-width: 3.4; stroke-linecap: round; opacity: 0; }
+.vk-yawn { opacity: 0; transform-origin: 80px 92px; }
+.vk-tail path { fill: none; stroke-linecap: round; }
+.vk-tail .vk-rim { stroke: var(--card); stroke-width: 18; }
+.vk-tail .vk-tail-in { stroke: var(--coffee); stroke-width: 13; }
+.vk-tail .vk-tail-tip { stroke: var(--card); stroke-width: 10; }
+.vk-collar path { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.vk-collar circle { fill: var(--sand); stroke: var(--coffee); stroke-width: 2; }
+.vk-paw { fill: var(--card); stroke: var(--coffee); stroke-width: 3; stroke-linejoin: round; }
+.vk-toes { fill: none; stroke: var(--coffee); stroke-width: 2.2; stroke-linecap: round; }
+.vk-pad { fill: var(--accent); }
+.vk-taps { fill: none; stroke: var(--coffee); stroke-width: 3.5; stroke-linecap: round; opacity: 0; }
+.vk-heart { fill: var(--accent); stroke: var(--card); stroke-width: 3; paint-order: stroke; transform-origin: 136px 40px; animation: vk-heart 1.1s ease-out both; }
+
+.vk-head { transform-origin: 80px 112px; }
+.vk-tail { transform-origin: 114px 160px; animation: vk-wag 1.3s ease-in-out infinite alternate; }
+.vk-eyes { transform-origin: 80px 68px; }
+@keyframes vk-wag { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
+@keyframes vk-heart { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; transform: scale(1.1); } 75% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-14px); } }
+
+/* 1. Cama vurma: iki tık, bekler, bir tık daha (vuruş anları: LIFE.knock'un %30, %40 ve %60'ı) */
+.vk-knock .vk-mitt-l { display: none; }
+.vk-knock .vk-head { animation: vk-tilt var(--life) ease-in-out both; }
+.vk-knock .vk-eyes { animation: vk-blink var(--life) linear both; }
+.vk-knocker { transform-origin: 56px 160px; animation: vk-knock var(--life) ease-in-out both; }
+.vk-taps { animation: vk-taps var(--life) linear both; }
+@keyframes vk-tilt { 0%, 22% { transform: none; } 30%, 42% { transform: rotate(-4deg); } 50%, 72% { transform: rotate(9deg); } 84%, 100% { transform: none; } }
+@keyframes vk-blink { 0%, 46%, 51%, 76%, 81%, 100% { transform: none; } 48.5%, 78.5% { transform: scaleY(.08); } }
+@keyframes vk-knock {
+  0%, 14% { transform: rotate(-34deg) translateY(34px); }
+  24%, 35%, 54% { transform: rotate(9deg) scale(.95); }
+  30%, 40%, 60% { transform: scale(1.18); }
+  46%, 66% { transform: rotate(5deg) scale(.98); }
+  84%, 100% { transform: rotate(-34deg) translateY(40px); }
+}
+@keyframes vk-taps { 0%, 29%, 34%, 39%, 44%, 59%, 65%, 100% { opacity: 0; } 30%, 32%, 40%, 42%, 60%, 63% { opacity: 1; } }
+
+/* 2. İp yumağı: soldan yuvarlanır, kedi patiyle iter, geri gelir, bir daha iter ve yumak gider */
+.vk-play { position: absolute; inset: 0; --stop: calc(100cqw - 183px); }
+.vk-ball { position: absolute; left: 0; bottom: 0; animation: vk-roll var(--life) both; }
+.vk-ball-in { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
+.vk-strand { fill: none; stroke: var(--accent-bg); stroke-width: 1.7; stroke-linecap: round; opacity: .75; }
+.vk-thread { position: absolute; left: 0; right: 0; bottom: 2px; height: 2.5px; background: var(--accent); transform-origin: 0 50%; animation: vk-thread var(--life) both; }
+/* Yumağın durduğu yer: kedinin sol patisinin hemen yanı (sağdan 158 + 14 - pati) */
+.visit-cat { container-type: inline-size; }
+@keyframes vk-roll {
+  0%, 10% { transform: translateX(-60px) rotate(-560deg); animation-timing-function: cubic-bezier(.3,.6,.5,1); }
+  32%, 36% { transform: translateX(var(--stop)) rotate(0deg); animation-timing-function: cubic-bezier(.1,.7,.5,1); }
+  52% { transform: translateX(calc(var(--stop) - 95px)) rotate(-240deg); animation-timing-function: ease-in-out; }
+  68%, 71% { transform: translateX(var(--stop)) rotate(0deg); animation-timing-function: cubic-bezier(.2,.6,.6,1); }
+  94%, 100% { transform: translateX(-60px) rotate(-560deg); }
+}
+@keyframes vk-thread {
+  0%, 10% { transform: translateX(-100%); animation-timing-function: cubic-bezier(.3,.6,.5,1); }
+  32%, 36% { transform: translateX(calc(var(--stop) + 23px - 100cqw)); animation-timing-function: cubic-bezier(.1,.7,.5,1); }
+  52% { transform: translateX(calc(var(--stop) - 72px - 100cqw)); animation-timing-function: ease-in-out; }
+  68%, 71% { transform: translateX(calc(var(--stop) + 23px - 100cqw)); animation-timing-function: cubic-bezier(.2,.6,.6,1); }
+  94%, 100% { transform: translateX(-100%); }
+}
+.vk-yarn .vk-mitt-l { animation: vk-bat var(--life) ease-in-out both; }
+.vk-yarn .vk-head { animation: vk-watch var(--life) ease-in-out both; }
+.vk-yarn .vk-pupils { animation: vk-look var(--life) ease-in-out both; }
+@keyframes vk-bat {
+  0%, 27%, 44%, 63%, 80%, 100% { transform: none; }
+  33%, 68% { transform: translate(5px, -20px) rotate(8deg); }
+  37%, 72% { transform: translate(-22px, -5px) rotate(-10deg); }
+}
+@keyframes vk-watch { 0%, 12% { transform: none; } 24% { transform: rotate(-9deg); } 34% { transform: rotate(-5deg) translateY(4px); } 52% { transform: rotate(-10deg); } 68% { transform: rotate(-5deg) translateY(4px); } 84%, 100% { transform: rotate(-9deg); } }
+@keyframes vk-look { 0%, 10% { transform: none; } 18%, 100% { transform: translate(-2.6px, 1.8px); } }
+
+/* 3. Esneme: gözlerini kapar, esner, öne uzanır, sonra göz kırpar */
+.vk-stretch .vk-head { animation: vk-lean var(--life) ease-in-out both; }
+.vk-stretch .vk-eyes { animation: vk-close var(--life) linear both; }
+.vk-stretch .vk-shut { animation: vk-shut var(--life) linear both; }
+.vk-stretch .vk-yawn { animation: vk-yawn var(--life) ease-in-out both; }
+.vk-stretch .vk-mouth { animation: vk-close var(--life) linear both; }
+.vk-stretch .vk-mitt-l { animation: vk-reach-l var(--life) ease-in-out both; }
+.vk-stretch .vk-mitt-r { animation: vk-reach-r var(--life) ease-in-out both; }
+@keyframes vk-lean { 0%, 20% { transform: none; } 36%, 56% { transform: translateY(5px) rotate(-7deg); } 70%, 100% { transform: rotate(3deg); } }
+@keyframes vk-close { 0%, 25%, 65%, 100% { opacity: 1; } 27%, 63% { opacity: 0; } }
+@keyframes vk-shut { 0%, 25%, 65%, 100% { opacity: 0; } 27%, 63% { opacity: 1; } }
+@keyframes vk-yawn { 0%, 25% { opacity: 0; transform: scale(.4); } 28% { opacity: 1; } 38%, 52% { opacity: 1; transform: none; } 62% { opacity: 1; } 65%, 100% { opacity: 0; transform: scale(.4); } }
+@keyframes vk-reach-l { 0%, 22%, 72%, 100% { transform: none; } 38%, 56% { transform: translateX(-17px); } }
+@keyframes vk-reach-r { 0%, 22%, 72%, 100% { transform: none; } 38%, 56% { transform: translateX(9px); } }
+
+/* Dokununca: gözler gülümser, küçük bir kalp, sonra menünün arkasına iner */
+.vk-happy .vk-rise { animation: vk-down .4s ease-in .9s forwards; pointer-events: none; }
+.vk-happy .vk-head { animation: vk-nuzzle .9s ease-in-out both; }
+.vk-happy :is(.vk-eyes, .vk-yawn) { animation: none; opacity: 0; }
+.vk-happy .vk-shut { animation: none; opacity: 1; }
+.vk-happy .vk-mouth { animation: none; }
+.vk-happy .vk-taps { animation: none; }
+.vk-happy .vk-play { opacity: 0; transition: opacity .3s .8s; }
+@keyframes vk-nuzzle { 0%, 100% { transform: none; } 35% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } }

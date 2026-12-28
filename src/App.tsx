@@ -11,6 +11,7 @@ import { NavBar } from './components/NavBar';
 import { Welcome } from './components/Welcome';
 import { OfflineBanner } from './components/OfflineBanner';
 import { UpdateBanner } from './components/UpdateBanner';
+import { VisitCat } from './components/VisitCat';
 import { LegalScreen, NotFound } from './screens/LegalScreen';
 import { AccountPrompt } from './components/AccountPrompt';
 import { AuthGate, type GateView, NewPasswordScreen } from './components/AuthGate';
@@ -376,6 +377,7 @@ export default function App() {
           {!overlay && <Welcome />}
           {!overlay && asking && guest && <AccountPrompt onClose={stopAsking} />}
           {!overlay && localStorage.getItem('catstanbul.welcomed') && <LevelUp paused={!loaded || route[0] === 'catch'} />}
+          {!overlay && localStorage.getItem('catstanbul.welcomed') && <VisitCat route={route[0]} />}
           <NotifyAgent route={route[0] || 'map'} />
           {/* Kedi kaydederken araya girmesin; kayıt bitince görünür. */}
           <UpdateBanner hidden={route[0] === 'catch'} />

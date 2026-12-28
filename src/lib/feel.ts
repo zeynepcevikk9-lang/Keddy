@@ -43,6 +43,15 @@ export function primeSound() {
   }
 }
 
+/** Kendiliğinden gelen sesler için: ses izni yoksa ya da geç gelirse hiç çalmaz (sonraki dokunuşta birikip patlamaz). */
+async function playSoon(sound: (c: BaseAudioContext, at: number) => void) {
+  if (!feelOn() || !navigator.userActivation?.hasBeenActive) return;
+  const asked = performance.now();
+  primeSound();
+  await ctx?.resume().catch(() => {});
+  if (performance.now() - asked < 250) play(sound);
+}
+
 function play(sound: (c: BaseAudioContext, at: number) => void) {
   if (!feelOn() || ctx?.state !== 'running') return;
   sound(ctx, ctx.currentTime + 0.01);
@@ -69,7 +78,7 @@ export function shutterSound(c: BaseAudioContext, at: number) {
 }
 
 /** Miyav: perdesi yükselip inen ses, ağzın "mi-ya-uv" açılışını izleyen üç süzgeçten geçer. */
-export function meowSound(c: BaseAudioContext, at: number) {
+export function meowSound(c: BaseAudioContext, at: number, vol = 1) {
   const DUR = 0.62;
   const curve = (p: AudioParam, points: [number, number][]) => {
     p.setValueAtTime(points[0][1], at);
@@ -79,7 +88,7 @@ export function meowSound(c: BaseAudioContext, at: number) {
   voice.type = 'sawtooth';
   curve(voice.frequency, [[0, 480], [0.22, 690], [0.5, 640], [1, 400]]);
   const out = c.createGain();
-  curve(out.gain, [[0, 0], [0.12, 0.2], [0.4, 0.33], [0.7, 0.18], [1, 0]]);
+  curve(out.gain, [[0, 0], [0.12, 0.2 * vol], [0.4, 0.33 * vol], [0.7, 0.18 * vol], [1, 0]]);
   const formants: [[number, number][], number, number][] = [
     [[[0, 480], [0.4, 1050], [1, 520]], 5, 1],
     [[[0, 2300], [0.4, 1750], [1, 950]], 7, 0.55],
@@ -97,6 +106,29 @@ export function meowSound(c: BaseAudioContext, at: number) {
   out.connect(c.destination);
   voice.start(at);
   voice.stop(at + DUR + 0.02);
+}
+
+/** Patiyle cama vurma: çok kısa, kısık bir "tık". */
+export function knockSound(c: BaseAudioContext, at: number) {
+  const osc = c.createOscillator();
+  osc.frequency.setValueAtTime(1150, at);
+  osc.frequency.exponentialRampToValueAtTime(620, at + 0.05);
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0.07, at);
+  gain.gain.exponentialRampToValueAtTime(0.0005, at + 0.08);
+  osc.connect(gain).connect(c.destination);
+  osc.start(at);
+  osc.stop(at + 0.09);
+}
+
+export function feelKnock() {
+  void playSoon(knockSound);
+}
+
+/** Uğrayan kediye dokunuldu: yeni karttakinden kısık bir miyav. */
+export function feelVisitMeow() {
+  void playSoon((c, at) => meowSound(c, at, 0.4));
+  buzz(12);
 }
 
 /** Fotoğraf çekildi. */
