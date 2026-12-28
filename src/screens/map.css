@@ -119,3 +119,6 @@
 .ws-cat { fill: #fff; }
 .map-far .cat-pin:not(.selected) .cp-body { transform: scale(.45); transform-origin: 50% 50%; animation: none; }
 .map-far .cat-pin:not(.selected) .cp-q { display: none; }
+
+/* Çok kısa pencerede +/− düğmeleri üst şeridin üstüne biniyordu; orada tekerlek ve iki parmak yeter. */
+@media (max-height: 510px) { .map-screen .map-zoom { display: none; } }
