@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { BAD_TEXT, isWrite } = require('./ortak.cjs');
 
-const SITE = process.env.KEDDY_URL || 'https://keddy.pointcraft.com.tr/';
+const SITE = process.env.KEDDY_URL || 'https://keddy.com.tr/';
 const args = process.argv.slice(2);
 const opt = (name, def) => (args.includes(name) ? args[args.indexOf(name) + 1] : def);
 const OUT = opt('--out', '/tmp/keddy-gezgin');
@@ -87,7 +87,7 @@ class Explorer {
     page.on('console', (m) => m.type() === 'error' && !NOISE.some((r) => r.test(m.text())) && this.errors.push(m.text().slice(0, 200)));
     page.on('pageerror', (e) => this.errors.push('Sayfa hatası: ' + String(e.message).slice(0, 200)));
     page.on('response', (r) => {
-      if (r.status() >= 400 && /pointcraft|supabase|localhost/.test(r.url())) this.errors.push(`HTTP ${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`);
+      if (r.status() >= 400 && /keddy\.com\.tr|pointcraft|supabase|localhost/.test(r.url())) this.errors.push(`HTTP ${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`);
     });
     for (const ev of ['request', 'filechooser', 'download', 'popup']) page.on(ev, (x) => { this.activity++; if (ev === 'popup') x.close().catch(() => {}); });
     page.on('dialog', (d) => { this.activity++; d.dismiss().catch(() => {}); });
