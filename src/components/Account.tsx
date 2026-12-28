@@ -11,7 +11,7 @@ export function AccountPanel({ onDone, onError }: { onDone: (msg: string) => voi
   const t = useT();
   const errText = useErrorText();
   const google = useGoogleEnabled();
-  const { session } = useApp();
+  const { session, sightings } = useApp();
   const [editing, setEditing] = useState<'none' | 'email' | 'password'>('none');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,7 +35,7 @@ export function AccountPanel({ onDone, onError }: { onDone: (msg: string) => voi
   if (session.isGuest) {
     return (
       <section className="panel account">
-        <p>{t('account.guest')}</p>
+        {store.mode !== 'local' && <p>{t('account.guest')}{sightings.length > 0 && ` ${t('account.guestCards')}`}</p>}
         {store.mode === 'local' ? (
           <p className="muted small">{t('profile.localMode')}</p>
         ) : (

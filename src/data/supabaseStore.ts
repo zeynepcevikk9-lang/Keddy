@@ -250,7 +250,7 @@ export class SupabaseStore implements Store {
 
   async continueAsGuest() {
     if (this.session) return;
-    // Misafir mod: hesap açmadan kedi toplanabilir (Supabase anonim giriş).
+    // Misafir (Supabase anonim giriş) yalnızca bakar; yazma sunucuda da kapalı (0021_guest_read_only.sql).
     const res = await this.sb.auth.signInAnonymously();
     if (res.error) throw authError(res.error);
     await this.setUser(res.data.user!);
@@ -276,7 +276,7 @@ export class SupabaseStore implements Store {
       // Misafir (anonim) hesap aynı kimlikle kalıcı hesaba döner; toplanan kartlar ve keşifler korunur.
       const { data, error } = await this.sb.auth.updateUser({ email, password, data: { username: name } }, { emailRedirectTo: this.redirectTo() });
       if (error) throw authError(error);
-      // Eldeki anahtar hâlâ "misafir" diyor; yenilenmezse yeni hesap 1 saate kadar yorum yazamaz, bildirim yapamaz.
+      // Eldeki anahtar hâlâ "misafir" diyor; yenilenmezse yeni hesap 1 saate kadar kedi ekleyemez, yorum yazamaz.
       await this.sb.auth.refreshSession().catch(() => {});
       await this.setUser(data.user);
       return data.user.email?.toLowerCase() === email ? 'ok' : 'checkEmail';
@@ -422,6 +422,8 @@ export class SupabaseStore implements Store {
     return rows.map(toCat).filter((c) => distanceMeters(p, c) <= radiusM);
   }
   async canUpload() {
+    // Eski sürümde misafirken sıraya girmiş kediler silinmez: hesap açınca (kimlik aynı) yüklenir.
+    if (this.session?.isGuest) return false;
     const { data } = await this.sb.auth.getSession();
     return !!data.session && data.session.user.id === this.session?.userId;
   }

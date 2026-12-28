@@ -586,9 +586,17 @@ async function mapTilesLoaded(page) {
     if (!/konum|izin/i.test(body)) throw new Error('İzin yokken hiçbir mesaj çıkmadı');
     if (await p2.locator('.you-marker').count()) throw new Error('İzin yokken konum işareti çıktı');
   });
-  await step(p2, 'Konum izni kapalı: Yakala ekranı kilitlenmiyor', async () => {
+  await step(p2, 'Misafir (konum izni kapalı): Yakala kilitlenmiyor', async () => {
     await nav(p2, 'Yakala').click();
     await p2.waitForTimeout(3000);
+    // Misafir kedi ekleyemez (0021): kamera yerine "hesap aç" penceresi çıkar, kapanınca haritada kalınır.
+    const ask = p2.locator('.account-ask');
+    if (await ask.count()) {
+      await ask.getByRole('button', { name: 'Göz atmaya devam et' }).click();
+      await ask.waitFor({ state: 'detached', timeout: 3000 });
+      if (/#\/catch/.test(p2.url())) throw new Error('Misafirde kamera ekranı açıldı');
+      return;
+    }
     const body = await p2.locator('body').innerText();
     if (body.trim().length < 40) throw new Error('Yakala ekranı boş');
     if (/undefined|\{\w+\}/.test(body)) throw new Error('Yakala ekranında bozuk metin');

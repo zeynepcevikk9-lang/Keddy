@@ -12,6 +12,7 @@ import { Welcome } from './components/Welcome';
 import { OfflineBanner } from './components/OfflineBanner';
 import { UpdateBanner } from './components/UpdateBanner';
 import { LegalScreen, NotFound } from './screens/LegalScreen';
+import { AccountPrompt } from './components/AccountPrompt';
 import { AuthGate, type GateView, NewPasswordScreen } from './components/AuthGate';
 import { MapScreen } from './screens/MapScreen';
 import { CatchScreen } from './screens/CatchScreen';
@@ -170,7 +171,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', go);
       window.clearInterval(id);
     };
-  }, [userId]);
+  }, [userId, session?.isGuest]); // misafir hesap açınca kimlik aynı kalır: bekleyenler hemen yüklensin
 
   useEffect(() => {
     if (!toast) return;
@@ -185,9 +186,42 @@ export default function App() {
   }, [ready]);
 
   const route = useRoute();
+
+  // Misafir yalnızca bakar (sunucuda 0021_guest_read_only.sql). Hesap isteyen bir şeye dokununca kısa pencere
+  // çıkar; hesap açınca ya da giriş yapınca kaldığı yere döner.
+  const guest = store.mode !== 'local' && !!session?.isGuest;
+  const [asking, setAsking] = useState(false);
+  const returnTo = useRef<string | null>(null);
+  const askAccount = useCallback((to: string) => {
+    returnTo.current = to;
+    setAsking(true);
+  }, []);
+  const stopAsking = useCallback(() => setAsking(false), []);
+  const needAccount = useCallback(() => {
+    if (guest) askAccount(window.location.hash.replace(/^#/, '') || '/map');
+    return guest;
+  }, [guest, askAccount]);
+  useEffect(() => {
+    if (!guest) return;
+    // Uygulamadaki bütün "Yakala" bağlantıları: kamera açılmadan, bulunduğu ekranda sorulur.
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element | null)?.closest?.('a[href="#/catch"]')) return;
+      e.preventDefault();
+      askAccount('/catch');
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [guest, askAccount]);
+  useEffect(() => {
+    // Adres çubuğundan ya da eski bir bağlantıdan gelen misafir.
+    if (guest && route[0] === 'catch') {
+      window.location.replace('#/map');
+      askAccount('/catch');
+    } else if (route[0] === 'auth') setAsking(false);
+  }, [guest, route, askAccount]);
   const data = useMemo<AppData | null>(
-    () => (session ? { session, cats, sightings, nicknames, refresh, loaded, toast: setToast, sendPending, follows, followsOn, toggleFollow, ackFollow } : null),
-    [session, cats, sightings, nicknames, refresh, loaded, sendPending, follows, followsOn, toggleFollow, ackFollow],
+    () => (session ? { session, cats, sightings, nicknames, refresh, guest, needAccount, loaded, toast: setToast, sendPending, follows, followsOn, toggleFollow, ackFollow } : null),
+    [session, cats, sightings, nicknames, refresh, guest, needAccount, loaded, sendPending, follows, followsOn, toggleFollow, ackFollow],
   );
 
   // Twitter/X gibi: giriş yapmamış kişi uygulamadan önce "Hesap oluştur / Giriş yap" ekranını görür.
@@ -196,7 +230,8 @@ export default function App() {
   const gateFromRoute = route[0] === 'auth' && !!session?.isGuest && store.mode !== 'local';
   const finishAuth = (msg: string | null) => {
     setToast(msg ?? LOGIN_TOAST);
-    if (route[0] === 'auth') navigate('/profile');
+    if (route[0] === 'auth') navigate(returnTo.current ?? '/profile');
+    returnTo.current = null;
   };
   const continueAsGuest = async () => {
     await store.continueAsGuest();
@@ -210,7 +245,7 @@ export default function App() {
   if (data) {
     switch (route[0]) {
       case 'catch':
-        screen = <CatchScreen />;
+        screen = guest ? null : <CatchScreen />;
         break;
       case 'cat':
         screen = <CatScreen id={route[1]} fresh={route[2] === 'new' ? 'new' : route[2] === 'again' ? 'again' : null} />;
@@ -266,14 +301,18 @@ export default function App() {
       />
     );
   } else if (gateAtLaunch) {
-    overlay = <AuthGate key="launch" isGuest={!!session?.isGuest} onGuest={continueAsGuest} onDone={finishAuth} />;
+    overlay = <AuthGate key="launch" guestCards={guest && sightings.length > 0} onGuest={continueAsGuest} onDone={finishAuth} />;
   } else if (gateFromRoute) {
     overlay = (
       <AuthGate
         key={route[1]}
         initial={(['register', 'login', 'forgot'].includes(route[1]) ? route[1] : 'home') as GateView}
-        isGuest
-        onClose={() => (history.length > 1 ? history.back() : navigate('/profile'))}
+        guestCards={sightings.length > 0}
+        onClose={() => {
+          returnTo.current = null;
+          if (history.length > 1) history.back();
+          else navigate('/profile');
+        }}
         onDone={finishAuth}
       />
     );
@@ -297,6 +336,7 @@ export default function App() {
           <main className={`screen screen-${route[0] || 'map'}`}>{screen}</main>
           {route[0] !== 'catch' && route[0] !== 'wrapped' && <NavBar active={route[0] || 'map'} />}
           {!overlay && <Welcome />}
+          {!overlay && asking && guest && <AccountPrompt onClose={stopAsking} />}
           {!overlay && localStorage.getItem('catstanbul.welcomed') && <LevelUp paused={!loaded || route[0] === 'catch'} />}
           <NotifyAgent route={route[0] || 'map'} />
           {/* Kedi kaydederken araya girmesin; kayıt bitince görünür. */}

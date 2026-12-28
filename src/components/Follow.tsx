@@ -36,7 +36,7 @@ export function useSeenText() {
 /** Takip et / takiptesin düğmesi. Sunucu desteklemiyorsa (0014 yok) hiç görünmez. */
 export function FollowButton({ catId, name, compact }: { catId: string; name: string; compact?: boolean }) {
   const t = useT();
-  const { follows, followsOn, toggleFollow } = useApp();
+  const { follows, followsOn, toggleFollow, needAccount } = useApp();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const on = follows.some((f) => f.catId === catId);
@@ -47,6 +47,7 @@ export function FollowButton({ catId, name, compact }: { catId: string; name: st
   }, [err]);
   if (!followsOn) return null;
   const click = async () => {
+    if (!on && needAccount()) return; // misafir eski takibini bırakabilir
     setBusy(true);
     setErr('');
     try {

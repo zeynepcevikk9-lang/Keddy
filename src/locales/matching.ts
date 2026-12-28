@@ -27,7 +27,7 @@ export const matchingTr = {
   'rule.too_far': 'Kediden çok uzaktasın. Görme, kedinin yakınında kaydedilir.',
   'rule.rate_limit': 'Bugünlük sınıra ulaştın. Yarın devam!',
   'rule.cat_gone': 'Bu kayıt kaldırılmış ya da başka bir kayıtla birleşmiş.',
-  'rule.need_account': 'Bildirim için hesap aç (Profil).',
+  'rule.need_account': 'Bunun için hesap aç (Profil).',
   'rule.need_sighting': 'Önce bu kediyi görmüş olmalısın.',
   'rule.already_reported': 'Bunu zaten bildirdin, teşekkürler.',
   'rule.bad_report': 'Bu işlem yapılamadı.',
@@ -53,7 +53,6 @@ export const matchingTr = {
   'report.merged': 'Kayıtlar birleştirildi.',
   'report.hidden': 'Kayıt haritadan kaldırıldı.',
   'report.local': 'Deneme modunda bildirim hemen uygulanır.',
-  'report.needAccount': 'Bildirim için hesap gerekir (Profil).',
   'comments.seeFirst': 'Yorumları okumak ve yazmak için önce bu kediyi gör.',
 };
 
@@ -85,7 +84,7 @@ export const matchingEn: Record<keyof typeof matchingTr, string> = {
   'rule.too_far': 'You are too far from the cat. Sightings are logged near the cat.',
   'rule.rate_limit': 'You reached today’s limit. See you tomorrow!',
   'rule.cat_gone': 'This entry was removed or merged into another one.',
-  'rule.need_account': 'Create an account to report (Profile).',
+  'rule.need_account': 'Create an account to do this (Profile).',
   'rule.need_sighting': 'You need to have seen this cat first.',
   'rule.already_reported': 'You already reported this, thanks.',
   'rule.bad_report': 'That didn’t work.',
@@ -111,6 +110,5 @@ export const matchingEn: Record<keyof typeof matchingTr, string> = {
   'report.merged': 'The entries were merged.',
   'report.hidden': 'The entry was removed from the map.',
   'report.local': 'In demo mode reports apply right away.',
-  'report.needAccount': 'Reporting needs an account (Profile).',
   'comments.seeFirst': 'See this cat first to read and write comments.',
 };
