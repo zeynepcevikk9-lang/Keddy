@@ -681,7 +681,7 @@ async function mapTilesLoaded(page) {
       const start = page.getByRole('button', { name: 'Hesabımı sil…' });
       await start.scrollIntoViewIfNeeded();
       await start.click();
-      await page.locator('input').last().pressSequentially('SİL', { delay: 60 });
+      await page.getByLabel(/SİL yaz/).pressSequentially('SİL', { delay: 60 });
       await page.getByRole('button', { name: 'Kalıcı olarak sil' }).click();
       await page.getByRole('button', { name: 'Hesap oluştur' }).waitFor({ timeout: 25000 });
       // Silinen hesapla giriş artık olmamalı
