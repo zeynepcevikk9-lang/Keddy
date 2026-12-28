@@ -21,6 +21,7 @@ const FEEL = {
   sheetCommentsMs: 3000,
   catPageMs: 2000, // "Kartı aç": kedinin kartı sayfası ve fotoğrafı
   tabMs: 700, // sekmeye basıştan ekranın çizilmesine (ikinci ziyaret)
+  tabPinsMs: 1500, // Harita'ya dönünce kedi işaretlerinin gelmesi
   smallPhotoKb: 80, // küçük kartta (≤ 160 px) gösterilen kedi fotoğrafının indirilen boyutu
 };
 
@@ -254,15 +255,31 @@ async function feelSteps({ browser, devices, site, step, watch, warnings }) {
     for (const n of names) { await tab(n).click(); await page.waitForTimeout(1500); } // ilk ziyaretler
     const slow = [];
     for (const n of names) {
-      const t0 = Date.now();
+      // Süre sayfanın içinden ölçülür: dokunuşun zaman damgasından ekranın değişip iki kare çizilmesine.
+      // (Playwright'ın tıklama süresi, düğmenin "durgun" olmasını beklediği için şişiyor.)
+      await page.evaluate((isMap) => {
+        window.__tabMs = null;
+        window.__tabBoxMs = null;
+        const onMap = () => /^#\/(map)?$|^$/.test(location.hash.replace(/\/cat-.*/, ''));
+        const box = () => { const c = document.querySelector('.leaflet-container'); return !!c && c.getBoundingClientRect().width > 0; };
+        const done = () => (isMap ? onMap() && box() && document.querySelectorAll('.cat-pin').length > 0 : !onMap() && ((document.querySelector('.screen') || {}).innerText || '').length > 20);
+        document.addEventListener('pointerdown', (e) => {
+          const ts = e.timeStamp;
+          const chk = () => {
+            if (isMap && window.__tabBoxMs === null && onMap() && box()) window.__tabBoxMs = Math.round(performance.now() - ts);
+            if (done()) requestAnimationFrame(() => requestAnimationFrame(() => { window.__tabMs = Math.round(performance.now() - ts); }));
+            else requestAnimationFrame(chk);
+          };
+          requestAnimationFrame(chk);
+        }, { capture: true, once: true });
+      }, n === 'Harita');
       await tab(n).click();
-      await page.waitForFunction((isMap) => {
-        if (isMap) { const c = document.querySelector('.map canvas'); return !!c && c.width > 100 && document.querySelectorAll('.cat-pin').length > 0; }
-        const el = document.querySelector('.screen'); return !!el && el.innerText.length > 20;
-      }, n === 'Harita', { timeout: 20000, polling: 50 });
-      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const ms = Date.now() - t0;
-      if (ms > FEEL.tabMs) slow.push(`${n} ${s(ms)}`);
+      await page.waitForFunction(() => window.__tabMs !== null, null, { timeout: 20000, polling: 50 });
+      const { ms, box } = await page.evaluate(() => ({ ms: window.__tabMs, box: window.__tabBoxMs }));
+      if (n === 'Harita') {
+        if (box > FEEL.tabMs) slow.push(`Harita ${s(box)}`);
+        if (ms > FEEL.tabPinsMs) slow.push(`Harita'da kedi işaretleri ${s(ms)}`);
+      } else if (ms > FEEL.tabMs) slow.push(`${n} ${s(ms)}`);
       await page.waitForTimeout(1200);
     }
     if (slow.length) throw new Error('Yavaş sekmeler: ' + slow.join(', '));

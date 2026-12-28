@@ -388,7 +388,7 @@ async function register(page, user, password) {
 async function removeAccount(page) {
   await page.goto(`${SITE}?qa=son#/profile`);
   await page.getByRole('button', { name: 'Hesabımı sil…' }).click({ timeout: 15000 });
-  await page.locator('input').last().fill('SİL');
+  await page.getByLabel(/SİL yaz/).fill('SİL');
   await page.getByRole('button', { name: 'Kalıcı olarak sil' }).click();
   await page.getByRole('button', { name: 'Hesap oluştur' }).waitFor({ timeout: 25000 });
 }

@@ -599,6 +599,10 @@ async function mapTilesLoaded(page) {
     await page.locator('.gate').waitFor({ state: 'detached', timeout: 20000 });
   });
 
+  // Ana sayfa hesap silinene kadar açık kalıyor. Haritada dursa vapurlar ekran kartı olmayan makinede sürekli çizilir ve
+  // sonraki sayfaların kare çizimini aç bırakır (28 Aralık: "Yeni sürüm" adımında düğme hiç durgunlaşmadı, işaretler 4 sn).
+  await page.evaluate(() => { location.hash = '#/privacy'; }).catch(() => undefined);
+
   // ---------- 2) Telefon, konum izni KAPALI ----------
   const ctx2 = await browser.newContext({ ...devices['iPhone 13'], locale: 'tr-TR', timezoneId: 'Europe/Istanbul', permissions: [] });
   const p2 = await ctx2.newPage();
@@ -685,7 +689,7 @@ async function mapTilesLoaded(page) {
       const start = page.getByRole('button', { name: 'Hesabımı sil…' });
       await start.scrollIntoViewIfNeeded();
       await start.click();
-      await page.locator('input').last().pressSequentially('SİL', { delay: 60 });
+      await page.getByLabel(/SİL yaz/).pressSequentially('SİL', { delay: 60 });
       await page.getByRole('button', { name: 'Kalıcı olarak sil' }).click();
       await page.getByRole('button', { name: 'Hesap oluştur' }).waitFor({ timeout: 25000 });
       // Silinen hesapla giriş artık olmamalı

@@ -48,6 +48,12 @@ async function liveFeatureSteps({ browser, contextOptions, site, step, skip, wat
       window.__keddyMap()?.eachLayer((l) => { if (l.getMaplibreMap) gl = l.getMaplibreMap(); });
       return gl && gl.getLayer('daylight');
     }, null, { timeout: 20000 }).catch(() => { throw new Error('Haritada gün ışığı katmanı yok'); });
+    // Harita önce yazısız bir taslakla açılır, yazılar ayrıntı katmanlarıyla birkaç saniye sonra gelir (PR 87).
+    await page.waitForFunction(() => {
+      let gl = null;
+      window.__keddyMap()?.eachLayer((l) => { if (l.getMaplibreMap) gl = l.getMaplibreMap(); });
+      return gl && gl.getLayer('street-name');
+    }, null, { timeout: 20000 }).catch(() => { throw new Error('Harita yazıları 20 sn içinde gelmedi'); });
     const opacity = await page.evaluate(() => {
       let gl = null;
       window.__keddyMap().eachLayer((l) => { if (l.getMaplibreMap) gl = l.getMaplibreMap(); });
