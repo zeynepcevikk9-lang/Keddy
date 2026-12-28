@@ -1,5 +1,6 @@
 /* Haritadaki kedi kartı: büyütülebilir fotoğraf ve kartın altında yorumlar. */
-.sheet.sheet-scroll { max-height: min(62%, calc(100% - var(--tab-h) - 96px - env(safe-area-inset-bottom))); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* Alt menüye oturur (menü 80 px) ve kısa ekranda da seçilen kedinin işaretine üstte yer bırakır. */
+.sheet.sheet-scroll { bottom: calc(80px + env(safe-area-inset-bottom)); max-height: min(62%, calc(100% - var(--tab-h) - 168px - env(safe-area-inset-bottom))); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .sheet.sheet-scroll .sheet-handle { flex: none; }
 .sheet-photo-btn { position: relative; border: 0; padding: 0; cursor: zoom-in; overflow: visible; }
 .sheet-photo-btn:active { transform: scale(.96); }

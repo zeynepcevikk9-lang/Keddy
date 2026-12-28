@@ -356,11 +356,29 @@ async function mapTilesLoaded(page) {
     if (error) throw new Error('Yorumları gizleyen sunucu kuralı veritabanında yok: ' + error);
   });
 
-  await step(page, 'Kedi kartı kapanıyor', async () => {
-    await page.keyboard.press('Escape');
-    await human(page);
-    const close = page.getByRole('button', { name: /Kapat|Close/ }).first();
-    if (await close.isVisible().catch(() => false)) await close.click();
+  // 24 Aralık: X'e basınca kart kapanmıyor, "Yakınındaki kediler" listesinin içinde kalıyordu ve test bunu görmüyordu.
+  // Bu yüzden düğmeye basmak yetmez: kartın sayfadan gittiği ve listenin yalnız kaldığı da ölçülür, iki kez.
+  await step(page, 'Kedi kartı X ile gerçekten kapanıyor, listede artık kalmıyor', async () => {
+    const card = page.locator('.sheet-cat');
+    for (let round = 1; round <= 2; round++) {
+      if (round > 1) {
+        await page.locator('.nearby-tray .nearby-cat').first().click();
+        await page.locator('section.sheet .sheet-cat').first().waitFor({ timeout: 10000 });
+        await page.waitForTimeout(800);
+      }
+      const open = await card.count();
+      if (open !== 1) throw new Error(`Kart açıkken sayfada ${open} kart var (1 olmalı)`);
+      await page.locator('.sheet-close').click();
+      await page.locator('.nearby-tray').waitFor({ timeout: 5000 });
+      await page.waitForTimeout(500);
+      const left = await card.count();
+      if (left) throw new Error(`X'e basıldı ama ${left} kedi kartı ekranda kaldı ("Yakınındaki kediler" ile iç içe)`);
+    }
+  });
+
+  await step(page, 'Yakınındaki kediler: görmediğim kedinin fotoğrafı değil silüeti görünüyor', async () => {
+    const leaked = await page.locator('.nearby-cat.mystery .nearby-photo').evaluateAll((all) => all.filter((e) => getComputedStyle(e).backgroundImage !== 'none').length);
+    if (leaked) throw new Error(`${leaked} "?" kedisinin fotoğrafı listede görünüyor`);
   });
 
   await step(page, 'Keşfet: semtler ve rotalar açılıyor', async () => {

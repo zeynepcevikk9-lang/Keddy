@@ -10,6 +10,7 @@ import { useXp } from '../components/Header';
 import { store } from '../data/store';
 import { levelProgress, profileFrame } from '../lib/levels';
 import { CameraIcon, CardsIcon, PawIcon } from '../components/Icons';
+import { CatSilhouette } from '../components/Art';
 import { CAT_VIEWBOX, catShape } from '../lib/logo';
 import type { Cat } from '../data/types';
 import { useDailyTasks } from '../hooks';
@@ -514,10 +515,11 @@ export function MapScreen({ focus }: { focus?: string }) {
         </svg>
       </button>
       {selected ? (
-        <section className="sheet sheet-scroll" aria-live="polite">
+        // Anahtarlar kardeşler arasında benzersiz olmalı: ikisi de yalnız kedi kimliği olunca React kapanan kartı sayfada bırakıyordu.
+        <section key="sheet" className="sheet sheet-scroll" aria-live="polite">
           <div className="sheet-handle" />
-          <SelectedCat key={selected.id} cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} hoods={hoodNames} onClose={() => setSelected(null)} />
-          <Comments key={selected.id} catId={selected.id} hasSeen={mine.has(selected.id)} compact />
+          <SelectedCat key={`kart-${selected.id}`} cat={selected} known={mine.has(selected.id)} me={me} clock={clockOf(selected.id)} hour={hour} hoods={hoodNames} onClose={() => setSelected(null)} />
+          <Comments key={`yorum-${selected.id}`} catId={selected.id} hasSeen={mine.has(selected.id)} compact />
         </section>
       ) : cats.length === 0 ? (
         loaded && tipOpen && (
@@ -539,7 +541,7 @@ export function MapScreen({ focus }: { focus?: string }) {
           </section>
         )
       ) : (
-        <section className="nearby-tray" aria-label={t('home.nearCats')}>
+        <section key="nearby" className="nearby-tray" aria-label={t('home.nearCats')}>
           <div className="nearby-title">
             {nowOnly && around.size === 0 ? t('clock.mapNone') : t('home.nearCats')}
           </div>
@@ -550,7 +552,10 @@ export function MapScreen({ focus }: { focus?: string }) {
                 className={`nearby-cat ${mine.has(cat.id) ? '' : 'mystery'}`}
                 onClick={() => setSelected(cat)}
               >
-                <span className="nearby-photo" style={photos[cat.id] ? { backgroundImage: `url(${photos[cat.id]})` } : undefined} />
+                {/* Haritadaki işaret gibi: henüz görülmemiş kedinin fotoğrafı değil, silüeti görünür. */}
+                <span className="nearby-photo" style={mine.has(cat.id) && photos[cat.id] ? { backgroundImage: `url(${photos[cat.id]})` } : undefined}>
+                  {!mine.has(cat.id) && <CatSilhouette size={30} body="#FFFFFF" bg="#35261F" />}
+                </span>
                 <span className="nearby-name">{mine.has(cat.id) ? cat.name : '?'}</span>
                 {m !== null && <span className="nearby-dist">{approxDistance(m) ?? t('map.near')}</span>}
               </button>
