@@ -129,7 +129,7 @@ function RouteTags({ route }: { route: WalkRoute }) {
 
 function HoodCard({ hood, cats, photoPath }: { hood: Hood; cats: number; photoPath?: string | null }) {
   const lang = useLangKey();
-  const photo = usePhoto(photoPath ?? null);
+  const photo = usePhoto(photoPath, true);
   return (
     <a className="hood-card" href={`#/explore/hood/${hood.id}`}>
       <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} />
@@ -168,7 +168,7 @@ function useAgo() {
 }
 
 function CatThumb({ cat, when, sub, href }: { cat: Cat; when: string; sub?: string; href?: string }) {
-  const photo = usePhoto(cat.photoPath);
+  const photo = usePhoto(cat.photoPath, true);
   return (
     <a className="cat-thumb" href={href ?? `#/cat/${cat.id}`}>
       <div className={`cat-thumb-photo ${!photo && cat.photoPath ? 'skeleton' : ''}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>

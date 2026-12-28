@@ -18,7 +18,7 @@ export function useWeekMoments(): WeekMoment[] {
 }
 
 function Thumb({ path }: { path: string }) {
-  const url = usePhoto(path);
+  const url = usePhoto(path, true);
   return <span className="week-thumb" style={url ? { backgroundImage: `url(${url})` } : undefined} />;
 }
 
