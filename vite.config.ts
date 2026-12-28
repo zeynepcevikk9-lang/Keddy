@@ -2,7 +2,9 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { SKYLINE_LAND, SKYLINE_VIEWBOX, SKYLINE_WATER } from './src/lib/skyline';
+import { readFileSync } from 'node:fs';
+import { INTRO_SEEN_KEY } from './src/lib/introKey';
+import { CAT_BODY, CAT_TAIL } from './src/lib/logo';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -15,12 +17,14 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       {
-        // Açılıştaki düz İstanbul silüetini src/lib/skyline.ts'ten basar (tek kaynak).
+        // Açılış animasyonunu (kedi gözü, src/intro/eye.js) index.html'e satır içi basar;
+        // kedi silüeti src/lib/logo.ts'ten gelir (tek kaynak).
         name: 'keddy-intro-art',
         transformIndexHtml: (html) =>
           html
             .replaceAll('%KEDDY_SITE%', site)
-            .replace('<!--SCENE-->', `<svg viewBox="${SKYLINE_VIEWBOX}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="420" cy="92" r="34" fill="#F6E7C4" opacity=".95"/><path fill="#2A1E18" d="${SKYLINE_LAND}"/><path fill="#2A1E18" opacity=".55" d="${SKYLINE_WATER}"/></svg>`),
+            .replace('%KEDDY_WORD_FONT%', `data:font/woff2;base64,${readFileSync('src/intro/keddy-word.woff2', 'base64')}`)
+            .replace('/*KEDDY_INTRO*/', () => introScript()),
       },
       {
         // GitHub Pages bilinmeyen adreslerde 404.html'i gösterir: Keddy'ye yönlendiren küçük bir sayfa.
@@ -98,6 +102,13 @@ export default defineConfig(({ mode }) => {
     test: { environment: 'node' },
   };
 });
+
+function introScript() {
+  return readFileSync('src/intro/eye.js', 'utf8')
+    .replace('%SEEN_KEY%', INTRO_SEEN_KEY)
+    .replace('%CAT_BODY%', CAT_BODY)
+    .replace('%CAT_TAIL%', CAT_TAIL);
+}
 
 function notFoundHtml(base: string) {
   return `<!doctype html>
