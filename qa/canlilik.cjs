@@ -16,6 +16,8 @@ async function setMapView(page, center, zoom) {
 async function liveFeatureSteps({ browser, contextOptions, site, step, skip, watch, dismissWelcome }) {
   const ctx = await browser.newContext(contextOptions);
   await ctx.addInitScript(installMapFinder);
+  // Karşılama ekranı ana testte denendi. Burada geç açılıp tıklamaları kapatabiliyor (24 Aralık, iki kez), o yüzden baştan geç.
+  await ctx.addInitScript(() => localStorage.setItem('catstanbul.welcomed', '1'));
   const page = await ctx.newPage();
   watch(page, 'canlılık');
   let cat = null;
