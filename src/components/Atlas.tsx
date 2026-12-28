@@ -43,7 +43,7 @@ export function Atlas() {
     setBusy(true);
     setErr('');
     try {
-      const pics = await Promise.all(slots.map((s) => (s.photoPath ? store.photoUrl(s.photoPath).catch(() => null) : null)));
+      const pics = await Promise.all(slots.map((s) => (s.photoPath ? store.photoUrl(s.photoPath, true).catch(() => null) : null)));
       const line = t('atlas.shareLine', { n: found, total: slots.length });
       const blob = await renderAtlasCard({
         title: t('atlas.title'),

@@ -57,7 +57,7 @@ function PeriodChips({ kind, onChange }: { kind: PeriodKind; onChange: (k: Perio
 }
 
 function TopCatPhoto({ path }: { path: string | null }) {
-  const url = usePhoto(path);
+  const url = usePhoto(path, true);
   return (
     <div className="wr-photo" style={url ? { backgroundImage: `url(${url})` } : undefined}>
       {!url && <CatSilhouette size={72} />}
@@ -65,9 +65,10 @@ function TopCatPhoto({ path }: { path: string | null }) {
   );
 }
 
-function WeekShot({ m, name }: { m: WeekMoment; name: string }) {
+/** `wide`: kare satırın tamamını kaplıyor, küçük kopya bulanık kalır. */
+function WeekShot({ m, name, wide }: { m: WeekMoment; name: string; wide: boolean }) {
   const t = useT();
-  const url = usePhoto(m.photoPath);
+  const url = usePhoto(m.photoPath, !wide);
   return (
     <figure className="week-shot" style={url ? { backgroundImage: `url(${url})` } : undefined}>
       <figcaption>
@@ -138,8 +139,8 @@ export function WrappedScreen({ initial }: { initial?: string }) {
           <>
             <div className="wr-kicker">{t('week.title')}</div>
             <div className={`week-grid n${week.length}`}>
-              {week.map((m) => (
-                <WeekShot key={m.sightingId} m={m} name={catName(m.catId)} />
+              {week.map((m, n) => (
+                <WeekShot key={m.sightingId} m={m} name={catName(m.catId)} wide={week.length === 1 || (week.length === 3 && n === 0)} />
               ))}
             </div>
           </>
