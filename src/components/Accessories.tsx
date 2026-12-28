@@ -1,8 +1,10 @@
 import { type TKey, useT } from '../i18n';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../AppContext';
 import { bondLevel } from '../lib/levels';
-import { LockIcon } from './Icons';
+import { isCalm } from '../lib/motion';
+import { ChevronIcon, LockIcon } from './Icons';
 import { ACCESSORIES, accessoryById, isUnlocked, SLOTS, type Slot, svgDataUrl, type Worn } from '../lib/accessories';
 
 /** Fotoğrafın üstündeki aksesuarlar (yalnızca dijital kart). */
@@ -27,6 +29,23 @@ export function AccessoryLayer({ worn, active }: { worn: Worn[]; active?: string
   );
 }
 
+/** Aksesuar bölümleri kapalı başlar: yalnızca başlık satırı görünür, dokununca açılır. */
+function FoldPanel({ className, title, count, children }: { className: string; title: string; count: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className={`panel ${className}`}>
+      <h2 className="acc-fold">
+        <button type="button" className="acc-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="grow">{title}</span>
+          <span className="chip chip-static">{count}</span>
+          <ChevronIcon />
+        </button>
+      </h2>
+      {open && children}
+    </section>
+  );
+}
+
 export function AccessoryPanel({
   level,
   userLevel = 1,
@@ -34,8 +53,6 @@ export function AccessoryPanel({
   active,
   onToggle,
   onSelect,
-  onResize,
-  onRotate,
 }: {
   level: number;
   userLevel?: number;
@@ -43,22 +60,15 @@ export function AccessoryPanel({
   active: string | null;
   onToggle: (id: string) => void;
   onSelect: (id: string | null) => void;
-  onResize: (id: string, size: number) => void;
-  onRotate?: (id: string, rot: number) => void;
 }) {
   const t = useT();
-  const activeWorn = worn.find((w) => w.id === active);
   const [cat, setCat] = useState<Slot | 'all'>('all');
   const openCount = ACCESSORIES.filter((a) => isUnlocked(a, level, userLevel)).length;
   const shown = cat === 'all' ? ACCESSORIES : ACCESSORIES.filter((a) => a.slot === cat);
   // açık olanlar önce, sonra açılacağı sıraya göre
   const order = (a: (typeof ACCESSORIES)[number]) => (isUnlocked(a, level, userLevel) ? 0 : 1000) + (a.minUserLevel ?? 0) * 10 + a.minLevel;
   return (
-    <section className="panel acc-panel">
-      <div className="acc-head">
-        <h2>{t('acc.title')}</h2>
-        <span className="chip chip-static">{t('acc.count', { open: openCount, total: ACCESSORIES.length })}</span>
-      </div>
+    <FoldPanel className="acc-panel" title={t('acc.title')} count={t('acc.count', { open: openCount, total: ACCESSORIES.length })}>
       <p className="muted small">{t('acc.intro')}</p>
       <div className="acc-tabs" role="tablist">
         {(['all', ...SLOTS] as const).map((c) => (
@@ -92,29 +102,7 @@ export function AccessoryPanel({
           );
         })}
       </div>
-      {activeWorn && (
-        <div className="acc-edit">
-          <p className="small">{t('acc.dragHint', { name: t(`acc.${activeWorn.id}` as TKey) })}</p>
-          <label className="acc-size">
-            <span className="small">{t('acc.size')}</span>
-            <input
-              type="range"
-              min={8}
-              max={90}
-              value={activeWorn.size}
-              onChange={(e) => onResize(activeWorn.id, Number(e.target.value))}
-            />
-          </label>
-          {onRotate && (
-            <label className="acc-size">
-              <span className="small">{t('acc.rotate')}</span>
-              <input type="range" min={-180} max={180} value={activeWorn.rot ?? 0} onChange={(e) => onRotate(activeWorn.id, Number(e.target.value))} />
-            </label>
-          )}
-          <button type="button" className="btn btn-ghost btn-small" onClick={() => onSelect(null)}>{t('acc.done')}</button>
-        </div>
-      )}
-      {worn.length > 0 && !activeWorn && (
+      {worn.length > 0 && !active && (
         <div className="tagrow">
           {worn.map((w) => (
             <button key={w.id} type="button" className="chip" onClick={() => onSelect(w.id)}>
@@ -123,8 +111,56 @@ export function AccessoryPanel({
           ))}
         </div>
       )}
-    </section>
+    </FoldPanel>
   );
+}
+
+/** Seçili süsün ayarları: ekranın altında sabit durur, kart fotoğrafı hemen üstünde görünür kalır. */
+export function AccessoryDock({
+  item,
+  onResize,
+  onRotate,
+  onDone,
+}: {
+  item: Worn;
+  onResize: (id: string, size: number) => void;
+  onRotate: (id: string, rot: number) => void;
+  onDone: () => void;
+}) {
+  const t = useT();
+  const name = t(`acc.${item.id}` as TKey);
+  return createPortal(
+    <section className="acc-dock" aria-label={name}>
+      <div className="acc-dock-head">
+        <div className="grow">
+          <strong>{name}</strong>
+          <p className="muted small">{t('acc.dragHint')}</p>
+        </div>
+        <button type="button" className="btn btn-primary btn-small" onClick={onDone}>{t('acc.done')}</button>
+      </div>
+      <label className="acc-size">
+        <span className="small">{t('acc.size')}</span>
+        <input type="range" min={8} max={90} value={item.size} onChange={(e) => onResize(item.id, Number(e.target.value))} />
+      </label>
+      <label className="acc-size">
+        <span className="small">{t('acc.rotate')}</span>
+        <input type="range" min={-180} max={180} value={item.rot ?? 0} onChange={(e) => onRotate(item.id, Number(e.target.value))} />
+      </label>
+    </section>,
+    document.querySelector('.app-frame') ?? document.body,
+  );
+}
+
+/** Fotoğrafı, alttaki ayar panelinin üstünde kalan boşluğa getirir; zaten tamamı görünüyorsa dokunmaz. */
+function showAboveDock(photo: HTMLElement) {
+  const scroller = photo.closest('.screen');
+  if (!scroller) return;
+  const view = scroller.getBoundingClientRect();
+  const r = photo.getBoundingClientRect();
+  const free = view.height - (document.querySelector<HTMLElement>('.acc-dock')?.offsetHeight ?? 0);
+  const top = r.top - view.top;
+  if (top >= 0 && top + r.height <= free) return;
+  scroller.scrollBy({ top: top - Math.max(12, (free - r.height) / 2), behavior: isCalm() ? 'auto' : 'smooth' });
 }
 
 /** Profildeki aksesuar dolabı: bütün süsler, açılanlar renkli, kilitliler hangi seviyede açılacağıyla. */
@@ -145,11 +181,7 @@ export function AccessoryCloset({ userLevel }: { userLevel: number }) {
   // Kilit açmaya kalan yol: kaşif seviyesi farkı ya da bağ seviyesi farkı (kaba sıralama için)
   const gap = (a: (typeof ACCESSORIES)[number]) => Math.max(0, (a.minUserLevel ?? 0) - userLevel) + Math.max(0, a.minLevel - maxBond);
   return (
-    <section className="panel closet">
-      <div className="acc-head">
-        <h2>{t('acc.closet')}</h2>
-        <span className="chip chip-static">{t('acc.count', { open: openCount, total: ACCESSORIES.length })}</span>
-      </div>
+    <FoldPanel className="closet" title={t('acc.closet')} count={t('acc.count', { open: openCount, total: ACCESSORIES.length })}>
       <p className="muted small">{t('acc.closetHint')}</p>
       {SLOTS.map((slot) => (
         <div key={slot} className="closet-row">
@@ -174,7 +206,7 @@ export function AccessoryCloset({ userLevel }: { userLevel: number }) {
       ) : (
         <a className={`btn ${openCount > 0 ? 'btn-primary' : 'btn-ghost'} btn-small`} href="#/collection">{t('acc.toCollection')}</a>
       )}
-    </section>
+    </FoldPanel>
   );
 }
 
@@ -276,6 +308,19 @@ export function AccessoryEditor({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onChange]);
+
+  // Listeden seçilince fotoğraf görünür yere gelir. Fotoğrafın üstünden seçildiyse parmak kalkana kadar
+  // beklenir: sürüklerken sayfa kayarsa süs parmaktan kaçar.
+  useEffect(() => {
+    if (!active) return;
+    const show = () => box.current && showAboveDock(box.current);
+    if (pts.current.size === 0) {
+      show();
+      return;
+    }
+    window.addEventListener('pointerup', show, { once: true });
+    return () => window.removeEventListener('pointerup', show);
+  }, [active]);
 
   const down = (e: React.PointerEvent, id: string | null, handle = false) => {
     e.stopPropagation();
