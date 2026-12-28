@@ -112,6 +112,16 @@ Kamera ekranı açılınca telefona küçük bir görüntü sınıflandırıcı 
 
 Adres: `https://zeynepcevikk9-lang.github.io/Keddy/`
 
+## Google'da bulunma
+
+Uygulamanın ekranları `#` ile değişir; Google `#` sonrasını ayrı sayfa saymaz. Bu yüzden derleme, uygulamanın yanında düz HTML rehber sayfaları da üretir (`src/seo/`, içerik `src/data/guide.ts` ve `story.ts`'ten gelir):
+
+- `/istanbul-sokak-kedileri/`, `/semtler/<ad>/`, `/rotalar/<ad>/` ve İngilizceleri `/en/...`; ayrıca `sitemap.xml` ve `robots.txt`.
+- **Yeni rota** eklenince `src/seo/slugs.ts`'e adresi de eklenir (test hatırlatır). Yayına çıkmış adres değiştirilmez.
+- **Gizlilik:** bu sayfalarda tek tek kedi, kedi sayısı, koordinat ya da harita bağlantısı olmaz (`tests/seo.test.ts` denetler).
+- Hangi adreste yayınlanırsa yayınlansın canonical `https://keddy.com.tr/` olur (`src/seo/site.ts`).
+- **Search Console:** en kolayı DNS (TXT) kaydıdır. HTML etiketi kullanılacaksa kod `GOOGLE_VERIFICATION`'a yazılır; HTML dosyası kullanılacaksa `google....html` değiştirilmeden `public/` klasörüne konur.
+
 ## Yayın kontrol listesi
 
 Kodda hazır olanlar:
