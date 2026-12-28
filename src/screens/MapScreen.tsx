@@ -11,6 +11,7 @@ import { normalizeArea } from '../lib/tasks';
 import { useCatClocks, useClockSummary } from '../components/CatClock';
 import { useXp } from '../components/Header';
 import { levelProgress, profileFrame } from '../lib/levels';
+import { LangMenu } from '../components/LangMenu';
 import { CameraIcon, CardsIcon, PawIcon } from '../components/Icons';
 import { CatSilhouette } from '../components/Art';
 import { CAT_VIEWBOX, catShape } from '../lib/logo';
@@ -539,6 +540,7 @@ export const MapScreen = memo(function MapScreen({ focus, active = true }: { foc
             </span>
           </a>
           <MapSearch key={homeCount} lang={lang} cats={cats} tileNames={tileNames} onPick={pickResult} onOpenChange={setSearching} />
+          <LangMenu />
           <a className="hud-btn hud-tasks" href="#/tasks" aria-label={`${t('nav.tasks')} ${tasks.filter((x) => x.done).length}/${tasks.length}`}>
             <PawIcon size={20} />
             <span className="hud-badge">{tasks.filter((x) => x.done).length}/{tasks.length}</span>

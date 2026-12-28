@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef } from 'react';
 import { navigate } from '../AppContext';
 import { CatDoodle } from '../components/CatDetails';
 import { CONTACT, LEGAL_UPDATED, PRIVACY, TERMS } from '../data/legal';
+import { LangMenu } from '../components/LangMenu';
 import { LangContext, useT } from '../i18n';
 
 /** Gizlilik politikası (#/privacy) ve kullanım koşulları (#/terms). Giriş yapmadan da açılır. */
@@ -26,6 +27,7 @@ export function LegalScreen({ doc }: { doc: 'privacy' | 'terms' }) {
         <a className="legal-switch" href={doc === 'privacy' ? '#/terms' : '#/privacy'}>
           {doc === 'privacy' ? t('legal.terms') : t('legal.privacy')}
         </a>
+        <LangMenu />
       </div>
       <article className="legal-body">
         <span className="kicker">Keddy</span>

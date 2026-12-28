@@ -1,0 +1,27 @@
+/* Bayraklı dil menüsü: her ekranın üst çubuğunda, haritada görev düğmesinin yanında. */
+.flag { flex: none; display: block; border-radius: 3px; box-shadow: 0 0 0 1px var(--edge); }
+.langmenu { position: relative; flex: none; z-index: 40; }
+.langmenu-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: var(--card); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; }
+/* Görünen düğme küçük, dokunma alanı 44 piksel. */
+.langmenu-btn::before { content: ''; position: absolute; inset: -5px 0; }
+.langmenu-arrow { transition: transform .15s var(--ease); }
+.langmenu-btn[aria-expanded=true] .langmenu-arrow { transform: rotate(180deg); }
+.langmenu-list { position: absolute; right: 0; top: calc(100% + 8px); min-width: 164px; padding: 6px; border-radius: var(--r-xl); background: var(--card); box-shadow: var(--sh-3); }
+.langmenu-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 500 15px var(--sans); text-align: left; cursor: pointer; }
+.langmenu-list button[aria-checked=true] { background: var(--sand-2); font-weight: 700; }
+.langmenu-check { margin-left: auto; color: var(--accent); }
+
+/* Çubuk, altındaki kartların üstünde kalsın ki açılan liste örtülmesin. */
+.topbar, .pagebar { position: relative; z-index: 40; }
+.pagebar .langmenu { margin-left: auto; }
+.pagebar .grow ~ .langmenu { margin-left: 8px; }
+.floating-lang { position: absolute; z-index: 40; right: 14px; top: calc(15px + env(safe-area-inset-top)); }
+.detail-hero .photo-credit.at-top { right: 82px; }
+.hud .langmenu-btn { height: 44px; padding: 0 8px; }
+.hud .langmenu { z-index: 3; }
+/* Arama açıkken kutu bütün satırı kullansın. */
+.is-searching .hud .langmenu { display: none; }
+.welcome-langs .chip { display: inline-flex; align-items: center; gap: 8px; }
+.legal-top .btn { flex: none; white-space: nowrap; }
+/* En dar telefonlarda (iPhone SE 1) üst çubuk taşmasın. */
+@media (max-width: 359px) { .topbar-end { gap: 6px; } .chip-profile svg { display: none; } }

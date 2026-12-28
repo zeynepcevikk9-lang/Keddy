@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useApp } from '../AppContext';
 import { useT } from '../i18n';
 import { Wordmark } from './Logo';
+import { LangMenu } from './LangMenu';
 import { HeartPlusIcon, UserIcon } from './Icons';
 import { totalXp, userLevelNumber } from '../lib/levels';
 
@@ -29,6 +30,7 @@ export function Header() {
           <UserIcon size={16} />
           <span>{t('level.short', { n: userLevelNumber(xp) })}</span>
         </a>
+        <LangMenu />
       </div>
     </header>
   );
