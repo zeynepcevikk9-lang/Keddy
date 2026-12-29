@@ -31,7 +31,7 @@ import { LevelsScreen } from './screens/LevelsScreen';
 import { LevelUp } from './components/LevelUp';
 import { NotifyAgent } from './components/NotifyAgent';
 import { hideIntro } from './lib/intro';
-import { checkCatPhoto, prefetchCatCheck } from './lib/catDetect';
+import { checkCatPhoto, prefetchCatCheck } from './lib/catCheck';
 import { isOffline, withTimeout } from './lib/net';
 import { flushOutbox, loadOutbox, outboxItems } from './lib/outbox';
 
