@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { LangContext, useT } from '../i18n';
+import { LANGS } from './LangMenu';
 import { SceneArt } from './SceneArt';
-import { Flag, LANGS } from './LangMenu';
 
 const KEY = 'catstanbul.welcomed';
 
@@ -29,7 +29,6 @@ export function Welcome() {
         <div className="welcome-langs" role="group" aria-label={t('profile.language')}>
           {LANGS.map((l) => (
             <button key={l.id} className={`chip ${lang === l.id ? 'chip-amber' : ''}`} aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>
-              <Flag lang={l.id} />
               {l.name}
             </button>
           ))}

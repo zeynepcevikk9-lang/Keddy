@@ -251,7 +251,12 @@ class Explorer {
       for (const el of all) {
         if (el.href !== null && !el.href.startsWith('#')) {
           if (/^(https?:|tel:|mailto:)/.test(el.href)) this.external.add(el.href);
-          else await this.report(`Geçersiz bağlantı "${el.href}"`, where(steps) + ' › ' + el.text);
+          else if (el.href.startsWith('/')) {
+            // Sitenin kendi sayfaları (ör. /semtler/, /rotalar/: Google için hazırlanan sayfalar, PR #88): açılıyorsa geçerli.
+            const status = await this.page.evaluate((u) => fetch(u, { method: 'HEAD', cache: 'no-store' }).then((r) => r.status, () => 0), el.href);
+            if (status !== 200) await this.report(`Açılmayan bağlantı "${el.href}" (HTTP ${status})`, where(steps) + ' › ' + el.text);
+            else this.external.add(el.href);
+          } else await this.report(`Geçersiz bağlantı "${el.href}"`, where(steps) + ' › ' + el.text);
           continue;
         }
         if (el.disabled) { this.disabled.add(`${tpl} › ${el.text}`); continue; }

@@ -6,7 +6,7 @@ type L10n = { tr: string; en: string };
 export type LegalSection = { title: L10n; body: L10n[] };
 export type LegalDoc = { title: L10n; intro: L10n; sections: LegalSection[] };
 
-export const LEGAL_UPDATED = '2026-12-23';
+export const LEGAL_UPDATED = '2026-12-29';
 
 /** İletişim. E-posta boşsa yalnızca GitHub bağlantısı gösterilir (yayından önce bir adres eklenmesi önerilir). */
 export const CONTACT = {
@@ -128,6 +128,10 @@ export const PRIVACY: LegalDoc = {
         {
           tr: 'Bilgilerin hesabın durduğu sürece tutulur. Profil › “Hesabımı sil” ile hesabını istediğin an silebilirsin: hesabın, görmelerin, fotoğrafların, yorumların, beğenilerin ve takiplerin kalıcı olarak silinir, bu cihazdaki Keddy verisi de temizlenir.',
           en: 'Your data is kept for as long as your account exists. You can delete your account at any time from Profile › “Delete my account”: your account, sightings, photos, comments, likes and follows are deleted permanently, and Keddy data on this device is cleared.',
+        },
+        {
+          tr: 'İlk senin eklediğin bir kediyi kartının en altından silebilirsin. Kediyi başka kimse görmediyse, yorumlamadıysa ve takip etmiyorsa tamamen silinir. Başkaları da onu tanıyorsa kedi haritada kalır; senin görmelerin, fotoğrafların ve kullanıcı adın kaldırılır, yorumların sen silene kadar durur.',
+          en: 'You can delete a cat you added first at the bottom of its card. If nobody else has seen, commented on or followed it, it is deleted completely. If others know it too, the cat stays on the map; your sightings, photos and username are removed, and your comments stay until you delete them.',
         },
         {
           tr: 'İlk bulduğun kediler başkaları da onları topladığı için haritada kalır; adın kaldırılır ve kapak fotoğrafı başka birinin galeride görünen fotoğrafına geçer, yoksa boş kalır. Kedilere verdiğin isimler kedinin adı ve isim geçmişinde kalır, yanlarındaki kullanıcı adın kaldırılır. Yedeklerden silinmesi birkaç hafta sürebilir.',

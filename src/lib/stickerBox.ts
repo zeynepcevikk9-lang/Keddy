@@ -1,6 +1,6 @@
 // Kedi çıkartmaları: kullanıcının kendi fotoğrafından bir kez kesilir, telefonda (IndexedDB) saklanır.
 // Fotoğrafın yolu değişmediği için anahtar odur. Kesimler sırayla yapılır: aynı anda birkaçı telefonu dondurur.
-import { get as idbGet, set as idbSet } from 'idb-keyval';
+import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { loadImage } from './image';
 import { cutPhoto } from './catCutRun';
 import { renderSticker } from './sticker';
@@ -44,6 +44,14 @@ async function save(path: string, blob: Blob | null) {
 export async function setSticker(path: string, blob: Blob) {
   tell(path, toSticker(blob));
   await save(path, blob);
+}
+
+/** Silinen fotoğrafın çıkartması telefonda kalmasın. */
+export async function forgetSticker(path: string) {
+  const s = known.get(path);
+  known.delete(path);
+  if (s && isSticker(s)) window.setTimeout(() => URL.revokeObjectURL(s.url), 1000);
+  await idbDel(PREFIX + path).catch(() => {});
 }
 
 /**

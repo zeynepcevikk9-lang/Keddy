@@ -116,6 +116,18 @@ export function loadWorn(catId: string): Worn[] {
   }
 }
 
+/** Silinen kedinin süsleri. */
+export function forgetWorn(catId: string) {
+  try {
+    const all = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, Worn[]>;
+    if (!(catId in all)) return;
+    delete all[catId];
+    localStorage.setItem(KEY, JSON.stringify(all));
+  } catch {
+    /* bozuk veri ya da gizli sekme */
+  }
+}
+
 export function saveWorn(catId: string, worn: Worn[]) {
   let all: Record<string, Worn[]> = {};
   try {

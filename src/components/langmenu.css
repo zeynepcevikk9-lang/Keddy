@@ -1,9 +1,10 @@
-/* Bayraklı dil menüsü: her ekranın üst çubuğunda, haritada görev düğmesinin yanında. */
-.flag { flex: none; display: block; border-radius: 3px; box-shadow: 0 0 0 1px var(--edge); }
+/* Dil menüsü (TR / EN): her ekranın üst çubuğunda, haritada görev düğmesinin yanında. */
 .langmenu { position: relative; flex: none; z-index: 40; }
 .langmenu-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: var(--card); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; }
 /* Görünen düğme küçük, dokunma alanı 44 piksel. */
 .langmenu-btn::before { content: ''; position: absolute; inset: -5px 0; }
+/* Sabit genişlik: dil değişince çubuk kaymasın. */
+.langmenu-code { min-width: 20px; font: 700 13px var(--sans); letter-spacing: .02em; text-align: center; }
 .langmenu-arrow { transition: transform .15s var(--ease); }
 .langmenu-btn[aria-expanded=true] .langmenu-arrow { transform: rotate(180deg); }
 .langmenu-list { position: absolute; right: 0; top: calc(100% + 8px); min-width: 164px; padding: 6px; border-radius: var(--r-xl); background: var(--card); box-shadow: var(--sh-3); }
@@ -21,7 +22,6 @@
 .hud .langmenu { z-index: 3; }
 /* Arama açıkken kutu bütün satırı kullansın. */
 .is-searching .hud .langmenu { display: none; }
-.welcome-langs .chip { display: inline-flex; align-items: center; gap: 8px; }
 .legal-top .btn { flex: none; white-space: nowrap; }
 /* En dar telefonlarda (iPhone SE 1) üst çubuk taşmasın. */
 @media (max-width: 359px) { .topbar-end { gap: 6px; } .chip-profile svg { display: none; } }

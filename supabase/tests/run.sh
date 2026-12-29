@@ -61,3 +61,6 @@ echo "ok  0015 yükseltme: eski fotoğraflar gizli, yeniler görünür, iki kez 
 fresh
 psql -v ON_ERROR_STOP=1 -q -d catstanbul_test -f migrations/0019_security_hardening.sql
 echo "ok  0019 iki kez çalıştırmak zararsız"
+# 0023'ü ikinci kez çalıştırmak da hata vermemeli.
+psql -v ON_ERROR_STOP=1 -q -d catstanbul_test -f migrations/0023_delete_own_cat.sql
+echo "ok  0023 iki kez çalıştırmak zararsız"
