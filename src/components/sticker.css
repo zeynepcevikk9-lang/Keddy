@@ -1,18 +1,30 @@
-/* Kedi çıkartması penceresi */
-.stk-back { position: absolute; inset: 0; z-index: 2200; display: flex; align-items: flex-end; justify-content: center; background: rgba(51, 38, 31, .5); animation: fade-in .2s; }
-.stk { width: 100%; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--card); }
-.stk-top { display: flex; align-items: center; justify-content: space-between; }
-.stk-top h2 { margin: 0; }
-.stk-art { align-self: center; width: min(100%, 46vh); height: auto; border-radius: 18px; background: var(--sand); }
-.stk-photo { position: relative; align-self: center; overflow: hidden; border-radius: 18px; }
-.stk-photo img { display: block; max-width: 100%; max-height: 46vh; }
-.stk-photo.tap img { cursor: crosshair; touch-action: manipulation; }
-.stk-photo.working img { opacity: .55; }
+/* Kedi çıkartmaları */
+.stk-img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(51,38,31,.18)) drop-shadow(0 5px 9px rgba(51,38,31,.16)); }
+
+/* Koleksiyon: WhatsApp çıkartma paketi gibi üçlü ızgara */
+.stk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; margin-top: 4px; }
+@media (min-width: 620px) { .stk-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.stk-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.stk-pic { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; transition: transform .2s var(--ease); }
+.stk-tile:active .stk-pic { transform: scale(.94); }
+.stk-plain { width: 84%; aspect-ratio: 1; border: 4px solid #fff; border-radius: 18px; background: var(--sand) center / cover no-repeat; box-shadow: 0 0 0 1px rgba(51,38,31,.12), 0 5px 10px rgba(51,38,31,.14); }
+.stk-plain.working { animation: stk-wait 1.1s ease-in-out infinite alternate; }
+@keyframes stk-wait { to { opacity: .55; } }
+.stk-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); font-weight: 700; font-size: 15px; line-height: 1.25; }
+
+/* Kedi sayfasının başı */
+.stk { --stk-h: clamp(220px, 34vh, 320px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.stk-stage { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--stk-h); }
+.stk-photo { position: relative; display: block; max-width: 100%; overflow: hidden; border-radius: 18px; }
+/* Kutu fotoğrafla aynı oranda kalır: dokunulan yer fotoğraftaki yere çevrilir */
+.stk-photo img { display: block; max-width: 100%; max-height: var(--stk-h); }
+.stk-photo img.can-tap { cursor: crosshair; touch-action: manipulation; }
+.stk-photo.working img { opacity: .6; }
 .stk-photo.working::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); animation: stk-scan 1.6s ease-in-out infinite alternate; }
 @keyframes stk-scan { to { left: calc(100% - 3px); } }
-html.calm .stk-photo.working::after { display: none; }
-.stk-text { text-align: center; }
-.stk-text p { margin: 0; }
-.stk-actions { display: flex; gap: 10px; }
+.stk-pop { animation: stk-pop .5s cubic-bezier(.2,1.4,.4,1); }
+@keyframes stk-pop { from { opacity: 0; transform: scale(.7) rotate(-6deg); } }
+html.calm .stk-photo.working::after, html.calm .stk-pop, html.calm .stk-plain.working { animation: none; }
+.stk-text { margin: 0; text-align: center; font-weight: 600; }
+.stk-actions { display: flex; gap: 10px; width: 100%; }
 .stk-actions .btn { flex: 1; }
-.stk .linkbtn { align-self: center; }

@@ -1,14 +1,12 @@
-// İlçe kartpostalları: konumdan ilçe, kedi anı listesi, hileye karşı kurallar, sunucu ile eşlik ve metinler.
+// İlçeler: konumdan ilçe, kedi anı listesi, sunucu ile eşlik ve metinler.
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DISTRICTS, districtById, districtFor, PALETTES } from '../src/data/istanbulDistricts';
+import { DISTRICTS, districtFor, PALETTES } from '../src/data/istanbulDistricts';
 import { translate } from '../src/i18n';
 import { snapToCell } from '../src/lib/geo';
-import { isMoment, istanbulDay, MOMENTS, type MomentId } from '../src/lib/moments';
+import { isMoment, MOMENTS, type MomentId } from '../src/lib/moments';
 import { postcardArtSvg } from '../src/lib/postcardArt';
-import { albumOrder, allPostcards, type MomentSighting, postcardProgress } from '../src/lib/postcards';
-import { LEGACY_UNTIL } from '../src/lib/postcardsLegacy';
-import { postcardsEn, postcardsTr } from '../src/locales/postcards';
+import { momentsEn, momentsTr } from '../src/locales/moments';
 
 const MIGRATION = readFileSync('supabase/migrations/0010_district_postcards.sql', 'utf8');
 
@@ -35,7 +33,7 @@ describe('ilçe verisi', () => {
   });
 
   it('ibadet yeri adı yok (kullanıcı kuralı)', () => {
-    const text = JSON.stringify(DISTRICTS) + JSON.stringify(postcardsTr) + JSON.stringify(postcardsEn);
+    const text = JSON.stringify(DISTRICTS) + JSON.stringify(momentsTr) + JSON.stringify(momentsEn);
     expect(text).not.toMatch(/cami|mosque|ayasofya|hagia sophia|minare|minaret|kilise|church|sinagog/i);
   });
 
@@ -120,87 +118,13 @@ describe('konumdan ilçe', () => {
   });
 });
 
-// ---------------------------------------------------------------
-// Kartpostal kuralları
-// ---------------------------------------------------------------
-const beyoglu = districtById('beyoglu')!; // stairs, window, shop, sleeping
-let seq = 0;
-const s = (catId: string, at: string, moment: MomentId | null = null, district = 'beyoglu'): MomentSighting => ({ id: `s${++seq}`, catId, moment, createdAt: at, district });
-/** Yeni kural döneminden (2027) `n` farklı kedi. */
-const many = (n: number, at: string, from = 0) => Array.from({ length: n }, (_, i) => s(`k${from + i}`, at));
-const DAY1 = '2027-03-10T09:00:00Z';
-const DAY2 = '2027-03-11T09:00:00Z';
-
-describe('kartpostal kilidi', () => {
-  it('iki ayrı günde 10 farklı kedi açar; 9 kedi açmaz', () => {
-    const nine = [...many(5, DAY1), ...many(4, DAY2, 5)];
-    expect(postcardProgress(beyoglu, nine)).toMatchObject({ done: 9, total: 10, unlocked: false, started: true, needsAnotherDay: false });
-    const last = s('son', '2027-03-11T12:00:00Z');
-    expect(postcardProgress(beyoglu, [...nine, last])).toMatchObject({ done: 10, unlocked: true, unlockedAt: last.createdAt, gold: false });
-  });
-
-  it('hile: aynı kedi bir kez sayılır', () => {
-    const p = postcardProgress(beyoglu, [...many(5, DAY1), ...many(5, DAY2), ...many(5, '2027-03-12T09:00:00Z')]);
-    expect(p.done).toBe(5);
-    expect(p.unlocked).toBe(false);
-  });
-
-  it('hile: hepsi aynı gün olursa açılmaz; başka gün tanıdık bir kedi de yeter', () => {
-    const p = postcardProgress(beyoglu, many(12, DAY1));
-    expect(p).toMatchObject({ done: 10, unlocked: false, needsAnotherDay: true });
-    const q = postcardProgress(beyoglu, [...many(12, DAY1), s('k0', DAY2)]);
-    expect(q).toMatchObject({ unlocked: true, unlockedAt: DAY2, needsAnotherDay: false });
-  });
-
-  it('gün İstanbul saatine göre: 23:30 ile 00:30 (TSİ) iki farklı gün', () => {
-    expect(istanbulDay('2027-03-10T20:30:00Z')).toBe('2027-03-10');
-    expect(istanbulDay('2027-03-10T21:30:00Z')).toBe('2027-03-11');
-    expect(postcardProgress(beyoglu, [...many(9, '2027-03-10T20:30:00Z'), s('z', '2027-03-10T21:30:00Z')]).unlocked).toBe(true);
-    expect(postcardProgress(beyoglu, [...many(9, '2027-03-10T08:00:00Z'), s('z', '2027-03-10T20:59:00Z')]).unlocked).toBe(false);
-  });
-
-  it('başka ilçedeki ve ilçesi bilinmeyen görmeler sayılmaz', () => {
-    const p = postcardProgress(beyoglu, [...many(9, DAY1), s('x', DAY2, null, 'kadikoy'), { ...s('y', DAY2), district: null }]);
-    expect(p.done).toBe(9);
-    expect(p.unlocked).toBe(false);
-  });
-
-  it('20 farklı kedi altın kenar verir', () => {
-    expect(postcardProgress(beyoglu, [...many(10, DAY1), ...many(9, DAY2, 10)]).gold).toBe(false);
-    expect(postcardProgress(beyoglu, [...many(10, DAY1), ...many(10, DAY2, 10)])).toMatchObject({ gold: true, goldAt: DAY2, unlockedAt: DAY2 });
-  });
-
-  it('eski kuralla (4 an, 4 kedi, 2 gün) kazanılmış kartpostal geri alınmaz', () => {
-    const old = [s('a', '2026-12-10T09:00:00Z', 'stairs'), s('b', '2026-12-10T10:00:00Z', 'window'), s('c', '2026-12-11T09:00:00Z', 'shop'), s('d', '2026-12-11T12:00:00Z', 'sleeping')];
-    expect(postcardProgress(beyoglu, old)).toMatchObject({ unlocked: true, unlockedAt: '2026-12-11T12:00:00Z', gold: false, done: 4 });
-    // yarım kalan ya da geçişten sonra tamamlanan eski yol açmaz
-    expect(postcardProgress(beyoglu, old.slice(0, 3)).unlocked).toBe(false);
-    expect(postcardProgress(beyoglu, [...old.slice(0, 3), s('d', LEGACY_UNTIL, 'sleeping')]).unlocked).toBe(false);
-    // aynı kedi iki anı dolduramazdı
-    expect(postcardProgress(beyoglu, [...old.slice(0, 3), s('a', '2026-12-12T09:00:00Z', 'sleeping')]).unlocked).toBe(false);
-  });
-
-  it('bütün ilçeler ve albüm sırası', () => {
-    const all = allPostcards([...many(5, DAY1), ...many(5, DAY2, 5), s('e', DAY1, null, 'kadikoy')]);
-    expect(all).toHaveLength(39);
-    const order = albumOrder(all);
-    expect(order.slice(0, 2).map((x) => x.district.id)).toEqual(['beyoglu', 'kadikoy']);
-    expect(order.slice(2).every((x) => !x.started)).toBe(true);
-  });
-});
-
 describe('metinler', () => {
   it('TR ve EN anahtarları aynı, boş değil', () => {
-    expect(Object.keys(postcardsEn).sort()).toEqual(Object.keys(postcardsTr).sort());
-    for (const [k, v] of Object.entries(postcardsEn)) expect(v.trim(), k).not.toBe('');
+    expect(Object.keys(momentsEn).sort()).toEqual(Object.keys(momentsTr).sort());
+    for (const [k, v] of Object.entries(momentsEn)) expect(v.trim(), k).not.toBe('');
   });
-  it('her anın ve her yaka adının iki dilde metni var', () => {
-    const keys = [
-      ...MOMENTS.map((m) => `moment.${m}`),
-      'pc.side.europe',
-      'pc.side.asia',
-    ];
-    for (const k of keys) {
+  it('her anın iki dilde metni var', () => {
+    for (const k of MOMENTS.map((m) => `moment.${m}`)) {
       for (const l of ['tr', 'en'] as const) expect(translate(l, k as never), `${l} ${k}`).not.toBe(k);
       expect(translate('tr', k as never)).not.toBe(translate('en', k as never));
     }

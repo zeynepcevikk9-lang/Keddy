@@ -1,6 +1,6 @@
 // Fotoğrafta kedi var mı? Cihazda çalışan küçük bir görüntü sınıflandırıcı (MobileNetV2, ImageNet,
-// 8 bit, ~3,5 MB). Fotoğraf hiçbir sunucuya gönderilmez. Model ve TensorFlow.js yalnızca kamera
-// ekranı açılınca indirilir, sonra tarayıcı önbelleğinden gelir.
+// 8 bit, ~3,5 MB). Fotoğraf hiçbir sunucuya gönderilmez. Burada yalnızca karar kuralları var;
+// model catModel.ts'te, uygulamanın çağırdığı işlevler catCheck.ts'te.
 //
 // Sokak fotoğraflarında kedi çoğu zaman karenin küçük bir parçasıdır (kapı önünde, kayaların üstünde);
 // bütün kareye bakan sınıflandırıcı o zaman "kapı", "sahil" der. Bu yüzden fotoğraf üç ölçekte
@@ -29,8 +29,6 @@ export const UNSURE_SCORE = 0.05;
 export const UNSURE_RAW = 0.08;
 /** Ham skoru bunu geçen kare taramayı beklemeden hemen doğrulanır (çoğu yakın kedi fotoğrafı burada biter). */
 export const EARLY_VERIFY = 0.4;
-/** Model girişi. */
-const SIZE = 224;
 /** Tarama bitince en çok bu kadar aday kare doğrulanır. */
 const MAX_VERIFY = 3;
 
@@ -130,106 +128,4 @@ export async function scanForCat(W: number, H: number, infer: Infer): Promise<Ca
     if (best >= CAT_THRESHOLD) break;
   }
   return done(best, raw);
-}
-
-type Tf = typeof import('@tensorflow/tfjs-core');
-type Loaded = { tf: Tf; model: import('@tensorflow/tfjs-converter').GraphModel };
-let loading: Promise<Loaded> | null = null;
-let warmed: Promise<void> | null = null;
-let files: Promise<unknown> | null = null;
-const MODEL_DIR = `${import.meta.env.BASE_URL}models/cat-check/`;
-
-function load(): Promise<Loaded> {
-  loading ??= (async () => {
-    const [tf, conv] = await Promise.all([
-      import('@tensorflow/tfjs-core'),
-      import('@tensorflow/tfjs-converter'),
-      import('@tensorflow/tfjs-backend-webgl'),
-    ]);
-    await tf.ready();
-    await files; // önden indirme sürüyorsa aynı dosyayı ikinci kez indirme
-    const model = await conv.loadGraphModel(`${MODEL_DIR}model.json`);
-    return { tf, model };
-  })();
-  loading.catch(() => {
-    loading = null; // ağ hatasında bir dahaki fotoğrafta yeniden dene
-  });
-  return loading;
-}
-
-/** Modeli arka planda indirir (kamera ekranı açılınca çağrılır, hata sessizce yutulur). */
-export function loadCatCheck() {
-  load().catch(() => {});
-}
-
-/**
- * Modeli boş bir kareyle bir kez çalıştırır. İlk çalıştırmada ekran kartı programları derlenir ve bu, sonraki
- * çalıştırmaların 10 katından uzun sürer; vizör açıkken yapılınca fotoğraf çekildikten sonra beklenmez.
- */
-export function warmUpCatCheck() {
-  warmed ??= load()
-    .then(async ({ tf, model }) => {
-      const out = tf.tidy(() => model.predict(tf.zeros([1, SIZE, SIZE, 3])) as import('@tensorflow/tfjs-core').Tensor);
-      await out.data();
-      out.dispose();
-    })
-    .catch(() => {
-      warmed = null;
-    });
-}
-
-/**
- * Model dosyalarını uygulama boştayken bir kez önbelleğe indirir ki ilk fotoğrafta 3,5 MB beklenmesin.
- * Yalnızca service worker sayfayı yönetiyorsa (dosya saklanabilsin) ve veri tasarrufu kapalıysa.
- */
-export async function prefetchCatCheck() {
-  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (files || loading || !navigator.onLine || net?.saveData || /2g/.test(net?.effectiveType ?? '')) return;
-  if (!navigator.serviceWorker?.controller) return;
-  if (await caches.match(`${MODEL_DIR}weights.bin`)) return;
-  files ??= Promise.all(
-    ['model.json', 'weights.bin'].map((f) =>
-      fetch(MODEL_DIR + f)
-        .then((r) => r.arrayBuffer())
-        .catch(() => null),
-    ),
-  );
-}
-
-/**
- * Fotoğrafta kedi arar. Model yüklenemezse (eski cihaz, WebGL yok, çevrimdışı ilk kullanım) null
- * döner: o zaman kontrol atlanır ve kayıt eskisi gibi devam eder.
- */
-export async function checkCatPhoto(photo: Blob): Promise<CatCheck | null> {
-  let m: Loaded;
-  try {
-    m = await load();
-  } catch {
-    return null;
-  }
-  const bmp = await createImageBitmap(photo);
-  const canvas = document.createElement('canvas');
-  canvas.width = SIZE;
-  canvas.height = SIZE;
-  const ctx = canvas.getContext('2d')!;
-  const infer: Infer = async (views) => {
-    const out: number[] = [];
-    for (const { box: [x, y, w, h], flip } of views) {
-      ctx.setTransform(flip ? -1 : 1, 0, 0, 1, flip ? SIZE : 0, 0);
-      ctx.drawImage(bmp, x, y, w, h, 0, 0, SIZE, SIZE);
-      const t = m.tf.tidy(() => {
-        const input = m.tf.expandDims(m.tf.div(m.tf.cast(m.tf.browser.fromPixels(canvas), 'float32'), 255), 0);
-        return m.model.predict(input) as import('@tensorflow/tfjs-core').Tensor;
-      });
-      const logits = await t.data();
-      t.dispose();
-      out.push(catScoreFromLogits(logits));
-    }
-    return out;
-  };
-  try {
-    return await scanForCat(bmp.width, bmp.height, infer);
-  } finally {
-    bmp.close();
-  }
 }

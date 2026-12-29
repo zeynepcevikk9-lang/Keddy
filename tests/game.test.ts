@@ -1,33 +1,8 @@
-// Atlas, günün sahnesi, haftalık sıralama.
+// Günün sahnesi, haftalık sıralama.
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '../src/data/guide';
-import { ATLAS_COATS, atlasFound, catAtlas, seldomSeen, untagged } from '../src/lib/catAtlas';
 import { dayPart, routePicks } from '../src/lib/dayPart';
 import { boardRows, type WeekBoard } from '../src/lib/weekBoard';
-
-describe('Kedi Atlası', () => {
-  const cats = [
-    { id: 'a', name: 'Şükrü', area: 'Moda', coat: ATLAS_COATS[0] },
-    { id: 'b', name: 'Pamuk', area: 'Moda', coat: ATLAS_COATS[0] },
-    { id: 'c', name: 'Gece', area: 'Balat', coat: ATLAS_COATS[1] },
-    { id: 'd', name: 'Etiketsiz', area: 'Balat', coat: null },
-  ];
-  const see = (catId: string, day: number, photoPath: string | null = null) => ({ catId, createdAt: `2026-12-0${day}T09:00:00Z`, photoPath });
-  it('dokuz renk; ilk tanışılan kedi boşluğu doldurur, sayı farklı kedidir', () => {
-    const slots = catAtlas(cats, [see('b', 2, 'eski'), see('a', 3, 'yeni'), see('b', 4), see('d', 5)]);
-    expect(slots).toHaveLength(9);
-    expect(atlasFound(slots)).toBe(1);
-    expect(slots[0]).toMatchObject({ mine: 2, firstCat: { id: 'b' }, photoPath: 'yeni', areas: [] });
-    expect(slots[1]).toMatchObject({ mine: 0, firstCat: null, areas: ['Balat'] });
-    expect(untagged(cats, [see('d', 5), see('a', 3)]).map((c) => c.id)).toEqual(['d']);
-  });
-  it('az kediyle "az görülür" denmez', () => {
-    expect(seldomSeen(ATLAS_COATS[1], cats)).toBe(false);
-    const many = [...Array(60)].map((_, i) => ({ coat: ATLAS_COATS[i === 0 ? 1 : 0] }));
-    expect(seldomSeen(ATLAS_COATS[1], many)).toBe(true);
-    expect(seldomSeen(ATLAS_COATS[0], many)).toBe(false);
-  });
-});
 
 describe('günün sahnesi', () => {
   it('İstanbul güneşine göre sabah, gün, akşam, gece', () => {

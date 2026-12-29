@@ -2,7 +2,8 @@ import { heroPhoto } from '../data/heroPhotos';
 import { PinIcon } from './Icons';
 import { PhotoCredit } from './PhotoCredit';
 import { useContext } from 'react';
-import { LangContext } from '../i18n';
+import { LangContext, useT } from '../i18n';
+import { yon, YonArt } from './Yon';
 
 /**
  * Semt/rota kartlarının fotoğrafsız hali: çizim yok. Semt tonunda düz, yumuşak pastel zemin
@@ -52,8 +53,13 @@ export function Postmark({ className }: { className?: string }) {
  */
 export function PageHero({ title, kicker, seed = 0 }: { title: string; kicker?: string; seed?: number; tint?: string }) {
   const { lang } = useContext(LangContext);
+  const t = useT();
   const L = lang === 'tr' ? 'tr' : 'en';
   const photo = heroPhoto(seed);
+  if (yon) {
+    const slot = title === t('tasks.title') ? 'gorev' : title === t('levels.title') ? 'seviye' : 'koleksiyon';
+    return <section className="yon-hero"><div className="yon-hero-pic"><YonArt slot={slot} /></div><h1 className="display">{title}</h1></section>;
+  }
   return (
     <section className={`page-hero ed-hero${photo ? ' has-photo' : ''}`}>
       {photo && (

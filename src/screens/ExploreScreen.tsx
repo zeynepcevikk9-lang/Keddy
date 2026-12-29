@@ -13,6 +13,7 @@ import { EmptyState, ListEnd, PawTrail, StreakPaw } from '../components/CatDetai
 import { greetingKey } from '../lib/greetings';
 import type { Cat } from '../data/types';
 import { useDailyTasks, useToday } from '../hooks';
+import { yon, yonHome } from '../components/Yon';
 import { Header } from '../components/Header';
 import { LangMenu } from '../components/LangMenu';
 import { BackIcon, BulbIcon, ChevronIcon, ClockIcon, FerryIcon, PinIcon, RouteIcon } from '../components/Icons';
@@ -129,7 +130,7 @@ function RouteTags({ route }: { route: WalkRoute }) {
 
 function HoodCard({ hood, cats, photoPath }: { hood: Hood; cats: number; photoPath?: string | null }) {
   const lang = useLangKey();
-  const photo = usePhoto(photoPath ?? null);
+  const photo = usePhoto(photoPath, true);
   return (
     <a className="hood-card" href={`#/explore/hood/${hood.id}`}>
       <PlaceImage photo={hoodPhoto(hood.id)} tint={hood.hue} at={stopById(hood.id)} />
@@ -168,7 +169,7 @@ function useAgo() {
 }
 
 function CatThumb({ cat, when, sub, href }: { cat: Cat; when: string; sub?: string; href?: string }) {
-  const photo = usePhoto(cat.photoPath);
+  const photo = usePhoto(cat.photoPath, true);
   return (
     <a className="cat-thumb" href={href ?? `#/cat/${cat.id}`}>
       <div className={`cat-thumb-photo ${!photo && cat.photoPath ? 'skeleton' : ''}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
@@ -311,7 +312,7 @@ function ExploreHome() {
     <div className="page home">
       <PawTrail />
       <div className="home-top">
-        <PhotoStack key={part} photos={HOME_PHOTOS[part]} />
+        <PhotoStack key={part} photos={yon ? yonHome() : HOME_PHOTOS[part]} />
         <Header />
         <h1>{t(greetingKey(now.getHours(), today))}</h1>
         <LiveLine />

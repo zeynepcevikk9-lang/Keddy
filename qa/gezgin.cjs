@@ -17,12 +17,12 @@ const STATE = opt('--durum', null);
 const DEADLINE = Date.now() + Number(opt('--sure', 8)) * 60000;
 fs.mkdirSync(OUT, { recursive: true });
 
-const START = ['/map', '/explore', '/explore/story', '/collection', '/collection/postcards', '/collection/following', '/tasks', '/levels', '/profile', '/notifications', '/help', '/wrapped', '/wrapped/week', '/privacy', '/terms', '/catch', '/yok-boyle-sayfa'];
+const START = ['/map', '/explore', '/explore/story', '/collection', '/collection/following', '/tasks', '/levels', '/profile', '/notifications', '/help', '/wrapped', '/wrapped/week', '/privacy', '/terms', '/catch', '/yok-boyle-sayfa'];
 const NOISE = [/favicon/i, /photon\.komoot\.io/, /Failed to load resource/, /tiles\.openfreemap|openmaptiles/];
 const CLICKABLE = 'a[href], button, [role=button], [role=tab], [role=switch], summary, input[type=checkbox], input[type=radio], .leaflet-marker-icon.leaflet-interactive';
 
-/** Aynı kalıptaki sayfalar (21 rota, 39 kartpostal…): hepsi açılır, ama aynı düğmeye kalıp başına bir kez basılır. */
-const template = (route) => route.replace(/^\/map\/.+/, '/map/:kedi').replace(/^\/cat\/.+/, '/cat/:id').replace(/^\/(explore\/(?:route|hood)|collection\/postcards)\/.+/, '/$1/:id');
+/** Aynı kalıptaki sayfalar (21 rota…): hepsi açılır, ama aynı düğmeye kalıp başına bir kez basılır. */
+const template = (route) => route.replace(/^\/map\/.+/, '/map/:kedi').replace(/^\/cat\/.+/, '/cat/:id').replace(/^\/(explore\/(?:route|hood))\/.+/, '/$1/:id');
 
 /** Sayfadaki tıklanabilir öğeler. `hit`: ortasına basınca gerçekten o öğeye mi denk geliyor. */
 function listClickable(selector) {

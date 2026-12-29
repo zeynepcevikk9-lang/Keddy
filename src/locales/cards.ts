@@ -1,4 +1,4 @@
-// Koleksiyonluk kedi kartı ve kartpostal (pul, damga, arka yüz) metinleri.
+// Koleksiyonluk kedi kartı metinleri.
 export const cardsTr = {
   'kc.rarity.common': 'Sokak',
   'kc.rarity.uncommon': 'Mahalle',
@@ -16,21 +16,8 @@ export const cardsTr = {
   'kc.since': 'İlk karşılaşma',
   'kc.next': '{area}, {rarity} kart: {n}/{need} kedi',
   'kc.nextDay': '{rarity} için bir başka gün daha gel',
-  'kc.hoodNext': '{rarity} kartlara {n} kedi kaldı',
   'kc.max': 'En nadir kart',
   'kc.series': 'İstanbul sokak kedileri',
-  'kc.back': 'Henüz tanışmadınız',
-  'kc.rarityHelp': 'Bir semtte yeni kediler gördükçe oradaki bütün kartların yükselir: 3 kedide Mahalle, 6’da Nadir, 10’da Efsane. Süsler ise aynı kediyi farklı günlerde gördükçe açılır.',
-  'pc.no': 'No. {n}/{total}',
-  'pc.flip': 'Arkasını çevir',
-  'pc.flipFront': 'Önünü çevir',
-  'pc.post': 'KEDDY POSTASI',
-  'pc.to': 'Kime',
-  'pc.toCollection': 'Keddy koleksiyonu',
-  'pc.sign': 'Sevgiler, {district} kedileri',
-  'pc.slot': 'PUL',
-  'pc.hello': 'Sevgilerle',
-  'pc.airmail': 'UÇAK İLE · PAR AVION',
 };
 
 export const cardsEn: Record<keyof typeof cardsTr, string> = {
@@ -50,19 +37,6 @@ export const cardsEn: Record<keyof typeof cardsTr, string> = {
   'kc.since': 'First met',
   'kc.next': '{area}, {rarity} card: {n}/{need} cats',
   'kc.nextDay': 'Come back another day for {rarity}',
-  'kc.hoodNext': '{n} more cats for {rarity} cards',
   'kc.max': 'Rarest card',
   'kc.series': 'Istanbul street cats',
-  'kc.back': 'Not met yet',
-  'kc.rarityHelp': 'See new cats in a neighbourhood and all your cards there rise: Neighbourhood at 3 cats, Rare at 6, Legend at 10. Accessories open as you see the same cat on different days.',
-  'pc.no': 'No. {n}/{total}',
-  'pc.flip': 'Turn over',
-  'pc.flipFront': 'Turn to the front',
-  'pc.post': 'KEDDY POST',
-  'pc.to': 'To',
-  'pc.toCollection': 'Keddy collection',
-  'pc.sign': 'Love, the cats of {district}',
-  'pc.slot': 'STAMP',
-  'pc.hello': 'Greetings from',
-  'pc.airmail': 'BY AIR MAIL · PAR AVION',
 };

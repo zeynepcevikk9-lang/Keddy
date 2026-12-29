@@ -13,3 +13,6 @@
 .yon-gate::after { height: 16%; }
 .gate:has(.yon-side) .gate-side::before { display: none; }
 .yon-prof-pic { height: 132px; }
+.yon-hero { display: flex; flex-direction: column; gap: 12px; }
+.yon-hero-pic { position: relative; height: 164px; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-2); }
+.yon-hero .display { font-size: 30px; }

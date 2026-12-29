@@ -47,7 +47,7 @@ export function ProfileScreen() {
       <Header />
       {yon ? (
       <a className="yon-prof" href="#/levels">
-        <div className="yon-prof-pic"><YonArt slot="profile" /></div>
+        <div className="yon-prof-pic"><YonArt slot="profil" /></div>
         <div className="yon-prof-row">
           <span className={`lv-ring ${pf ? `pf-${pf}` : ''}`} style={{ ['--p' as string]: `${Math.round(lp.frac * 100)}%` }}><b>{lp.level}</b></span>
           <span className="grow"><h1>{session.username ?? session.nickname ?? t('profile.title')}</h1><span className="muted">{t(`lvtitle.${userTitle(xp)}` as TKey)} · {t('profile.xp', { xp })}</span></span>

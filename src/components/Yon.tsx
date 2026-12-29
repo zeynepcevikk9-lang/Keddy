@@ -1,14 +1,18 @@
-// GEÇİCİ: önizleme (yön g: altın saat, k: ebru kolaj, h: ebru harita)
+// GEÇİCİ önizleme: ?yon=k&saat=morning|day|evening|night (birleştirilmeyecek)
 import './yon.css';
-export const yon = new URLSearchParams(location.search).get('yon') ?? '';
-const p = (n: string) => `${import.meta.env.BASE_URL}photos/yon/${n}.webp`;
-const POS: Record<string, string> = { 'g-side': '45% 50%', 'k-side': '40% 50%', 'g-welcome': '50% 40%', 'g-profile': '40% 40%', 'c-profile': '50% 60%', 'k-profile': '50% 62%', 'h-profile': '50% 70%', 'c-side': '45% 50%', 'c-welcome': '50% 80%' };
-export function YonArt({ slot }: { slot: 'gate' | 'side' | 'welcome' | 'profile' }) {
-  const n = slot === 'side' ? 'gate' : slot;
-  const pos = POS[`${yon}-${slot}`] ?? '50% 50%';
+import type { DayPart } from '../lib/dayPart';
+import { dayPart } from '../lib/dayPart';
+const q = new URLSearchParams(location.search);
+export const yon = q.get('yon') ?? '';
+export const yonPart = (): DayPart => (q.get('saat') as DayPart) ?? dayPart(new Date());
+export const yonSrc = (n: string) => `photos/yon/${n}-${yonPart()}.webp`;
+const POS: Record<string, string> = { side: '45% 50%', welcome: '50% 70%', profil: '50% 60%' };
+export function YonArt({ slot }: { slot: string }) {
   return (
-    <div className={`yon yon-${yon} yon-${slot}`}>
-      <img src={p(`${yon}-${n}`)} alt="" style={{ objectPosition: pos }} />
+    <div className={`yon yon-${slot}`}>
+      <img src={import.meta.env.BASE_URL + yonSrc(slot === 'side' ? 'gate' : slot)} alt="" style={{ objectPosition: POS[slot] ?? '50% 60%' }} />
     </div>
   );
 }
+const h = (n: string, tr: string, en: string) => ({ src: yonSrc(n), alt: { tr, en }, place: { tr, en }, credit: 'Wikimedia Commons', focus: '50% 100%' });
+export const yonHome = () => [h('kiz', 'Kız Kulesi', 'Maiden’s Tower'), h('kopru', 'Boğaz Köprüsü', 'Bosphorus Bridge'), h('haydar', 'Haydarpaşa', 'Haydarpaşa'), h('yali', 'Boğaz yalısı', 'Bosphorus mansion')].slice(Number(q.get('kare') ?? 0));
