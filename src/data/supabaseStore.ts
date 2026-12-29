@@ -1,5 +1,5 @@
 import type { CommentEvent } from '../lib/commentNews';
-import { clearDeviceData, clearPhotoCache } from './deviceData';
+import { clearDeviceData, clearPhotoCache, forgetCachedPhotos } from './deviceData';
 import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { distanceMeters, snapToCell } from '../lib/geo';
@@ -15,7 +15,7 @@ import { isEmailLogin, isValidEmail, normalizeUsername, readAuthRedirect, userna
 import { UserError } from './errors';
 import type { FollowedCat } from '../lib/follows';
 import type { CatNames, NameEvent, NameStats } from '../lib/catNames';
-import type { AuthRedirect, Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
+import type { AuthRedirect, Cat, Comment, DeleteCatResult, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
 const BUCKET = 'cat-photos';
 const COMMENT_BUCKET = 'comment-photos';
@@ -138,6 +138,8 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 
 // Çevrimdışı açılış: son bilinen oturum ve koleksiyon bu cihazda tutulur (çıkışta ve hesap silinince silinir).
 const CACHE_KEY = 'keddy.offline';
+/** Silinen bir kedinin dosyaları depoda kalmış olabilir (bağlantı koptu): açılışta yeniden denenir. Değer: kullanıcı kimliği. */
+const TRASH_KEY = 'keddy.photoTrash';
 type OfflineCopy = { session?: Session; cats?: Cat[]; sightings?: Sighting[]; nicknames?: Record<string, string> };
 /** Sunucu bir istekte en çok 1000 satır döndürür; hepsini almak için sayfa sayfa okunur. */
 const PAGE = 1000;
@@ -566,12 +568,59 @@ export class SupabaseStore implements Store {
   async reportCat(catId: string, kind: ReportKind, duplicateOf?: string): Promise<ReportResult> {
     return check(await this.sb.rpc('report_cat', { p_cat: catId, p_kind: kind, p_duplicate_of: duplicateOf ?? null })) as ReportResult;
   }
+  catDeleteEnabled() {
+    return this.feature('catDelete', () => this.sb.rpc('my_deleted_photos'));
+  }
+  async deleteCat(catId: string): Promise<DeleteCatResult> {
+    // İşaret önce konur: silme olup yanıtı bize ulaşmazsa da dosyalar sonraki açılışta temizlenir.
+    this.markTrash(true);
+    const { data, error } = await this.sb.rpc('delete_my_cat', { p_cat: catId });
+    if (error) throw new Error(error.message);
+    // Dosyalar arkada silinir; kullanıcı beklemez.
+    void this.emptyTrash();
+    return data as DeleteCatResult;
+  }
+  private markTrash(on: boolean) {
+    try {
+      if (on) localStorage.setItem(TRASH_KEY, this.uid);
+      else localStorage.removeItem(TRASH_KEY);
+    } catch {
+      /* gizli sekme: bir sonraki silmede temizlenir */
+    }
+  }
+  /** Sildiğim kedilerin depodaki dosyaları. Hata olursa işaret kalır, sonraki açılışta yeniden denenir. */
+  private emptying: Promise<void> = Promise.resolve();
+  private emptyTrash() {
+    return (this.emptying = this.emptying.then(() => this.emptyTrashNow())); // sırayla: aynı dosyalar iki kez istenmesin
+  }
+  private async emptyTrashNow() {
+    try {
+      const rows = check(await this.sb.rpc('my_deleted_photos')) as { bucket: string; path: string }[];
+      for (const bucket of [BUCKET, COMMENT_BUCKET]) {
+        const paths = rows.filter((r) => r.bucket === bucket).map((r) => r.path);
+        for (let i = 0; i < paths.length; i += 100) check(await this.sb.storage.from(bucket).remove(paths.slice(i, i + 100)));
+      }
+      await forgetCachedPhotos(rows.map((r) => r.path));
+      this.markTrash(false);
+    } catch (e) {
+      console.warn('Silinen kedinin fotoğrafları sonra yeniden denenecek:', e);
+    }
+  }
+  private retryTrash() {
+    try {
+      if (!this.session || isOffline() || localStorage.getItem(TRASH_KEY) !== this.session.userId) return;
+    } catch {
+      return;
+    }
+    void this.emptyTrash();
+  }
   async resolveCatId(id: string): Promise<string | null> {
     const { data, error } = await this.sb.rpc('resolve_cat', { p_cat: id });
     if (error) return (await this.getCat(id)) ? id : null; // migration 0005 yok: birleştirme de yok
     return (data as string | null) ?? null;
   }
   async mySightings() {
+    this.retryTrash(); // liste her yenilendiğinde; bekleyen bir şey yoksa hiçbir istek gitmez
     return this.withOffline('sightings', async () => {
       const rows = await readPages<SightingRow>(50_000, (from, to) =>
         this.sb.from('sightings').select('*').eq('user_id', this.uid).order('created_at').order('id').range(from, to),

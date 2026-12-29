@@ -19,6 +19,8 @@ export type Cat = {
 
 export type ReportKind = 'duplicate' | 'not_a_cat' | 'inappropriate';
 export type ReportResult = 'recorded' | 'merged' | 'hidden';
+/** deleted: kedi tamamen silindi. left: başkaları da biliyor, kedi kaldı; benim fotoğrafım ve adım kalktı. */
+export type DeleteCatResult = 'deleted' | 'left';
 
 export type Sighting = {
   id: string;
@@ -115,6 +117,11 @@ export interface Store {
   setCatCoat(catId: string, coat: Coat): Promise<void>;
   /** Bildirim. Çift kayıtta yeni kayıt her zaman eskisine katılır. */
   reportCat(catId: string, kind: ReportKind, duplicateOf?: string): Promise<ReportResult>;
+  /** İlk ekleyen kendi kedisini silebilir mi: sunucuda 0023_delete_own_cat.sql var mı? Yoksa düğme gizlenir. */
+  catDeleteEnabled(): Promise<boolean>;
+  /** İlk eklediğim kediyi siler (0023). Kurallar tutmazsa "keddy:<kod>" hatası. */
+  deleteCat(catId: string): Promise<DeleteCatResult>;
+
   /** Birleşmiş bir kedinin güncel kimliği; kedi yoksa ya da gizlendiyse null. */
   resolveCatId(id: string): Promise<string | null>;
 

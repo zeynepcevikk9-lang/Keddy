@@ -8,6 +8,7 @@ import { EmptyState } from '../components/CatDetails';
 import { feelCard } from '../lib/feel';
 import { CatNamePanel } from '../components/CatName';
 import { Comments } from '../components/Comments';
+import { DeleteCat } from '../components/DeleteCat';
 import { CatFixPanel } from '../components/Matching';
 import { Celebrate } from '../components/Celebrate';
 import { CatchRewardStrip } from '../components/CatchReward';
@@ -292,6 +293,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
           <Comments catId={id} hasSeen={mine.length > 0} />
           {mine.length > 0 && <CatFixPanel cat={cat} />}
+          {isFirst && <DeleteCat cat={cat} name={displayName} />}
         </>
       )}
       {err && <p className="error">{t('common.error', { msg: err })}</p>}

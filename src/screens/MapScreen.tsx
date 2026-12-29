@@ -428,6 +428,13 @@ export const MapScreen = memo(function MapScreen({ focus, active = true }: { foc
   useEffect(() => {
     if (selected) ackFollow(selected.id);
   }, [selected, ackFollow]);
+  // Harita gizliyken kedi kartından silinmiş olabilir: açık kart onu (ya da eski fotoğrafını) göstermesin.
+  useEffect(() => {
+    setSelected((s) => {
+      const now = s && cats.find((c) => c.id === s.id);
+      return s && now?.photoPath === s.photoPath && now?.firstDiscovererId === s.firstDiscovererId ? s : now ?? null;
+    });
+  }, [cats]);
 
   // Pasaporttan gelince (#/map/<durak>) o semte uç.
   useEffect(() => {
