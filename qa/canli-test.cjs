@@ -76,7 +76,7 @@ async function step(page, name, fn) {
 const human = (page) => page.waitForTimeout(400 + Math.random() * 500);
 const nav = (page, label) => page.locator('.k-tabbar-wrap a').filter({ hasText: new RegExp('^\\s*' + label + '\\s*$') }).first();
 
-/** Üstteki bayraklı menüden dili değiştirir. Canlıda henüz eski sürüm varsa eski düğmeleri kullanır. */
+/** Üstteki TR / EN menüsünden dili değiştirir. Canlıda henüz eski sürüm varsa eski düğmeleri kullanır. */
 async function dil(page, name) {
   const btn = page.locator('.langmenu-btn').filter({ visible: true }).first();
   if (await btn.isVisible().catch(() => false)) {
