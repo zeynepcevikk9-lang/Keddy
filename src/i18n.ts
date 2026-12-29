@@ -421,7 +421,7 @@ export function detectLang(): Lang {
   const saved = localStorage.getItem('catstanbul.lang');
   if (saved === 'tr' || saved === 'en') return saved;
   // Türkçe telefonlarda Türkçe açılır; turistin telefonu başka dildeyse İngilizce.
-  // Dil her ekranın üstündeki bayraklı menüden (LangMenu) değiştirilebilir.
+  // Dil her ekranın üstündeki TR / EN menüsünden (LangMenu) değiştirilebilir.
   const nav = typeof navigator !== 'undefined' ? navigator.languages?.[0] ?? navigator.language : '';
   return !nav || nav.toLowerCase().startsWith('tr') ? 'tr' : 'en';
 }
