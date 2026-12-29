@@ -2,7 +2,7 @@ import type { CommentEvent } from '../lib/commentNews';
 import { clearDeviceData } from './deviceData';
 // Sunucu ayarlanmadığında kullanılan yerel deneme deposu.
 // Veriler yalnızca bu cihazda (localStorage + IndexedDB) saklanır; ortak kedi kimliği bu modda yoktur.
-import { get as idbGet, set as idbSet } from 'idb-keyval';
+import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { LIMITS, overLimit } from '../lib/comments';
 import { distanceMeters, snapToCell } from '../lib/geo';
 import { type Coat, cooldownLeft, mergeDirection, mergeSightings } from '../lib/matching';
@@ -13,7 +13,7 @@ import { isEmailLogin, isValidEmail, normalizeUsername, usernameBlocked, usernam
 import { UserError } from './errors';
 import { ackLocal, FOLLOW_LIMIT, type FollowedCat, toggleLocal } from '../lib/follows';
 import { type CatNames, cleanName, istanbulDays, type NameEvent, type NameStats, nameProblem, renameBlock, type RenameStatus } from '../lib/catNames';
-import type { Cat, Comment, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
+import type { Cat, Comment, DeleteCatResult, ReportKind, ReportResult, Session, Sighting, StatusTag, Store } from './types';
 
 // Yerel modda birleşmiş/gizlenmiş kediler silinmez, işaretlenir (eski bağlantılar çalışsın).
 type LocalCat = Cat & { mergedInto?: string | null; hidden?: boolean };
@@ -200,6 +200,34 @@ export class LocalStore implements Store {
     delete nicks[duplicate.id];
     write(K.nicknames, nicks);
     return 'merged';
+  }
+  async catDeleteEnabled() {
+    return true;
+  }
+  /** Yerel modda başka kullanıcı yoktur: kedi (ve ona katılmış çift kayıtlar) her zaman tamamen silinir. */
+  async deleteCat(catId: string): Promise<DeleteCatResult> {
+    const all = this.allCats();
+    const cat = all.find((c) => c.id === catId);
+    if (!cat || cat.mergedInto || cat.hidden) throw new Error('keddy:cat_gone');
+    if (cat.firstDiscovererId !== this.session.userId) throw new Error('keddy:not_your_cat');
+    const gone = new Set(all.filter((c) => c.id === catId || c.mergedInto === catId).map((c) => c.id));
+    const shots = read<Sighting[]>(K.sightings, []);
+    const comments = this.comments();
+    const goneShots = shots.filter((s) => gone.has(s.catId));
+    const goneComments = comments.filter((c) => gone.has(c.catId));
+    const paths = [...all.filter((c) => gone.has(c.id)), ...goneShots, ...goneComments].map((x) => x.photoPath);
+    write(K.cats, all.filter((c) => !gone.has(c.id)));
+    write(K.sightings, shots.filter((s) => !gone.has(s.catId)));
+    write(K.comments, comments.filter((c) => !gone.has(c.catId)));
+    const goneIds = new Set([...goneShots, ...goneComments].map((x) => x.id));
+    write(K.commentLikes, this.likes().filter((l) => !goneIds.has(l.commentId)));
+    write(K.galleryHidden, read<string[]>(K.galleryHidden, []).filter((id) => !goneIds.has(id)));
+    write(K.follows, read<FollowedCat[]>(K.follows, []).filter((f) => !gone.has(f.catId)));
+    const without = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).filter(([id]) => !gone.has(id)));
+    write(K.nicknames, without(await this.myNicknames()));
+    write(K.names, without(this.names()));
+    for (const p of new Set(paths)) if (p) await idbDel(p).catch(() => {});
+    return 'deleted';
   }
   async canUpload() {
     return true;
