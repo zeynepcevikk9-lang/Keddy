@@ -361,21 +361,16 @@
 .catch-screen { position: relative; min-height: 100%; background: #281d18; color: #fff; padding: calc(12px + env(safe-area-inset-top)) 18px 32px; display: flex; flex-direction: column; gap: 14px; }
 .catch-screen .muted { color: rgba(255,255,255,.6); }
 .catch-glow { display: none; }
-.catch-top { display: flex; align-items: center; justify-content: space-between; }
+.catch-top { position: absolute; z-index: 2; left: 30px; top: calc(24px + env(safe-area-inset-top)); }
 .catch-top .roundbtn { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
-.catch-top .chip { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
-.catch-rule { background: rgba(255,255,255,.08); border-radius: 16px; padding: 10px 14px; font-size: 13px; color: rgba(255,255,255,.8); }
 .viewfinder { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 28px; background: #392c26 center/cover no-repeat; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.vf-cat { display: flex; opacity: .35; }
-/* Küçük telefonda (iPhone SE, 13) deklanşör ekranın altına taşıyordu: vizör ekran yüksekliğine göre kısalır. */
-.viewfinder { max-height: calc(100vh - 310px); max-height: calc(100dvh - 310px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 220px; }
+.vf-cat { display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: .35; }
+/* Vizör, deklanşöre yer bırakıp ekranın kalanını kaplar (küçük telefonda da deklanşör ekranın içinde kalır). */
+.viewfinder { aspect-ratio: auto; --vf-h: calc(100vh - 146px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: var(--vf-h); min-height: 220px; max-height: 760px; }
+@supports (height: 100dvh) { .viewfinder { --vf-h: calc(100dvh - 146px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
+.vf-note { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 14px; margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(40,29,24,.78); color: #fff; font-size: 14px; text-align: center; }
 /* Kedi kontrolü sürerken fotoğrafın üstünde görünür (alttaki yazı ekranın dışında kalıyordu). */
 .vf-checking { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; background: rgba(40,29,24,.78); color: #fff; font-weight: 600; font-size: 15px; }
-.corner { position: absolute; width: 38px; height: 38px; border: 3px solid #fff; opacity: .9; }
-.corner.tl { left: 16px; top: 16px; border-right: 0; border-bottom: 0; border-radius: 18px 0 0 0; }
-.corner.tr { right: 16px; top: 16px; border-left: 0; border-bottom: 0; border-radius: 0 18px 0 0; }
-.corner.bl { left: 16px; bottom: 16px; border-right: 0; border-top: 0; border-radius: 0 0 0 18px; }
-.corner.br { right: 16px; bottom: 16px; border-left: 0; border-top: 0; border-radius: 0 0 18px 0; }
 .catch-hint { text-align: center; font-size: 14px; color: rgba(255,255,255,.75); }
 .shutter-row { display: flex; align-items: center; justify-content: space-around; padding: 4px 16px; scroll-margin-top: 12px; }
 .sidebtn { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.14); border: 0; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -651,12 +646,11 @@ h2 { font-size: 21px; }
 /* Yakala ekranı: koyu kamera yerine yumuşak pastel "av" ekranı */
 .catch-screen { background: linear-gradient(175deg, #f4eeeb 0%, #f7f3f1 45%, var(--accent-bg) 100%); color: var(--ink); }
 .catch-screen .muted { color: var(--ink-3); }
-.catch-top .roundbtn, .catch-top .chip { background: var(--card); color: var(--ink); box-shadow: 0 3px 0 var(--hair-2); }
-.catch-rule { background: rgba(255,255,255,.75); color: var(--ink-2); font-weight: 700; }
+.catch-top .roundbtn { background: var(--card); color: var(--ink); box-shadow: 0 3px 0 var(--hair-2); }
 .viewfinder { background-color: var(--sand-2); box-shadow: inset 0 0 0 1px var(--hair); }
-.viewfinder .vf-cat { opacity: .5; animation: cb-bob 3s ease-in-out infinite; }
-.viewfinder:not(.has-photo) .corner { border-color: var(--ink-3); }
-.catch-hint { color: var(--ink-2); font-weight: 700; }
+.viewfinder .vf-cat { opacity: 1; color: var(--ink-2); font-weight: 500; animation: cb-bob 3s ease-in-out infinite; }
+.viewfinder .vf-cat svg { opacity: .5; }
+.viewfinder:not(.has-photo) .catch-hint { color: var(--ink-2); font-weight: 700; }
 .sidebtn { background: var(--card); color: var(--ink); box-shadow: 0 3px 0 var(--hair-2); }
 .shutter { width: 92px; height: 92px; border: 6px solid #fff; box-shadow: 0 5px 0 #e7d5c2, 0 14px 28px rgba(255,139,110,.4); }
 .shutter span { width: 70px; height: 70px; background: radial-gradient(circle at 35% 30%, #ffb59e, var(--accent) 55%, var(--accent)); animation: catch-breathe 2.4s ease-in-out infinite; }
@@ -962,7 +956,7 @@ b, strong { font-weight: 600; }
 .catch-screen { background: var(--paper) !important; color: var(--ink); }
 .catch-screen .shutter { border: 2px solid var(--ink) !important; background: var(--card) !important; box-shadow: none !important; width: 76px; height: 76px; }
 .catch-screen .shutter span { background: var(--accent) !important; width: 60px; height: 60px; }
-.catch-top .roundbtn, .catch-top .chip { box-shadow: inset 0 0 0 1px var(--hair) !important; }
+.catch-top .roundbtn { box-shadow: inset 0 0 0 1px var(--hair) !important; }
 .viewfinder, .vf-video { border-radius: 12px !important; }
 
 /* Rota temaları ve zorluk etiketleri */
@@ -1149,7 +1143,7 @@ b, strong { font-weight: 600; }
 .field, .field-label { font-weight: 600; }
 .field .hint { font-weight: 400; }
 input::placeholder, textarea::placeholder { color: var(--ink-3); font-weight: 400; opacity: 1; }
-.catch-rule, .catch-hint { font-weight: 500; }
+.catch-hint { font-weight: 500; }
 /* Alt menü: tek düz zemin (hap içinde hap yok); yalnızca açık sekme koyu */
 .k-tabbar-wrap .k-toolbar-pane { background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .k-tabbar-wrap a:not([aria-current='page']) > span { color: var(--ink-3); }

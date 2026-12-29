@@ -14,7 +14,7 @@ import { isNetworkError, isOffline, withTimeout } from '../lib/net';
 import { addToOutbox, OUTBOX_MAX, OutboxFullError } from '../lib/outbox';
 import { useOnline } from '../components/OfflineBanner';
 import { usePending } from '../components/Outbox';
-import { checkCatPhoto, loadCatCheck, warmUpCatCheck } from '../lib/catDetect';
+import { checkCatPhoto, loadCatCheck, warmUpCatCheck } from '../lib/catCheck';
 import { canOverride, recordOverride } from '../lib/catOverride';
 import { type Candidate as Cand, type Coat, cooldownLeft, rankCandidates } from '../lib/matching';
 import { CoatBadge, CoatPicker, useRuleMessage } from '../components/Matching';
@@ -31,6 +31,7 @@ const SEND_WAIT_MS = 20_000;
 const CAMERA_HOLD_MS = 20_000;
 /** Vizör açıkken alınan konum bundan eskiyse deklanşörde yeniden alınır. */
 const FIX_FRESH_MS = 60_000;
+const RULES_SEEN_KEY = 'keddy.cameraRules';
 
 function Candidate({ c, onPick, label }: { c: Cand<Cat>; onPick: () => void; label: string }) {
   const t = useT();
@@ -146,6 +147,23 @@ export function CatchScreen() {
     const stale = !manual && Date.now() - fixAt.current > FIX_FRESH_MS;
     if ((!pos || stale) && locState !== 'loading') locate();
   };
+
+  // Kurallar yalnızca kamera ilk kez açıldığında, vizörün altında görünür.
+  const [firstTime] = useState(() => {
+    try {
+      return !localStorage.getItem(RULES_SEEN_KEY);
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (cam !== 'live' && cam !== 'native') return;
+    try {
+      localStorage.setItem(RULES_SEEN_KEY, '1');
+    } catch {
+      // depolama yoksa not bir dahaki açılışta da görünmez, sorun değil
+    }
+  }, [cam]);
 
   const holdTimer = useRef<number>();
   // Kamera açılırken ekrandan çıkılırsa geç gelen görüntü kapatılır (yoksa kamera açık kalıyordu).
@@ -403,15 +421,9 @@ export function CatchScreen() {
         <button className="roundbtn" onClick={() => (history.length > 1 ? history.back() : navigate('/map'))} aria-label={t('catch.close')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <span className="chip chip-static">{t('catch.flashOff')}</span>
       </div>
-      <p className="catch-rule" role="note">{t('catch.rules')}</p>
 
       <div className={`viewfinder ${preview ? 'has-photo' : ''}`} style={preview ? { backgroundImage: `url(${preview})` } : undefined}>
-        <span className="corner tl" />
-        <span className="corner tr" />
-        <span className="corner bl" />
-        <span className="corner br" />
         {flash > 0 && <span key={flash} className="vf-flash" aria-hidden="true" />}
         {preview && catCheck === 'checking' && (
           <p className="vf-checking" role="status">
@@ -424,6 +436,7 @@ export function CatchScreen() {
             {cam === 'starting' || cam === 'native' ? (
               <div className="vf-cat">
                 <CatSilhouette size={150} />
+                {cam === 'starting' && <p role="status">{t('cam.starting')}</p>}
               </div>
             ) : (
               <div className="vf-msg" role="alert">
@@ -434,8 +447,9 @@ export function CatchScreen() {
             )}
           </>
         )}
+        {firstTime && !photo && cam !== 'denied' && cam !== 'nocam' && <p className="vf-note" role="note">{t('catch.rules')}</p>}
       </div>
-      {!photo && <p className="catch-hint">{t(online ? 'catch.hint' : 'offline.banner')}</p>}
+      {!photo && !online && <p className="catch-hint">{t('offline.banner')}</p>}
 
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       {!photo ? (
@@ -455,7 +469,6 @@ export function CatchScreen() {
           </div>
         )
       )}
-      <p className="muted tiny center">{t('catch.ownPhoto')}</p>
       {photo && catReady && <p className="muted tiny center">{catCheck === 'override' ? t('catch.galleryOverride') : t('catch.galleryNote')}</p>}
 
       {photo && !pos && locState === 'loading' && (

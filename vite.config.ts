@@ -99,7 +99,7 @@ export default defineConfig(({ mode }) => {
           // Yazı tiplerinin yalnızca Türkçe/İngilizce alt kümeleri önbelleğe girer.
           // Yer fotoğrafları (public/photos/places/, kartlarda) önbelleğe ilk kurulumda girmez:
           // görüldükçe aşağıdaki CacheFirst kuralıyla saklanır. Kapak fotoğrafları (photos/*.webp) önbellekte kalır.
-          globIgnores: ['*/**/*.html', 'google*.html', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'og.png', 'photos/places/**', 'photos/sahne/**'],
+          globIgnores: ['*/**/*.html', 'google*.html', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'og.png', 'photos/places/**', 'photos/sahne/**', 'assets/kedi-kontrol-*'],
           runtimeCaching: [
             // Vektör harita (OpenFreeMap): görülen karolar telefonda durur, harita ikinci açılışta beklemeden gelir.
             // Karo adresinde veri sürümü yazar, içeriği değişmez. OSM'nin yedek raster karoları saklanmaz (kullanım kuralı).
@@ -140,9 +140,10 @@ export default defineConfig(({ mode }) => {
             },
             // Kedi kontrolü modeli (~3,5 MB) ilk kurulumda inmesin; kamera açılınca bir kez iner, sonra önbellekten gelir.
             {
-              urlPattern: ({ url }) => url.pathname.includes('/models/cat-check/'),
+              // Arka plan işçisinin dosyaları da öyle; çevrimdışı eksik kalırsa kontrol sayfada çalışır (catCheck.ts).
+              urlPattern: ({ url }) => /\/(models\/cat-check|assets\/kedi-kontrol-)/.test(url.pathname),
               handler: 'CacheFirst',
-              options: { cacheName: 'keddy-cat-check', expiration: { maxEntries: 4 } },
+              options: { cacheName: 'keddy-cat-check', expiration: { maxEntries: 10 } },
             },
             // Çıkartma modelleri (~4,1 MB) de yalnızca ilk "Çıkartma yap"ta iner.
             {
@@ -154,6 +155,11 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
+    // Kedi kontrolü işçisi modeli ihtiyaç olunca yükler (bölünmüş dosyalar yalnızca 'es' biçiminde olur).
+    worker: {
+      format: 'es',
+      rolldownOptions: { output: { entryFileNames: 'assets/kedi-kontrol-[hash].js', chunkFileNames: 'assets/kedi-kontrol-[name]-[hash].js', minify: true } },
+    },
     test: { environment: 'node' },
   };
 });
