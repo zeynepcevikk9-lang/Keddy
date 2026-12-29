@@ -49,7 +49,13 @@ async function staleUpdateCheck(page, site) {
     // sekme çubuğundan önce gelip onu örter (28 Aralık). Önce hangisi gelirse onu bekle, pencereyi kapat.
     const start = page.getByRole('button', { name: 'Başla', exact: true });
     await page.locator('.k-tabbar-wrap').or(start).first().waitFor({ timeout: 15000 });
-    if (await start.isVisible().catch(() => false)) await start.click();
+    // Pencere açılırken (kayma animasyonu) yapılan tıklama bazen boşa gidiyor: kapanana kadar birkaç kez dene.
+    for (let i = 0; i < 4 && (await start.isVisible().catch(() => false)); i++) {
+      await page.waitForTimeout(600);
+      if (i < 2) await start.click({ timeout: 5000 }).catch(() => {});
+      else await start.dispatchEvent('click').catch(() => {});
+      await start.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+    }
     await page.locator('.k-tabbar-wrap').waitFor({ timeout: 15000 });
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 });
     if (!(await isOld())) throw new Error('Deneme kurulamadı: eski sürüm açılmadı');
