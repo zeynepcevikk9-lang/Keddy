@@ -21,16 +21,16 @@ Telefonda tarayıcıdan açılan ve ana ekrana eklenebilen bir web uygulaması (
 | Yorum süzgeci: küfür/hakaret, açık adres, telefon numarası ve e-posta yayınlanmaz (sosyal medya hesabı serbest), eski kötü yorumlar gizlenir, yorum bildirme (3 kişide gizlenir) | ✓ (sunucuda zorunlu olması ve "Bildir" için `0017_comment_filter.sql`) |
 | Benzer kediler: renk/desen etiketi, yakındaki adaylar "Bu kedi mi?" listesinde (aynı renk önce), çift kayıt / "kedi değil" bildirimi ve birleştirme, aynı kediyi 30 dk'da bir sayma | ✓ (sunucu kuralları için `0005_cat_matching.sql`; yerel modda bildirim hemen uygulanır) |
 | Misafir mod, kullanıcı adı + şifreyle hesap (e-posta istemez), Google ile giriş | ✓ (sunucu gerekli) |
-| Paylaşım kartı görseli, "Çıkartma yap" (512×512 WebP) | ✓ (arka plan silme yok, aşağıya bakın) |
+| Paylaşım kartı görseli | ✓ |
+| Kedi çıkartmaları: yakalanan kedinin fotoğrafından kendiliğinden kesilir (512×512 şeffaf PNG, beyaz kenar), Koleksiyon'da üçlü ızgarada durur, kedi sayfasının başından kopyalanır ya da paylaşılır. Kesim telefonda yapılır ve orada saklanır; üstünde ad, konum ya da Keddy işareti yoktur | ✓ |
 | Yardım ekranı: Alo 153, 112 / HAYDİ, Vetbüs, yakın veterinerler (numaralar resmî kaynaktan, 15.12.2026) | ✓ |
 | Gizlilik politikası (`#/privacy`) ve kullanım koşulları / topluluk kuralları (`#/terms`), TR/EN; kayıt ekranından ve Profil'den bağlantı | ✓ |
 | Hesabımı sil (Profil'in en altı): hesap, görmeler, fotoğraflar, yorumlar silinir | ✓ (`0009_delete_account.sql` + fotoğrafların silinmesi için `0013_storage_own_photos.sql`) |
 | Canlılık: Keşfet'te "şimdi İstanbul'da" satırı ve "Haftanın en güzel anları", haritada günün ışığı ve vapurlar, yakalama kazancı, hafta sonu / özel gün görevleri ve hatıra pulları | ✓ (satırda başkalarının görmeleri için `0018_recent_activity.sql`; kişi, konum ve kesin saat dönmez) |
-| Oyun hissi: Keşfet'in üstünde günün saatine göre seçilen, kart gibi geçen İstanbul fotoğrafları, Koleksiyon'da Kedi Atlası (9 tüy rengi), her kediye kendi ebru deseni, semtte görülen kediyle yükselen kartlar (3 Mahalle, 6 Nadir, 10 Efsane), yeni kedi ve kart yükselmesinde açılış animasyonu, günde bir kediyle süren seri (haftada bir mola), haftanın semti; Profil'de "Animasyonları azalt" | ✓ (cihazda hesaplanır) |
+| Oyun hissi: Keşfet'in üstünde günün saatine göre seçilen, kart gibi geçen İstanbul fotoğrafları, her kediye kendi ebru deseni, semtte görülen kediyle yükselen kartlar (3 Mahalle, 6 Nadir, 10 Efsane), yeni kedi ve kart yükselmesinde açılış animasyonu, günde bir kediyle süren seri (haftada bir mola), haftanın semti; Profil'de "Animasyonları azalt" | ✓ (cihazda hesaplanır) |
 | Küçük kedi detayları: saate göre karşılama cümlesi, kaydırınca beliren pati izleri, yedi günde dolan seri patisi, boş ekran kedileri, liste sonunda kuyruk sallayan kedi, deklanşör sesi ve yeni kartta kısa miyav + titreşim (Profil › "Ses ve titreşim"; "Animasyonları azalt" hepsini durdurur) | ✓ (sesler cihazda üretilir, dosya ya da migration yok) |
 | Ara sıra uğrayan kedi: alt menünün arkasından çıkıp cama vurur, ip yumağıyla oynar ya da esner; dokununca sevinip gider. Uygulama ~2 dakika açık kalınca, ekrana birkaç saniye dokunulmamışken, günde en çok 3 kez; kamerada, kedi sayfasında, yazarken ve bir pencere açıkken gelmez | ✓ ("Animasyonları azalt" kapatır) |
 | Haftanın kedi kaşifi: katılanlar arasında o hafta en çok farklı kedi gören ilk 10 (yalnızca kullanıcı adı ve sayı) | ✓ (`0020_week_board.sql`; çalıştırılmazsa sıralama görünmez) |
-| İlçe kartpostalları: 39 ilçenin her biri için bir kartpostal (Koleksiyon › Kartpostallar). O ilçede en az iki ayrı günde 10 farklı kedi görünce açılır, 20 kedide kenarı altın olur, haritada uzaktan bakınca ilçe adının yanında altın pul çıkar (yalnızca sana). "Kedi anı" (uyuyan, merdivende, ...) isteğe bağlı bir nottur; görsel olarak paylaşılır | ✓ (`0010_district_postcards.sql`: ilçe sunucuda hesaplanır; yerel modda aynı çapalarla cihazda) |
 | Kedi takibi: kedi kartında ve haritadaki kartta "Takip et"; biri o kediyi yeniden yakalayınca ya da "Şu an burada" deyince Koleksiyon sekmesinde rozet, Koleksiyon › Takip listesinde "Yeni" ve uygulama içi şerit/bildirim (kimin gördüğü ve yer paylaşılmaz; yalnızca kişi sayısı ve saate yuvarlanmış zaman) | ✓ (`0014_cat_follows.sql`; çalıştırılmazsa düğme gizlenir; yerel modda liste tutulur, haber gelmez) |
 | Kedi saati: kedinin günün hangi saatlerinde görüldüğü (kartta kadran, haritada "Şimdi ortalıkta") | ✓ (ortak veri için `0003_cat_clock.sql`) |
 | Keddy özeti (Wrapped): bu ay / geçen ay / bu yıl, hikâye sayfaları, 1080×1920 paylaşım kartı, ay başında hatırlatma | ✓ (cihazda hesaplanır) |
@@ -150,8 +150,7 @@ Sonra bakılacaklar:
 
 - **İstanbul fotoğrafları:** yeni fotoğraf eklemek için `public/photos/` + `src/data/heroPhotos.ts` / `src/data/placePhotos.ts` + `CREDITS.md` (lisansıyla birlikte).
 - **İlçe belediyesi numaraları:** sık değiştiği için listelenmiyor; eklenirse her birine kaynak ve tarih gerekir.
-- **WhatsApp çıkartma biçimi:** 512×512 WebP, 100 KB altı olarak üretiliyor; güncel kuralı resmî belgeden doğrulayın.
-- **Arka plan silme:** şimdilik fotoğraf yuvarlak kesiliyor; kütüphane/model lisansı seçmeden önce kontrol edilmeli.
+- **WhatsApp çıkartması:** iPhone'da kopyalayıp sohbete yapıştırınca çıkartma olması bekleniyor; gerçek telefonda denenmeli.
 - **Harita karoları:** OpenFreeMap (ücretsiz, anahtarsız). Stil: `src/lib/mapStyle.ts`.
 - **Apple ile giriş:** mağaza uygulaması yapılırsa gerekebilir; PWA için şimdilik yok.
 

@@ -6,7 +6,7 @@ import type { Cat } from '../data/types';
 import { type TKey, useT } from '../i18n';
 import { coverOnly, type GalleryPhoto, step } from '../lib/gallery';
 import { ruleError } from '../lib/matching';
-import { useFmtDate } from './Postcard';
+import { useFmtDate } from '../hooks';
 import './gallery.css';
 
 export type Gallery = { items: GalleryPhoto[]; urls: Record<string, string>; ready: boolean; reload: () => void; setItems: (f: (g: GalleryPhoto[]) => GalleryPhoto[]) => void };

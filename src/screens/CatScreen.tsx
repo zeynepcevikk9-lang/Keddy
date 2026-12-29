@@ -26,10 +26,9 @@ import { useCardTheme } from '../lib/cardTheme';
 import { CatCardBig } from '../components/CatCard';
 import { CatGalleryPanel } from '../components/CatGallery';
 import { quoteForCat } from '../lib/quotes';
-import { renderPostcard, renderShareCard, shareOrDownload } from '../lib/image';
-import { StickerMaker } from '../components/StickerMaker';
-import { PostcardFront, useFmtDate } from '../components/Postcard';
-import { allPostcards } from '../lib/postcards';
+import { renderShareCard, shareOrDownload } from '../lib/image';
+import { StickerPanel } from '../components/CatSticker';
+import { useFmtDate } from '../hooks';
 
 // Kedi kimlikleri UUID'dir; elle bozulmuş bir bağlantı sunucuya gitmeden "bulunamadı" olur.
 /** Kapalı kartın yüzünü döndüğü an (catcards.css eb-open, 2,2 sn'nin %76'sı). */
@@ -52,14 +51,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const level = bondLevel(mine);
   const unlocks = unlocksFor(level);
   const myPhoto = usePhoto(mine[0]?.photoPath ?? cat?.photoPath);
-  // İlçe kartpostalları: bu kedi hangi ilçelerin kartpostalına sayıldı?
-  const postcards = useMemo(() => allPostcards(sightings), [sightings]);
-  const counted = useMemo(() => postcards.filter((p) => p.cats.some((c) => c.catId === id)), [postcards, id]);
-  // Bu görme bir kartpostalı açtıysa kutla.
-  const justUnlocked = fresh && mine[0] ? postcards.find((p) => (p.unlockedAt === mine[0].createdAt || p.goldAt === mine[0].createdAt) && p.district.id === mine[0].district) : undefined;
   const [nick, setNick] = useState(nicknames[id] ?? '');
-  const [sticker, setSticker] = useState(false);
-  const closeSticker = useCallback(() => setSticker(false), []);
   const [err, setErr] = useState('');
   const [wornAll, setWornAll] = useState<Worn[]>(() => loadWorn(id));
   const [activeAcc, setActiveAcc] = useState<string | null>(null);
@@ -109,15 +101,25 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
   const reveal = !revealed && (fresh === 'new' || grew);
   // Büyülü açılış sürerken beklenir ki kart takılmadan dönsün.
   const below = painted && !reveal;
+  // Sayfanın başında çıkartma var: kart, ekrana gelince açılmaya başlar.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [cardSeen, setCardSeen] = useState(false);
+  const ready = !!cat;
   useEffect(() => {
-    if (!reveal) return;
+    if (!reveal || !ready || !cardRef.current) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setCardSeen(true), { threshold: 0.3 });
+    io.observe(cardRef.current);
+    return () => io.disconnect();
+  }, [reveal, ready]);
+  useEffect(() => {
+    if (!reveal || !cardSeen) return;
     const timer = window.setTimeout(() => setRevealed(true), 3200);
     const turn = window.setTimeout(feelCard, CARD_TURNS_MS); // dokunup geçilirse çalmaz
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(turn);
     };
-  }, [reveal]);
+  }, [reveal, cardSeen]);
   const cardNo = useMemo(() => cardNumbers(sightings).get(id) ?? 0, [sightings, id]);
 
   // Birleşmiş bir kaydın eski bağlantısı açılırsa güncel karta geç.
@@ -178,24 +180,6 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
       setErr((e as Error).message);
     }
   };
-  const postcard = async () => {
-    setErr('');
-    try {
-      const greeting = t('postcard.greeting');
-      const blob = await renderPostcard({
-        photoUrl: myPhoto,
-        greeting,
-        line: t('postcard.from', { name: displayName }),
-        area: cat.area,
-        date: new Date().toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
-        accessories: worn,
-      });
-      await shareOrDownload(blob, `keddy-kartpostal-${cat.name}.png`, `${greeting} · ${displayName} · Keddy`);
-    } catch (e) {
-      setErr((e as Error).message);
-    }
-  };
-
   return (
     <div ref={page} className={`page cat-page ${fresh ? 'celebrate' : ''}`}>
       <div className="pagebar">
@@ -216,17 +200,9 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
 
       {fresh && <CatchRewardStrip catId={id} quiet={reveal} />}
 
-      {justUnlocked && (
-        <a className="pc-unlocked-banner" href={`#/collection/postcards/${justUnlocked.district.id}`}>
-          <PostcardFront p={justUnlocked} />
-          <span className="grow">
-            <strong>{t(justUnlocked.gold ? 'pc.goldNow' : 'pc.unlockedNow', { district: justUnlocked.district.name })}</strong>
-            <span className="muted small">{t('pc.unlockedNowSub')}</span>
-          </span>
-          <span aria-hidden="true">›</span>
-        </a>
-      )}
+      {mine[0]?.photoPath && <StickerPanel key={mine[0].photoPath} path={mine[0].photoPath} name={displayName} />}
 
+      <div ref={cardRef} className={`cat-card-slot${reveal && !cardSeen ? ' waiting' : ''}`}>
       <CatCardBig
         id={cat.id}
         no={cardNo}
@@ -256,6 +232,7 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
         reveal={reveal}
         onSkip={() => setRevealed(true)}
       />
+      </div>
       {isFirst && <p className="muted center small">{t('kc.firstEditionHint')}</p>}
 
       {below && (
@@ -280,30 +257,12 @@ export function CatScreen({ id, fresh }: { id: string; fresh: 'new' | 'again' | 
           )}
 
           <div className="actions stack">
-            <button className="btn btn-primary" onClick={share}>{t('card.share')}</button>
-            <button className="btn btn-ghost" onClick={postcard}>{t('postcard.make')}</button>
-            <button className="btn btn-ghost" onClick={() => setSticker(true)} disabled={!myPhoto}>{t('card.sticker')}</button>
+            <button className="btn btn-ghost" onClick={share}>{t('card.share')}</button>
           </div>
 
           <CatNamePanel cat={cat} />
 
-          {sticker && myPhoto && <StickerMaker photoUrl={myPhoto} onClose={closeSticker} />}
-
           <CatGalleryPanel cat={cat} name={displayName} />
-
-          {counted.length > 0 && (
-            <section className="panel">
-              <h2>{t('moment.cardTitle')}</h2>
-              <ul className="moment-list">
-                {counted.map((p) => (
-                  <li key={p.district.id}>
-                    <span className="moment-dot counted" aria-hidden="true" />
-                    <a href={`#/collection/postcards/${p.district.id}`}>{t('moment.counted', { district: p.district.name, n: p.done, total: p.total })}</a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
 
           <CatClockPanel catId={id} name={displayName} />
 

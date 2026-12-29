@@ -3,7 +3,41 @@ import { Header, useXp } from '../components/Header';
 import { RewardIcon, useRewardLabel } from '../components/Rewards';
 import { PageHero } from '../components/Scene';
 import { type TKey, useT } from '../i18n';
-import { LEVEL_XP, levelProgress, nextReward, profileFrame, rewardsAt, userTitle } from '../lib/levels';
+import { useCardTheme } from '../lib/cardTheme';
+import { LEVEL_REWARDS, LEVEL_XP, levelProgress, nextReward, profileFrame, rewardsAt, userTitle } from '../lib/levels';
+
+/** Kart teması seçici: açılmış temalar seçilebilir, kilitliler hangi seviyede açılacağını söyler. */
+function ThemePicker({ level, value, onChange }: { level: number; value: string; onChange: (id: string) => void }) {
+  const t = useT();
+  const all = LEVEL_REWARDS.filter((r) => r.kind === 'theme');
+  return (
+    <section className="theme-pick">
+      <div className="theme-pick-head">
+        <h2>{t('collection.theme')}</h2>
+      </div>
+      <div className="theme-row" role="radiogroup" aria-label={t('collection.theme')}>
+        {all.map((r) => {
+          const open = r.level <= level;
+          return (
+            <button
+              key={r.id}
+              type="button"
+              role="radio"
+              aria-checked={value === r.id}
+              disabled={!open}
+              className={`theme-chip ${value === r.id ? 'on' : ''} ${open ? '' : 'locked'}`}
+              onClick={() => onChange(r.id)}
+            >
+              <span className={`theme-swatch ct-${r.id}`} aria-hidden="true" />
+              <span className="theme-name">{t(`theme.${r.id}` as TKey)}</span>
+              {!open && <span className="theme-lock">{t('level.short', { n: r.level })}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /** Kaşif yolu: 20 seviye, her birinin ödülü; açılanlar renkli, sıradaki öne çıkar. */
 export function LevelsScreen() {
@@ -14,6 +48,7 @@ export function LevelsScreen() {
   const p = levelProgress(xp);
   const next = nextReward(p.level);
   const frame = profileFrame(p.level);
+  const [theme, setTheme] = useCardTheme(p.level);
 
   return (
     <div className="page levels">
@@ -50,6 +85,8 @@ export function LevelsScreen() {
           ))}
         </section>
       )}
+
+      <ThemePicker level={p.level} value={theme} onChange={setTheme} />
 
       <ol className="lv-road">
         {LEVEL_XP.map((min, i) => {

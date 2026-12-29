@@ -472,17 +472,12 @@ async function mapTilesLoaded(page) {
     }
   });
 
-  await step(page, 'Koleksiyon ve kartpostal albümü açılıyor', async () => {
+  await step(page, 'Koleksiyon açılıyor', async () => {
     await nav(page, 'Koleksiyon').click();
     await page.waitForURL(/#\/collection/, { timeout: 8000 });
-    await page.getByRole('tab', { name: /Kartpostal/ }).click();
-    await page.waitForURL(/postcards/, { timeout: 8000 });
-    await page.waitForTimeout(1000);
-    const n = await page.locator('a[href*="#/collection/postcards/"]').count();
-    if (n < 30) throw new Error(`Albümde yalnız ${n} kartpostal var (39 bekleniyor)`);
-    await page.locator('a[href*="#/collection/postcards/"]').first().click();
-    await page.waitForTimeout(1000);
-    await page.goBack();
+    await page.getByRole('tab', { name: /Kediler/ }).waitFor({ timeout: 8000 });
+    // Test hesabının kedisi yok: çıkartma ızgarası yerine boş ekran ve "Yakala" düğmesi görünür.
+    await page.locator('.empty-state, .stk-tile').first().waitFor({ timeout: 8000 });
   });
 
   let catId = '';

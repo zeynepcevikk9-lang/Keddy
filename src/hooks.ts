@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useApp } from './AppContext';
+import { LangContext } from './i18n';
 import { dailyTasks, localDayKey, streak } from './lib/tasks';
 
 /** Bugünün gün anahtarı; gece yarısı geçince kendiliğinden yenilenir. */
@@ -19,4 +20,11 @@ export function useDailyTasks() {
     () => ({ day, tasks: dailyTasks(day, sightings, cats), streak: streak(day, sightings) }),
     [day, sightings, cats],
   );
+}
+
+/** Tarihi seçili dilde, İstanbul saatiyle yazar. */
+export function useFmtDate() {
+  const { lang } = useContext(LangContext);
+  return (iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
+    new Date(iso).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', ...opts });
 }

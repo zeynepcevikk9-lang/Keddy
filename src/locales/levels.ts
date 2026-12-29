@@ -101,7 +101,7 @@ export const levelsEn: Record<keyof typeof levelsTr, string> = {
   'frame.gold': 'Gold profile frame',
   'reward.title': 'Title: {name}',
   'reward.theme': 'Card theme: {name}',
-  'reward.accessory': 'Card sticker: {name}',
+  'reward.accessory': 'Card accessory: {name}',
   'reward.frame': '{name}',
   'acc.nazar': 'Evil eye bead',
   'acc.tulip': 'Tulip tile',
