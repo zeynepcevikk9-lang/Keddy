@@ -1,6 +1,6 @@
 import { LiveLine } from '../components/LiveLine';
 import { PhotoStack } from '../components/PhotoStack';
-import { HOME_PHOTOS } from '../data/homePhotos';
+import { HOME_PHOTOS } from '../data/cityPhotos';
 import { WeekCard } from '../components/WeekCard';
 import { CatStar } from '../components/CatStar';
 import './home.css';
@@ -12,7 +12,7 @@ import { CatSilhouette } from '../components/Art';
 import { EmptyState, ListEnd, PawTrail, StreakPaw } from '../components/CatDetails';
 import { greetingKey } from '../lib/greetings';
 import type { Cat } from '../data/types';
-import { useDailyTasks, useToday } from '../hooks';
+import { useDailyTasks, useNow, useToday } from '../hooks';
 import { Header } from '../components/Header';
 import { LangMenu } from '../components/LangMenu';
 import { BackIcon, BulbIcon, ChevronIcon, ClockIcon, FerryIcon, PinIcon, RouteIcon } from '../components/Icons';
@@ -26,7 +26,7 @@ import { distanceMeters, getCurrentPosition, inIstanbul, lastKnownPosition, type
 import { PASSPORT_STOPS, STOP_RADIUS_M, stopById } from '../lib/passport';
 import { normalizeArea } from '../lib/tasks';
 import { PHOTO_SPOTS, type PhotoSpot } from '../data/photoSpots';
-import { dayPart, routePicks } from '../lib/dayPart';
+import { dayPart, routePicks, scenePart } from '../lib/dayPart';
 import { STORY, STORY_LEAD, STORY_SOURCES, STORY_TITLE } from '../data/story';
 
 function useLangKey() {
@@ -268,16 +268,6 @@ function PlaceThumb({ href, photo, at, title, sub }: { href: string; photo: Plac
   );
 }
 
-/** Dakikada bir yenilenen saat: sahne ve selam gün içinde kendiliğinden değişir. */
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-}
-
 function ExploreHome() {
   const t = useT();
   const lang = useLangKey();
@@ -291,6 +281,7 @@ function ExploreHome() {
   const { me, ask, busy, err } = useMyPosition();
   const [tab, setTab] = useState<Tab>('cats');
   const part = dayPart(now);
+  const look = scenePart(now);
   const routes = useMemo(() => (me ? routesNear(me).map((n) => n.route) : ROUTES), [me]);
   const hoods = useMemo(() => {
     const at = (h: Hood) => stopById(h.id);
@@ -311,9 +302,9 @@ function ExploreHome() {
     <div className="page home">
       <PawTrail />
       <div className="home-top">
-        <PhotoStack key={part} photos={HOME_PHOTOS[part]} />
+        <PhotoStack key={look} photos={HOME_PHOTOS[look]} />
         <Header />
-        <h1>{t(greetingKey(now.getHours(), today))}</h1>
+        <h1>{t(greetingKey(look, today))}</h1>
         <LiveLine />
       </div>
 

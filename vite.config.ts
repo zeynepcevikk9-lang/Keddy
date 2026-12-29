@@ -99,7 +99,7 @@ export default defineConfig(({ mode }) => {
           // Yazı tiplerinin yalnızca Türkçe/İngilizce alt kümeleri önbelleğe girer.
           // Yer fotoğrafları (public/photos/places/, kartlarda) önbelleğe ilk kurulumda girmez:
           // görüldükçe aşağıdaki CacheFirst kuralıyla saklanır. Kapak fotoğrafları (photos/*.webp) önbellekte kalır.
-          globIgnores: ['*/**/*.html', 'google*.html', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'og.png', 'photos/places/**', 'photos/sahne/**', 'assets/kedi-kontrol-*'],
+          globIgnores: ['*/**/*.html', 'google*.html', '**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '404.html', 'og.png', 'photos/places/**', 'photos/sahne/**', 'photos/sehir/**', 'photos/kedi-kirmizi-kapi.webp', 'assets/kedi-kontrol-*'],
           runtimeCaching: [
             // Vektör harita (OpenFreeMap): görülen karolar telefonda durur, harita ikinci açılışta beklemeden gelir.
             // Karo adresinde veri sürümü yazar, içeriği değişmez. OSM'nin yedek raster karoları saklanmaz (kullanım kuralı).
@@ -118,7 +118,7 @@ export default defineConfig(({ mode }) => {
               options: { cacheName: 'keddy-harita-surum', cacheableResponse: { statuses: [200] } },
             },
             {
-              urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/photos\/(places|sahne)\//.test(url.pathname),
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/photos\/(places|sahne|sehir)\//.test(url.pathname),
               handler: 'CacheFirst',
               options: {
                 cacheName: 'keddy-place-photos',

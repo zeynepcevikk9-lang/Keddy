@@ -1,7 +1,7 @@
 import { useApp } from '../AppContext';
 import { Header, useXp } from '../components/Header';
 import { RewardIcon, useRewardLabel } from '../components/Rewards';
-import { PageHero } from '../components/Scene';
+import { PageHero } from '../components/SceneArt';
 import { type TKey, useT } from '../i18n';
 import { useCardTheme } from '../lib/cardTheme';
 import { LEVEL_REWARDS, LEVEL_XP, levelProgress, nextReward, profileFrame, rewardsAt, userTitle } from '../lib/levels';
@@ -53,7 +53,7 @@ export function LevelsScreen() {
   return (
     <div className="page levels">
       <Header />
-      <PageHero kicker={t('levels.kicker')} title={t('levels.title')} />
+      <PageHero title={t('levels.title')} scene="seviyeler" />
 
       <section className="lv-hero">
         <span className={`lv-ring ${frame ? `pf-${frame}` : ''}`} style={{ ['--p' as string]: `${Math.round(p.frac * 100)}%` }}>

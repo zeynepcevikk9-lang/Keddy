@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DICTS } from '../src/i18n';
-import { greetingKey, greetingPart } from '../src/lib/greetings';
+import { greetingKey } from '../src/lib/greetings';
 import { pawFill } from '../src/lib/pawStreak';
 
 describe('seri patisi', () => {
@@ -10,13 +10,10 @@ describe('seri patisi', () => {
 });
 
 describe('karşılama cümlesi', () => {
-  it('saate göre grup', () => {
-    expect([4, 5, 11, 12, 17, 18, 22, 23, 0].map(greetingPart)).toEqual(['night', 'morning', 'morning', 'day', 'day', 'evening', 'evening', 'night', 'night']);
-  });
   it('gün içinde aynı, üç günde üç ayrı cümle; hepsinin TR ve EN metni var', () => {
     const days = ['2026-12-31', '2027-01-01', '2027-01-02'];
-    for (const h of [8, 14, 20, 1]) {
-      const keys = days.map((d) => greetingKey(h, d));
+    for (const part of ['morning', 'day', 'evening', 'night'] as const) {
+      const keys = days.map((d) => greetingKey(part, d));
       expect(new Set(keys).size).toBe(3);
       for (const k of keys) {
         expect(DICTS.tr[k]).toBeTruthy();

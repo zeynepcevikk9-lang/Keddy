@@ -14,7 +14,7 @@ export function PhotoCredit({ credit, className = '' }: { credit: string; classN
       <button type="button" aria-expanded={open} aria-label={t('photo.credit')} onClick={() => setOpen((v) => !v)} onBlur={() => setOpen(false)}>
         i
       </button>
-      {open && <span className="photo-credit-text" role="status">{lang === 'tr' ? credit : credit.replace(/^Foto:/, 'Photo:')}</span>}
+      {open && <span className="photo-credit-text" role="status">{lang === 'tr' ? credit : credit.replace(/^Foto:/, 'Photo:').replace('ebru kolajı', 'marbled collage')}</span>}
     </span>
   );
 }

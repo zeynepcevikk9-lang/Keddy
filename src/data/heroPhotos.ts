@@ -1,4 +1,4 @@
-// Kapak ve başlık alanlarının arkasındaki gerçek İstanbul fotoğrafları.
+// Kapak alanlarının arkasındaki gerçek İstanbul fotoğrafları (ekranların saate göre değişen görselleri: sceneArt.ts).
 // Eklemek için: fotoğrafı public/photos/ klasörüne (webp, en fazla ~1600 px genişlik) koy, aşağıya
 // bir satır ekle ve lisansını CREDITS.md dosyasına yaz. Yalnızca hakları sana ait ya da serbest
 // lisanslı (CC0 / CC BY / CC BY-SA / Unsplash / Pexels lisansı) fotoğraflar. Cami görünmesin.
@@ -36,37 +36,6 @@ export const HERO_PHOTOS: HeroPhoto[] = [
     place: { tr: 'Galata Kulesi · Karaköy', en: 'Galata Tower · Karaköy' },
     credit: 'Foto: Arild Vågen · CC BY-SA 3.0',
     focus: '58% 45%',
-  },
-];
-
-/**
- * Giriş ekranı fotoğrafları: ilki ana kapak (telefonda üstte, masaüstünde sol yarı),
- * diğerleri masaüstünde küçük kartpostallar.
- */
-export const GATE_PHOTOS: HeroPhoto[] = [
-  {
-    src: 'photos/kedi-sahil.webp',
-    alt: {
-      tr: 'Marmara kıyısında taşların üstünde gözlerini kısıp güneşlenen siyah beyaz bir sokak kedisi',
-      en: 'A black-and-white street cat sunbathing with half-closed eyes on the rocks by the Sea of Marmara',
-    },
-    place: { tr: 'Marmara kıyısı · İstanbul', en: 'Sea of Marmara shore · Istanbul' },
-    credit: 'Foto: Cbogsin · CC BY-SA 4.0',
-    focus: '32% 60%',
-  },
-  {
-    src: 'photos/kedi-kirmizi-kapi.webp',
-    alt: { tr: 'Kırmızı bir kapının önünde basamakta uzanan üç renkli kedi', en: 'A calico cat lying on a step in front of a red door' },
-    place: { tr: 'Kırmızı kapı', en: 'The red door' },
-    credit: 'Foto: SAEEDALZBAIDI · CC BY-SA 4.0',
-    focus: '50% 80%',
-  },
-  {
-    src: 'photos/kiz-kulesi.webp',
-    alt: { tr: 'Boğaz’da Kız Kulesi', en: 'The Maiden’s Tower on the Bosphorus' },
-    place: { tr: 'Kız Kulesi', en: 'Maiden’s Tower' },
-    credit: 'Foto: Arild Vågen · CC BY-SA 3.0',
-    focus: '52% 50%',
   },
 ];
 

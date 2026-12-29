@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react';
-import type { HomePhoto } from '../data/homePhotos';
+import type { SceneImage } from '../data/sceneArt';
 import { LangContext } from '../i18n';
 import { isCalm } from '../lib/motion';
 import { PhotoCredit } from './PhotoCredit';
@@ -8,10 +8,10 @@ import './photostack.css';
 const TURN_MS = 6000;
 
 /**
- * Keşfet'in üstü: gerçek İstanbul fotoğrafları. Üstteki yavaşça yakınlaşır, sonra bir kart gibi kayıp gider ve
+ * Keşfet'in üstü: saate göre değişen gerçek İstanbul fotoğrafları. Üstteki yavaşça yakınlaşır, sonra bir kart gibi kayıp gider ve
  * altından yenisi gelir. Yalnızca transform ve opacity oynar. "Animasyonları azalt" açıksa tek fotoğraf sabit durur.
  */
-export function PhotoStack({ photos }: { photos: HomePhoto[] }) {
+export function PhotoStack({ photos }: { photos: SceneImage[] }) {
   const { lang } = useContext(LangContext);
   const L = lang === 'tr' ? 'tr' : 'en';
   const [turn, setTurn] = useState(0);
