@@ -1,7 +1,7 @@
 import { useContext, useMemo, useState } from 'react';
 import { useApp } from '../AppContext';
 import { Header } from '../components/Header';
-import { PageHero } from '../components/Scene';
+import { PageHero } from '../components/SceneArt';
 import { StreakPaw } from '../components/CatDetails';
 import { SimitIcon } from '../components/Icons';
 import { EventQuest } from '../components/EventQuest';
@@ -165,7 +165,7 @@ export function TasksScreen() {
   return (
     <div className="page tasks">
       <Header />
-      <PageHero title={t('tasks.title')} seed={0} />
+      <PageHero title={t('tasks.title')} scene="gorevler" />
       <p className="muted small intro">{t('tasks.intro')}</p>
 
       <section className="tasks-card">

@@ -1,12 +1,12 @@
 import { List, ListItem } from 'konsta/react';
 import { useRuleMessage } from '../components/Matching';
-import { PageHero } from '../components/Scene';
+import { SceneArt } from '../components/SceneArt';
 import { useState } from 'react';
 import { useApp } from '../AppContext';
 import { AccountPanel } from '../components/Account';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { Header, useXp } from '../components/Header';
-import { BellIcon, HeartPlusIcon, PawIcon, SparkIcon } from '../components/Icons';
+import { BellIcon, ChevronIcon, HeartPlusIcon, PawIcon, SparkIcon } from '../components/Icons';
 import { setSoundPref, soundPref } from '../lib/feel';
 import { calmPref, isCalm, setCalmPref } from '../lib/motion';
 import { store } from '../data/store';
@@ -15,7 +15,6 @@ import { levelProgress, profileFrame, userTitle } from '../lib/levels';
 import { AccessoryCloset } from '../components/Accessories';
 import { Switch } from './NotificationsScreen';
 import { NameStatsPanel } from '../components/CatName';
-import { yon, YonArt } from '../components/Yon';
 import { InstallHint } from '../components/InstallHint';
 
 export function ProfileScreen() {
@@ -25,6 +24,7 @@ export function ProfileScreen() {
   const lp = levelProgress(xp);
   const pf = profileFrame(lp.level);
   const [nick, setNick] = useState(session.nickname ?? '');
+  const name = session.username ?? session.nickname ?? t('profile.title');
   const [calm, setCalm] = useState(calmPref);
   const [sound, setSound] = useState(soundPref);
   const [msg, setMsg] = useState('');
@@ -45,30 +45,19 @@ export function ProfileScreen() {
   return (
     <div className="page profile">
       <Header />
-      {yon ? (
-      <a className="yon-prof" href="#/levels">
-        <div className="yon-prof-pic"><YonArt slot="profil" /></div>
-        <div className="yon-prof-row">
-          <span className={`lv-ring ${pf ? `pf-${pf}` : ''}`} style={{ ['--p' as string]: `${Math.round(lp.frac * 100)}%` }}><b>{lp.level}</b></span>
-          <span className="grow"><h1>{session.username ?? session.nickname ?? t('profile.title')}</h1><span className="muted">{t(`lvtitle.${userTitle(xp)}` as TKey)} · {t('profile.xp', { xp })}</span></span>
-          <span aria-hidden="true">›</span>
-        </div>
-      </a>
-      ) : <>
-      <PageHero title={t('profile.title')} seed={1} />
-
-      <a className="panel stat profile-stat" href="#/levels">
-        <span className={`lv-ring ${pf ? `pf-${pf}` : ''}`} style={{ ['--p' as string]: `${Math.round(lp.frac * 100)}%` }}>
-          <b>{lp.level}</b>
-        </span>
-        <span className="grow">
-          <span className="big">{t(`lvtitle.${userTitle(xp)}` as TKey)}</span>
-          <span className="muted">{t('level.short', { n: lp.level })} · {t('profile.xp', { xp })}</span>
-        </span>
-        <span className="chip chip-static">{t('levels.see')}</span>
-      </a>
-
-      </>}
+      <section className="profile-card">
+        <div className="profile-card-pic"><SceneArt name="profil" /></div>
+        <a className="profile-card-row" href="#/levels" aria-label={`${name}, ${t('levels.see')}`}>
+          <span className={`lv-ring ${pf ? `pf-${pf}` : ''}`} style={{ ['--p' as string]: `${Math.round(lp.frac * 100)}%` }}>
+            <b>{lp.level}</b>
+          </span>
+          <span className="grow">
+            <h1>{name}</h1>
+            <span className="muted">{t(`lvtitle.${userTitle(xp)}` as TKey)} · {t('profile.xp', { xp })}</span>
+          </span>
+          <ChevronIcon size={20} />
+        </a>
+      </section>
 
       <a className="panel profile-link" href="#/tasks">
         <PawIcon size={22} />

@@ -1,16 +1,12 @@
-import { useCallback, useContext, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { store } from '../data/store';
-import { LangContext, useT } from '../i18n';
+import { useT } from '../i18n';
 import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameBlocked, usernameProblem } from '../lib/username';
-import { Bosphorus } from './Bosphorus';
-import { Postmark } from './Scene';
-import { GATE_PHOTOS } from '../data/heroPhotos';
-import { PinIcon } from './Icons';
+import { SceneArt } from './SceneArt';
 import { LangMenu } from './LangMenu';
 import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText, useGoogleEnabled } from './AuthFields';
 import { LogoMark } from './Logo';
 import './auth.css';
-import { yon, YonArt } from './Yon';
 
 export type GateView = 'home' | 'register' | 'login' | 'forgot';
 
@@ -103,17 +99,11 @@ export function AuthGate({
 
   if (view === 'home') {
     return (
-      <div className={yon ? "gate yon-on" : "gate"} role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
         <GateSide />
         <div className="gate-main">
         {top}
-        {yon ? <div className="gate-art"><YonArt slot="gate" /></div> : <div className="gate-art">
-          <Bosphorus scene={{ ...GATE_PHOTOS[0], credit: `${GATE_PHOTOS[0].credit} / ${GATE_PHOTOS[1].credit.replace(/^Foto: /, '')}` }} />
-          <Postmark className="gate-stamp" />
-          <figure className="polaroid gate-mini-polaroid">
-            <img src={import.meta.env.BASE_URL + GATE_PHOTOS[1].src} alt="" style={{ objectPosition: GATE_PHOTOS[1].focus }} />
-          </figure>
-        </div>}
+        <div className="gate-art"><SceneArt name="giris" /></div>
         <div className="gate-hero">
           <div className="gate-brand"><LogoMark size={40} className="gate-mark" />Keddy</div>
           <h1 id="gate-title">{t('gate.title')}</h1>
@@ -316,30 +306,7 @@ export function NewPasswordScreen({ onDone }: { onDone: (msg: string) => void })
   );
 }
 
-/**
- * Geniş ekranda giriş ekranının sol yarısı: sahilde güneşlenen gerçek bir İstanbul kedisi,
- * yanında iki küçük kartpostal (kırmızı kapının önündeki kedi, Kız Kulesi). Telefonda gizli.
- */
+/** Geniş ekranda giriş ekranının sol yarısı. Telefonda gizli. */
 function GateSide() {
-  const { lang } = useContext(LangContext);
-  const L = lang === 'tr' ? 'tr' : 'en';
-  const [main, ...cards] = GATE_PHOTOS;
-  const base = import.meta.env.BASE_URL;
-  if (yon) return <aside className="gate-side"><YonArt slot="side" /></aside>;
-  return (
-    <aside className="gate-side" aria-hidden="true">
-      <img className="gate-side-photo" src={base + main.src} alt="" style={main.focus ? { objectPosition: main.focus } : undefined} />
-      <span className="bz-place"><PinIcon size={13} />{main.place[L]}</span>
-      <Postmark className="gate-side-stamp" />
-      <div className="gate-polaroids">
-        {cards.map((c) => (
-          <figure key={c.src} className="polaroid">
-            <img src={base + c.src} alt="" style={c.focus ? { objectPosition: c.focus } : undefined} />
-            <figcaption>{c.place[L]}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <p className="gate-side-credit">{GATE_PHOTOS.map((c) => c.credit.replace(/^Foto: /, '')).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}</p>
-    </aside>
-  );
+  return <aside className="gate-side"><SceneArt name="giris" focus="45% 50%" /></aside>;
 }

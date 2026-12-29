@@ -15,6 +15,20 @@ export function dayPart(d: Date): DayPart {
   return sunAltitude(new Date(d.getTime() + 60_000)) > alt ? 'morning' : 'evening';
 }
 
+/** Akşam görseli ve selamı güneş bu kadar alçalınca başlar (kışın 16.30, yazın 20.00 gibi). */
+const EVENING_SUN = 8;
+
+/**
+ * Ekran görsellerinin ve karşılama cümlesinin zamanı (ikisi hep birlikte değişir). Rota önerisinden (dayPart) farkı:
+ * "Günaydın" öğlene kadar sürer; kışın erken karanlıkta gece değil akşam görünür, gece 23.00'te başlar.
+ */
+export function scenePart(d: Date): DayPart {
+  const hour = (d.getUTCHours() + 3) % 24; // İstanbul yıl boyu UTC+3
+  if (hour >= 23 || hour < 5) return 'night';
+  if (hour < 12) return 'morning';
+  return sunAltitude(d) < EVENING_SUN ? 'evening' : 'day';
+}
+
 /** Günün saatine yakışan rota temaları. Gece rota önerilmez: kimse karanlıkta sokağa çağrılmaz. */
 const THEMES: Record<Exclude<DayPart, 'night'>, RouteTheme[]> = {
   morning: ['photo', 'history'],

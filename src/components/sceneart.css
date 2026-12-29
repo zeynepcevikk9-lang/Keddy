@@ -1,0 +1,17 @@
+/* Ekranların İstanbul görselleri (data/sceneArt.ts) */
+.scene-art { position: absolute; inset: 0; background: var(--sand); }
+.scene-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.page-hero { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
+.page-hero-pic { position: relative; height: 164px; border-radius: var(--r-lg); box-shadow: var(--sh-2); }
+.page-hero-pic img { border-radius: inherit; }
+.page-hero-pic .scene-art { border-radius: inherit; }
+.page-hero .display { font-size: 30px; line-height: 1.05; font-weight: 600; }
+
+/* Profil: görsel, kullanıcı adı ve seviye tek kartta */
+.profile-card { border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sh-2); }
+.profile-card-pic { position: relative; height: 132px; }
+.profile-card-pic .scene-art, .profile-card-pic img { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.profile-card-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px 16px; color: var(--ink); text-decoration: none; }
+.profile-card-row .grow { display: flex; flex-direction: column; min-width: 0; }
+.profile-card-row h1 { font-family: var(--serif); font-size: 25px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }

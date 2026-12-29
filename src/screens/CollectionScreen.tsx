@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useApp } from '../AppContext';
 import { EmptyState, ListEnd } from '../components/CatDetails';
-import { PageHero } from '../components/Scene';
+import { PageHero } from '../components/SceneArt';
 import { Header } from '../components/Header';
 import { StickerTile } from '../components/CatSticker';
 import { useT } from '../i18n';
@@ -29,7 +29,7 @@ export function CollectionScreen({ route = [] }: { route?: string[] }) {
   return (
     <div className="page collection">
       <Header />
-      <PageHero title={t('collection.title')} seed={1} />
+      <PageHero title={t('collection.title')} scene="koleksiyon" />
       {followsOn && (
         <div className="seg coll-tabs" role="tablist">
           <a role="tab" aria-selected={!following} className={`seg-btn ${following ? '' : 'on'}`} href="#/collection">

@@ -206,9 +206,6 @@
 .scene-city .water { fill: color-mix(in srgb, var(--hue) 55%, #1f1612); opacity: .5; }
 
 /* ---------- Sayfa başı ---------- */
-.page-hero { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
-.page-hero .display { font-size: 38px; }
-.page-hero .cini-strip { width: 96px; margin-top: 6px; }
 
 /* ---------- Ana ekran ---------- */
 @keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
@@ -488,8 +485,7 @@
 @keyframes fade-in { from { opacity: 0; } }
 .welcome { position: relative; width: 100%; background: var(--sand); border-radius: 32px 32px 0 0; padding: 0 22px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; box-shadow: var(--sh-3); animation: sheet-up .35s var(--ease); overflow: hidden; }
 @keyframes sheet-up { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
-.welcome-art { position: relative; height: 150px; margin: 0 -22px 4px; overflow: hidden; }
-.welcome-art::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: var(--cini) 0 0 / 32px 10px repeat-x; }
+.welcome-art { position: relative; height: 190px; margin: 0 -22px 4px; overflow: hidden; }
 .welcome h1 { font-family: var(--serif); font-size: 26px; }
 .welcome-hello { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--accent); }
 .welcome-brand { color: var(--ink); margin-right: 6px; }
@@ -552,7 +548,6 @@ h2 { font-size: 21px; }
 .reward { background: var(--fog-bg); }
 .level-card { background: var(--coffee); box-shadow: 0 5px 0 var(--accent-deep), 0 14px 30px rgba(129,90,70,.25); }
 .profile .stat { background: var(--coffee); box-shadow: 0 5px 0 #d8907e; }
-.page-hero .cini-strip { width: 120px; height: 12px; border-radius: 6px; }
 
 /* ---------- Oyun haritası ---------- */
 .screen-map, .screen-, .map-screen { background: #e5dbd6; }
@@ -663,7 +658,6 @@ h2 { font-size: 21px; }
 .chip { background: var(--card); }
 .chip-amber { background: var(--accent); }
 .k-tabbar-wrap, .k-tabbar { --k-tabbar-bg: rgba(255,250,246,.82); }
-.page-hero h1 { background: linear-gradient(100deg, #4f423b 0%, #8c7366 60%, #c2577a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .cini-strip { opacity: .75; }
 .level-card { background: linear-gradient(135deg, var(--accent) 0%, #d4bbaf 55%, #e1d0c8 100%); box-shadow: 0 5px 0 #c8afa2, 0 14px 30px rgba(193,163,148,.28); color: #fff; text-decoration: none; }
 .level-card .bar { background: rgba(255,255,255,.35); }
@@ -716,9 +710,6 @@ h2 { font-size: 21px; }
 }
 .lv-ring { --p: 0%; position: relative; flex: none; width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--fog) var(--p), rgba(79,66,59,.08) 0); }
 .lv-ring b { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--accent), #d4bbaf 55%, #e1d0c8); color: #fff; font-family: var(--serif); font-weight: 800; font-size: 28px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.08); }
-.profile-stat { flex-direction: row; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; }
-.profile-stat .grow { display: flex; flex-direction: column; min-width: 0; }
-.profile-stat .big { font-family: var(--serif); font-weight: 800; font-size: 21px; line-height: 1.15; }
 
 /* --- Seviyeler ekranı --- */
 .lv-hero { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); }
@@ -811,7 +802,6 @@ h2 { font-size: 21px; }
 
 /* Başlıklar: yumuşak serif (Lora), yuvarlak "oyun" yazısı yerine kartpostal havası */
 h1, h2, h3, .display, .display-sm, .brand, .name, .cat-title, .hood-card-name, .route-card-title, .spot-body h3, .level-title, .handle-big, .stat .big, .lv-name, .lv-next-name, .levelup h1, .acc-fold, .theme-pick-head h2 { font-weight: 700; letter-spacing: -0.005em; }
-.page-hero h1 { -webkit-text-fill-color: initial; }
 
 /* Düğmeler: kalın oyun gölgesi yerine yumuşak, zarif gölge */
 .btn-primary, .btn.primary { background: linear-gradient(180deg, #ceb3a5, #be9987); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 8px 20px rgba(174,128,105,.28); }
@@ -832,9 +822,8 @@ h1, h2, h3, .display, .display-sm, .brand, .name, .cat-title, .hood-card-name, .
 .ph-text { display: flex; flex-direction: column; gap: 2px; }
 .ph-text .display { color: #fff; font-size: 34px; line-height: 1.05; text-shadow: 0 2px 12px rgba(66,51,44,.3); background: none; -webkit-text-fill-color: #fff; }
 .ph-text .kicker-light { color: #fff3d1; letter-spacing: .18em; }
-.ph-postmark { position: absolute; top: 12px; right: 10px; width: 112px; color: rgba(255,255,255,.75); transform: rotate(-8deg); }
 .ph-strip { position: absolute; left: 0; right: 0; bottom: 0; width: auto !important; margin: 0 !important; height: 10px; opacity: 1; }
-@media (max-width: 370px) { .ph-postmark { width: 92px; } .ph-text .display { font-size: 30px; } }
+@media (max-width: 370px) { .ph-text .display { font-size: 30px; } }
 
 /* =====================================================================
    Editoryal dil (15 Aralık): çizgi film hissi yok.
@@ -848,7 +837,7 @@ html body { background: #f1ece4; color: var(--ink); font-size: 15px; letter-spac
 
 /* Yazı: zarif serif başlık, sade gövde */
 .display, .display-sm, .brand, .name, .cat-title, .level-title, .area-head h2, .section-head h2, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
-.page-hero h1, .display { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--ink); text-shadow: none !important; }
+.display { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--ink); text-shadow: none !important; }
 .kicker { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 .muted { color: var(--ink-3); }
 b, strong { font-weight: 600; }
@@ -866,14 +855,6 @@ b, strong { font-weight: 600; }
 .bar > div { border-radius: 3px !important; background: var(--accent) !important; }
 
 /* Sayfa başı: dergi başlığı (çizim yok) */
-.ed-hero { position: relative; display: block; padding: 8px 0 14px; margin-bottom: 2px; border-bottom: 1px solid var(--hair); background: none; box-shadow: none; overflow: visible; min-height: 0; border-radius: 0; }
-.ed-hero-photo { margin: 0 0 14px; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; background: var(--hair); }
-.ed-hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ed-hero-text { display: flex; flex-direction: column; gap: 6px; padding-right: 96px; }
-.ed-kicker { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-deep); }
-.ed-hero .display { font-size: 36px; line-height: 1.05; font-weight: 600; }
-.ed-postmark { position: absolute; right: 0; bottom: 10px; width: 96px; color: rgba(134,107,93,.45); transform: rotate(-6deg); }
-.ed-hero.has-photo .ed-postmark { bottom: auto; top: 18px; right: 12px; color: rgba(255,255,255,.85); }
 
 /* Fotoğrafsız semt/rota zemini: düz pastel + çok soluk çini */
 .scene.scene-tile { position: absolute; inset: 0; background: color-mix(in srgb, var(--hue, #c8afa2) 20%, #fbf8f3); overflow: hidden; }
@@ -990,10 +971,6 @@ b, strong { font-weight: 600; }
 .acc-tab { font-family: var(--sans); font-weight: 500; border-radius: 999px; }
 .acc-tab.on { background: var(--accent) !important; color: #fff !important; }
 .panel.profile-link { flex-direction: row !important; align-items: center; text-align: left; }
-.profile-stat { background: var(--card) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--hair) !important; }
-.profile-stat .big { font-family: var(--serif); font-weight: 600; color: var(--ink) !important; }
-.profile-stat .muted { color: var(--ink-3) !important; }
-.profile-stat .chip { color: var(--ink) !important; }
 .lv-ring { background: conic-gradient(var(--accent) var(--p), var(--accent-bg) 0) !important; box-shadow: none !important; }
 .lv-ring b { background: var(--card) !important; color: var(--ink) !important; font-family: var(--serif); font-weight: 600; box-shadow: none !important; }
 .acc-tab { background: var(--card) !important; color: var(--ink-2) !important; box-shadow: inset 0 0 0 1px var(--hair) !important; }
@@ -1036,17 +1013,9 @@ b, strong { font-weight: 600; }
 
 /* Açılış kapısı: fotoğraf daha baskın, köşede İstanbul pul damgası */
 .gate-art { height: 52%; min-height: 330px; }
-.gate-art .bz-place { bottom: 30px; left: 18px; }
-.gate-stamp { position: absolute; z-index: 3; top: calc(54px + env(safe-area-inset-top)); right: 14px; width: 104px; color: rgba(255,255,255,.88); transform: rotate(-9deg); pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
 .gate-hero { margin-top: max(300px, 48%); }
 
 /* Sayfa başı fotoğrafı: ince, geniş şerit (içeriği aşağı itmesin) */
-.ed-hero-photo { position: relative; aspect-ratio: 16 / 7; border-radius: 16px; box-shadow: var(--sh-1); }
-.ed-hero-photo::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(43,34,29,0) 55%, rgba(43,34,29,.38)); }
-.ed-hero-photo::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; z-index: 2; background: var(--cini) 0 0 / 26px 8px repeat-x; }
-.ed-hero-photo figcaption .bz-place { bottom: 16px; left: 10px; font-size: 11.5px; padding: 5px 10px 5px 7px; }
-.ed-hero.has-photo .ed-hero-text { padding-right: 0; }
-.ed-hero.has-photo .ed-postmark { top: 10px; right: 10px; width: 84px; z-index: 2; }
 
 /* Masaüstü yan panel: büyük Galata kartpostalı */
 @media (min-width: 900px) {
@@ -1126,8 +1095,7 @@ b, strong { font-weight: 600; }
 
 /* ---- Tutarlılık (Aralık 23): bütün ekranlarda aynı başlık, liste ve sekme dili ---- */
 .page > h1, .notifications > h1, .help > h1 { font-size: 32px; font-weight: 600; }
-.ed-hero .display { font-size: 34px; }
-.ed-kicker, .kicker { color: var(--ink-3); }
+.kicker { color: var(--ink-3); }
 .closet-cat { color: var(--ink-3); font-weight: 600; }
 .k-list-card, .k-list-card * { color: var(--ink); }
 .k-list-card [class*='text-black'] { color: var(--ink-3); }

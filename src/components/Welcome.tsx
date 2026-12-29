@@ -1,7 +1,6 @@
 import { useContext, useState } from 'react';
 import { LangContext, useT } from '../i18n';
-import { Bosphorus } from './Bosphorus';
-import { yon, YonArt } from './Yon';
+import { SceneArt } from './SceneArt';
 import { Flag, LANGS } from './LangMenu';
 
 const KEY = 'catstanbul.welcomed';
@@ -19,10 +18,10 @@ export function Welcome() {
     setOpen(false);
   };
   return (
-    <div className={yon ? "welcome-backdrop yon-on" : "welcome-backdrop"}>
+    <div className="welcome-backdrop">
       <section className="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-        <div className="welcome-art" aria-hidden="true">
-          {yon ? <YonArt slot="welcome" /> : <Bosphorus />}
+        <div className="welcome-art">
+          <SceneArt name="karsilama" />
         </div>
         <div className="welcome-hello">
           <span className="welcome-brand">Keddy</span> Merhaba · Hello
