@@ -37,7 +37,8 @@ async function staleUpdateCheck(page, site) {
   const onNav = (f) => { if (f === page.mainFrame()) navs++; };
   page.on('framenavigated', onNav);
   try {
-    await page.goto(proxy.url);
+    // 'load' olayı harita döşemeleri yüzünden tam turda 30 sn'yi aşabiliyor (29 Aralık); sayfanın kendisi yeter.
+    await page.goto(proxy.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.getByText('Hesap açmadan göz at').click({ timeout: 20000 }).catch(async (e) => {
       const top = await page.evaluate(() => { const b = [...document.querySelectorAll('button, a')].find((x) => /Hesap açmadan/.test(x.textContent)); if (!b) return 'düğme yok'; const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return el ? `${el.tagName}.${el.className}#${el.id}` : 'boş'; }).catch(() => '?');
       // Uzun tam testin sonunda bu sayfada animasyon kareleri aksıyor, Playwright düğmeyi "durgun" bulamıyor; düğme en üstteyse
