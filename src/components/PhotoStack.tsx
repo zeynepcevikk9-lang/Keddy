@@ -8,7 +8,7 @@ import './photostack.css';
 const TURN_MS = 6000;
 
 /**
- * Keşfet'in üstü: saate göre değişen İstanbul görselleri. Üstteki yavaşça yakınlaşır, sonra bir kart gibi kayıp gider ve
+ * Keşfet'in üstü: saate göre değişen gerçek İstanbul fotoğrafları. Üstteki yavaşça yakınlaşır, sonra bir kart gibi kayıp gider ve
  * altından yenisi gelir. Yalnızca transform ve opacity oynar. "Animasyonları azalt" açıksa tek fotoğraf sabit durur.
  */
 export function PhotoStack({ photos }: { photos: SceneImage[] }) {

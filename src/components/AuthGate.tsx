@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { store } from '../data/store';
 import { useT } from '../i18n';
 import { isValidEmail, normalizeUsername, PASSWORD_MIN, usernameBlocked, usernameProblem } from '../lib/username';
-import { SceneArt } from './SceneArt';
+import { GateArt } from './SceneArt';
 import { LangMenu } from './LangMenu';
 import { EmailField, type NameCheck, PasswordField, UsernameField, useErrorText, useGoogleEnabled } from './AuthFields';
 import { LogoMark } from './Logo';
@@ -103,7 +103,7 @@ export function AuthGate({
         <GateSide />
         <div className="gate-main">
         {top}
-        <div className="gate-art"><SceneArt name="giris" /></div>
+        <div className="gate-art"><GateArt /></div>
         <div className="gate-hero">
           <div className="gate-brand"><LogoMark size={40} className="gate-mark" />Keddy</div>
           <h1 id="gate-title">{t('gate.title')}</h1>
@@ -308,5 +308,5 @@ export function NewPasswordScreen({ onDone }: { onDone: (msg: string) => void })
 
 /** Geniş ekranda giriş ekranının sol yarısı. Telefonda gizli. */
 function GateSide() {
-  return <aside className="gate-side"><SceneArt name="giris" focus="45% 50%" /></aside>;
+  return <aside className="gate-side"><GateArt /></aside>;
 }

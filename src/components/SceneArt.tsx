@@ -1,21 +1,31 @@
 import { useContext } from 'react';
-import { type SceneName, sceneImage } from '../data/sceneArt';
+import { GATE_PHOTO } from '../data/cityPhotos';
+import { type SceneImage, type SceneName, sceneImage } from '../data/sceneArt';
 import { useNow } from '../hooks';
 import { LangContext } from '../i18n';
 import { scenePart } from '../lib/dayPart';
 import { PhotoCredit } from './PhotoCredit';
 import './sceneart.css';
 
-/** Ekranın saate göre değişen İstanbul görseli; bulunduğu kutuyu doldurur, köşesinde künye düğmesi durur. */
-export function SceneArt({ name, focus }: { name: SceneName; focus?: string }) {
+/** Bulunduğu kutuyu dolduran görsel; köşesinde künye düğmesi durur. */
+function Fill({ img }: { img: SceneImage }) {
   const { lang } = useContext(LangContext);
-  const img = sceneImage(name, scenePart(useNow()));
   return (
     <div className="scene-art">
-      <img src={import.meta.env.BASE_URL + img.src} alt={img.alt[lang === 'tr' ? 'tr' : 'en']} style={{ objectPosition: focus ?? img.focus }} />
+      <img src={import.meta.env.BASE_URL + img.src} alt={img.alt[lang === 'tr' ? 'tr' : 'en']} style={{ objectPosition: img.focus }} />
       <PhotoCredit credit={img.credit} className="on-photo" />
     </div>
   );
+}
+
+/** Ekranın saate göre değişen ebru görseli. */
+export function SceneArt({ name }: { name: SceneName }) {
+  return <Fill img={sceneImage(name, scenePart(useNow()))} />;
+}
+
+/** Giriş ekranının saate göre değişen gerçek İstanbul fotoğrafı. */
+export function GateArt() {
+  return <Fill img={GATE_PHOTO[scenePart(useNow())]} />;
 }
 
 /** Sayfa başı: ekranın kendi görseli ve altında başlık. */

@@ -1,6 +1,6 @@
 import { LiveLine } from '../components/LiveLine';
 import { PhotoStack } from '../components/PhotoStack';
-import { HOME_SCENES, sceneImage } from '../data/sceneArt';
+import { HOME_PHOTOS } from '../data/cityPhotos';
 import { WeekCard } from '../components/WeekCard';
 import { CatStar } from '../components/CatStar';
 import './home.css';
@@ -302,7 +302,7 @@ function ExploreHome() {
     <div className="page home">
       <PawTrail />
       <div className="home-top">
-        <PhotoStack key={look} photos={HOME_SCENES.map((n) => sceneImage(n, look))} />
+        <PhotoStack key={look} photos={HOME_PHOTOS[look]} />
         <Header />
         <h1>{t(greetingKey(look, today))}</h1>
         <LiveLine />

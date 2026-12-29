@@ -60,29 +60,19 @@
   - Bu fotoğrafların hepsi Wikimedia Commons’tan; küçültülüp WebP’ye çevrildi, değiştirilmiş hâlleri aynı lisansla paylaşılır.
     CC BY 2.0/3.0/4.0: https://creativecommons.org/licenses/by/4.0/ , CC0: https://creativecommons.org/publicdomain/zero/1.0/
   - Fotoğrafı henüz olmayan kartlar, o yerin ilçesinin kartpostal resmini gösterir (`src/lib/postcardArt.ts`, bu projede çizildi).
-- Ekranların üstündeki İstanbul görselleri (`public/photos/sahne/`, `src/data/sceneArt.ts`): bu projede üretilen ebru dokusunun
+- İlk karşılama, Koleksiyon, Profil, Görevler ve Seviyeler'in görselleri (`public/photos/sahne/`, `src/data/sceneArt.ts`): bu projede üretilen ebru dokusunun
   üstüne, aşağıdaki Wikimedia Commons fotoğraflarından kesilip yeniden renklendirilmiş parçalarla yapılmış kolajlar. Her birinin
   sabah, gündüz, akşam ve gece hâli var. Kolajlar CC BY-SA 4.0 ile paylaşılır. Uygulamada köşedeki "i" düğmesi künyeyi gösterir.
-  - "Galata Tower - Turkey - Istanbul City - Tourist attractions - Monument 04", Mostafameraji, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Galata_Tower_-_Turkey_-_Istanbul_City_-_Tourist_attractions_-_Monument_04.jpg
-    (`giris`)
   - "Paşabahçe", Ail Subway, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pa%C5%9Fabah%C3%A7e.jpg
-    (`giris`, `karsilama`, `kopru`)
+    (`karsilama`)
   - "Seagull 2 Istanbul", Mufeedtt213, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Seagull_2_Istanbul.jpg
-    (`giris`, `haydarpasa`, `yali`, `profil`)
+    (`profil`)
   - "Seagull at Istanbul", İsabellew14, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Seagull_at_Istanbul.jpg
-    (`kiz-kulesi`, `gorevler`)
+    (`gorevler`)
   - "Turkish tea with classical glass", eXploration Etoile, CC0, https://commons.wikimedia.org/wiki/File:Turkish_tea_with_classical_glass.jpg
     (`karsilama`)
-  - "Kız Kulesi Mars 2013", Arild Vågen, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:K%C4%B1z_Kulesi_Mars_2013.jpg
-    (`kiz-kulesi`)
   - "Istanbul - fishing boat", Jorge Franganillo, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Istanbul_-_fishing_boat.jpg
-    (`kiz-kulesi`, `haydarpasa`, `seviyeler`)
-  - "At Istanbul - Wikimedia hackathon boat tour 2025 521", Mike Peel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:At_Istanbul_-_Wikimedia_hackathon_boat_tour_2025_521.jpg
-    (`kopru`)
-  - "Haydarpasa tstation", Hasan Ataizi, kamu malı, https://commons.wikimedia.org/wiki/File:Haydarpasa_tstation.png
-    (`haydarpasa`)
-  - "Wooden building on the Bosphorus", Wolf, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Wooden_building_on_the_Bosphorus.jpg
-    (`yali`)
+    (`seviyeler`)
   - "Wooden houses near the Greek Orthodox Ecumenical Patriarchate, Balat, Istanbul", Jwslubbock, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Wooden_houses_near_the_Greek_Orthodox_Ecumenical_Patriarchate,_Balat,_Istanbul.jpg
     (`koleksiyon`)
   - "Nostalgic İstiklal Caddesi Tram (52556940139)", Nan Palmero, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Nostalgic_%C4%B0stiklal_Caddesi_Tram_(52556940139).jpg
@@ -93,6 +83,24 @@
     (`seviyeler`)
   - Lisanslar: https://creativecommons.org/licenses/by-sa/4.0/ , https://creativecommons.org/licenses/by-sa/3.0/ , https://creativecommons.org/licenses/by/4.0/ ,
     https://creativecommons.org/licenses/by/2.0/ , https://creativecommons.org/publicdomain/zero/1.0/
+- Giriş ekranının ve Keşfet'in üstündeki fotoğraflar (`public/photos/sehir/`, `src/data/cityPhotos.ts`): Wikimedia Commons'tan;
+  kırpıldı, renkleri uygulamanın paletine yaklaştırıldı, WebP'ye çevrildi. CC BY-SA olanların değiştirilmiş hâlleri aynı lisansla
+  paylaşılır. Köşedeki "i" düğmesi künyeyi gösterir.
+  - `kiz-kulesi-sabah.webp`: "Kız Kulesi Mars 2013", Arild Vågen, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:K%C4%B1z_Kulesi_Mars_2013.jpg
+  - `yali.webp`: "Wooden building on the Bosphorus", Wolf, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Wooden_building_on_the_Bosphorus.jpg
+  - `galata-sabah.webp`: "Galata Tower (67m) (8394976151)", Jorge Láscar, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Galata_Tower_(67m)_(8394976151).jpg
+  - `haydarpasa.webp`: "Haydarpasa tstation", Hasan Ataizi, kamu malı, https://commons.wikimedia.org/wiki/File:Haydarpasa_tstation.png
+  - `karakoy.webp`: "Karaköy Mars 2013", Arild Vågen, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Karak%C3%B6y_Mars_2013.jpg
+  - `balat-evler.webp`: "Wooden houses near the Greek Orthodox Ecumenical Patriarchate, Balat, Istanbul", Jwslubbock, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Wooden_houses_near_the_Greek_Orthodox_Ecumenical_Patriarchate,_Balat,_Istanbul.jpg
+  - `kopru.webp`: "At Istanbul - Wikimedia hackathon boat tour 2025 521", Mike Peel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:At_Istanbul_-_Wikimedia_hackathon_boat_tour_2025_521.jpg
+  - `kiz-kulesi-aksam.webp`: "Kiz Kulesi - panoramio (1)", Mister No, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Kiz_Kulesi_-_panoramio_(1).jpg
+  - `vapur-aksam.webp`: "Istanbul ferry at sunset on the Bosphorus - Tarik Kaan Muslu", Tarikkaanmuslu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Istanbul_ferry_at_sunset_on_the_Bosphorus_-_Tarik_Kaan_Muslu.jpg
+  - `kopru-aksam.webp`: "At Istanbul - Wikimedia hackathon boat tour 2025 521", Mike Peel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:At_Istanbul_-_Wikimedia_hackathon_boat_tour_2025_521.jpg
+  - `kiz-kulesi-gece.webp`: "Kiz Kulesi Maiden Tower In Istanbul (22930227)", Habip Kocak, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Kiz_Kulesi_Maiden_Tower_In_Istanbul_(22930227).jpeg
+  - `galata-gece.webp`: "Galata Tower (1)", Jaba1977, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Galata_Tower_(1).jpg
+  - `beyoglu-gece.webp`: "Istanbul photos by J.Lubbock 2014 163", Jwslubbock, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Istanbul_photos_by_J.Lubbock_2014_163.jpg
+  - `galata.webp`: "Galata Tower (67m.) (8396776708)", Jorge Láscar, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Galata_Tower_(67m.)_(8396776708).jpg
+  - Lisanslar: yukarıdakiler ve https://creativecommons.org/licenses/by/3.0/
 
 # Veriler
 
