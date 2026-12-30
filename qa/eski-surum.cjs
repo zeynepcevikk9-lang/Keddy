@@ -37,6 +37,12 @@ async function staleUpdateCheck(page, site) {
   const onNav = (f) => { if (f === page.mainFrame()) navs++; };
   page.on('framenavigated', onNav);
   try {
+    // Deneme adresi (localhost) ayrı bir site sayıldığı için karşılama penceresi her seferinde çıkıyor ve tam turda
+    // Başla'ya basmak bazen boşa gidiyor (30 Aralık). Bu adımın konusu yeni sürüm şeridi: pencereyi baştan atla.
+    await page.addInitScript(() => {
+      if (location.hostname !== 'localhost') return;
+      try { localStorage.setItem('catstanbul.welcomed', '1'); localStorage.setItem('keddy.introEye', '1'); } catch {}
+    });
     // 'load' olayı harita döşemeleri yüzünden tam turda 30 sn'yi aşabiliyor (29 Aralık); sayfanın kendisi yeter.
     await page.goto(proxy.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.getByText('Hesap açmadan göz at').click({ timeout: 20000 }).catch(async (e) => {
