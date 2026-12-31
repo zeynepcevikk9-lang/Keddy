@@ -55,7 +55,9 @@ async function staleUpdateCheck(page, site) {
     // Deneme adresi (localhost) ayrı bir site sayıldığı için karşılama penceresi her seferinde çıkar ve bazen
     // sekme çubuğundan önce gelip onu örter (28 Aralık). Önce hangisi gelirse onu bekle, pencereyi kapat.
     const start = page.getByRole('button', { name: 'Başla', exact: true });
-    await page.locator('.k-tabbar-wrap').or(start).first().waitFor({ timeout: 15000 });
+    // Tam turun sonunda makine yorgunken sekme çubuğu 15 sn'den geç gelebiliyor (31 Aralık 01:13 UTC: pencere
+    // atlanmıştı, çubuk ekran görüntüsünde vardı ama süre dolmuştu). Bu adım hızı değil şeridi ölçüyor: 40 sn bekle.
+    await page.locator('.k-tabbar-wrap').or(start).first().waitFor({ timeout: 40000 });
     // Pencere açılırken (kayma animasyonu) yapılan tıklama bazen boşa gidiyor: kapanana kadar birkaç kez dene.
     for (let i = 0; i < 4 && (await start.isVisible().catch(() => false)); i++) {
       await page.waitForTimeout(600);
@@ -63,7 +65,7 @@ async function staleUpdateCheck(page, site) {
       else await start.dispatchEvent('click').catch(() => {});
       await start.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
     }
-    await page.locator('.k-tabbar-wrap').waitFor({ timeout: 15000 });
+    await page.locator('.k-tabbar-wrap').waitFor({ timeout: 40000 });
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 });
     if (!(await isOld())) throw new Error('Deneme kurulamadı: eski sürüm açılmadı');
 
