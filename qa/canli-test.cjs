@@ -39,9 +39,15 @@ let shot = 0;
 const IGNORE = [/logout\?scope=local/, /favicon/i, /ERR_BLOCKED_BY_CLIENT/i];
 
 function watch(page, label) {
-  page.on('console', (m) => {
+  page.on('console', async (m) => {
     if (m.type() !== 'error') return;
-    const txt = m.text();
+    let txt = m.text();
+    // Harita kütüphanesi bir karo isteği düşünce hatayı nesne olarak yazıyor; konsolda yalnız küçültülmüş sınıf adı
+    // ("Me") görünüyor (1 Ocak 11:13 UTC). Asıl mesajı (AJAXError: … adres) nesneden oku ki kimin hatası olduğu belli olsun.
+    if (/^[A-Za-z_$][\w$]{0,3}$/.test(txt)) {
+      const real = await m.args()[0]?.evaluate((e) => (e && (e.message || e.toString())) || '').catch(() => '');
+      if (real) txt = `${txt}: ${real}`;
+    }
     if (IGNORE.some((r) => r.test(txt))) return;
     if (/^Failed to load resource/.test(txt)) return; // URL'li hali aşağıda 'response' ile kaydediliyor
     (THIRD_PARTY.some((r) => r.test(txt)) ? warnings : consoleErrors).push(`[${label}] ${txt.slice(0, 300)}`);
